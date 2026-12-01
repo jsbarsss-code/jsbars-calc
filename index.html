@@ -3495,6 +3495,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     payMode = mode;
     Array.prototype.forEach.call(document.querySelectorAll("#sPay button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-pay") === mode ? "true" : "false"); });
     $("sNetWrap").hidden = mode !== "net";
+    if ($("sNetHint")) $("sNetHint").hidden = mode !== "net";
     $("sSalary").closest("label").hidden = mode === "net";
     track("pay-" + mode);
   }
@@ -3504,7 +3505,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     $("sSalary").value = grossFromNet(n);
     pass($("sSalary"), "salary");
     var hint = $("sNetHint");
-    if (!hint) { hint = document.createElement("span"); hint.className = "hint"; hint.id = "sNetHint"; $("sNetWrap").appendChild(hint); }
+    if (!hint) { hint = document.createElement("p"); hint.className = "hint"; hint.id = "sNetHint"; hint.style.margin = "0"; $("sNetWrap").parentNode.insertAdjacentElement("afterend", hint); }   // 두 칸 아래 한 줄(칸 안에 넣으면 옆 현금 칸이 밀린다)
     hint.textContent = "세전 연봉 약 " + won($("sSalary").value) + "으로 계산해요 (어림)";
   });
 
