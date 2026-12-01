@@ -1,7 +1,7 @@
 """검색 유입용 정적 페이지 생성 — 배포(GitHub Actions)가 data 브랜치를 받은 뒤 매번 실행한다.
 
 입력: site/data (meta.json · apt-index.json · apt/{시군구}.json · presale.json)
-출력: site/apt/ (지역·단지 페이지) · site/presale/ (분양 단지 페이지) · site/sitemap.xml
+출력: site/apt/ (지역·단지 페이지) · site/presale/ (분양 단지 페이지) · site/work/ (직장별 출근 45분 안·예산별 아파트) · site/sitemap.xml
 
 계산 공식은 index.html 계산기(evaluate)와 같다. 바꾸면 둘 다 바꾼다.
 사용: python build_pages.py site
@@ -145,7 +145,7 @@ def page(path, title, desc, body, root, built):
 {body}
 <p class="trust"><b>공공데이터 · 매주 자동 반영</b> · 마지막 갱신 {e(built)}<br>국토교통부 아파트 매매 실거래가(공공데이터포털), 한국부동산원 청약홈 분양정보. 신고가 늦은 거래는 빠질 수 있어요.</p>
 <p class="foot">참고용 추정치예요. 금리 {RATE}% · {YEARS}년 원리금균등 · DSR 40% · 스트레스 금리(수도권·규제지역 3%p) · 기존 대출 없음 · 수도권 주담대 한도(15억 이하 6억 · 25억 이하 4억 · 초과 2억) 기준이며, 실제 한도와 금리는 은행 심사로 정해집니다. 규제지역 여부는 직접 확인해 주세요.</p>
-<p class="foot">© 2026 jsbars · 우리집 열쇠 · <a href="{root}terms.html">이용약관·개인정보 안내</a> · <a href="{root}apt/">지역별 실거래</a> · <a href="{root}presale/">분양 단지</a></p>
+<p class="foot">© 2026 jsbars · 우리집 열쇠 · <a href="{root}terms.html">이용약관·개인정보 안내</a> · <a href="{root}apt/">지역별 실거래</a> · <a href="{root}presale/">분양 단지</a> · <a href="{root}work/">직장별 출근 아파트</a></p>
 </main>
 </body>
 </html>
@@ -289,6 +289,186 @@ def write_hub(out, regions, built, urls):
     urls.append("apt/")
 
 
+# ---------- 직장별: 출근 45분 안 · 예산 이하 아파트 (stations.json + apt-geo.json) ----------
+# 출근 분 = 출발역 기다림 3분 + 역 사이 어림 분 + 환승 1회당 6분 + 집→역 도보(직선×1.3, 분당 67m). index.html 출근역 찾기와 같은 규칙.
+WORKS = [("yeouido", "여의도", "여의도"), ("gangnam", "강남", "강남"), ("gwanghwamun", "광화문", "광화문"),
+         ("pangyo", "판교", "판교"), ("magok", "마곡", "마곡나루"), ("gasan", "가산디지털단지", "가산디지털단지")]
+BUDGETS = [5, 6, 7, 9]          # 억
+WORK_MIN, WORK_TR, WALK_M = 45, 1, 1000
+WORK_AREA = 49                  # 방 2개 이상(전용 49㎡~)만 센다 — 원룸·도시형 소형이 목록 위를 채우지 않게
+
+
+def hav(ax, ay, bx, by):
+    import math
+    r = math.pi / 180
+    h = math.sin((by - ay) * r / 2) ** 2 + math.cos(ay * r) * math.cos(by * r) * math.sin((bx - ax) * r / 2) ** 2
+    return 2 * 6371000 * math.asin(math.sqrt(h))
+
+
+def commute_from(g, name):
+    import heapq
+    adj, lines_at = {}, {}
+    for a, b, m, li in g["e"]:
+        adj.setdefault((a, li), []).append(((b, li), m)); adj.setdefault((b, li), []).append(((a, li), m))
+        lines_at.setdefault(a, set()).add(li); lines_at.setdefault(b, set()).add(li)
+    pq = [(3, 0, i, li) for i, st in enumerate(g["s"]) if st[0] == name for li in lines_at.get(i, ())]
+    heapq.heapify(pq)
+    seen, best = set(), {}
+    while pq:
+        t, tr, i, li = heapq.heappop(pq)
+        if (i, li) in seen:
+            continue
+        seen.add((i, li))
+        if i not in best or best[i][0] > t:
+            best[i] = (t, tr)
+        if t > 60:
+            continue
+        for (j, l2), m in adj.get((i, li), []):
+            if (j, l2) not in seen:
+                heapq.heappush(pq, (t + m, tr, j, l2))
+        for l2 in lines_at.get(i, ()):
+            if l2 != li and (i, l2) not in seen:
+                heapq.heappush(pq, (t + 6, tr + 1, i, l2))
+    return best
+
+
+def build_work(data, out, built, urls, root_dir):
+    st_path = os.path.join(root_dir, "stations.json")
+    geo_path = os.path.join(data, "apt-geo.json")
+    if not (os.path.exists(st_path) and os.path.exists(geo_path)):
+        print("stations.json 또는 apt-geo.json 없음 — 직장별 페이지 건너뜀")
+        return 0, []
+    g = json.load(open(st_path, encoding="utf-8"))
+    geo = json.load(open(geo_path, encoding="utf-8"))
+    idx = json.load(open(os.path.join(data, "apt-index.json"), encoding="utf-8"))
+    sgg_cache = {}
+
+    def sgg_data(code):
+        if code not in sgg_cache:
+            f = os.path.join(data, "apt", code + ".json")
+            sgg_cache[code] = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}
+        return sgg_cache[code]
+
+    grid = {}
+    for i, st in enumerate(g["s"]):
+        grid.setdefault((int(st[1] * 100), int(st[2] * 100)), []).append(i)
+    report = []   # [(slug, 직장, {억: (전체, 84㎡, 서울)})]
+    for slug, label, stname in WORKS:
+        best = commute_from(g, stname)
+        reach = []
+        for x in idx:
+            c = geo.get(f"{x[4]}|{x[2]}|{x[6]}")
+            if not c:
+                continue
+            gx, gy, pick = int(c[0] * 100), int(c[1] * 100), None
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    for i in grid.get((gx + dx, gy + dy), []):
+                        if i not in best or best[i][1] > WORK_TR:
+                            continue
+                        d = hav(c[0], c[1], g["s"][i][1], g["s"][i][2])
+                        if d > WALK_M:
+                            continue
+                        walk = max(1, round(d * 1.3 / 67))
+                        tot = round(best[i][0]) + walk
+                        if tot <= WORK_MIN and (not pick or tot < pick[0]):
+                            pick = (tot, walk, i, best[i][1])
+            if not pick:
+                continue
+            cx = sgg_data(x[4]).get(x[0])
+            if not cx or not cx.get("a"):
+                continue
+            reach.append({"x": x, "cx": cx, "tot": pick[0], "walk": pick[1], "st": g["s"][pick[2]][0], "tr": pick[3]})
+        counts = {}
+        for B in BUDGETS:
+            lim = B * 10000
+            rows = []
+            for r in reach:
+                ok = [a for a in r["cx"]["a"] if a[0] >= WORK_AREA and a[1] <= lim]
+                if not ok:
+                    continue
+                big = max(ok, key=lambda a: a[0])
+                has84 = any(74 <= a[0] <= 90 for a in ok)
+                rows.append(dict(r, a=big, has84=has84))
+            rows.sort(key=lambda r: (r["tot"], -r["a"][0]))
+            n_seoul = sum(1 for r in rows if r["x"][4].startswith("11"))
+            n84 = sum(1 for r in rows if r["has84"])
+            counts[B] = (len(rows), n84, n_seoul)
+            write_work_budget(out, slug, label, B, rows, counts[B], built, urls)
+        write_work_hub(out, slug, label, counts, built, urls)
+        report.append((slug, label, counts))
+    write_work_index(out, report, built, urls)
+    return len(WORKS) * (len(BUDGETS) + 1) + 1, report
+
+
+def money_line(B):
+    """B억 집에 필요한 현금·연봉(그 밖 수도권, 무주택 일반 / 생애최초)"""
+    a, b = plan_for(B * 10000, "capital", False), plan_for(B * 10000, "capital", True)
+    return (f"{B}억 집(그 밖 수도권)은 무주택 일반이면 현금 <b>{won_short(a['cash'])}</b>·연봉 <b>{won_short(a['salary'])}</b>, "
+            f"생애최초면 현금 <b>{won_short(b['cash'])}</b>·연봉 <b>{won_short(b['salary'])}</b>이 있어야 대출을 최대로 받아 살 수 있어요(어림).")
+
+
+def write_work_budget(out, slug, label, B, rows, cnt, built, urls):
+    root, path = "../", f"work/{slug}-{B}.html"
+    n, n84, ns = cnt
+    items = []
+    for r in rows[:40]:
+        x, cx, a = r["x"], r["cx"], r["a"]
+        hh = f" · {int(cx['h']):,}세대" if cx.get("h") else ""
+        num = x[0].split("-", 1)[1]
+        has_page = sum(z[4] for z in cx["a"]) >= MIN_TRADES
+        name = f'<a href="{root}apt/{x[4]}/{e(num)}.html">{e(cx["n"])}</a>' if has_page else e(cx["n"])
+        items.append(f"<tr><td>{name}<br><span class='muted'>{e(x[3])} {e(x[2])} · {e(cx.get('y', ''))}년{hh}</span></td>"
+                     f"<td>{e(r['st'])}역 도보 {r['walk']}분<br><span class='muted'>{e(label)}까지 약 {r['tot']}분{' · 환승 1번' if r['tr'] else ''}</span></td>"
+                     f"<td class='n'>{won_short(a[1])}<br><span class='muted'>{e(pyeong(a[0]))}</span></td></tr>")
+    others = "".join(f'<a href="{slug}-{b}.html">{b}억</a>' if b != B else f'<a aria-current="page" style="border-color:var(--accent);color:var(--accent);font-weight:700">{b}억</a>' for b in BUDGETS)
+    calc = root + "?" + urlencode({"work": label}, quote_via=quote) + "#find"
+    title = f"{label} 출근 45분 안, {B}억 이하 아파트 {n}곳 — 지하철 출근 시간 순"
+    desc = f"{label}까지 지하철로 약 45분 안(환승 1번까지)이고 최근 실거래가 {B}억 이하인 아파트(전용 {WORK_AREA}㎡ 이상) {n}곳. 84㎡ 가능 {n84}곳, 서울 {ns}곳. 국토부 실거래가 매주 반영."
+    body = f"""<nav class="crumb"><a href="{root}work/">직장별 출근 아파트</a> · <a href="{slug}.html">{e(label)}</a></nav>
+<h1>{e(label)} 출근 45분 안, {B}억 이하 아파트는 몇 곳일까?</h1>
+<p class="sub">지하철 출근 약 45분 안(환승 1번까지) · 최근 실거래 {B}억 이하인 전용 {WORK_AREA}㎡ 이상 면적이 있는 단지 <b>{n}곳</b> · 84㎡ 안팎 가능 {n84}곳 · 서울 {ns}곳 · 경기·인천 {n - ns}곳</p>
+<p class="trust">{money_line(B)}</p>
+<a class="cta" href="{e(calc)}">내 연봉·현금으로 {e(label)} 출근 단지 다시 찾기</a>
+<p class="chips">{others}</p>
+<section class="card"><table><thead><tr><th>단지</th><th>역 · 출근</th><th class="n">가격·면적</th></tr></thead><tbody>{''.join(items)}</tbody></table>
+{'<p class="muted">출근이 가까운 40곳만 보여 드려요. 나머지는 계산기에서 찾아보세요.</p>' if n > 40 else ''}</section>
+<p class="foot">출근 시간은 지하철 역 사이 거리로 어림한 값이에요(기다림·환승 포함, 버스 제외). 가격은 단지의 {B}억 이하 면적 중 가장 넓은 면적의 최근 실거래가예요. 추천이 아니라 조건에 맞는 단지 목록이에요. 역·노선 © OpenStreetMap contributors</p>"""
+    write(out, path, page(path, title, desc, body, root, built))
+    urls.append(path)
+
+
+def write_work_hub(out, slug, label, counts, built, urls):
+    root, path = "../", f"work/{slug}.html"
+    rows = "".join(f"<tr><td><a href='{slug}-{B}.html'>{B}억 이하</a></td><td class='n'><b>{counts[B][0]:,}곳</b></td><td class='n'>{counts[B][1]:,}곳</td><td class='n'>{counts[B][2]:,}곳</td></tr>" for B in BUDGETS)
+    calc = root + "?" + urlencode({"work": label}, quote_via=quote) + "#find"
+    title = f"{label} 출근 45분 안 아파트, 예산별 몇 곳? (5억·6억·7억·9억)"
+    desc = f"{label}까지 지하철 약 45분 안 아파트를 예산별로 셌어요. " + ", ".join(f"{B}억 이하 {counts[B][0]}곳" for B in BUDGETS) + "."
+    body = f"""<nav class="crumb"><a href="{root}work/">직장별 출근 아파트</a></nav>
+<h1>{e(label)} 출근 45분 안 아파트, 예산별로 몇 곳?</h1>
+<p class="sub">지하철 출근 약 45분 안(환승 1번까지) · 최근 실거래 기준 · 매주 갱신</p>
+<section class="card"><table><thead><tr><th>예산</th><th class="n">단지</th><th class="n">84㎡ 가능</th><th class="n">서울</th></tr></thead><tbody>{rows}</tbody></table></section>
+<a class="cta" href="{e(calc)}">내 연봉·현금으로 {e(label)} 출근 단지 찾기</a>
+<p class="foot">출근 시간은 지하철 역 사이 거리로 어림한 값이에요(버스 제외). 역·노선 © OpenStreetMap contributors</p>"""
+    write(out, path, page(path, title, desc, body, root, built))
+    urls.append(path)
+
+
+def write_work_index(out, report, built, urls):
+    root, path = "../", "work/index.html"
+    head = "".join(f"<th class='n'>{B}억</th>" for B in BUDGETS)
+    rows = "".join(f"<tr><td><a href='{slug}.html'>{e(label)}</a></td>" + "".join(f"<td class='n'><a href='{slug}-{B}.html'>{c[B][0]:,}</a></td>" for B in BUDGETS) + "</tr>"
+                   for slug, label, c in report)
+    body = f"""<h1>직장별, 출근 45분 안에 살 수 있는 아파트는 몇 곳?</h1>
+<p class="sub">수도권 직장 {len(report)}곳 · 지하철 출근 약 45분 안(환승 1번까지) · 최근 실거래가가 예산 이하인 전용 {WORK_AREA}㎡(방 2개) 이상 면적이 있는 단지 수 · 매주 갱신</p>
+<section class="card"><table><thead><tr><th>직장</th>{head}</tr></thead><tbody>{rows}</tbody></table></section>
+<p class="trust">{money_line(7)}</p>
+<a class="cta" href="{root}#find">내 직장역과 예산으로 찾기</a>
+<p class="foot">출근 시간은 지하철 역 사이 거리로 어림한 값이에요(버스 제외). 역·노선 © OpenStreetMap contributors</p>"""
+    write(out, path, page("work/", "직장별 출근 45분 안 아파트 수 — 여의도·강남·광화문·판교·마곡·가산", "수도권 주요 직장 6곳까지 지하철 45분 안 아파트를 5·6·7·9억 예산별로 셌어요. 매주 자동 갱신.", body, root, built))
+    urls.append("work/")
+
+
 # ---------- 분양 ----------
 def presale_region(p):
     return "reg" if (p.get("spec") or p.get("adj") or p.get("area") == "서울") else ("capital" if p.get("area") else "local")
@@ -389,10 +569,13 @@ def main():
     urls = []
     n_apt, n_sgg = build_apt(data, out, built, urls)
     n_ps = build_presale(data, out, built, urls)
+    n_work, report = build_work(data, out, built, urls, os.path.dirname(os.path.abspath(__file__)))
+    for slug, label, c in report:
+        print("직장", label, " · ".join(f"{B}억 {c[B][0]}곳(84㎡ {c[B][1]}, 서울 {c[B][2]})" for B in BUDGETS))
     lm = f"<lastmod>{lastmod}</lastmod>" if lastmod else ""
     body = "".join(f"<url><loc>{e(BASE + u)}</loc>{lm}</url>\n" for u in [""] + urls)
     write(out, "sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}</urlset>\n')
-    print(f"단지 {n_apt} · 지역 {n_sgg} · 분양 {n_ps} · 사이트맵 {len(urls) + 1}개 주소")
+    print(f"단지 {n_apt} · 지역 {n_sgg} · 분양 {n_ps} · 직장 {n_work} · 사이트맵 {len(urls) + 1}개 주소")
 
 
 if __name__ == "__main__":
