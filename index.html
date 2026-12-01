@@ -297,8 +297,8 @@ details.past[open] summary { color: var(--accent); }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 8px; font-size: 15px; max-width: calc(100% - 32px); z-index: 10; }
 
 /* ---- 열쇠까지 지도 (DESIGN.md: 열쇠를 향한 길 — 단계는 세로 선으로 이어진 하나의 길, 지나온 단계=accent 채움, 지금=accent 테두리) ---- */
-.tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.tabs button { font-size: 15px; padding: 12px 4px 9px; }
+.tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tabs button { font-size: 15px; padding: 12px 2px 9px; white-space: nowrap; }
 header h1 .key { width: 0.82em; height: 0.82em; color: var(--key); vertical-align: -0.06em; margin-left: 6px; }
 .maphero { gap: 10px; }
 /* 처음 온 사람(값 없는 주소 + 이 기기 저장 없음)의 첫 화면: 답을 스크롤 없이, 저장·초기화는 숨김 */
@@ -461,6 +461,37 @@ details.docs ul { margin: 8px 0 0; padding-left: 18px; font-size: 15px; display:
 .crowc .tag { margin-right: 4px; }
 .scom .note { font-size: 13.5px; color: var(--muted); margin: 6px 0 0; }
 .scom .askrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+/* 돈 계획 탭 군자금: 집 찾기와 같은 숫자라 한 줄로 접고 '바꾸기'로 편다 */
+.numsum { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 16px; font-variant-numeric: tabular-nums; }
+.numfold.fold > .row2, .numfold.fold > .check, .numfold.fold > .example { display: none; }
+/* 갈아타기·나중 돈(접힘) */
+.sown { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 10px; }
+.sown summary { cursor: pointer; font-size: 15px; font-weight: 600; color: var(--accent); }
+.sown[open] summary { margin-bottom: 4px; }
+/* 결과 행을 누르면 그 자리에서 펼침: 면적별 가격·가능 여부·담기 */
+.crow2 { border-top: 1px solid var(--line); }
+.crow2 > .crowc { border-top: 0; }
+.crow2.open > .crowc .cn::after { content: " ▴"; color: var(--muted); font-weight: 400; }
+.cpanel { display: grid; gap: 0; padding: 0 2px 10px; }
+.arow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 8px 0; border-top: 1px dashed var(--line); font-variant-numeric: tabular-nums; }
+.arow .al { font-size: 15px; }
+.arow .al b { white-space: nowrap; }
+.arow .as { font-size: 14px; }
+.arow .as.ok { color: var(--accent); font-weight: 700; }
+.arow .as.no { color: var(--ink); }
+.arow .btn { padding: 8px 12px; font-size: 14.5px; }
+.cpanel .pfoot { display: flex; flex-wrap: wrap; gap: 6px 14px; padding-top: 8px; font-size: 14px; }
+.chead .split { display: block; font-size: 14px; color: var(--muted); }
+/* 담은 후보 비교 가이드 */
+#cmpHome:empty { display: none; }
+.cmpwrap { overflow-x: auto; margin: 0 -4px; }
+table.cmp { border-collapse: collapse; font-size: 14px; min-width: 100%; font-variant-numeric: tabular-nums; }
+table.cmp th, table.cmp td { padding: 8px 6px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; min-width: 118px; }
+table.cmp th[scope="row"] { min-width: 76px; color: var(--muted); font-weight: 500; font-size: 13.5px; position: sticky; left: 0; background: var(--paper); }
+table.cmp thead th { border-top: 0; font-size: 15px; color: var(--ink); }
+table.cmp .cok { color: var(--accent); }
+table.cmp .warnf { color: var(--warn); }
+table.cmp td small { display: block; color: var(--muted); }
 .cnews { grid-column: 1 / -1; font-size: 14.5px; font-variant-numeric: tabular-nums; }
 .cnews .tag { vertical-align: 1px; }
 .mnext { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 16px; }
@@ -537,9 +568,10 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   </header>
 
   <nav class="tabs" role="tablist" aria-label="화면 고르기">
-    <button type="button" role="tab" id="tabMap" aria-controls="viewMap" aria-selected="true">열쇠까지 지도</button>
-    <button type="button" role="tab" id="tabCalc" aria-controls="viewCalc" aria-selected="false">열쇠 갖기 전략</button>
-    <button type="button" role="tab" id="tabPlan" aria-controls="viewPlan" aria-selected="false">입주까지 일정</button>
+    <button type="button" role="tab" id="tabMap" aria-controls="viewMap" aria-selected="true">열쇠 지도</button>
+    <button type="button" role="tab" id="tabFind" aria-controls="viewFind" aria-selected="false">집 찾기</button>
+    <button type="button" role="tab" id="tabCalc" aria-controls="viewCalc" aria-selected="false">돈 계획</button>
+    <button type="button" role="tab" id="tabPlan" aria-controls="viewPlan" aria-selected="false">입주 일정</button>
   </nav>
 
   <div id="restoreBanner" class="banner warn" hidden></div>
@@ -547,8 +579,9 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   <div id="nudgeTop" class="nudge top" hidden></div>
   <div id="candNewsTop" class="nudge top" hidden></div>
 
-  <div class="view" id="viewMap" role="tabpanel" aria-labelledby="tabMap">
-    <section class="card start" id="startHero" hidden aria-labelledby="startTitle">
+  <div class="view" id="viewFind" role="tabpanel" aria-labelledby="tabFind" hidden>
+    <div class="vhead"><h2>예산 안에서 우리집 찾기</h2><p>출근역이나 동네로 찾고, 그 자리에서 가능 여부를 보고 담아요. 담은 집은 아래에서 나란히 비교해요.</p></div>
+    <section class="card start" id="startHero" aria-labelledby="startTitle">
       <h2 id="startTitle">출근하는 역과 예산만 넣으면,<br>갈 수 있는 단지가 바로 나와요</h2>
       <label class="f" for="sWork">출근하는 역
         <span class="inrow"><input type="search" id="sWork" maxlength="20" placeholder="예: 여의도, 강남, 판교" autocomplete="off" enterkeyhint="next"></span>
@@ -565,6 +598,26 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
           <span class="inrow"><input type="number" id="sCash" min="0" step="500" inputmode="numeric"><span class="unit">만원</span></span>
         </label>
       </div>
+      <details class="sown" id="sOwn"><summary>지금 집이 있거나, 나중에 들어올 돈이 있어요</summary>
+        <label class="check" for="sHas"><input type="checkbox" id="sHas"> <span>지금 집을 팔고 갈아타요</span></label>
+        <div class="row2" id="sHasRow" hidden>
+          <label class="f" for="sSale">팔 집 예상 가격
+            <span class="inrow"><input type="number" id="sSale" min="0" step="500" inputmode="numeric" placeholder="예: 75000"><span class="unit">만원</span></span>
+          </label>
+          <label class="f" for="sLeft">그 집 남은 대출
+            <span class="inrow"><input type="number" id="sLeft" min="0" step="500" inputmode="numeric" placeholder="0"><span class="unit">만원</span></span>
+          </label>
+        </div>
+        <div class="row2">
+          <label class="f" for="sLater">나중에 들어올 돈
+            <span class="inrow"><input type="number" id="sLater" min="0" step="500" inputmode="numeric" placeholder="예: 45000"><span class="unit">만원</span></span>
+          </label>
+          <label class="f" for="sLaterY">몇 년 뒤
+            <span class="inrow"><input type="number" id="sLaterY" min="1" max="10" step="1" inputmode="numeric" placeholder="2"><span class="unit">년</span></span>
+          </label>
+        </div>
+        <p class="hint" id="sOwnHint">적금 만기·퇴직금·집 판 돈처럼 날짜가 정해진 돈이에요.</p>
+      </details>
       <label class="check" for="sFirst"><input type="checkbox" id="sFirst"> <span>생애 첫 집이에요</span></label>
       <div class="sans" id="sAnswer" aria-live="polite"></div>
       <div class="scom" id="sCom">
@@ -575,18 +628,21 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
         <div id="sComOut" aria-live="polite"></div>
       </div>
       <div class="sfind">
-        <label class="f" for="sQ">동네·역 이름을 이미 안다면
-          <span class="inrow"><input type="search" id="sQ" maxlength="40" placeholder="동네나 역 (예: 운정중앙역, 동탄)" autocomplete="off" enterkeyhint="search"><button type="button" class="btn ghost" id="sFind">찾기</button></span>
+        <label class="f" for="sQ">동네·단지 이름으로 찾기
+          <span class="inrow"><input type="search" id="sQ" maxlength="40" placeholder="동네·단지·역 (예: 은계, 가양, 헬리오시티)" autocomplete="off" enterkeyhint="search"><button type="button" class="btn ghost" id="sFind">찾기</button></span>
         </label>
-        <span class="hint">마음에 드는 집은 <b>우리집 후보에 담기</b>로 모아 두고 나란히 비교할 수 있어요.</span>
+        <span class="hint">결과에서 단지를 누르면 그 자리에서 면적별 가격과 가능 여부가 펼쳐지고, 바로 담을 수 있어요.</span>
       </div>
-      <div class="btns"><button type="button" class="btn ghost" id="sToCalc">어떻게 나온 숫자인지 보기</button><button type="button" class="btn ghost" id="sToMap">열쇠까지 남은 단계 보기</button></div>
+      <div class="btns"><button type="button" class="btn ghost" id="sToCalc">모자란 돈 메우는 법 (돈 계획)</button><button type="button" class="btn ghost" id="sToMap">열쇠까지 남은 단계 (지도)</button></div>
       <ul class="proof">
         <li>운영자가 직접 지나온 길이에요. 분양가 5억 4,810만 원 집을 모은 돈 5천만 원으로 시작해 2026년 11월 열쇠를 받았어요.</li>
         <li id="sData">국토교통부 실거래가와 청약홈 분양가를 매주 반영해요.</li>
         <li>가입 없이 바로 써요. 넣은 연봉·현금은 서버에 남지 않아요.</li>
       </ul>
     </section>
+    <section class="card" id="cmpHome"></section>
+  </div>
+  <div class="view" id="viewMap" role="tabpanel" aria-labelledby="tabMap">
     <section class="card maphero" id="mapHead"></section>
     <div id="nudgeMap" class="nudge card" hidden></div>
     <div class="mapgrid" id="mapGrid"><div class="msteps" id="mapSteps"></div><div class="mdetail" id="mapDetail" hidden></div></div>
@@ -616,11 +672,12 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   </div>
 
   <div class="view" id="viewCalc" role="tabpanel" aria-labelledby="tabCalc" hidden>
-  <div class="vhead"><h2>우리집 열쇠 갖기 전략 짜기</h2><p>내 돈으로 살 수 있는 집값, 모자란 돈, 필요한 연봉을 계산해요. 넣은 연봉·현금은 저장하지 않아요.</p></div>
+  <div class="vhead"><h2>한 집 기준 돈 계획</h2><p>이 집을 사려면 대출·현금이 얼마 필요한지, 모자란 돈은 어떻게 메울지 계산해요. 넣은 연봉·현금은 저장하지 않아요.</p></div>
 
   <form id="form" autocomplete="off" style="display:grid; gap:16px;">
-    <section class="card">
+    <section class="card numfold" id="moneyCard">
       <h2 class="step"><span class="no">1</span>내 집 마련 군자금</h2>
+      <p class="numsum" id="numSum"></p>
       <div class="row2">
         <label class="f" for="salary">연봉 (세전, 부부 합산 가능)
           <span class="inrow"><input type="number" id="salary" min="0" step="100" inputmode="numeric"><span class="unit">만원</span></span>
@@ -637,8 +694,9 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     </section>
 
     <section class="card">
-      <h2 class="step"><span class="no">2</span>우리집 후보 검색하기</h2>
-      <label class="f" for="q">동네·역·단지 이름을 넣으면 내 예산 안 단지를 골라 보여 드려요
+      <h2 class="step"><span class="no">2</span>계산할 집</h2>
+      <p class="hint" style="margin:0">단지 찾기·비교는 <button type="button" class="txtbtn strong" id="toFind">집 찾기 탭</button>에서 해요. 여기서는 고른 집 하나를 자세히 계산해요.</p>
+      <label class="f" for="q" hidden>단지 이름으로 가격 채우기
         <input type="search" id="q" maxlength="40" placeholder="단지·동네·역 이름 (예: 동탄, 운정중앙역, 헬리오시티)" autocomplete="off">
       </label>
       <div id="results" class="results" hidden></div>
@@ -1171,6 +1229,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
         + "<div class='cact'>" + (over ? "<button type='button' class='txtbtn strong' data-cand-next='" + i + "'>다음 선택지</button>" : "")
         + "<button type='button' class='txtbtn' data-cand-open='" + i + "'>이 집 다시 계산</button><button type='button' class='txtbtn' data-cand-del='" + i + "'>빼기</button></div></div>";
     }).join("");
+    if (typeof cmpRender === "function") cmpRender();
   }
   function candSig(c) {   // 담은 실거래 단지의 연식·최근 30일 거래·가격 흐름 (데이터는 candNews가 불러온다)
     var r = c.ref; if (!r || r.k !== "apt") return "";
@@ -1193,6 +1252,11 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
       pick.sort(function (a, b) { return b.same - a.same || b.y - a.y || b.a[0] - a.a[0]; });
       var byId = {}; idx.forEach(function (x) { byId[x[0]] = x; });
       var rows = pick.slice(0, 20).map(function (p) { return byId[p.cid] ? { m: { apt: byId[p.cid] } } : null; }).filter(Boolean);
+      if (window.ujkFindShow) {   // 집 찾기 화면에서 펼쳐 보고 바로 담게
+        var frows = rows.map(function (r) { var cx = (sggCache[r.m.apt[4]] || {})[r.m.apt[0]]; var f = cx && fitArea(cx, r.m.apt[4], "all"); return f ? { apt: r.m.apt, cx: cx, f: f, reg: regionForSgg(r.m.apt[4]) === "reg" } : null; }).filter(Boolean);
+        window.ujkFindShow({ rows: frows, head: "<b>" + esc(c.name || NONAME) + "</b> 대신 " + esc(me.u || "같은 동네") + "부터 비슷한 면적(전용 " + r.ar + "㎡ ±12)" });
+        return;
+      }
       if (window.ujkShowTab) window.ujkShowTab("calc");
       sortBy = "dist";
       $("picked").hidden = true; pickPending = false;   // 앞서 본 단지의 면적 칸은 닫는다(다음 선택지 목록과 섞이지 않게)
@@ -1813,6 +1877,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
       var g = a[1], geo = a[2];
       if (!g) return { error: "역 정보를 불러오지 못했어요. 잠시 뒤 다시 해 주세요." };
       var r = commuteFrom(g, opt.work);
+      if (r) { lastBest = r.best; lastOrigin = r.origin; }
       if (!r) return { error: "‘" + opt.work + "’ 역을 찾지 못했어요. 역 이름만 넣어 주세요 (예: 여의도, 강남, 판교)." };
       var stations = Object.keys(r.best).map(function (i) { var b = r.best[i]; return { i: +i, name: g.s[i][0], x: g.s[i][1], y: g.s[i][2], min: Math.round(b[0]), tr: b[1], line: b[2] }; })
         .filter(function (s) { return s.min <= opt.min && s.tr <= opt.tr; }).sort(function (a, b) { return a.min - b.min; });
@@ -1837,28 +1902,164 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
         picks.forEach(function (p) {
           var cx = (sggCache[p.apt[4]] || {})[p.apt[0]]; if (!cx) return;
           var f = fitArea(cx, p.apt[4], opt.area); if (!f) return;
-          p.f = f; p.cx = cx; p.reg = regionForSgg(p.apt[4]) === "reg"; rows.push(p);
+          p.f = f; p.cx = cx; p.reg = regionForSgg(p.apt[4]) === "reg"; p.fL = opt.later ? fitWith(cx, p.apt[4], opt.area, opt.later) : null; rows.push(p);
         });
         rows.sort(function (a, b) { return (b.f.ok - a.f.ok) || a.tot - b.tot; });
         return { origin: r.origin, mode: "apt", stations: stations, rows: rows };
       });
     });
   };
+  // ---- 집 찾기 탭: 결과 행 펼치기 · 바로 담기 · 이름 검색 · 비교 가이드 (다른 탭으로 넘어가지 않는다) ----
+  var lastBest = null, lastOrigin = "";   // 마지막 출근역 계산(역 번호 → [분, 환승]) — 이름 검색·담기에도 출근 분을 붙인다
+  function budgetGapWith(price, region, extra) { var b = read(); b.cash = (+b.cash || 0) + (extra || 0); return b.cash - evaluate(Object.assign(regionOverride(b, region), { price: price })).need; }
+  function fitWith(cx, code, mode, extra) {
+    var reg = regionForSgg(code);
+    var opts = cx.a.filter(function (a) { return areaOk(a[0], mode); }).map(function (a) { return { area: a[0], price: a[1], gap: budgetGapWith(a[1], reg, extra) }; });
+    if (!opts.length) return null;
+    var ok = opts.filter(function (o) { return o.gap >= 0; }).sort(function (a, b) { return b.area - a.area; });
+    return ok.length ? { ok: true, o: ok[0] } : { ok: false, o: opts.sort(function (a, b) { return a.price - b.price; })[0] };
+  }
+  function nearestSt(g, xy) {   // 단지 좌표 → 가장 가까운 역(1km 안)
+    var best = null;
+    g.s.forEach(function (s, i) { var d = haversine({ x: xy[0], y: xy[1] }, { x: s[1], y: s[2] }); if (d <= WALK_MAX_M && (!best || d < best.d)) best = { i: i, name: s[0], d: d }; });
+    return best;
+  }
+  function stInfo(apt) {   // 담을 때 붙이는 역·출근 정보 {name, walk, min, tr, work}
+    return Promise.all([loadStations(), loadGeo()]).then(function (a) {
+      var g = a[0], geo = a[1]; if (!g || !geo) return null;
+      var c = geo[apt[4] + "|" + apt[2] + "|" + apt[6]]; if (!c) return null;
+      var n = nearestSt(g, c); if (!n) return { name: "", walk: 0 };
+      var out = { name: n.name, walk: walkMin(n.d) };
+      if (lastBest && lastBest[n.i]) { out.min = Math.round(lastBest[n.i][0]) + out.walk; out.tr = lastBest[n.i][1]; out.work = lastOrigin; }
+      return out;
+    });
+  }
+  function psRegion(ps) { return (ps.spec || ps.adj || ps.area === "서울") ? "reg" : (ps.area ? "capital" : "local"); }
+  function aptName(cx, a) { return cx.n + " " + pyeong(a[0], 0, "").replace("약 ", "") + "(" + a[0] + "㎡)"; }
   window.ujkCommuteBadge = function (f) { return fitBadge(f); };
-  window.ujkOpenApt = function (p) {   // 출근역 결과에서 단지를 누르면: 전략 탭으로 가서 면적 고르기
-    if (window.ujkUseMax) window.ujkUseMax("capital");
-    if (window.ujkShowTab) window.ujkShowTab("calc", true);
-    pickApt(p.apt, { name: p.st.name + "역", d: p.d });
+  window.ujkAreaOpts = function (p, mode, extra) {   // 펼침 패널: 면적별 {key, label, sub, price, gap(지금), gapL(나중), has(담김)}
+    var list = candList();
+    if (p.apt) {
+      var cx = (sggCache[p.apt[4]] || {})[p.apt[0]]; if (!cx) return [];
+      var reg = regionForSgg(p.apt[4]);
+      return cx.a.filter(function (a) { return a[0] >= 30 && (mode === "all" || areaOk(a[0], mode)); }).map(function (a) {
+        return { key: a[0], label: unitLabel(a[0], 0, "", cx.y), sub: "최근 거래 " + a[2] + (areaSig(a) ? " · " + areaSig(a) : ""), price: a[1], gap: budgetGap(a[1], reg),
+          gapL: extra ? budgetGapWith(a[1], reg, extra) : null, has: candIdx(list, { name: aptName(cx, a), price: a[1], region: reg }) >= 0 };
+      });
+    }
+    if (p.ps) {
+      var ps = p.ps, preg = psRegion(ps);
+      return (ps.t || []).map(function (t) {
+        return { key: t[0], label: unitLabel(t[1], t[4] || 0, t[0], String(ps.mvn || "").slice(0, 4)), sub: tyName(t[0]) + "타입 분양가 · " + t[3] + "세대 · 입주 " + fmtYM(ps.mvn), price: t[2], gap: budgetGap(t[2], preg),
+          gapL: extra ? budgetGapWith(t[2], preg, extra) : null, has: candIdx(list, { name: ps.n + " " + pyeong(t[1], t[4] || 0, t[0]), price: t[2], region: preg }) >= 0 };
+      });
+    }
+    return [];
   };
-  window.ujkOpenStation = function (s) {   // 역 단위 결과(단지 좌표가 아직 없을 때): 그 역 주변 예산 안 단지
-    if (window.ujkUseMax) window.ujkUseMax("capital");
-    if (window.ujkShowTab) window.ujkShowTab("calc", true);
-    loadKakao().then(function (ok) {
-      if (!ok) { $("q").value = s.name; $("q").dispatchEvent(new Event("input", { bubbles: true })); return; }
-      nearStation({ place_name: s.name + "역", x: s.x, y: s.y, address_name: "" });
-      setTimeout(function () { try { var y = $("results").getBoundingClientRect().top + window.pageYOffset - 70; window.scrollTo(0, y); } catch (e) {} }, 80);
+  window.ujkCandAdd = function (p, key) {   // 결과 목록에서 바로 담기(이미 담긴 집이면 빼기) → {ok, n, removed}
+    var list = candList().slice(), c;
+    if (p.apt) {
+      var cx = (sggCache[p.apt[4]] || {})[p.apt[0]], a = cx && cx.a.filter(function (z) { return z[0] === key; })[0]; if (!a) return Promise.resolve({ ok: false });
+      c = { name: aptName(cx, a), price: a[1], region: regionForSgg(p.apt[4]), ps: null, ref: { k: "apt", id: p.apt[0], sgg: p.apt[4], ar: a[0], d: a[2] } };
+    } else if (p.ps) {
+      var t = (p.ps.t || []).filter(function (z) { return z[0] === key; })[0]; if (!t) return Promise.resolve({ ok: false });
+      c = { name: p.ps.n + " " + pyeong(t[1], t[4] || 0, t[0]), price: t[2], region: psRegion(p.ps), ps: p.ps.no, ref: { k: "ps", no: p.ps.no } };
+    } else return Promise.resolve({ ok: false });
+    var at = candIdx(list, c);
+    if (at >= 0) { list.splice(at, 1); candSave(list); track("cand-del"); candRender(); return Promise.resolve({ ok: true, removed: true, n: list.length }); }
+    if (list.length >= 20) return Promise.resolve({ ok: false, full: true });
+    return (p.apt ? stInfo(p.apt) : Promise.resolve(null)).then(function (st) {
+      if (p.st && p.tot) st = Object.assign({}, st || {}, { name: p.st.name, walk: walkMin(p.d), min: p.tot, tr: p.st.tr, work: lastOrigin });
+      if (st) c.st = st;
+      c.at = Date.now(); list = candList().slice(); list.unshift(c); candSave(list); track("cand-add"); track("find-add"); candRender();
+      return { ok: true, n: list.length };
     });
   };
+  window.ujkOpenInCalc = function (p, key) {   // 돈 계획 탭에서 이 집 기준으로 자세히(모자란 돈 메우기)
+    if (p.apt) {
+      var cx = (sggCache[p.apt[4]] || {})[p.apt[0]], a = cx && cx.a.filter(function (z) { return z[0] === key; })[0]; if (!a) return;
+      pickedRef = { k: "apt", id: p.apt[0], sgg: p.apt[4], ar: a[0], d: a[2] };
+      if (window.ujkShowTab) window.ujkShowTab("calc", true);
+      fill(aptName(cx, a), a[1], regionForSgg(p.apt[4]), "집 찾기에서 고른 집이에요. 최근 거래가(" + a[2] + ")로 계산했어요.");
+    } else if (p.ps) {
+      var t = (p.ps.t || []).filter(function (z) { return z[0] === key; })[0]; if (!t) return;
+      pickedRef = { k: "ps", no: p.ps.no };
+      if (window.ujkShowTab) window.ujkShowTab("calc", true);
+      fill(p.ps.n + " " + pyeong(t[1], t[4] || 0, t[0]), t[2], psRegion(p.ps), "분양가(주택형 최고가)로 계산했어요.", p.ps.no);
+    }
+    track("find-to-calc");
+  };
+  window.ujkLoadSgg = function (rows) { var codes = {}; rows.forEach(function (r) { if (r.apt) codes[r.apt[4]] = 1; }); return Promise.all(Object.keys(codes).map(getSgg)); };
+  window.ujkFindByName = function (text, opt) {   // 역 이름 → 그 역 1km 안 단지(우리 좌표), 아니면 동네·단지 이름 → 단지·분양
+    return Promise.all([loadData(), loadStations(), loadGeo()]).then(function (a) {
+      var g = a[1], geo = a[2], q = stClean(text), rows = [], head = "", si = -1;
+      if (g && geo) g.s.forEach(function (s, i) { if (si < 0 && s[0] === q) si = i; });
+      if (si >= 0) {
+        var st = g.s[si];
+        idx.forEach(function (x) { var c = geo[x[4] + "|" + x[2] + "|" + x[6]]; if (!c) return; var d = haversine({ x: c[0], y: c[1] }, { x: st[1], y: st[2] }); if (d <= WALK_MAX_M) rows.push({ apt: x, d: d, st: { name: st[0], tr: 0 }, near: true }); });
+        head = esc(st[0]) + "역 걸어서 약 20분 안";
+      }
+      if (!rows.length) {
+        var toks = String(text).trim().split(/\s+/).map(norm).filter(Boolean);
+        var hit = function (hay) { hay = norm(hay); return toks.every(function (t) { return hay.indexOf(t) >= 0; }); };
+        rows = presale.filter(function (p) { return hit(p.n + p.addr); }).slice(0, 6).map(function (p) { return { ps: p }; })
+          .concat(idx.filter(function (x) { return hit(x[1] + x[2] + x[3]); }).slice(0, 60).map(function (x) { return { apt: x }; }));
+        head = "‘" + esc(String(text).trim()) + "’";
+      }
+      return window.ujkLoadSgg(rows).then(function () {
+        var mode = opt && opt.area || "all", extra = opt && opt.later || 0;
+        rows = rows.filter(function (r) {
+          if (r.ps) { var pr = psRegion(r.ps); r.f = { ok: (r.ps.t || []).some(function (t) { return budgetGap(t[2], pr) >= 0; }) }; r.reg = pr === "reg"; return true; }
+          var cx = (sggCache[r.apt[4]] || {})[r.apt[0]]; if (!cx) return false;
+          r.cx = cx; r.f = fitArea(cx, r.apt[4], mode); if (!r.f) return false;
+          r.fL = extra ? fitWith(cx, r.apt[4], mode, extra) : null; r.reg = regionForSgg(r.apt[4]) === "reg";
+          if (r.near) { r.walk = walkMin(r.d); if (lastBest && lastBest[si]) { r.tot = Math.round(lastBest[si][0]) + r.walk; r.st.tr = lastBest[si][1]; } }
+          return true;
+        });
+        rows.sort(function (x, y) { return (y.f.ok - x.f.ok) || ((x.d || 0) - (y.d || 0)); });
+        return { head: head, rows: rows };
+      });
+    });
+  };
+  window.ujkOpenApt = function (p) { window.ujkOpenInCalc(p, p.f && p.f.o ? p.f.o.area : null); };
+  window.ujkOpenStation = function (s) { if (window.ujkFindShow) window.ujkFindShow({ byName: s.name + "역" }); };
+  // ---- 담은 후보 비교 가이드: 판단 거리만 나란히(추천 문구 없음) ----
+  function cmpFlags(c, cx, a) {
+    var f = [];
+    if (c.st && c.st.walk > 10) f.push("역까지 도보 약 " + c.st.walk + "분");
+    if (c.st && c.st.tr >= 2) f.push("환승 " + c.st.tr + "번");
+    if (a && a[7] === 0) f.push("최근 30일 거래 없음");
+    if (cx && cx.y && new Date().getFullYear() - (+cx.y) >= 30) f.push("준공 30년+ (수리·재건축 확인)");
+    if (c.region === "reg") f.push("토허·규제지역이면 2년 실거주");
+    return f;
+  }
+  function cmpRender() {
+    var box = $("cmpHome"); if (!box) return;
+    var list = candList();
+    if (!list.length) { box.innerHTML = ""; return; }
+    var cols = list.slice(0, 6).map(function (c) {
+      var r = c.ref || {}, cx = r.k === "apt" ? (sggCache[r.sgg] || {})[r.id] : null, a = cx ? cx.a.filter(function (z) { return z[0] === r.ar; })[0] : null;
+      if (r.k === "apt" && !cx && !newsWait["c" + r.sgg]) { newsWait["c" + r.sgg] = 1; getSgg(r.sgg).then(cmpRender); }
+      return { c: c, cx: cx, a: a, st: candStatus(c), flags: cmpFlags(c, cx, a) };
+    });
+    function row(th, fn) { return "<tr><th scope='row'>" + th + "</th>" + cols.map(function (k) { return "<td>" + fn(k) + "</td>"; }).join("") + "</tr>"; }
+    box.innerHTML = "<h2 class='step'>담은 우리집 후보 비교 <small style='font-weight:500;color:var(--muted)'>" + list.length + "곳</small></h2>"
+      + "<p class='hint'>숫자는 공공데이터, 출근은 어림이에요. ‘여기 오른다’ 같은 추천 대신 판단할 거리만 나란히 놓아요.</p>"
+      + "<div class='cmpwrap'><table class='cmp'><thead><tr><th scope='col'></th>" + cols.map(function (k) { return "<th scope='col'>" + esc(k.c.name || NONAME) + "</th>"; }).join("") + "</tr></thead><tbody>"
+      + row("가격", function (k) { return won(+k.c.price) + "<small>" + esc(REGION_NAME[k.c.region] || "") + "</small>"; })
+      + row("지금 내 돈", function (k) { if (!calcTouched) return "<small>연봉·현금을 넣으면 보여요</small>"; var g = budgetGap(+k.c.price, k.c.region); return g >= 0 ? "<b class='cok'>지금 가능</b>" + (g >= 100 ? "<small>남는 돈 " + won(g) + "</small>" : "") : "<b>" + won(-g) + " 부족</b>"; })
+      + row("출근", function (k) { return k.c.st && k.c.st.min ? esc(k.c.st.work || "") + "까지 약 " + k.c.st.min + "분<small>" + (k.c.st.tr ? "환승 " + k.c.st.tr + "번" : "환승 없이") + "</small>" : "<small>출근역으로 찾으면 채워져요</small>"; })
+      + row("역까지", function (k) { return k.c.st && k.c.st.name ? esc(k.c.st.name) + "역 도보 약 " + k.c.st.walk + "분" : "-"; })
+      + row("연식", function (k) { return k.cx && k.cx.y ? esc(ageTxt(k.cx.y)) : k.c.ref && k.c.ref.k === "ps" ? "분양(새 아파트)" : "-"; })
+      + row("최근 거래", function (k) { return k.a ? "30일 " + (k.a[7] || 0) + "건<small>12개월 " + k.a[4] + "건</small>" : "-"; })
+      + row("가격 흐름", function (k) { return k.a ? (flowTxt(k.a) || "-") : "-"; })
+      + row("확인할 것", function (k) { return k.flags.length ? "<span class='warnf'>" + k.flags.map(esc).join("<br>") + "</span>" : "<small>눈에 띄는 것 없음</small>"; })
+      + "</tbody></table></div>"
+      + (list.length > 6 ? "<p class='hint'>앞의 6곳만 비교해요. 나머지는 돈 계획 탭 목록에서 보세요.</p>" : "")
+      + "<div class='btns'><button type='button' class='btn ghost' data-cmp-calc='1'>담은 집 목록·다시 계산 (돈 계획)</button></div>";
+  }
+  window.ujkCmpRender = cmpRender;
+  document.addEventListener("click", function (ev) { if (ev.target.closest && ev.target.closest("[data-cmp-calc]")) { track("cmp-to-calc"); if (window.ujkShowTab) window.ujkShowTab("calc", true); setTimeout(function () { try { $("candCard").scrollIntoView({ block: "start" }); } catch (e) {} }, 60); } });
 
   var timer = null;
   $("again").addEventListener("click", function () { $("results").hidden = false; this.hidden = true; });
@@ -1868,6 +2069,17 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     var v = this.value; clearTimeout(timer);
     timer = setTimeout(function () { loadData().then(function () { var t = v.trim(); if (/역$/.test(t) && t.length >= 2) stationMode(t); else search(v); }); }, 250);
   });
+  function numSum() {   // 군자금 한 줄: 연봉 · 현금 · 생애 첫 집 + 바꾸기
+    var b = read(), card = $("moneyCard");
+    $("numSum").innerHTML = "<span>연봉 <b>" + won(b.salary) + "</b> · 현금 <b>" + won(b.cash) + "</b> · " + (b.first ? "생애 첫 집" : "생애 첫 집 아님") + "</span>"
+      + "<button type='button' class='txtbtn strong' id='numEdit'>" + (card.classList.contains("fold") ? "바꾸기" : "접기") + "</button>";
+  }
+  $("moneyCard").classList.add("fold");
+  $("numSum").addEventListener("click", function (ev) { if (!ev.target.closest("#numEdit")) return; var c = $("moneyCard"); c.classList.toggle("fold"); numSum(); track("num-" + (c.classList.contains("fold") ? "fold" : "edit")); if (!c.classList.contains("fold")) try { $("salary").focus(); } catch (e) {} });
+  ["salary", "cash", "first"].forEach(function (id) { $(id).addEventListener("input", numSum); $(id).addEventListener("change", numSum); });
+  numSum();
+  $("toFind").addEventListener("click", function () { track("calc-to-find"); if (window.ujkShowTab) window.ujkShowTab("find", true); });
+  ["salary", "cash", "first"].forEach(function (id) { $(id).addEventListener("input", function () { if (window.ujkFindSync) window.ujkFindSync(); }); });
 
   render();
 })();
@@ -1877,9 +2089,9 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
 <div class="backbar" id="backMap" hidden><button type="button" class="btn"></button></div>
 <script>
 (function () {   // 탭: 기본 = 열쇠까지 지도. #calc·블로그 계산 링크(?salary=…) = 계산기, #plan·공유 링크(#v=)·옛 plan.html(?to=plan) = 일정표.
-  var NAMES = ["map", "calc", "plan", "acct"];   // acct = 내 계정(탭 없이 제목 옆 버튼으로 연다)
-  var views = { map: document.getElementById("viewMap"), calc: document.getElementById("viewCalc"), plan: document.getElementById("viewPlan"), acct: document.getElementById("viewAcct") };
-  var tabs = { map: document.getElementById("tabMap"), calc: document.getElementById("tabCalc"), plan: document.getElementById("tabPlan"), acct: null };
+  var NAMES = ["map", "find", "calc", "plan", "acct"];   // acct = 내 계정(탭 없이 제목 옆 버튼으로 연다)
+  var views = { map: document.getElementById("viewMap"), find: document.getElementById("viewFind"), calc: document.getElementById("viewCalc"), plan: document.getElementById("viewPlan"), acct: document.getElementById("viewAcct") };
+  var tabs = { map: document.getElementById("tabMap"), find: document.getElementById("tabFind"), calc: document.getElementById("tabCalc"), plan: document.getElementById("tabPlan"), acct: null };
   function set(name) {
     NAMES.forEach(function (k) { views[k].hidden = k !== name; if (tabs[k]) tabs[k].setAttribute("aria-selected", k === name ? "true" : "false"); });
     if (name === "map" && window.ujkJourneyRender) window.ujkJourneyRender();
@@ -1888,7 +2100,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   function show(name, scroll) {
     var was = NAMES.filter(function (k) { return !views[k].hidden; })[0];
     set(name);
-    var url = location.pathname + location.search + (name === "plan" ? "#plan" : name === "calc" ? "#calc" : name === "acct" ? "#account" : "");
+    var url = location.pathname + location.search + (name === "plan" ? "#plan" : name === "calc" ? "#calc" : name === "find" ? "#find" : name === "acct" ? "#account" : "");
     if (!/^#[vr]=/.test(location.hash)) { if (was && was !== name) history.pushState({ tab: name }, "", url); else history.replaceState({ tab: name }, "", url); }
     if (scroll) try { window.scrollTo(0, 0); } catch (e) {}
     try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: "tab-" + name, title: "tab-" + name, event: true }); } catch (e) {}
@@ -1899,6 +2111,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     if (/^#(plan|v=)/.test(location.hash) || /[?&]to=plan/.test(location.search)) return "plan";
     if (location.hash === "#account") return "acct";
     if (location.hash === "#calc" || /[?&](salary|cash|price)=/.test(location.search)) return "calc";
+    if (location.hash === "#find" || /[?&]work=/.test(location.search) || document.documentElement.classList.contains("fresh")) return "find";   // 처음 온 사람은 집 찾기부터
     return "map";
   }
   set(fromUrl());
@@ -2571,7 +2784,9 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
       var r = x.ref && typeof x.ref === "object" ? x.ref : null, ref = null;
       if (r && r.k === "apt" && /^\d{5}-\d{1,6}$/.test(r.id) && /^\d{5}$/.test(r.sgg)) ref = { k: "apt", id: r.id, sgg: r.sgg, ar: cnum(r.ar), d: CDATE.test(r.d) ? r.d : "", seen: CDATE.test(r.seen) ? r.seen : "" };
       else if (r && r.k === "ps" && /^\d{1,20}$/.test(r.no)) ref = { k: "ps", no: r.no };
-      return { name: cstr(x.name, 40), price: cnum(x.price), region: { reg: 1, capital: 1, local: 1 }[x.region] ? x.region : "capital", ps: /^\d{1,20}$/.test(x.ps) ? x.ps : null, ref: ref, at: cnum(x.at) };
+      var t = x.st && typeof x.st === "object" ? x.st : null;   // 집 찾기에서 담을 때 붙인 역·출근(이름은 글자, 나머지는 숫자만)
+      var st = t ? { name: cstr(t.name, 20), walk: cnum(t.walk), min: cnum(t.min), tr: cnum(t.tr), work: cstr(t.work, 20) } : null;
+      return { name: cstr(x.name, 40), price: cnum(x.price), region: { reg: 1, capital: 1, local: 1 }[x.region] ? x.region : "capital", ps: /^\d{1,20}$/.test(x.ps) ? x.ps : null, ref: ref, at: cnum(x.at), st: st };
     }).filter(function (x) { return x.price > 0; });
     return c;
   }
@@ -2594,6 +2809,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   function plan() { try { return window.ujkPlan ? window.ujkPlan() : null; } catch (e) { return null; } }
   var lastOpen = 0;
   function go(tab) { if (window.ujkShowTab) window.ujkShowTab(tab, true); showBack(lastOpen); }
+  function candN() { return J && Array.isArray(J.cands) ? J.cands.length : 0; }
   function showBack(i) {   // 지도 단계에서 다른 화면으로 넘어가면, 보던 단계로 돌아오는 버튼을 화면 아래에 띄운다
     var bb = $("backMap"); if (!bb || i < 0 || i >= STEPS.length) return;
     bb.querySelector("button").textContent = "← 지도 " + i + "단계 '" + STEPS[i].t + "'로 돌아가기"; bb.setAttribute("data-step", i); bb.hidden = false;
@@ -2865,11 +3081,9 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
       J.open = !wideNow && curOpen && +curOpen.getAttribute("data-open") === n && b.classList.contains("mhead") ? -2 : n; save(); render(); track("map-step-" + n);
       var el = wideNow ? $("mapDetail") : view.querySelector(".mstep.open"); if (el && (wideNow || !b.classList.contains("mhead"))) try { el.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {} return; }
     if (b.hasAttribute("data-route")) { J.route = b.getAttribute("data-route"); J.checks.c1a = true; save(); if (window.ujkPlanSetMode) window.ujkPlanSetMode(J.route); render(); track("map-route-" + J.route); return; }
-    if (b.hasAttribute("data-go")) { go(b.getAttribute("data-go")); return; }
+    if (b.hasAttribute("data-go")) { var gt = b.getAttribute("data-go"); go(gt === "calc" && candN() ? "find" : gt); return; }
     if (b.hasAttribute("data-mynum")) {   // 첫 화면 입력칸이 있으면 거기로, 없으면 계산 탭 연봉 칸으로
-      var hs = $("startHero"), tgt = hs && !hs.hidden ? $("sSalary") : null;
-      if (tgt && hs.classList.contains("mini")) { var ub = hs.querySelector(".smini button"); if (ub) ub.click(); }
-      if (!tgt) { go("calc"); tgt = $("salary"); }
+      go("find"); var tgt = $("sSalary");
       setTimeout(function () { if (tgt) { try { tgt.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {} tgt.focus(); try { tgt.select(); } catch (e) {} } }, 60);
       track("map-mynum"); return; }
     if (b.hasAttribute("data-gen")) {   // 일정표에 집 가격이 없으면 계산기에서 고른 집으로 채운 뒤 만든다
@@ -2880,7 +3094,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
         window.ujkPlanApply(ex);
       }
       go("plan"); if (window.ujkPlanGen) window.ujkPlanGen(); track("map-gen"); return; }
-    if (b.hasAttribute("data-findq")) { go("calc"); setTimeout(function () { var q = $("q"); if (q) { q.placeholder = "동네나 역 이름 (예: 동탄, 운정중앙역)"; q.focus(); try { q.scrollIntoView({ block: "center" }); } catch (e) {} } }, 50); track("map-find-station"); return; }
+    if (b.hasAttribute("data-findq")) { if (window.ujkFindShow) window.ujkFindShow({ focus: "sWork" }); else go("find"); track("map-find-station"); return; }
     if (b.hasAttribute("data-sug")) { J.save.target = +b.getAttribute("data-sug"); save(); render(); return; }
     if (b.getAttribute("data-bank") === "add") { if (J.banks.length < 2) J.banks = J.banks.concat([{}, {}]).slice(0, 2); if (J.banks.length < 8) J.banks.push({}); save(); render(); return; }
   });
@@ -3215,7 +3429,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
     $("acctFacts").innerHTML = row("열쇠까지 지도", sm ? (8 - sm.left) + "/8단계<small>" + (sm.now ? "지금 단계: " + esc(sm.now) + ", " : "") + "체크 " + cnt(j.checks) + "개</small>" : "체크 " + cnt(j.checks) + "개")
       + row("입주까지 일정", items.length ? "일정 " + items.length + "개" + (nx ? "<small>다음: " + (+nx.date.slice(5, 7)) + "/" + (+nx.date.slice(8, 10)) + " " + esc(nx.title || "") + "</small>" : "") : "아직 없음")
-      + row("우리집 후보", (j.cands || []).length ? (j.cands || []).length + "곳 담음" : "아직 없음<small>열쇠 갖기 전략에서 집을 고르고 담아 보세요</small>")
+      + row("우리집 후보", (j.cands || []).length ? (j.cands || []).length + "곳 담음" : "아직 없음<small>집 찾기에서 단지를 펼쳐 담아 보세요</small>")
       + row("은행 비교", banks ? banks + "곳" : "아직 없음")
       + row("마지막 저장", meta && meta.uid === user.id && meta.at ? when(meta.at) : "확인 중");
     var cs = window.ujkCands ? window.ujkCands() : [];
@@ -3427,23 +3641,57 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
 })();
 </script>
 <script>
-(function () {   // 처음 온 사람의 첫 화면(#startHero): 연봉·현금 → 지금 우리집 후보 최고가를 지도 탭 맨 위에서 바로. 값은 계산기 입력칸으로 넘겨 같은 공식으로 계산한다(저장·전송 없음).
+(function () {   // 집 찾기 탭(#viewFind): 내 숫자 → 출근역 또는 동네·단지로 찾기 → 결과 행을 그 자리에서 펼쳐 면적별 가능 여부·담기 → 담은 후보 비교. 값은 계산기 입력칸으로 넘겨 같은 공식으로 계산한다(저장·전송 없음).
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
-  if (!document.documentElement.classList.contains("fresh")) return;
-  var hero = $("startHero"); hero.hidden = false;
+  var fresh = document.documentElement.classList.contains("fresh");
+  var hero = $("startHero");
   function track(p) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: p, title: p, event: true }); } catch (e) {} }
   function won(man) {
-    man = Math.round(+man || 0); var eok = Math.floor(man / 10000), rest = man % 10000;
-    return eok && rest ? eok + "억 " + rest.toLocaleString("ko-KR") + "만원" : eok ? eok + "억원" : rest.toLocaleString("ko-KR") + "만원";
+    man = Math.round(+man || 0); var neg = man < 0; man = Math.abs(man); var eok = Math.floor(man / 10000), rest = man % 10000;
+    return (neg ? "-" : "") + (eok && rest ? eok + "억 " + rest.toLocaleString("ko-KR") + "만원" : eok ? eok + "억원" : rest.toLocaleString("ko-KR") + "만원");
   }
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   var used = false;
-  if ($("first").checked) {   // 첫 화면 예시는 '생애 첫 집 아님'에서 시작(이걸 켜야 한도가 커진다는 걸 사용자가 직접 보게)
+  if (fresh && $("first").checked) {   // 처음 온 사람의 예시는 '생애 첫 집 아님'에서 시작(이걸 켜야 한도가 커진다는 걸 직접 보게)
     $("first").checked = false;
     $("first").dispatchEvent(new Event("input", { bubbles: true })); $("first").dispatchEvent(new Event("change", { bubbles: true }));
   }
   $("sSalary").value = $("salary").value; $("sCash").value = $("cash").value; $("sFirst").checked = $("first").checked;
+  window.ujkFindSync = function () {   // 돈 계획 탭에서 숫자를 바꾸면 이쪽 칸도 맞춘다
+    if (document.activeElement && document.activeElement.closest && document.activeElement.closest("#startHero")) return;
+    $("sSalary").value = $("salary").value; if (!$("sHas").checked) $("sCash").value = $("cash").value; $("sFirst").checked = $("first").checked; answer();
+  };
+
+  // ---- 갈아타기·나중 돈 ----
+  function broker(price) {   // 중개보수 상한 어림(만원) — build_pages.py broker_fee와 같은 구간
+    if (price < 5000) return Math.min(price * 0.006, 25);
+    if (price < 20000) return Math.min(price * 0.005, 80);
+    return price * (price < 90000 ? 0.4 : price < 120000 ? 0.5 : price < 150000 ? 0.6 : 0.7) / 100;
+  }
+  function saleNet() { if (!$("sHas").checked) return 0; var s = +$("sSale").value || 0, l = +$("sLeft").value || 0; return s > 0 ? Math.max(0, Math.round(s - l - broker(s))) : 0; }
+  function laterExtra() { return +$("sLater").value > 0 ? Math.round(+$("sLater").value) : 0; }
+  function laterYears() { var y = +$("sLaterY").value || 2; return Math.min(10, Math.max(1, Math.round(y))); }
+  function pushCash() {   // 계산기 현금 칸 = 지금 현금 + (집 판 돈)
+    var base = +$("sCash").value || 0, net = saleNet();
+    $("cash").value = base + net;
+    $("cash").dispatchEvent(new Event("input", { bubbles: true }));
+    var h = [];
+    if ($("sHas").checked) {
+      h.push(net > 0 ? "집 판 돈 약 " + won(net) + "(중개보수 빼고, 양도세는 빼지 않음)을 현금에 더해 <b>" + won(base + net) + "</b>으로 계산해요." : "팔 집 예상 가격을 넣으면 현금에 더해 계산해요.");
+      h.push("1주택자는 지금 집을 팔고 사는 조건(처분조건부)으로 보고 계산했어요. 실제 대출 조건은 은행에서 확인하세요.");
+    }
+    if (laterExtra()) h.push(laterYears() + "년 뒤 " + won(laterExtra()) + "이 더해지면 갈 수 있는 곳도 같이 보여 드려요.");
+    $("sOwnHint").innerHTML = h.length ? h.join("<br>") : "적금 만기·퇴직금·집 판 돈처럼 날짜가 정해진 돈이에요.";
+  }
+  $("sHas").addEventListener("change", function () {
+    $("sHasRow").hidden = !this.checked;
+    if (this.checked && $("sFirst").checked) { $("sFirst").checked = false; pass($("sFirst"), "first", true); }   // 집이 있으면 생애 첫 집이 아니다
+    $("sFirst").disabled = this.checked;
+    pushCash(); markUsed(); answer(); track("own-" + (this.checked ? "on" : "off")); if (lastRes) rerun();
+  });
+  ["sSale", "sLeft", "sLater", "sLaterY"].forEach(function (id) { $(id).addEventListener("input", function () { pushCash(); markUsed(); answer(); clearTimeout(this._t); this._t = setTimeout(function () { if (lastRes) rerun(); }, 500); }); });
+
   function answer() {
     var s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null; if (!s) return;
     var r = Math.floor(s.maxReg / 100) * 100, c = Math.floor(s.maxCap / 100) * 100;
@@ -3453,30 +3701,22 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
       + (c > 0 ? br.html : "<span class='ss'>꺼낼 수 있는 현금을 넣으면 은행 대출을 더해 계산해요.</span>")
       + (c > 0 ? "<span class='ss'>" + (r === c ? "서울·경기 규제지역도 같아요." : "서울·경기 규제지역은 은행이 빌려주는 비율이 낮아 <b>" + won(r) + "</b>까지예요.") + "</span>" : "");
   }
+  function markUsed() { if (!used) { used = true; track("hero-used"); } }
   function pass(src, dst, ev) {
     if (src.type === "checkbox") $(dst).checked = src.checked; else $(dst).value = src.value;
     $(dst).dispatchEvent(new Event("input", { bubbles: true }));
     if (ev) $(dst).dispatchEvent(new Event("change", { bubbles: true }));
-    if (!used) { used = true; track("hero-used"); $("sToMap").textContent = "이 숫자로 다음 단계 보기"; $("sToMap").classList.remove("ghost"); }
-    if (window.ujkUseMax) window.ujkUseMax("capital");   // 계산 탭의 예시 집을 방금 본 최고가 집으로
+    markUsed();
+    if (window.ujkUseMax) window.ujkUseMax("capital");   // 돈 계획 탭의 예시 집을 방금 본 최고가 집으로
     answer();
     if (window.ujkJourneyRender) window.ujkJourneyRender();
   }
-  $("sSalary").addEventListener("input", function () { pass(this, "salary"); });
-  $("sCash").addEventListener("input", function () { pass(this, "cash"); });
-  $("sFirst").addEventListener("change", function () { pass(this, "first", true); });
+  $("sSalary").addEventListener("input", function () { pass(this, "salary"); schedule(); });
+  $("sCash").addEventListener("input", function () { pushCash(); markUsed(); if (window.ujkUseMax) window.ujkUseMax("capital"); answer(); schedule(); });
+  $("sFirst").addEventListener("change", function () { pass(this, "first", true); schedule(); });
   $("sToCalc").addEventListener("click", function () { track("hero-to-calc"); if (window.ujkUseMax) window.ujkUseMax("capital"); if (window.ujkShowTab) window.ujkShowTab("calc", true); });
-  function find() {
-    var t = $("sQ").value.trim();
-    if (t.length < 2) { $("sQ").focus(); $("sQ").placeholder = "동네나 역 이름을 두 글자 이상 넣어 주세요"; return; }
-    track("hero-find");
-    if (window.ujkUseMax) window.ujkUseMax("capital");
-    if (window.ujkShowTab) window.ujkShowTab("calc", true);
-    var q = $("q"); q.value = t; q.dispatchEvent(new Event("input", { bubbles: true }));
-    setTimeout(function () { try { var y = q.getBoundingClientRect().top + window.pageYOffset - 70; window.scrollTo(0, y); } catch (e) {} }, 80);
-  }
-  $("sFind").addEventListener("click", find);
-  $("sQ").addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); find(); } });
+  $("sToMap").addEventListener("click", function () { track("hero-to-map"); if (window.ujkShowTab) window.ujkShowTab("map", true); });
+  function schedule() { clearTimeout(schedule.t); schedule.t = setTimeout(function () { if (lastRes) rerun(); }, 600); }   // 숫자를 바꾸면 보던 결과를 다시 판정
 
   // ---- 월 실수령 → 세전 연봉 어림 (4대보험·소득세를 뺀 비율 표, 부양가족 1인 기준 — 화면에 '어림' 표시) ----
   var NET_RATIO = [[2400, .90], [3000, .885], [4000, .86], [5000, .84], [6000, .82], [7000, .80], [8000, .785], [9000, .77], [10000, .755], [12000, .725], [15000, .69], [20000, .65]];
@@ -3485,7 +3725,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     for (var i = 1; i < NET_RATIO.length; i++) if (g <= NET_RATIO[i][0]) { var a = NET_RATIO[i - 1], b = NET_RATIO[i]; return a[1] + (b[1] - a[1]) * (g - a[0]) / (b[0] - a[0]); }
     return NET_RATIO[NET_RATIO.length - 1][1];
   }
-  function grossFromNet(monthly) {   // 월 실수령(만원) → 세전 연봉(만원, 100 단위)
+  function grossFromNet(monthly) {
     var target = monthly * 12, lo = target, hi = target * 2;
     for (var k = 0; k < 40; k++) { var mid = (lo + hi) / 2; if (mid * netRatio(mid) < target) lo = mid; else hi = mid; }
     return Math.round(hi / 100) * 100;
@@ -3507,10 +3747,11 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     var hint = $("sNetHint");
     if (!hint) { hint = document.createElement("p"); hint.className = "hint"; hint.id = "sNetHint"; hint.style.margin = "0"; $("sNetWrap").parentNode.insertAdjacentElement("afterend", hint); }   // 두 칸 아래 한 줄(칸 안에 넣으면 옆 현금 칸이 밀린다)
     hint.textContent = "세전 연봉 약 " + won($("sSalary").value) + "으로 계산해요 (어림)";
+    schedule();
   });
 
-  // ---- 출근역에서 찾기 ----
-  var copt = { min: 45, tr: 1, area: "all" }, lastCom = null;
+  // ---- 찾기: 출근역(sWork) / 동네·단지·역 이름(sQ) — 결과는 언제나 이 화면 #sComOut ----
+  var copt = { min: 45, tr: 1, area: "all", when: "now" }, lastRes = null, lastKind = "", lastQuery = "";
   function goLabel() { $("sComGo").textContent = "출근 " + copt.min + "분 안, 예산 안 단지 찾기"; }
   Array.prototype.forEach.call(document.querySelectorAll("#sCom .sopt button"), function (b) {
     b.addEventListener("click", function () {
@@ -3518,109 +3759,149 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
       copt[k] = k === "area" ? v : +v;
       Array.prototype.forEach.call(b.parentNode.querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
       goLabel(); track("com-opt-" + k + "-" + v);
-      if (lastCom) runCommute();
+      if (lastRes) rerun();
     });
   });
-  function rangeTxt(man) {   // 쓰레드에 올릴 땐 정확한 금액 대신 범위
-    man = +man || 0;
-    if (man >= 10000) return Math.floor(man / 10000) + "억대";
-    if (man >= 1000) return Math.floor(man / 1000) + "천만원대";
-    return "1천만원 미만";
+  function okOf(p) { return copt.when === "later" && p.fL ? p.fL.ok : p.f.ok; }
+  function isSeoul(p) { return p.apt ? /^11/.test(p.apt[4]) : p.ps ? p.ps.area === "서울" : false; }
+  function badge(p) {
+    if (p.ps) return p.f.ok ? '<span class="bud ok">분양가 기준 예산 안 주택형 있음</span>' : '<span class="bud no">분양가 기준 예산 밖</span>';
+    var b = window.ujkCommuteBadge ? window.ujkCommuteBadge(p.f) : "";
+    if (p.fL && !p.f.ok) b += "<small>" + laterYears() + "년 뒤: " + (p.fL.ok ? "예산 안" : won(-p.fL.o.gap) + " 부족") + "</small>";
+    return b;
   }
-  function payTxt() {
-    if (payMode === "net" && +$("sNet").value > 0) return "실수령 월 약 " + Math.round(+$("sNet").value / 10) * 10 + "만";
-    return "연봉 " + rangeTxt($("sSalary").value);
+  function rowHTML(p) {
+    var nm = p.cx ? p.cx.n : p.ps ? p.ps.n : "";
+    var where = p.apt ? esc(p.apt[3] + " " + p.apt[2]) + (p.cx && p.cx.y ? " · " + esc(p.cx.y) + "년 준공" : "")
+      : esc(p.ps.area || "") + " · 입주 예정 " + esc(String(p.ps.mvn || "").replace(/^(\d{4})(\d{2}).*/, "$1년 $2월")) + ' <span class="tag new">분양</span>';
+    var go = p.tot ? esc(p.st.name) + "역 도보 약 " + (p.walk || Math.max(1, Math.round(p.d * 1.3 / 67))) + "분 · " + esc(lastRes && lastRes.origin || "") + "까지 약 " + p.tot + "분" + (p.st.tr ? " (환승 " + p.st.tr + "번)" : " (환승 없이)")
+      : p.near ? esc(p.st.name) + "역 도보 약 " + p.walk + "분" : "";
+    return '<span class="cn">' + esc(nm) + "</span><small>" + where + "</small>" + (go ? "<small>" + go + "</small>" : "") + badge(p)
+      + (p.reg ? "<small>규제지역·토지거래허가구역이면 사고 2년 실거주 — 구청에서 확인</small>" : "");
   }
-  function askText(res) {
-    var s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null;
-    var top = res.mode === "apt"
-      ? res.rows.filter(function (p) { return p.f.ok; }).slice(0, 3).map(function (p) { return p.st.name + " " + p.cx.n; })
-      : res.stations.filter(function (x) { return x.name !== res.origin; }).slice(0, 4).map(function (x) { return x.name; });
-    var url = location.origin + location.pathname + "?work=" + encodeURIComponent(res.origin);
-    return res.origin + " 출근 · " + payTxt() + " · 현금 " + rangeTxt($("sCash").value) + " · 무주택" + ($("sFirst").checked ? "(생애최초)" : "") + "\n"
-      + (s && s.maxCap > 0 ? "대출 포함 닿는 집값 약 " + won(Math.floor(s.maxCap / 1000) * 1000) + "\n" : "")
-      + "출근 " + copt.min + "분 안 후보: " + (top.join(", ") || "아직 없음") + "\n\n"
-      + "이 중에 살기 괜찮은 곳 있을까? 살아본 사람 얘기 듣고 싶어\n"
-      + "(우리집 열쇠 계산기로 뽑음) " + url;
+  function panelHTML(p) {
+    var opts = window.ujkAreaOpts ? window.ujkAreaOpts(p, copt.area, laterExtra()) : [];
+    if (!opts.length) return "<p class='hint'>이 조건에 맞는 면적이 없어요. 면적 칸을 ‘전체’로 바꿔 보세요.</p>";
+    return opts.map(function (o) {
+      var st = o.gap >= 0 ? "<span class='as ok'>지금 가능" + (o.gap >= 100 ? " · 남는 돈 " + won(o.gap) : "") + "</span>" : "<span class='as no'>" + won(-o.gap) + " 부족" + (o.gapL != null ? (o.gapL >= 0 ? " · " + laterYears() + "년 뒤 가능" : "") : "") + "</span>";
+      return "<div class='arow'><div class='al'>" + esc(o.label) + " <b>" + won(o.price) + "</b><br><small class='hint'>" + esc(o.sub) + "</small><br>" + st + "</div>"
+        + "<button type='button' class='btn" + (o.has ? " ghost" : "") + "' data-add='" + esc(o.key) + "'>" + (o.has ? "담김 ✓" : "담기") + "</button></div>";
+    }).join("") + "<div class='pfoot'><button type='button' class='txtbtn strong' data-calc='1'>이 집으로 모자란 돈 메우기 (돈 계획)</button></div>";
   }
-  function renderCommute(res) {
+  function toggle(wrap, p) {
+    var open = wrap.classList.toggle("open"), pn = wrap.querySelector(".cpanel");
+    if (!open) { pn.hidden = true; return; }
+    pn.innerHTML = panelHTML(p); pn.hidden = false; track("find-expand");
+  }
+  function bindPanel(wrap, p) {
+    wrap.querySelector(".crowc").addEventListener("click", function () { toggle(wrap, p); });
+    wrap.querySelector(".cpanel").addEventListener("click", function (ev) {
+      var b = ev.target.closest("button"); if (!b) return;
+      if (b.hasAttribute("data-add")) {
+        var key = p.ps ? b.getAttribute("data-add") : +b.getAttribute("data-add");
+        b.disabled = true;
+        window.ujkCandAdd(p, key).then(function (r) {
+          b.disabled = false;
+          if (r.full) { b.textContent = "20곳까지예요"; return; }
+          wrap.querySelector(".cpanel").innerHTML = panelHTML(p);
+          toast(r.removed ? "후보에서 뺐어요" : "우리집 후보에 담았어요 (" + r.n + "곳) · 아래에서 비교해요");
+        });
+      }
+      if (b.hasAttribute("data-calc")) {
+        var opts = window.ujkAreaOpts(p, copt.area, 0), pick = opts.filter(function (o) { return o.gap >= 0; }).slice(-1)[0] || opts[0];
+        if (pick) window.ujkOpenInCalc(p, pick.key);
+      }
+    });
+  }
+  function toast(t) { var el = $("toast"); if (!el) return; el.textContent = t; el.hidden = false; clearTimeout(el._h); el._h = setTimeout(function () { el.hidden = true; }, 2200); }
+  function renderList(res, headHTML) {
     var out = $("sComOut"); out.innerHTML = "";
     if (res.error) { out.innerHTML = '<p class="hint">' + esc(res.error) + "</p>"; return; }
+    var rows = res.rows || [];
+    rows.sort(function (a, b) { return (okOf(b) - okOf(a)) || ((a.tot || a.d || 0) - (b.tot || b.d || 0)); });
+    var ok = rows.filter(okOf), okS = ok.filter(isSeoul).length;
+    var later = laterExtra() && rows.some(function (p) { return p.fL; }) ? rows.filter(function (p) { return p.fL ? p.fL.ok : p.f.ok; }).length : null;
     var head = document.createElement("p"); head.className = "chead";
-    var list = document.createElement("div");
-    if (res.mode === "apt") {
-      var ok = res.rows.filter(function (p) { return p.f.ok; });
-      head.innerHTML = esc(res.origin) + "까지 약 " + copt.min + "분 안, 예산 안 단지 <b>" + ok.length + "곳</b>" + (ok.length < res.rows.length ? " (예산 밖 " + (res.rows.length - ok.length) + "곳)" : "");
-      res.rows.slice(0, 40).forEach(function (p, i) {
-        var b = document.createElement("button"); b.type = "button"; b.className = "crowc";
-        b.innerHTML = '<span class="cn">' + esc(p.cx.n) + "</span>"
-          + "<small>" + esc(p.apt[3] + " " + p.apt[2]) + (p.cx.y ? " · " + esc(p.cx.y) + "년 준공" : "") + "</small>"
-          + "<small>" + esc(p.st.name) + "역 도보 약 " + Math.max(1, Math.round(p.d * 1.3 / 67)) + "분 · " + esc(res.origin) + "까지 약 " + p.tot + "분" + (p.st.tr ? " (환승 " + p.st.tr + "번)" : " (환승 없이)") + "</small>"
-          + (window.ujkCommuteBadge ? window.ujkCommuteBadge(p.f) : "")
-          + (p.reg ? '<small>규제지역·토지거래허가구역이면 사고 2년 실거주 — 구청에서 확인</small>' : "");
-        b.addEventListener("click", function () { track("com-pick-apt"); window.ujkOpenApt(p); });
-        if (i >= 12) b.hidden = true;
-        list.appendChild(b);
-      });
-    } else {
-      var st = res.stations.filter(function (x) { return x.name !== res.origin; });
-      head.innerHTML = esc(res.origin) + "까지 약 " + copt.min + "분 안 역 <b>" + st.length + "곳</b>" + (st.length > 60 ? " (가까운 60곳)" : "") + " · 역을 누르면 그 근처 예산 안 단지가 나와요";
-      st.slice(0, 60).forEach(function (x, i) {
+    head.innerHTML = headHTML + ", " + (copt.when === "later" ? laterYears() + "년 뒤 " : "") + "예산 안 단지 <b>" + ok.length + "곳</b>"
+      + "<span class='split'>서울 " + okS + "곳 · 경기·인천 " + (ok.length - okS) + "곳" + (ok.length < rows.length ? " · 예산 밖 " + (rows.length - ok.length) + "곳" : "")
+      + (later != null && copt.when === "now" ? " · " + laterYears() + "년 뒤엔 " + later + "곳" : "") + "</span>";
+    out.appendChild(head);
+    if (later != null) {
+      var sw = document.createElement("div"); sw.className = "sopt"; sw.setAttribute("role", "group"); sw.setAttribute("aria-label", "언제 기준");
+      sw.innerHTML = "<span>기준</span><button type='button' data-when='now' aria-pressed='" + (copt.when === "now") + "'>지금 돈</button><button type='button' data-when='later' aria-pressed='" + (copt.when === "later") + "'>" + laterYears() + "년 뒤 돈</button>";
+      sw.addEventListener("click", function (ev) { var b = ev.target.closest("button"); if (!b) return; copt.when = b.getAttribute("data-when"); track("com-when-" + copt.when); renderList(res, headHTML); });
+      out.appendChild(sw);
+    }
+    if (res.mode === "station") {   // 단지 좌표가 아직 없을 때: 역 단위
+      res.stations.filter(function (x) { return x.name !== res.origin; }).slice(0, 40).forEach(function (x) {
         var b = document.createElement("button"); b.type = "button"; b.className = "crowc";
         b.innerHTML = '<span class="cn">' + esc(x.name) + "역</span><small>" + esc(x.line) + " · " + esc(res.origin) + "까지 약 " + x.min + "분" + (x.tr ? " · 환승 " + x.tr + "번" : " · 환승 없이") + "</small>";
-        b.addEventListener("click", function () { track("com-pick-station"); window.ujkOpenStation(x); });
-        if (i >= 12) b.hidden = true;
-        list.appendChild(b);
+        b.addEventListener("click", function () { track("com-pick-station"); $("sQ").value = x.name + "역"; runName(); });
+        out.appendChild(b);
       });
+    } else {
+      var list = document.createElement("div");
+      rows.slice(0, 60).forEach(function (p, i) {
+        var wrap = document.createElement("div"); wrap.className = "crow2";
+        wrap.innerHTML = '<button type="button" class="crowc">' + rowHTML(p) + '</button><div class="cpanel" hidden></div>';
+        bindPanel(wrap, p);
+        if (i >= 12) wrap.hidden = true;
+        list.appendChild(wrap);
+      });
+      out.appendChild(list);
+      var hidden = list.querySelectorAll(".crow2[hidden]").length;
+      if (hidden) {
+        var more = document.createElement("button"); more.type = "button"; more.className = "linkbtn"; more.textContent = "더 보기 (" + hidden + "곳)";
+        more.addEventListener("click", function () { Array.prototype.forEach.call(list.querySelectorAll(".crow2[hidden]"), function (c) { c.hidden = false; }); more.remove(); track("com-more"); });
+        out.appendChild(more);
+      }
+      if (!rows.length) out.insertAdjacentHTML("beforeend", "<p class='hint'>조건에 맞는 단지가 없어요. 출근 시간이나 면적 칸을 넓혀 보세요.</p>");
     }
-    out.appendChild(head); out.appendChild(list);
-    var hidden = list.querySelectorAll(".crowc[hidden]").length;
-    if (hidden) {
-      var more = document.createElement("button"); more.type = "button"; more.className = "linkbtn"; more.textContent = "더 보기 (" + hidden + "곳)";
-      more.addEventListener("click", function () { Array.prototype.forEach.call(list.querySelectorAll(".crowc[hidden]"), function (c) { c.hidden = false; }); more.remove(); track("com-more"); });
-      out.appendChild(more);
-    }
-    var row = document.createElement("div"); row.className = "askrow";
-    var ask = document.createElement("button"); ask.type = "button"; ask.className = "btn ghost"; ask.textContent = "이 조건으로 쓰레드에 물어보기";
-    ask.addEventListener("click", function () {
-      track("com-ask-threads");
-      window.open("https://www.threads.net/intent/post?text=" + encodeURIComponent(askText(res)), "_blank", "noopener");
-    });
-    var cp = document.createElement("button"); cp.type = "button"; cp.className = "txtbtn"; cp.textContent = "질문 문구 복사";
-    cp.addEventListener("click", function () {
-      track("com-ask-copy");
-      var t = askText(res);
-      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { cp.textContent = "복사했어요"; }, function () { window.prompt("아래 문구를 복사해 주세요", t); });
-    });
-    row.appendChild(ask); row.appendChild(cp); out.appendChild(row);
-    out.insertAdjacentHTML("beforeend", '<p class="note">출근 시간은 지하철 역 사이 거리로 어림한 값이에요(기다림·환승 포함, 버스 제외). 전용 30㎡ 미만은 뺐어요. 연봉·현금은 범위로만 문구에 들어가요. 역·노선 © OpenStreetMap contributors</p>');
+    out.insertAdjacentHTML("beforeend", '<p class="note">단지를 누르면 면적별 가격과 가능 여부가 펼쳐져요. 출근 시간은 지하철 역 사이 거리로 어림한 값이에요(기다림·환승 포함, 버스 제외). 전용 30㎡ 미만은 뺐어요. 역·노선 © OpenStreetMap contributors</p>');
   }
   function runCommute() {
     var w = $("sWork").value.trim();
     if (w.length < 2) { $("sWork").focus(); $("sWork").placeholder = "출근하는 역 이름을 넣어 주세요 (예: 여의도)"; return; }
     if (!window.ujkCommute) return;
+    lastKind = "commute"; lastQuery = w;
     $("sComOut").innerHTML = '<p class="hint">' + esc(w) + "까지 갈 수 있는 곳을 찾는 중…</p>";
-    window.ujkCommute({ work: w, min: copt.min, tr: copt.tr, area: copt.area }).then(function (res) {
-      lastCom = res; renderCommute(res);
+    window.ujkCommute({ work: w, min: copt.min, tr: copt.tr, area: copt.area, later: laterExtra() }).then(function (res) {
+      lastRes = res;
+      renderList(res, res.error ? "" : esc(res.origin) + "까지 약 " + copt.min + "분 안");
       if (!res.error) track("com-view-" + res.mode);
     });
   }
+  function runName() {
+    var t = $("sQ").value.trim();
+    if (t.length < 2) { $("sQ").focus(); $("sQ").placeholder = "동네·단지·역 이름을 두 글자 이상 넣어 주세요"; return; }
+    if (!window.ujkFindByName) return;
+    lastKind = "name"; lastQuery = t;
+    $("sComOut").innerHTML = '<p class="hint">‘' + esc(t) + "’ 찾는 중…</p>";
+    track("hero-find");
+    window.ujkFindByName(t, { area: copt.area, later: laterExtra() }).then(function (res) {
+      res.origin = lastRes && lastRes.origin; lastRes = res;
+      renderList(res, res.head);
+      try { $("sComOut").scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {}
+    });
+  }
+  function rerun() { if (lastKind === "name") runName(); else runCommute(); }
+  window.ujkFindShow = function (o) {   // 다른 화면(지도 단계·다음 선택지)에서 집 찾기로 넘길 때
+    if (window.ujkShowTab) window.ujkShowTab("find", true);
+    if (o && o.byName) { $("sQ").value = o.byName; runName(); return; }
+    if (o && o.rows) { lastKind = ""; lastRes = { rows: o.rows }; renderList(lastRes, o.head || "다음 선택지"); try { $("sComOut").scrollIntoView({ block: "start" }); } catch (e) {} return; }
+    if (o && o.focus) setTimeout(function () { var el = $(o.focus); if (el) { try { el.scrollIntoView({ block: "center" }); } catch (e) {} el.focus(); } }, 60);
+  };
   $("sComGo").addEventListener("click", function () { track("com-go"); runCommute(); });
   $("sWork").addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); runCommute(); } });
+  $("sFind").addEventListener("click", runName);
+  $("sQ").addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); runName(); } });
   var qsWork = (location.search.match(/[?&]work=([^&]*)/) || [])[1];
   if (qsWork) { try { $("sWork").value = decodeURIComponent(qsWork).slice(0, 20); } catch (e) {} track("com-link-open"); }
-  var mini = document.createElement("div"); mini.className = "smini"; mini.hidden = true;   // 숫자를 넣고 단계로 넘어가면 첫 화면을 한 줄로 접는다(0단계 설명이 세 번 반복되지 않게)
-  hero.insertBefore(mini, $("sAnswer"));
-  function fold(on) {
-    hero.classList.toggle("mini", on); mini.hidden = !on;
-    if (on) { var s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null; mini.innerHTML = "<span>내 우리집 후보 최고가 <b>" + (s ? won(Math.floor(s.maxCap / 100) * 100) : "") + "</b></span><button type='button' class='txtbtn strong'>숫자 바꾸기</button>"; }
-  }
-  mini.addEventListener("click", function (ev) { if (ev.target.closest("button")) { fold(false); track("hero-unfold"); try { $("sSalary").focus(); } catch (e) {} } });
-  $("sToMap").addEventListener("click", function () { track("hero-to-map"); if (used) fold(true); try { $("mapHead").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} });
   fetch("data/meta.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
-    if (m && m.complexes) $("sData").textContent = "국토교통부 실거래가와 청약홈 분양가를 매주 반영해요. 단지 " + (+m.complexes).toLocaleString("ko-KR") + "곳, 분양 공고 " + (+m.presale || 0).toLocaleString("ko-KR") + "건.";
+    if (m && m.complexes) $("sData").textContent = "국토교통부 실거래가와 청약홈 분양가를 반영해요(" + String(m.built || "").slice(0, 10) + " 기준). 단지 " + (+m.complexes).toLocaleString("ko-KR") + "곳, 분양 공고 " + (+m.presale || 0).toLocaleString("ko-KR") + "건.";
   }).catch(function () {});
   answer();
+  if (window.ujkCmpRender) window.ujkCmpRender();
   track("hero-view");
 })();
 </script>
