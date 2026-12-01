@@ -477,13 +477,16 @@ details.docs ul { margin: 8px 0 0; padding-left: 18px; font-size: 15px; display:
 .start.folded { padding-top: 12px; padding-bottom: 12px; }
 .start.folded .fsum { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; font-size: 15.5px; font-variant-numeric: tabular-nums; }
 .fsum b { white-space: nowrap; }
-@media (max-width: 959px) { .fres:has(.fempty) { display: none; } }
-@media (min-width: 960px) {
-  html[data-tab="find"] .wrap { max-width: 1120px; }
-  .findgrid { grid-template-columns: minmax(0, 430px) minmax(0, 1fr); align-items: start; }
-  .fleft { position: sticky; top: 64px; max-height: calc(100vh - 76px); overflow-y: auto; overscroll-behavior: contain; }
-  .start h2 { font-size: 24px; }
-}
+/* 역 입력 바로 아래: 내 예산 한 줄(펼치면 입력) → 조건 한 줄(접힘) → 결과 */
+.sbud { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; font-size: 15.5px; font-variant-numeric: tabular-nums; padding: 10px 12px; background: var(--bg); border-radius: 8px; }
+.sbud b { white-space: nowrap; }
+.sbud .ex { color: var(--muted); }
+.sbudx { display: grid; gap: 12px; padding: 4px 0 8px; border-bottom: 1px solid var(--line); }
+.sconds summary { cursor: pointer; font-size: 15px; color: var(--ink); padding: 2px 0; }
+.sconds summary b { color: var(--accent); }
+.sconds .scom { border-top: 0; padding-top: 10px; }
+.start #sWork { font-size: 18px; }
+#sComOut:empty { display: none; }
 /* 갈아타기·나중 돈(접힘) */
 .sown { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 10px; }
 .sown summary { cursor: pointer; font-size: 15px; font-weight: 600; color: var(--accent); }
@@ -601,14 +604,16 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
 
   <div class="view" id="viewFind" role="tabpanel" aria-labelledby="tabFind" hidden>
     <div class="vhead"><h2>예산 안에서 우리집 찾기</h2><p>출근역이나 동네로 찾고, 그 자리에서 가능 여부를 보고 담아요. 담은 집은 아래에서 나란히 비교해요.</p></div>
-    <div class="findgrid">
-    <div class="fleft">
     <section class="card start" id="startHero" aria-labelledby="startTitle">
-      <div class="fsum" id="fSum"></div>
-      <h2 id="startTitle">출근하는 역과 예산만 넣으면,<br>갈 수 있는 단지가 바로 나와요</h2>
-      <label class="f" for="sWork">출근하는 역
-        <span class="inrow"><input type="search" id="sWork" maxlength="20" placeholder="예: 여의도, 강남, 판교" autocomplete="off" enterkeyhint="next"></span>
+      <div class="fsum" id="fSum" hidden></div>
+      <h2 id="startTitle">출근하는 역을 넣으면,<br>갈 수 있는 단지가 바로 아래 나와요</h2>
+      <div class="seg" id="sMode" role="group" aria-label="찾는 방법"><button type="button" data-mode="work" aria-pressed="true">출근역으로</button><button type="button" data-mode="name" aria-pressed="false">동네·단지 이름으로</button></div>
+      <label class="f" for="sWork"><span id="sWorkLbl">출근하는 역</span>
+        <span class="inrow"><input type="search" id="sWork" maxlength="30" placeholder="예: 여의도, 강남, 판교" autocomplete="off" enterkeyhint="search"><button type="button" class="btn" id="sComGo">찾기</button></span>
       </label>
+      <input type="hidden" id="sQ"><button type="button" id="sFind" hidden></button>
+      <div class="sbud" id="sBud"></div>
+      <div class="sbudx" id="sBudX" hidden>
       <div class="seg" id="sPay" role="group" aria-label="소득 넣는 방식"><button type="button" data-pay="gross" aria-pressed="true">세전 연봉으로</button><button type="button" data-pay="net" aria-pressed="false">월 실수령으로</button></div>
       <div class="row2">
         <label class="f" for="sSalary"><span id="sSalaryLbl">연봉 (세전)</span>
@@ -643,19 +648,16 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
       </details>
       <label class="check" for="sFirst"><input type="checkbox" id="sFirst"> <span>생애 첫 집이에요</span></label>
       <div class="sans" id="sAnswer" aria-live="polite"></div>
+      </div>
+      <details class="sconds" id="sConds"><summary id="sCondSum">조건</summary>
       <div class="scom" id="sCom">
         <div class="sopt" role="group" aria-label="출근 시간"><span>출근</span><button type="button" data-k="min" data-v="30" aria-pressed="false">30분</button><button type="button" data-k="min" data-v="45" aria-pressed="true">45분</button><button type="button" data-k="min" data-v="60" aria-pressed="false">60분</button></div>
         <div class="sopt" role="group" aria-label="갈아타기"><span>환승</span><button type="button" data-k="tr" data-v="0" aria-pressed="false">없이</button><button type="button" data-k="tr" data-v="1" aria-pressed="true">1번까지</button><button type="button" data-k="tr" data-v="9" aria-pressed="false">상관없음</button></div>
         <div class="sopt" role="group" aria-label="면적"><span>면적</span><button type="button" data-k="area" data-v="all" aria-pressed="true">전체</button><button type="button" data-k="area" data-v="s" aria-pressed="false">59㎡ 이하</button><button type="button" data-k="area" data-v="m" aria-pressed="false">84㎡ 안팎</button></div>
         <div class="sopt" role="group" aria-label="단지 규모"><span>규모</span><button type="button" data-k="hh" data-v="0" aria-pressed="true">전체</button><button type="button" data-k="hh" data-v="300" aria-pressed="false">300세대+</button><button type="button" data-k="hh" data-v="1000" aria-pressed="false">1,000세대+</button></div>
-        <button type="button" class="btn" id="sComGo">출근 45분 안, 예산 안 단지 찾기</button>
       </div>
-      <div class="sfind">
-        <label class="f" for="sQ">동네·단지 이름으로 찾기
-          <span class="inrow"><input type="search" id="sQ" maxlength="40" placeholder="동네·단지·역 (예: 은계, 가양, 헬리오시티)" autocomplete="off" enterkeyhint="search"><button type="button" class="btn ghost" id="sFind">찾기</button></span>
-        </label>
-        <span class="hint">결과에서 단지를 누르면 그 자리에서 면적별 가격과 가능 여부가 펼쳐지고, 바로 담을 수 있어요.</span>
-      </div>
+      </details>
+      <div id="sComOut" aria-live="polite"></div>
       <div class="btns"><button type="button" class="btn ghost" id="sToCalc">모자란 돈 메우는 법 (돈 계획)</button><button type="button" class="btn ghost" id="sToMap">열쇠까지 남은 단계 (지도)</button></div>
       <ul class="proof">
         <li>운영자가 직접 지나온 길이에요. 분양가 5억 4,810만 원 집을 모은 돈 5천만 원으로 시작해 2026년 11월 열쇠를 받았어요.</li>
@@ -663,12 +665,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
         <li>가입 없이 바로 써요. 넣은 연봉·현금은 서버에 남지 않아요.</li>
       </ul>
     </section>
-    </div>
-    <div class="fright">
-      <section class="card fres" id="fRes" aria-live="polite"><div id="sComOut"><p class="fempty"><b>출근하는 역</b>을 넣으면 여기에 출근 시간 안·예산 안 단지가 바로 나와요.<br><span class="hint">예: 여의도, 강남, 판교, 마곡나루</span></p></div></section>
-      <section class="card" id="cmpHome"></section>
-    </div>
-    </div>
+    <section class="card" id="cmpHome"></section>
   </div>
   <div class="view" id="viewMap" role="tabpanel" aria-labelledby="tabMap">
     <section class="card maphero" id="mapHead"></section>
@@ -3742,6 +3739,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
         + "<details class='sansd' id='sAnsD'" + (open ? " open" : "") + "><summary>대출·현금 나눠 보기</summary>" + br.html + "</details>" : "");
   }
   function markUsed() { if (!used) { used = true; track("hero-used"); } }
+  var _answer = answer; answer = function () { _answer(); if ($("sBud")) bud(); };
   function pass(src, dst, ev) {
     if (src.type === "checkbox") $(dst).checked = src.checked; else $(dst).value = src.value;
     $(dst).dispatchEvent(new Event("input", { bubbles: true }));
@@ -3790,15 +3788,42 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     schedule();
   });
 
+  // ---- 찾는 방법: 출근역 / 동네·단지 이름 — 입력칸은 하나(sWork), 결과는 바로 아래 #sComOut ----
+  var mode = "work";
+  function setMode(m) {
+    mode = m;
+    Array.prototype.forEach.call(document.querySelectorAll("#sMode button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-mode") === m ? "true" : "false"); });
+    $("sWorkLbl").textContent = m === "work" ? "출근하는 역" : "동네·단지·역 이름";
+    $("sWork").placeholder = m === "work" ? "예: 여의도, 강남, 판교" : "예: 은계, 가양, 헬리오시티";
+    track("mode-" + m);
+    if ($("sWork").value.trim().length >= 2) runAny(false);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("#sMode button"), function (b) { b.addEventListener("click", function () { setMode(b.getAttribute("data-mode")); }); });
+  function runAny(scroll) { if (mode === "name") { $("sQ").value = $("sWork").value; runName(scroll); } else runCommute(scroll); }
+  function bud() {   // 내 예산 한 줄
+    var s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null, c = s ? Math.floor(s.maxCap / 100) * 100 : 0, open = !$("sBudX").hidden;
+    $("sBud").innerHTML = "<span>" + (used ? "내 예산" : "<span class='ex'>예시 예산</span>") + " · 연봉 <b>" + won($("sSalary").value) + "</b> · 현금 <b>" + won($("cash").value) + "</b>"
+      + (c > 0 ? " → 최고가 <b>" + won(c) + "</b>" : "") + "</span>"
+      + "<button type='button' class='txtbtn strong' id='sBudBtn'>" + (open ? "접기" : used ? "바꾸기" : "내 숫자 넣기") + "</button>";
+  }
+  $("sBud").addEventListener("click", function (ev) {
+    if (!ev.target.closest("#sBudBtn")) return;
+    var x = $("sBudX"); x.hidden = !x.hidden; bud(); track("bud-" + (x.hidden ? "fold" : "open"));
+    if (!x.hidden) try { (payMode === "net" ? $("sNet") : $("sSalary")).focus(); } catch (e) {}
+  });
+  function condSum() {
+    var area = { all: "전체", s: "59㎡ 이하", m: "84㎡ 안팎" }[copt.area], tr = copt.tr === 0 ? "환승 없이" : copt.tr === 1 ? "환승 1번까지" : "환승 상관없음";
+    $("sCondSum").innerHTML = "조건 <b>" + (mode === "work" ? "출근 " + copt.min + "분 · " + tr + " · " : "") + "면적 " + area + (copt.hh ? " · " + copt.hh.toLocaleString("ko-KR") + "세대+" : "") + "</b> (바꾸기)";
+  }
   // ---- 찾기: 출근역(sWork) / 동네·단지·역 이름(sQ) — 결과는 언제나 이 화면 #sComOut ----
   var copt = { min: 45, tr: 1, area: "all", when: "now", hh: 0 }, lastRes = null, lastKind = "", lastQuery = "";
-  function goLabel() { $("sComGo").textContent = "출근 " + copt.min + "분 안, 예산 안 단지 찾기"; }
+  function goLabel() {}
   Array.prototype.forEach.call(document.querySelectorAll("#sCom .sopt button"), function (b) {
     b.addEventListener("click", function () {
       var k = b.getAttribute("data-k"), v = b.getAttribute("data-v");
       copt[k] = k === "area" ? v : +v;
       Array.prototype.forEach.call(b.parentNode.querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-      goLabel(); track("com-opt-" + k + "-" + v);
+      goLabel(); condSum(); track("com-opt-" + k + "-" + v);
       if (lastRes) rerun();
     });
   });
@@ -3912,7 +3937,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
       if (!res.error) showResult(scroll !== false);
     });
   }
-  function runName() {
+  function runName(scroll) {
     var t = $("sQ").value.trim();
     if (t.length < 2) { $("sQ").focus(); $("sQ").placeholder = "동네·단지·역 이름을 두 글자 이상 넣어 주세요"; return; }
     if (!window.ujkFindByName) return;
@@ -3922,10 +3947,10 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     window.ujkFindByName(t, { area: copt.area, hh: copt.hh, later: laterExtra() }).then(function (res) {
       res.origin = lastRes && lastRes.origin; lastRes = res;
       renderList(res, res.head);
-      showResult(true);
+      showResult(scroll !== false);
     });
   }
-  function rerun() { if (lastKind === "name") runName(); else runCommute(false); }
+  function rerun() { if (lastKind === "name") runName(false); else runCommute(false); }
   var narrow = window.matchMedia ? window.matchMedia("(max-width: 959px)") : { matches: true };
   function sumLine() {
     var s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null, c = s ? Math.floor(s.maxCap / 100) * 100 : 0;
@@ -3933,10 +3958,10 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     $("fSum").innerHTML = "<span>" + what + " · 연봉 <b>" + won($("sSalary").value) + "</b> · 현금 <b>" + won($("cash").value) + "</b>" + (c > 0 ? " · 최고가 <b>" + won(c) + "</b>" : "") + "</span>"
       + "<button type='button' class='txtbtn strong' id='fEdit'>조건 바꾸기</button>";
   }
-  function showResult(move) {   // 휴대폰: 조건을 한 줄로 접어 결과가 화면 위에서 시작. PC: 오른쪽 열에 바로 보인다
-    if (!narrow.matches) return;
-    sumLine(); hero.classList.add("folded");
-    if (move) try { window.scrollTo({ top: Math.max(0, hero.getBoundingClientRect().top + window.pageYOffset - 60), behavior: "smooth" }); } catch (e) {}
+  function showResult(move) {   // 결과는 입력칸 바로 아래. 머리가 화면 아래쪽에 있으면 입력칸이 화면 위에 오도록 올린다
+    if (!move) return;
+    var h = $("sComOut").getBoundingClientRect().top;
+    if (h > window.innerHeight * 0.55) try { window.scrollTo({ top: Math.max(0, $("sWork").getBoundingClientRect().top + window.pageYOffset - 80), behavior: "smooth" }); } catch (e) {}
   }
   $("fSum").addEventListener("click", function (ev) {
     if (!ev.target.closest("#fEdit")) return;
@@ -3949,11 +3974,12 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     if (o && o.rows) { lastKind = ""; lastRes = { rows: o.rows }; renderList(lastRes, o.head || "다음 선택지"); try { $("sComOut").scrollIntoView({ block: "start" }); } catch (e) {} return; }
     if (o && o.focus) setTimeout(function () { var el = $(o.focus); if (el) { try { el.scrollIntoView({ block: "center" }); } catch (e) {} el.focus(); } }, 60);
   };
-  $("sComGo").addEventListener("click", function () { track("com-go"); runCommute(); });
-  $("sWork").addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); clearTimeout(autoT); runCommute(); } });
+  $("sComGo").addEventListener("click", function () { track("com-go"); clearTimeout(autoT); runAny(true); });
+  $("sWork").addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); clearTimeout(autoT); runAny(true); } });
   var autoT = null;
   $("sWork").addEventListener("input", function () {   // 역 이름이 맞으면 입력을 멈춘 순간 자동으로 찾는다(버튼까지 내려가지 않아도)
     clearTimeout(autoT); var v = this.value.trim(); if (v.length < 2 || !window.ujkIsStation) return;
+    if (mode === "name") { autoT = setTimeout(function () { if ($("sWork").value.trim() === v) { track("name-auto"); runAny(true); } }, 900); return; }
     autoT = setTimeout(function () { window.ujkIsStation(v).then(function (k) {
       if (!k || $("sWork").value.trim() !== v) return;
       if (k === 1) { autoT = setTimeout(function () { if ($("sWork").value.trim() === v) { track("com-auto"); runCommute(true); } }, 1100); return; }   // 더 긴 이름을 치는 중일 수 있어 조금 더 기다린다
@@ -3963,7 +3989,8 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   $("sFind").addEventListener("click", runName);
   $("sQ").addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); runName(); } });
   var qsWork = (location.search.match(/[?&]work=([^&]*)/) || [])[1];
-  if (qsWork) { try { $("sWork").value = decodeURIComponent(qsWork).slice(0, 20); } catch (e) {} track("com-link-open"); }
+  if (qsWork) { try { $("sWork").value = decodeURIComponent(qsWork).slice(0, 20); } catch (e) {} track("com-link-open"); setTimeout(function () { runAny(false); }, 300); }
+  condSum();
   fetch("data/meta.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
     if (m && m.complexes) $("sData").textContent = "국토교통부 실거래가와 청약홈 분양가를 반영해요(" + String(m.built || "").slice(0, 10) + " 기준). 단지 " + (+m.complexes).toLocaleString("ko-KR") + "곳, 분양 공고 " + (+m.presale || 0).toLocaleString("ko-KR") + "건.";
   }).catch(function () {});
