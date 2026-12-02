@@ -507,6 +507,13 @@ details.docs ul { margin: 8px 0 0; padding-left: 18px; font-size: 15px; display:
 .cpanel .ext, table.cmpt .ext { color: var(--muted); font-size: 14px; text-underline-offset: 2px; }
 .cpanel .ext::after, table.cmpt .ext::after { content: " ↗"; }
 .chead .split { display: block; font-size: 14px; color: var(--muted); }
+/* 단지 펼침: 같은 결과 안 대안 단지 */
+.alt { width: 100%; display: grid; gap: 4px; margin-top: 4px; }
+.alth { margin: 4px 0 0; font-size: 14.5px; font-weight: 700; }
+.alth small { font-weight: 400; color: var(--muted); font-size: 13px; }
+.altb { font: inherit; text-align: left; display: grid; gap: 1px; background: none; border: 0; border-top: 1px solid var(--line); padding: 8px 2px; cursor: pointer; color: var(--ink); font-size: 15px; }
+.altb b { color: var(--accent); }
+.altb small { color: var(--muted); font-size: 13.5px; }
 /* 청약 자격 진단(지도 2단계) */
 .elq { display: grid; gap: 10px; margin: 8px 0; }
 .elq select { font: inherit; font-size: 16px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); width: 100%; }
@@ -2119,7 +2126,6 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
       + row("세대수", function (k) { return k.cx && k.cx.h ? Number(k.cx.h).toLocaleString("ko-KR") + "세대" : "<small>정보 없음 (소규모일 수 있음)</small>"; })
       + row("최근 거래", function (k) { return k.a ? "30일 " + (k.a[7] || 0) + "건<small>12개월 " + k.a[4] + "건</small>" : "-"; })
       + row("가격 흐름", function (k) { return k.a ? (flowTxt(k.a) || "-") : "-"; })
-      + row("후기·매물", function (k) { if (!k.cx) return "-"; var q = encodeURIComponent((k.cx.u || "") + " " + k.cx.n); return "<a class='ext' data-ext='naver-cmp' href='https://m.land.naver.com/search/result/" + q + "' target='_blank' rel='noopener'>네이버부동산</a><br><a class='ext' data-ext='hogang-cmp' href='https://hogangnono.com/search?q=" + encodeURIComponent(k.cx.n) + "' target='_blank' rel='noopener'>호갱노노 후기</a>"; })
       + row("확인할 것", function (k) { return k.flags.length ? "<span class='warnf'>" + k.flags.map(esc).join("<br>") + "</span>" : "<small>눈에 띄는 것 없음</small>"; })
       + "</tbody></table></div>"
       + (list.length > 6 ? "<p class='hint'>앞의 6곳만 비교해요. 나머지는 돈 계획 탭 목록에서 보세요.</p>" : "")
@@ -3924,14 +3930,32 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
         + "<button type='button' class='btn" + (o.has ? " ghost" : "") + "' data-add='" + esc(o.key) + "'>" + (o.has ? "담김 ✓" : "담기") + "</button></div>";
     }).join("") + "<div class='pfoot'><button type='button' class='txtbtn strong' data-calc='1'>이 집으로 모자란 돈 메우기 (돈 계획)</button>" + extLinks(p) + "</div>";
   }
-  function extLinks(p) {   // 살아본 사람 후기·매물은 우리 대신 잘하는 곳으로(검색 링크만, 제휴·광고 아님)
-    var nm = p.cx ? p.cx.n : p.ps ? p.ps.n : ""; if (!nm) return "";
-    var gu = p.apt ? String(p.apt[3]).split(" ").slice(-1)[0] : "";
-    var q = encodeURIComponent((gu ? gu + " " : "") + nm);
+  function extLinks(p) {   // 분양: 자격 진단 + 청약홈 공고(신청하는 공식 창구). 기존 단지: 같은 결과 안의 대안(우리 데이터로 끝낸다)
     if (p.ps) return "<button type='button' class='txtbtn' data-elig='1'>이 분양 넣어 볼 수 있을까? 자격 진단 (지도 2단계)</button>"
       + (p.ps.url ? "<a class='ext' data-ext='applyhome' href='" + esc(p.ps.url) + "' target='_blank' rel='noopener'>청약홈 공고</a>" : "");
-    return "<a class='ext' data-ext='naver' href='https://m.land.naver.com/search/result/" + q + "' target='_blank' rel='noopener'>네이버부동산 시세·매물</a>"
-      + "<a class='ext' data-ext='hogang' href='https://hogangnono.com/search?q=" + encodeURIComponent(nm) + "' target='_blank' rel='noopener'>호갱노노 입주민 후기</a>";
+    return altHTML(p);
+  }
+  function altPick(p) {   // 같은 검색 결과에서 비슷한 면적(±15㎡)·예산 안 단지 중 더 싼 곳 / 출근 더 짧은 곳 / 더 새 곳 하나씩
+    if (!p.apt || !p.f || !p.f.o || !lastRes || !lastRes.rows) return [];
+    var me = p.f.o, my = p.cx && +p.cx.y || 0, mt = p.tot || 0, used = {}, out = [];
+    var pool = lastRes.rows.filter(function (q) { return q !== p && q.apt && q.cx && q.f && q.f.o && okOf(q) && Math.abs(q.f.o.area - me.area) <= 15; });
+    function best(label, ok, score, why) {
+      var c = pool.filter(function (q) { return !used[q.cx.n] && ok(q); }).sort(function (a, b) { return score(a) - score(b); })[0];
+      if (c) { used[c.cx.n] = 1; out.push({ q: c, label: label, why: why(c) }); }
+    }
+    best("더 싼 곳", function (q) { return q.f.o.price <= me.price - 2000 && (!mt || (q.tot || 99) <= mt + 5); }, function (q) { return q.f.o.price; },
+      function (q) { return won(me.price - q.f.o.price) + " 싸요" + (q.tot && mt ? " · 출근 " + (q.tot - mt >= 0 ? "+" : "") + (q.tot - mt) + "분" : ""); });
+    if (mt) best("출근 더 짧은 곳", function (q) { return q.tot && q.tot <= mt - 8 && q.f.o.price <= me.price * 1.1; }, function (q) { return q.tot; },
+      function (q) { return (mt - q.tot) + "분 짧아요 · " + (q.f.o.price <= me.price ? won(me.price - q.f.o.price) + " 싸요" : won(q.f.o.price - me.price) + " 비싸요"); });
+    if (my) best("더 새 곳", function (q) { return +q.cx.y >= my + 8 && q.f.o.price <= me.price * 1.1 && (!mt || (q.tot || 99) <= mt + 8); }, function (q) { return -(+q.cx.y); },
+      function (q) { return (+q.cx.y - my) + "년 더 새 아파트 · " + (q.f.o.price <= me.price ? won(me.price - q.f.o.price) + " 싸요" : won(q.f.o.price - me.price) + " 비싸요"); });
+    return out;
+  }
+  function altHTML(p) {
+    var a = altPick(p); p._alt = a;
+    if (!a.length) return "";
+    return "<div class='alt'><p class='alth'>같은 조건에서 비교해 볼 곳 <small>(이 검색 결과 안, 비슷한 면적 · 예산 안)</small></p>"
+      + a.map(function (x, i) { return "<button type='button' class='altb' data-alt='" + i + "'><b>" + esc(x.label) + "</b> " + esc(x.q.cx.n) + "<small>" + esc(x.why) + "</small></button>"; }).join("") + "</div>";
   }
   document.addEventListener("click", function (ev) { var a = ev.target.closest && ev.target.closest("a.ext"); if (a) track("ext-" + a.getAttribute("data-ext")); });
   function ymd(n) { n = String(n); return new Date(2000 + +n.slice(0, 2), +n.slice(2, 4) - 1, +n.slice(4, 6)); }
@@ -3987,6 +4011,13 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
           toast(r.removed ? "후보에서 뺐어요" : "우리집 후보에 담았어요 (" + r.n + "곳) · 아래에서 비교해요");
         });
       }
+      if (b.hasAttribute("data-alt")) {
+        var x = (p._alt || [])[+b.getAttribute("data-alt")], w2 = x && x.q._w; if (!w2) return;
+        track("find-alt-" + ["cheap", "near", "new"][["더 싼 곳", "출근 더 짧은 곳", "더 새 곳"].indexOf(x.label)]);
+        w2.hidden = false; if (!w2.classList.contains("open")) toggle(w2, x.q);
+        try { w2.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {}
+        return;
+      }
       if (b.hasAttribute("data-elig")) { track("find-to-elig"); if (window.ujkOpenStep) window.ujkOpenStep(2); return; }
       if (b.hasAttribute("data-calc")) {
         var opts = window.ujkAreaOpts(p, copt.area, 0), pick = opts.filter(function (o) { return o.gap >= 0; }).slice(-1)[0] || opts[0];
@@ -4025,7 +4056,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
       rows.slice(0, 60).forEach(function (p, i) {
         var wrap = document.createElement("div"); wrap.className = "crow2";
         wrap.innerHTML = '<button type="button" class="crowc">' + rowHTML(p) + '</button><div class="cpanel" hidden></div>';
-        bindPanel(wrap, p);
+        bindPanel(wrap, p); p._w = wrap;
         if (i >= 12) wrap.hidden = true;
         list.appendChild(wrap);
       });
