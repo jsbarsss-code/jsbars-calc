@@ -459,6 +459,16 @@ details.docs ul { margin: 8px 0 0; padding-left: 18px; font-size: 15px; display:
 .crowc { display: grid; gap: 2px; width: 100%; text-align: left; font: inherit; color: var(--ink); background: transparent; border: 0; border-top: 1px solid var(--line); padding: 10px 2px; cursor: pointer; font-variant-numeric: tabular-nums; }
 .crowc .cn { font-weight: 700; font-size: 16.5px; }
 .crowc small { font-size: 14px; color: var(--muted); }
+#sComOut .crowc { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 1px; align-items: baseline; padding: 9px 2px; }
+#sComOut .crowc .cn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#sComOut .crowc .rl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
+#sComOut .crowc .rp { font-weight: 700; font-size: 16px; text-align: right; white-space: nowrap; }
+#sComOut .crowc .rr { text-align: right; white-space: nowrap; font-size: 13.5px; }
+.rs { font-size: 13.5px; font-weight: 700; }
+.rs.ok { color: var(--accent); }
+.rs.no { color: var(--bad); font-weight: 600; }
+.rsl { display: block; font-size: 12.5px; color: var(--muted); }
+.regn { margin: 0 0 6px; font-size: 13.5px; }
 .crowc .bud { justify-self: start; }
 .crowc .tag { margin-right: 4px; }
 .scom .note { font-size: 13.5px; color: var(--muted); margin: 6px 0 0; }
@@ -4035,19 +4045,31 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     if (p.fL && !p.f.ok) b += "<small>" + laterYears() + "년 뒤: " + (p.fL.ok ? "예산 안" : won(-p.fL.o.gap) + " 부족") + "</small>";
     return b;
   }
-  function rowHTML(p) {
-    var nm = p.cx ? p.cx.n : p.ps ? p.ps.n : "";
-    var where = p.apt ? esc(p.apt[3] + " " + p.apt[2]) + (p.cx && p.cx.y ? " · " + esc(p.cx.y) + "년 준공" : "") + (p.cx && p.cx.h ? " · " + Number(p.cx.h).toLocaleString("ko-KR") + "세대" : "")
-      : esc(p.ps.area || "") + " · 입주 예정 " + esc(String(p.ps.mvn || "").replace(/^(\d{4})(\d{2}).*/, "$1년 $2월")) + ' <span class="tag new">분양</span>';
-    var go = p.tot ? esc(p.st.name) + "역 도보 약 " + (p.walk || Math.max(1, Math.round(p.d * 1.3 / 67))) + "분 · " + esc(lastRes && lastRes.origin || "") + "까지 약 " + p.tot + "분" + (p.st.tr ? " (환승 " + p.st.tr + "번)" : " (환승 없이)")
-      : p.near ? esc(p.st.name) + "역 도보 약 " + p.walk + "분" : "";
-    return '<span class="cn">' + esc(nm) + "</span><small>" + where + "</small>" + (go ? "<small>" + go + "</small>" : "") + badge(p)
-      + (p.reg ? "<small>규제지역·토지거래허가구역이면 사고 2년 실거주 — 구청에서 확인</small>" : "");
+  function shortUnit(l) { return String(l || "").replace(/^약 /, "").replace(/\s*\(전용 [\d.]+㎡\)/, "").replace(/·욕\d+/, ""); }
+  function rowHTML(p) {   // 한 줄 = 3줄: 이름·가격 / 역·출근·평형 / 동네·연식·세대 · 예산 판정 (규제지역 안내는 목록 머리에 한 번)
+    var nm = p.cx ? p.cx.n : p.ps ? p.ps.n : "", price = "", unit = "", stat = "";
+    if (p.ps) {
+      var ts = (p.ps.t || []).map(function (t) { return +t[2] || 0; }).filter(Boolean);
+      price = ts.length ? won(Math.min.apply(null, ts)) + "~" : ""; unit = "분양가";
+      stat = p.f.ok ? "<b class='rs ok'>예산 안 주택형 있음</b>" : "<b class='rs no'>예산 밖</b>";
+    } else if (p.f && p.f.o) {
+      price = won(p.f.o.price); unit = shortUnit(p.f.o.label || (p.f.o.area + "㎡"));
+      if (copt.when === "later" && p.fL) stat = p.fL.ok ? "<b class='rs ok'>" + laterYears() + "년 뒤 예산 안</b>" : "<b class='rs no'>" + won(-p.fL.o.gap) + " 부족</b>";
+      else stat = p.f.ok ? "<b class='rs ok'>예산 안</b>" : "<b class='rs no'>" + won(-p.f.o.gap) + " 부족</b>" + (p.fL && p.fL.ok ? "<small class='rsl'>" + laterYears() + "년 뒤 가능</small>" : "");
+    }
+    var gu = p.apt ? String(p.apt[3]).split(" ").slice(-1)[0] : "";
+    var where = p.apt ? esc(gu + " " + p.apt[2]) + (p.cx && p.cx.y ? " · " + esc(p.cx.y) + "년" : "") + (p.cx && p.cx.h ? " · " + Number(p.cx.h).toLocaleString("ko-KR") + "세대" : "")
+      : '<span class="tag new">분양</span> ' + esc(p.ps.area || "") + " · 입주 " + esc(String(p.ps.mvn || "").replace(/^(\d{4})(\d{2}).*/, "$1.$2"));
+    var go = p.tot ? esc(p.st.name) + "역 " + (p.walk || Math.max(1, Math.round(p.d * 1.3 / 67))) + "분 · " + esc(lastRes && lastRes.origin || "") + " " + p.tot + "분" + (p.st.tr ? " · 환승 " + p.st.tr : "")
+      : p.near ? esc(p.st.name) + "역 도보 " + p.walk + "분" : "";
+    return '<span class="cn">' + esc(nm) + '</span><span class="rp">' + price + "</span>"
+      + '<small class="rl">' + go + '</small><small class="rr">' + esc(unit) + "</small>"
+      + '<small class="rl">' + where + '</small><span class="rr">' + stat + "</span>";
   }
   function panelHTML(p) {
     var opts = window.ujkAreaOpts ? window.ujkAreaOpts(p, copt.area, laterExtra()) : [];
     if (!opts.length) return "<p class='hint'>이 조건에 맞는 면적이 없어요. 면적 칸을 ‘전체’로 바꿔 보세요.</p>";
-    return opts.map(function (o) {
+    return (p.reg ? "<p class='hint regn'>규제지역·토지거래허가구역이면 사고 2년 실거주 — 구청에서 확인</p>" : "") + opts.map(function (o) {
       var st = o.gap >= 0 ? "<span class='as ok'>지금 가능" + (o.gap >= 100 ? " · 남는 돈 " + won(o.gap) : "") + "</span>" : "<span class='as no'>" + won(-o.gap) + " 부족" + (o.gapL != null ? (o.gapL >= 0 ? " · " + laterYears() + "년 뒤 가능" : "") : "") + "</span>";
       return "<div class='arow'><div class='al'>" + esc(o.label) + " <b>" + won(o.price) + "</b><br><small class='hint'>" + esc(o.sub) + "</small><br>" + st + "</div>"
         + "<button type='button' class='btn" + (o.has ? " ghost" : "") + "' data-add='" + esc(o.key) + "'>" + (o.has ? "담김 ✓" : "담기") + "</button></div>";
@@ -4176,7 +4198,8 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
         out.appendChild(b);
       });
     } else {
-      var list = document.createElement("div");
+      if (rows.some(function (p) { return p.reg; })) out.insertAdjacentHTML("beforeend", "<p class='hint regn'>서울 등 규제지역 단지는 사고 2년 실거주(토지거래허가) — 단지를 펼치면 다시 알려 드려요</p>");
+      var list = document.createElement("div"); list.className = "clist";
       rows.slice(0, 60).forEach(function (p, i) {
         var wrap = document.createElement("div"); wrap.className = "crow2";
         wrap.innerHTML = '<button type="button" class="crowc">' + rowHTML(p) + '</button><div class="cpanel" hidden></div>';
