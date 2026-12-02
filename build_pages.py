@@ -143,7 +143,7 @@ def page(path, title, desc, body, root, built):
 <main>
 <nav class="crumb"><a href="{root}">{KEY_SVG}우리집 열쇠가 내 손에</a></nav>
 {body}
-<p class="trust"><b>공공데이터 · 매주 자동 반영</b> · 마지막 갱신 {e(built)}<br>국토교통부 아파트 매매 실거래가(공공데이터포털), 한국부동산원 청약홈 분양정보. 신고가 늦은 거래는 빠질 수 있어요.</p>
+<p class="trust"><b>공공데이터 · 매주 자동 반영 · 분양 광고 없음</b> · 마지막 갱신 {e(built)}<br>국토교통부 아파트 매매 실거래가(공공데이터포털), 한국부동산원 청약홈 분양정보. 신고가 늦은 거래는 빠질 수 있어요.</p>
 <p class="foot">참고용 추정치예요. 금리 {RATE}% · {YEARS}년 원리금균등 · DSR 40% · 스트레스 금리(수도권·규제지역 3%p) · 기존 대출 없음 · 수도권 주담대 한도(15억 이하 6억 · 25억 이하 4억 · 초과 2억) 기준이며, 실제 한도와 금리는 은행 심사로 정해집니다. 규제지역 여부는 직접 확인해 주세요.</p>
 <p class="foot">© 2026 jsbars · 우리집 열쇠 · <a href="{root}terms.html">이용약관·개인정보 안내</a> · <a href="{root}apt/">지역별 실거래</a> · <a href="{root}presale/">분양 단지</a> · <a href="{root}work/">직장별 출근 아파트</a></p>
 </main>
