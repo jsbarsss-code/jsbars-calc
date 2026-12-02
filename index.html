@@ -507,6 +507,14 @@ details.docs ul { margin: 8px 0 0; padding-left: 18px; font-size: 15px; display:
 .cpanel .ext, table.cmpt .ext { color: var(--muted); font-size: 14px; text-underline-offset: 2px; }
 .cpanel .ext::after, table.cmpt .ext::after { content: " ↗"; }
 .chead .split { display: block; font-size: 14px; color: var(--muted); }
+/* 청약 자격 진단(지도 2단계) */
+.elq { display: grid; gap: 10px; margin: 8px 0; }
+.elq select { font: inherit; font-size: 16px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); width: 100%; }
+.elr ul { list-style: none; margin: 4px 0; padding: 0; display: grid; }
+.elr li { padding: 8px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; display: grid; gap: 2px; }
+.elr li b { color: var(--ink); }
+.elr li.ok { color: var(--accent); font-weight: 700; }
+.elr li small { font-weight: 400; color: var(--muted); font-size: 13.5px; }
 /* 단지 펼침 실거래 그래프: 점 = 거래, 선 = 내 최고가 */
 .tchart { margin: 6px 0 4px; display: grid; gap: 4px; }
 .tchart svg { width: 100%; height: auto; display: block; overflow: visible; }
@@ -2869,6 +2877,44 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   function plan() { try { return window.ujkPlan ? window.ujkPlan() : null; } catch (e) { return null; } }
   var lastOpen = 0;
   function go(tab) { if (window.ujkShowTab) window.ujkShowTab(tab, true); showBack(lastOpen); }
+  // ---- 청약 자격 진단(호갱노노 '청약 진단' 벤치마킹): 문답 → 특별공급 후보. 결혼·자녀 같은 답은 저장하지 않고 이 화면에서만 쓴다 ----
+  var EL = { home: "", acc: "", mar: "", kid: "", baby: false, first: false, age: false, parent: false };
+  function eligQ() {
+    function sel(k, label, opts) {
+      return "<label class='f'>" + label + "<select data-el='" + k + "'><option value=''>고르기</option>" + opts.map(function (o) { return "<option value='" + o[0] + "'" + (EL[k] === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></label>";
+    }
+    function ck(k, label) { return "<label class='check small'><input type='checkbox' data-el='" + k + "'" + (EL[k] ? " checked" : "") + "> <span>" + label + "</span></label>"; }
+    return "<div class='elq'>"
+      + sel("home", "우리 세대 전원이 지금 집이 없나요?", [["y", "네, 모두 무주택"], ["n", "아니요, 누군가 집이 있어요"], ["u", "잘 모르겠어요"]])
+      + sel("acc", "청약통장 가입 기간", [["0", "1년 안 됨"], ["1", "1년 이상 2년 미만"], ["2", "2년 이상"]])
+      + sel("mar", "결혼", [["s", "미혼"], ["n7", "결혼 7년 이내"], ["o7", "결혼 7년 넘음"]])
+      + sel("kid", "미성년 자녀", [["0", "없음"], ["1", "1명"], ["2", "2명"], ["3", "3명 이상"]])
+      + ck("baby", "2년 안에 태어난 아이가 있거나 임신 중이에요")
+      + ck("first", "나와 세대원 모두 집을 가져 본 적이 없어요")
+      + ck("age", "만 19~39세예요")
+      + ck("parent", "만 65세 이상 부모님을 3년 넘게 모시고 살아요")
+      + "</div>";
+  }
+  function eligResult() {
+    if (!EL.home && !EL.acc && !EL.mar) return "";
+    var noHome = EL.home === "y", out = [];
+    function row(ok, name, why, need) { out.push("<li class='" + (ok ? "ok" : "") + "'><b>" + name + "</b> " + (ok ? "후보" : "해당 없음") + "<small>" + why + (need ? " · 확인할 것: " + need : "") + "</small></li>"); }
+    var acc = EL.acc;
+    out.push("<li class='" + (acc === "2" ? "ok" : "") + "'><b>일반공급 1순위(가입 기간)</b> " + (acc === "2" ? "규제지역까지 충족" : acc === "1" ? "비규제 수도권만 충족" : acc === "0" ? "아직 미충족" : "통장 기간을 골라 주세요")
+      + "<small>수도권 1년 · 규제지역 2년. 예치금(지역·면적별)과 규제지역은 세대주 여부도 봐요.</small></li>");
+    var inc = "소득·자산 기준(매년 바뀜, 공고문)";
+    row(noHome && EL.first, "생애최초 특별공급", "무주택·생애 첫 집·1순위 필요. 민영은 결혼·자녀가 없어도 1인 가구 추첨분이 있어요", inc);
+    row(noHome && EL.mar === "n7", "신혼부부 특별공급", "결혼 7년 이내·무주택", inc);
+    row(noHome && EL.baby, "신생아 특별공급·우선공급", "2년 안 출생(임신 포함)·무주택", inc);
+    row(noHome && (EL.kid === "2" || EL.kid === "3"), "다자녀 특별공급", "미성년 자녀 2명 이상·무주택", "자녀 수·무주택 기간 등 배점");
+    row(noHome && EL.parent, "노부모 부양 특별공급", "만 65세 이상 직계존속 3년 이상 부양·무주택 세대주", inc);
+    row(noHome && EL.age && EL.mar === "s", "청년 특별공급(공공분양)", "만 19~39세 미혼·무주택. 공공분양(뉴홈)에서만", inc);
+    var n = out.length - 1 - out.slice(1).filter(function (x) { return x.indexOf("해당 없음") >= 0; }).length;
+    return "<div class='elr'><p class='mfact'>" + (EL.home === "n" ? "세대 안에 집이 있으면 특별공급은 대부분 어려워요. 일반공급·추첨제를 보세요." : EL.home === "u" ? "무주택 여부부터 확인해요 — 세대원(같은 주민등록) 모두가 기준이에요." : "특별공급 후보 <b>" + n + "가지</b>") + "</p><ul>" + out.join("") + "</ul>"
+      + "<p class='hint'>후보일 뿐이에요. 최종 자격은 입주자모집공고와 청약홈 '청약자격 확인'에서 확인하세요. 답은 저장하지 않아요.</p></div>";
+  }
+  function eligHTML() { return "<div class='mfact'><b>청약 자격 진단</b> — 몇 가지만 고르면 넣어 볼 만한 특별공급을 골라 드려요.</div>" + eligQ() + "<div id='elOut'>" + eligResult() + "</div>"; }
+  window.ujkOpenStep = function (n) { J.open = n; save(); if (window.ujkShowTab) window.ujkShowTab("map", true); render(); setTimeout(function () { var el = $("mapDetail").hidden ? view.querySelector(".mstep.open") : $("mapDetail"); if (el) try { el.scrollIntoView({ block: "start" }); } catch (e) {} }, 60); };
   function candN() { return J && Array.isArray(J.cands) ? J.cands.length : 0; }
   function showBack(i) {   // 지도 단계에서 다른 화면으로 넘어가면, 보던 단계로 돌아오는 버튼을 화면 아래에 띄운다
     var bb = $("backMap"); if (!bb || i < 0 || i >= STEPS.length) return;
@@ -2965,7 +3011,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
         + "<div><b>매매</b><span>2~3개월 안에 내 현금 <b>" + won(sale.need) + "</b><br>(대출 " + won(sale.loan) + " 빼고, 세금·중개보수 포함)</span>" + vs(sale.need) + "<span>계약 후 바로 대출 신청</span><span>들어가 살 수 있는 시점이 빨라요</span></div></div>"
         + routeBtns + critBlock(p);
     }
-    if (i === 2) return "<div class='mfact'>" + (J.route === "presale" ? "분양 길: 청약 자격부터 확인해요." : J.route === "sale" ? "매매 길: 대출 규제와 토지거래허가부터 확인해요." : "길을 고르면 확인할 것이 그 길에 맞게 줄어요.") + "</div>"
+    if (i === 2) return eligHTML() + "<div class='mfact'>" + (J.route === "presale" ? "분양 길: 청약 자격부터 확인해요." : J.route === "sale" ? "매매 길: 대출 규제와 토지거래허가부터 확인해요." : "길을 고르면 확인할 것이 그 길에 맞게 줄어요.") + "</div>"
       + "<div class='links'>" + STEPS[2].links.map(function (l) { return "<a href='" + l[1] + "' target='_blank' rel='noopener'>" + esc(l[0]) + " ↗</a>"; }).join("") + "</div>";
     if (i === 3) {
       var sv = J.save, need = sv.target, left = Math.max(0, need - sv.have), months = sv.monthly > 0 ? Math.ceil(left / sv.monthly) : 0;
@@ -3160,6 +3206,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   });
   view.addEventListener("change", function (ev) {
     var el = ev.target;
+    if (el.hasAttribute("data-el")) { var ek = el.getAttribute("data-el"); EL[ek] = el.type === "checkbox" ? el.checked : el.value; var o = $("elOut"); if (o) o.innerHTML = eligResult(); track("elig-" + ek); return; }
     if (el.hasAttribute("data-ck")) {
       var sn1 = snap(), pl1 = plan(), stepIdx = -1;
       STEPS.forEach(function (s, i) { if (s.checks.some(function (c) { return c[0] === el.getAttribute("data-ck"); })) stepIdx = i; });
@@ -3881,6 +3928,8 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     var nm = p.cx ? p.cx.n : p.ps ? p.ps.n : ""; if (!nm) return "";
     var gu = p.apt ? String(p.apt[3]).split(" ").slice(-1)[0] : "";
     var q = encodeURIComponent((gu ? gu + " " : "") + nm);
+    if (p.ps) return "<button type='button' class='txtbtn' data-elig='1'>이 분양 넣어 볼 수 있을까? 자격 진단 (지도 2단계)</button>"
+      + (p.ps.url ? "<a class='ext' data-ext='applyhome' href='" + esc(p.ps.url) + "' target='_blank' rel='noopener'>청약홈 공고</a>" : "");
     return "<a class='ext' data-ext='naver' href='https://m.land.naver.com/search/result/" + q + "' target='_blank' rel='noopener'>네이버부동산 시세·매물</a>"
       + "<a class='ext' data-ext='hogang' href='https://hogangnono.com/search?q=" + encodeURIComponent(nm) + "' target='_blank' rel='noopener'>호갱노노 입주민 후기</a>";
   }
@@ -3938,6 +3987,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
           toast(r.removed ? "후보에서 뺐어요" : "우리집 후보에 담았어요 (" + r.n + "곳) · 아래에서 비교해요");
         });
       }
+      if (b.hasAttribute("data-elig")) { track("find-to-elig"); if (window.ujkOpenStep) window.ujkOpenStep(2); return; }
       if (b.hasAttribute("data-calc")) {
         var opts = window.ujkAreaOpts(p, copt.area, 0), pick = opts.filter(function (o) { return o.gap >= 0; }).slice(-1)[0] || opts[0];
         if (pick) window.ujkOpenInCalc(p, pick.key);
