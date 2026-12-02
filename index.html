@@ -508,33 +508,41 @@ details.docs ul { margin: 8px 0 0; padding-left: 18px; font-size: 15px; display:
 .cpanel .ext::after, table.cmpt .ext::after { content: " ↗"; }
 .chead .split { display: block; font-size: 14px; color: var(--muted); }
 /* 동네 맞대결 */
-.vschips { margin: 6px 0 10px; display: grid; gap: 8px; }
-.vsq { margin: 0; font-size: 15px; }
-.vscl { display: flex; flex-wrap: wrap; gap: 6px; }
-.vscl .chip { padding: 7px 11px; font-size: 15px; }
-.vscl .chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 700; }
-.vscl .chip small { color: var(--muted); font-weight: 400; }
+.vschips { margin: 10px 0 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); display: grid; gap: 8px; }
+.vsq { margin: 0; font-size: 14.5px; color: var(--muted); }
+.vsq b { color: var(--ink); }
+.vscl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.vchip { font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 7px 13px; white-space: nowrap; }
+.vchip small { font-weight: 400; color: var(--muted); font-size: 13px; }
+.vchip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.vchip[aria-pressed="true"] small { color: rgba(255,255,255,.85); }
+.vchip[aria-pressed="true"]::before { content: "✓ "; }
+.vsgo { padding: 8px 16px; font-size: 15px; margin-left: 2px; }
+.vsgo:disabled { opacity: .45; cursor: default; }
 .vs { display: grid; gap: 12px; }
-.vshead { margin: 0; font-size: 15px; color: var(--muted); }
-.vshead b { color: var(--ink); }
-.vsend { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--paper); }
+.vsh { margin: 0; font-size: 19px; }
+.vsh small { display: block; font-size: 14px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+.vsend { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--paper); display: grid; gap: 6px; }
 .vsend p { margin: 0; font-size: 18px; }
 .vsend p small { color: var(--muted); font-size: 14px; }
+.vsend .vsbest { font-size: 15px; color: var(--muted); }
+.vsend .vsbest b { color: var(--accent); }
 .vsk { display: inline-block; font-size: 13.5px; font-weight: 700; color: var(--accent); margin-right: 8px; }
-.vsout { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-size: 14.5px; color: var(--muted); }
-.vsout li::before { content: "빠짐 · "; color: var(--muted); }
+.vsout { list-style: none; margin: 2px 0 0; padding: 0; display: grid; gap: 4px; font-size: 14.5px; color: var(--muted); }
+.vsout li::before { content: "빠짐 · "; }
 .vsout b { color: var(--ink); font-weight: 600; }
-.vsc { border-top: 1px solid var(--line); padding-top: 10px; }
-.vsc h3 { margin: 0 0 4px; font-size: 18px; }
-.vsc h3 small { font-weight: 400; color: var(--muted); font-size: 13.5px; }
-.vsc.dead h3, .vsc.dead dd { color: var(--muted); }
-.vstar { font-size: 13.5px; font-weight: 700; color: var(--accent); white-space: nowrap; }
-.vswarn { margin: 0 0 4px; font-size: 14px; color: var(--muted); }
-.vsf { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px 14px; margin: 6px 0; }
-.vsf div { min-width: 0; }
-.vsf dt { font-size: 13px; color: var(--muted); }
-.vsf dd { margin: 0; font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; }
-.vsf dd small { display: block; font-weight: 400; color: var(--muted); font-size: 12.5px; }
+table.vst { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+table.vst th, table.vst td { padding: 8px 6px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; font-size: 15px; }
+table.vst thead th { border-top: 0; font-size: 16px; white-space: nowrap; }
+table.vst thead th.dead { color: var(--muted); font-weight: 600; }
+table.vst thead th small { display: block; font-size: 12px; font-weight: 600; color: var(--muted); }
+table.vst tbody th { font-weight: 600; color: var(--muted); font-size: 13.5px; width: 7.5em; min-width: 6.5em; }
+table.vst th small, table.vst td small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+table.vst td { font-weight: 700; min-width: 64px; }
+table.vst td.win { color: var(--accent); }
+table.vst td .crowd { font-size: 12.5px; color: var(--ink); }
+.vspick { display: grid; gap: 6px; }
+.vs > #vsBack { justify-self: start; padding-left: 0; }
 .vswork .inrow { margin-top: 4px; }
 /* 단지 펼침: 같은 결과 안 대안 단지 */
 .alt { width: 100%; display: grid; gap: 4px; margin-top: 4px; }
@@ -553,7 +561,7 @@ details.docs ul { margin: 8px 0 0; padding-left: 18px; font-size: 15px; display:
 .elr li small { font-weight: 400; color: var(--muted); font-size: 13.5px; }
 /* 단지 펼침 실거래 그래프: 점 = 거래, 선 = 내 최고가 */
 .tchart { margin: 6px 0 4px; display: grid; gap: 4px; }
-.tchart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.tchart svg { width: 100%; max-width: 460px; height: auto; display: block; overflow: visible; }
 .tchart .cg { stroke: var(--line); stroke-width: 1; }
 .tchart .ct { fill: var(--muted); font-size: 10.5px; font-variant-numeric: tabular-nums; }
 .tchart .cb { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 4; }
@@ -2177,8 +2185,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
             if (ar[10] > 0 && ar[1] > 0) peakOld.push(ar[1] / ar[10]);
           });
           pl.trades = tr12;
-          if (peakOld.length >= Math.max(1, ok.length / 2)) { pl.peak = Math.round(med(peakOld) * 100); pl.peakLbl = "2021년 최고가 대비"; }
-          else if (peak.length) { pl.peak = Math.round(med(peak) * 100); pl.peakLbl = "12개월 최고가 대비"; }
+          if (peakOld.length >= 3) { pl.peak = Math.round(med(peakOld) * 100); pl.peakLbl = "2021~22년 최고가 대비"; }
           var ys = ok.map(function (p) { return +p.cx.y || 0; }).filter(Boolean); pl.year = ys.length ? Math.round(med(ys)) : 0;
           if (!rows.length) { pl.out.push(pl.rows.length ? "이 조건에 맞는 면적 없음" : "찾지 못함 — 역 이름이나 ‘가양동’처럼 넣어 주세요"); pl.missing = !pl.rows.length; return; }
           if (best && pl.tot && pl.tot > VS_MAX_MIN) pl.out.push("출근 약 " + pl.tot + "분");
@@ -3986,7 +3993,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     if (mode !== "name") { runCommute(scroll); return; }
     var v = vsNamesOf($("sWork").value);
     if (v.parts.length >= 2 && window.ujkVersus) {
-      var go = function () { if (!vsWork) vsWork = lastRes && lastRes.origin || ""; runVersus(v.parts, scroll); };
+      var go = function () { if (!vsWork) vsWork = lastRes && lastRes.origin || ""; vsBack = ""; runVersus(v.parts, scroll); };
       if (v.comma || !window.ujkIsStation) { go(); return; }
       Promise.all(v.parts.map(window.ujkIsStation)).then(function (ks) { if (ks.every(function (k, i) { return k || /\d*동$/.test(v.parts[i]); })) go(); else { $("sQ").value = $("sWork").value; runName(scroll); } });
       return;
@@ -4131,7 +4138,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
         var x = (p._alt || [])[+b.getAttribute("data-alt")], w2 = x && x.q._w; if (!w2) return;
         track("find-alt-" + ["cheap", "near", "new"][["더 싼 곳", "출근 더 짧은 곳", "더 새 곳"].indexOf(x.label)]);
         w2.hidden = false; if (!w2.classList.contains("open")) toggle(w2, x.q);
-        try { w2.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {}
+        scrollUnderTabs(w2);
         return;
       }
       if (b.hasAttribute("data-elig")) { track("find-to-elig"); if (window.ujkOpenStep) window.ujkOpenStep(2); return; }
@@ -4188,16 +4195,20 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     }
     out.insertAdjacentHTML("beforeend", '<p class="note">단지를 누르면 면적별 가격과 가능 여부가 펼쳐져요. 출근 시간은 지하철 역 사이 거리로 어림한 값이에요(기다림·환승 포함, 버스 제외). 전용 30㎡ 미만은 뺐어요. 역·노선 © OpenStreetMap contributors</p>');
   }
+  function scrollUnderTabs(el) {   // 위에 붙은 탭 줄 밑으로 보이게(scrollIntoView는 탭 줄에 가린다)
+    var tabs = document.querySelector(".tabs"), off = (tabs ? tabs.getBoundingClientRect().height : 50) + 12;
+    try { window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.pageYOffset - off), behavior: "smooth" }); } catch (e) {}
+  }
   // ---- 동네 맞대결 화면 ----
-  var vsNames = [], vsWork = "";
+  var vsNames = [], vsWork = "", vsBack = "";
   function vsChips(ok) {   // 출근역 결과에서 예산 안 단지가 많은 역 6곳 → 골라서 맞대결
     var cnt = {}; ok.forEach(function (p) { if (p.st && p.st.name) cnt[p.st.name] = (cnt[p.st.name] || 0) + 1; });
     var top = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }).slice(0, 6), pick = {};
     var box = document.createElement("div"); box.className = "vschips";
     if (top.length < 2) return box;
-    box.innerHTML = "<p class='vsq'>어느 동네가 나을지 고민되면 <b>2~4곳 골라 맞대결</b></p><div class='vscl'>"
-      + top.map(function (n) { return "<button type='button' class='chip' data-vsn='" + esc(n) + "' aria-pressed='false'>" + esc(n) + " <small>" + cnt[n] + "</small></button>"; }).join("")
-      + "</div><button type='button' class='btn' data-vsgo='1' disabled>2곳 이상 골라 주세요</button>";
+    box.innerHTML = "<p class='vsq'><b>동네끼리 비교</b> · 예산 안 단지가 많은 역이에요. 2~4곳 골라 보세요</p><div class='vscl'>"
+      + top.map(function (n) { return "<button type='button' class='vchip' data-vsn='" + esc(n) + "' aria-pressed='false'>" + esc(n) + " <small>" + cnt[n] + "곳</small></button>"; }).join("")
+      + "<button type='button' class='btn vsgo' data-vsgo='1' disabled>비교하기</button></div>";
     box.addEventListener("click", function (ev) {
       var b = ev.target.closest("button"); if (!b) return;
       if (b.hasAttribute("data-vsn")) {
@@ -4206,9 +4217,9 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
         if (on) pick[n] = 1; else delete pick[n];
         b.setAttribute("aria-pressed", on ? "true" : "false");
         var k = Object.keys(pick).length, go = box.querySelector("[data-vsgo]");
-        go.disabled = k < 2; go.textContent = k < 2 ? "2곳 이상 골라 주세요" : k + "곳 맞대결";
+        go.disabled = k < 2; go.textContent = k < 2 ? "비교하기" : k + "곳 비교하기";
       }
-      if (b.hasAttribute("data-vsgo")) { track("vs-from-chips"); vsWork = lastRes && lastRes.origin || $("sWork").value.trim(); runVersus(Object.keys(pick), true); }
+      if (b.hasAttribute("data-vsgo")) { track("vs-from-chips"); vsWork = lastRes && lastRes.origin || $("sWork").value.trim(); vsBack = vsWork + " 출근"; runVersus(Object.keys(pick), true); }
     });
     return box;
   }
@@ -4228,29 +4239,40 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     window.ujkVersus(vsNames, { work: vsWork, area: copt.area, hh: copt.hh, later: laterExtra() }).then(function (res) {
       if (res.error) { out.innerHTML = '<p class="hint">' + esc(res.error) + "</p>"; return; }
       var s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null, cap = s ? Math.floor(s.maxCap / 100) * 100 : 0;
-      var h = "<div class='vs'><p class='vshead'>" + (res.origin ? "<b>" + esc(res.origin) + " 출근</b> · " : "") + (cap ? "최고가 <b>" + won(cap) + "</b>" + (used ? "" : " <span class='ex'>예시 예산</span>") : "") + " 기준 동네 맞대결</p>";
-      if (!res.origin) h += "<div class='vswork'><label class='f'>" + (res.workMiss ? "‘" + esc(vsWork) + "’ 역을 찾지 못했어요. 출근역" : "출근역을 넣으면 출근도 비교해요") + "<span class='inrow'><input type='search' id='vsWorkIn' maxlength='20' placeholder='예: 여의도' enterkeyhint='go'><button type='button' class='btn ghost' id='vsWorkGo'>적용</button></span></label></div>";
       var live = res.places.filter(function (pl) { return !pl.out.length; }), gone = res.places.filter(function (pl) { return pl.out.length; });
-      h += "<div class='vsend'><p><span class='vsk'>남는 곳</span>" + (live.length ? "<b>" + live.map(function (pl) { return esc(pl.name); }).join(" · ") + "</b> <small>" + live.length + "곳</small>" : "<b>없음</b> <small>출근 시간·면적 조건을 넓혀 보세요</small>") + "</p>"
+      var cols = res.places.filter(function (pl) { return !pl.missing; });
+      function eokS(m) { m = +m || 0; return m >= 10000 ? (Math.round(m / 1000) / 10) + "억" : (Math.round(m / 100) * 100).toLocaleString("ko-KR") + "만"; }
+      function winOf(key, hi) { if (live.length < 2) return null; var v = live.map(function (pl) { return pl[key] || 0; }).filter(Boolean); if (v.length < 2) return null; var b = hi ? Math.max.apply(null, v) : Math.min.apply(null, v); var w = live.filter(function (pl) { return pl[key] === b; }); return w.length === 1 ? w[0] : null; }
+      var wT = res.origin ? winOf("tot") : null, wW = winOf("walk"), wA = winOf("area", true), wN = winOf("ok", true), wR = winOf("trades", true), wY = winOf("year", true);
+      var h = "<div class='vs'>"
+        + (vsBack ? "<button type='button' class='txtbtn' id='vsBack'>← " + esc(vsBack) + " 전체 목록으로</button>" : "")
+        + "<h3 class='vsh'>동네 맞대결 <small>" + (res.origin ? esc(res.origin) + " 출근 · " : "") + (cap ? "최고가 " + won(cap) + (used ? "" : " (예시 예산)") : "") + "</small></h3>";
+      if (!res.origin) h += "<div class='vswork'><label class='f'>" + (res.workMiss ? "‘" + esc(vsWork) + "’ 역을 찾지 못했어요. 출근역" : "출근역을 넣으면 출근 시간도 비교해요") + "<span class='inrow'><input type='search' id='vsWorkIn' maxlength='20' placeholder='예: 여의도' enterkeyhint='go'><button type='button' class='btn ghost' id='vsWorkGo'>적용</button></span></label></div>";
+      var best = [];
+      if (wT) best.push("출근은 <b>" + esc(wT.name) + "</b>(" + wT.tot + "분)");
+      if (wA) best.push("넓이는 <b>" + esc(wA.name) + "</b>(" + wA.area + "㎡)");
+      if (wY) best.push("새 아파트는 <b>" + esc(wY.name) + "</b>(" + wY.year + "년)");
+      h += "<div class='vsend'><p><span class='vsk'>남는 곳</span>" + (live.length ? "<b>" + live.map(function (pl) { return esc(pl.name); }).join(" · ") + "</b>" : "<b>없음</b> <small>출근 시간·면적 조건을 넓혀 보세요</small>") + "</p>"
+        + (best.length ? "<p class='vsbest'>" + best.join(" · ") + "</p>" : "")
         + (gone.length ? "<ul class='vsout'>" + gone.map(function (pl) { return "<li><b>" + esc(pl.name) + "</b> " + esc(pl.out.join(" · ")) + "</li>"; }).join("") + "</ul>" : "") + "</div>";
-      h += res.places.map(function (pl, i) {
-        if (pl.missing) return "";
-        var dead = pl.out.length;
-        var facts = (res.origin ? vsFact("출근", pl.tot ? "약 " + pl.tot + "분<small>" + (pl.tr ? "환승 " + pl.tr + "번" : "환승 없이") + "</small>" : "-") : "")
-          + vsFact("역까지", pl.walk ? "도보 약 " + pl.walk + "분<small>단지 중간값</small>" : "-")
-          + vsFact("예산 안", pl.ok ? (pl.area ? "전용 " + pl.area + "㎡ " + won(pl.areaPrice) : "") + "<small>단지 " + pl.ok + "곳 · 가장 넓은 집</small>" : "없음<small>단지 " + pl.n + "곳 모두 예산 밖</small>")
-          + vsFact("거래", pl.ok ? "12개월 " + pl.trades + "건<small>예산 안 면적</small>" : "-")
-          + (pl.peak ? vsFact("고점 대비", pl.peak + "%<small>" + esc(pl.peakLbl) + " · 중간값</small>") : "")
-          + (pl.year ? vsFact("연식", pl.year + "년<small>준공 중간값</small>") : "");
-        return "<section class='vsc" + (dead ? " dead" : "") + "'><h3>" + esc(pl.name) + (pl.label && pl.label.replace(/역$/, "") !== pl.name ? " <small>" + esc(pl.label) + "</small>" : "")
-          + (pl.stars || []).map(function (t) { return " <span class='vstar'>★" + esc(t) + "</span>"; }).join("") + "</h3>"
-          + (pl.crowd ? "<p class='vswarn'>" + esc(pl.crowd) + " — 출근 시간에 직접 타 보세요</p>" : "")
-          + "<dl class='vsf'>" + facts + "</dl>"
-          + (pl.n ? "<button type='button' class='txtbtn strong' data-vsl='" + i + "'>" + esc(pl.name) + " 단지 보기 (" + (pl.ok ? "예산 안 " + pl.ok + "곳" : pl.n + "곳") + ")</button>" : "")
-          + "<div class='vslist' data-vsbox='" + i + "'></div></section>";
-      }).join("");
-      h += "<div class='btns'><button type='button' class='btn' id='vsShare'>이 맞대결 보내기</button></div>"
-        + "<p class='note'>빠지는 기준: 출근 " + VS_MAX + "분 넘음 · 환승 2번 이상 · 예산 안 단지 없음 · 예산 안 거래 12개월 3건 미만. ‘어디가 오른다’는 말하지 않고, 판단할 숫자만 나란히 놓아요. 동네 = 역 걸어서 약 20분(1km) 안 단지, 역이 없으면 법정동.</p></div>";
+      if (cols.length) {
+        var row = function (th, fn, win, sub) {
+          return "<tr><th scope='row'>" + th + (sub ? "<small>" + sub + "</small>" : "") + "</th>" + cols.map(function (pl) { var v = fn(pl); return "<td class='" + (pl === win ? "win" : "") + "'>" + v + "</td>"; }).join("") + "</tr>";
+        };
+        h += "<div class='cmpwrap'><table class='vst'><thead><tr><th></th>" + cols.map(function (pl) { return "<th scope='col' class='" + (pl.out.length ? "dead" : "") + "'>" + esc(pl.name) + (pl.out.length ? "<small>빠짐</small>" : "") + "</th>"; }).join("") + "</tr></thead><tbody>"
+          + (res.origin ? row("출근", function (pl) { return pl.tot ? pl.tot + "분<small>" + (pl.tr ? "환승 " + pl.tr : "환승 없이") + "</small>" : "-"; }, wT) : "")
+          + row("역까지 도보", function (pl) { return pl.walk ? pl.walk + "분" : "-"; }, wW, "단지 중간값")
+          + row("예산 안 가장 넓은 집", function (pl) { return pl.area ? pl.area + "㎡<small>" + eokS(pl.areaPrice) + "</small>" : "없음"; }, wA)
+          + row("예산 안 단지", function (pl) { return pl.ok + "곳<small>전체 " + pl.n + "</small>"; }, wN)
+          + row("거래 12개월", function (pl) { return pl.ok ? pl.trades + "건" : "-"; }, wR, "예산 안 면적")
+          + row("2021~22 고점 대비", function (pl) { return pl.peak ? pl.peak + "%" : "-"; }, null, "지금 거래가")
+          + row("연식", function (pl) { return pl.year ? pl.year + "년" : "-"; }, wY, "준공 중간값")
+          + (cols.some(function (pl) { return pl.crowd; }) ? row("출근길", function (pl) { return pl.crowd ? "<small class='crowd'>" + esc(pl.crowd.replace(" 출근길", "")) + "</small>" : "-"; }, null) : "")
+          + "</tbody></table></div>";
+        h += "<div class='vspick'><p class='vsq'>단지 보기</p><div class='vscl'>" + res.places.map(function (pl, i) { return pl.n ? "<button type='button' class='vchip' data-vsl='" + i + "' aria-pressed='false'>" + esc(pl.name) + " <small>" + (pl.ok ? pl.ok : pl.n) + "곳</small></button>" : ""; }).join("") + "</div></div><div class='vslist' id='vsList'></div>";
+      }
+      h += "<div class='btns'><button type='button' class='btn ghost' id='vsShare'>이 맞대결 링크 보내기</button></div>"
+        + "<p class='note'>초록 굵은 칸 = 그 줄에서 가장 나은 곳. 빠지는 기준: 출근 " + VS_MAX + "분 넘음 · 환승 2번 이상 · 예산 안 단지 없음 · 예산 안 거래 12개월 3건 미만. ‘어디가 오른다’는 말하지 않아요. 동네 = 역 걸어서 약 20분(1km) 안 단지, 역이 없으면 법정동.</p></div>";
       out.innerHTML = h;
       out._vs = res;
       track("vs-done-" + live.length);
@@ -4263,13 +4285,16 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     var b = ev.target.closest && ev.target.closest("button"); if (!b) return;
     var res = $("sComOut")._vs;
     if (b.hasAttribute("data-vsl") && res) {
-      var i = +b.getAttribute("data-vsl"), pl = res.places[i], box = $("sComOut").querySelector("[data-vsbox='" + i + "']");
-      if (box.childNodes.length) { box.innerHTML = ""; return; }
+      var i = +b.getAttribute("data-vsl"), pl = res.places[i], box = $("vsList"), on = b.getAttribute("aria-pressed") !== "true";
+      Array.prototype.forEach.call($("sComOut").querySelectorAll("[data-vsl]"), function (x) { x.setAttribute("aria-pressed", x === b && on ? "true" : "false"); });
+      if (!on) { box.innerHTML = ""; return; }
       track("vs-list");
       lastRes = { rows: pl.list, origin: res.origin };
-      renderList(lastRes, esc(pl.name), box);
-      try { box.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {}
+      renderList(lastRes, esc(pl.name) + (res.origin ? " · " + esc(res.origin) + " 출근" : ""), box);
+      scrollUnderTabs(box);
+      return;
     }
+    if (b.id === "vsBack") { track("vs-back"); vsBack = ""; setMode("work"); runCommute(false); return; }
     if (b.id === "vsWorkGo") { var w = ($("vsWorkIn") || {}).value || ""; if (w.trim().length >= 2) { vsWork = w.trim(); track("vs-work"); runVersus(vsNames, false); } }
     if (b.id === "vsShare") {
       var url = location.origin + location.pathname + "?vs=" + encodeURIComponent(vsNames.join(",")) + (res && res.origin ? "&work=" + encodeURIComponent(res.origin) : "") + "#find";
