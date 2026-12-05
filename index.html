@@ -1175,6 +1175,20 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     if (i === 0) return 12 / n;
     return 12 * i / (1 - Math.pow(1 + i, -n));
   }
+  // 매달 갚는 돈이 월 실수령(어림)의 몇 %인지 — 12-05 '원리금이 세후 소득 35% 넘으면 생활이 빡빡' 기준을 참고로 보여 준다(판단 아님)
+  var NET_R = [[2400, .90], [3000, .885], [4000, .86], [5000, .84], [6000, .82], [7000, .80], [8000, .785], [9000, .77], [10000, .755], [12000, .725], [15000, .69], [20000, .65]];
+  function netMonthly(g) {
+    var r = NET_R[NET_R.length - 1][1];
+    if (g <= NET_R[0][0]) r = NET_R[0][1];
+    else for (var i = 1; i < NET_R.length; i++) if (g <= NET_R[i][0]) { var a = NET_R[i - 1], b = NET_R[i]; r = a[1] + (b[1] - a[1]) * (g - a[0]) / (b[0] - a[0]); break; }
+    return g * r / 12;
+  }
+  function payShare(salary, monthly) {
+    if (!(salary > 0) || !(monthly > 0)) return "";
+    var net = netMonthly(salary), sh = Math.round(monthly / net * 100);
+    var feel = sh <= 30 ? "여유 있는 편" : sh <= 35 ? "보통" : sh <= 40 ? "빠듯한 편" : "부담 큰 편";
+    return "<span title=\"월 실수령 어림 " + won(net) + " 기준\">실수령의 " + sh + "% · " + feel + "</span>";
+  }
   function capLimit(region, price) {
     if (region === "local") return Infinity;
     if (price <= 150000) return 60000;
@@ -1430,7 +1444,8 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     }
     var why = { ltv: "집값의 " + pct(p.ltv) + "까지만 빌려줘요", cap: "지역 대출 상한이에요", dsr: "연봉으로 갚을 수 있는 만큼만 빌려줘요" }[e.bind];
     $("fLoan").innerHTML = won(e.loan) + "<small>" + why + "</small>";
-    $("fMonthly").innerHTML = won(e.monthly) + "<small>금리 " + pct(p.rate) + ", " + p.years + "년 만기</small>";
+    var share = payShare(p.salary, e.monthly);
+    $("fMonthly").innerHTML = won(e.monthly) + "<small>금리 " + pct(p.rate) + ", " + p.years + "년 만기</small>" + (share ? "<small>" + share + "</small>" : "");
     $("fMax").innerHTML = won(mpHere) + "<small>" + esc(REGION_NAME[p.region]) + " 기준</small>";
     var mr = maxFor("reg"), mc = maxFor("capital");
     $("budgetLine").innerHTML = (p.cash > 0 || p.salary > 0)
