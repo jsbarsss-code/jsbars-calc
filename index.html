@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google-site-verification" content="mXhv_scKD5wdjCWAi8QH5hj8-lQRUvxkQl6kPn_nAb8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23155c45%22/%3E%3Ccircle cx=%2222%22 cy=%2232%22 r=%2210%22 fill=%22none%22 stroke=%22%23f3c35a%22 stroke-width=%226%22/%3E%3Cpath d=%22M32 32h22M46 32v9M53 32v7%22 stroke=%22%23f3c35a%22 stroke-width=%226%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23155c45%22/%3E%3Cpath d=%22M8 28 22 14.5 36 28v21H8z%22 fill=%22%23e8b85a%22/%3E%3Ccircle cx=%2222%22 cy=%2236%22 r=%224.5%22 fill=%22%23155c45%22/%3E%3Cpath d=%22M36 39h22v6H36zM48 45h6v7h-6z%22 fill=%22%23e8b85a%22/%3E%3C/svg%3E">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>if (window.top !== window.self) { try { window.top.location.replace(window.self.location.href); } catch (e) { document.documentElement.style.display = "none"; } }   // 다른 사이트가 이 페이지를 몰래 겹쳐 띄워 로그인·탈퇴 버튼을 누르게 하는 것(클릭재킹) 막기</script>
 <meta name="description" content="사고 싶은 집 가격과 내 연봉·현금만 넣으면 살 수 있는지, 모자란 금액, 필요한 연봉을 바로 계산합니다. 분양 계약금·중도금·잔금과 입주 전 업체 일정도 한 곳에서 관리하세요.">
@@ -305,6 +305,16 @@ header h1 .key { width: 0.82em; height: 0.82em; color: var(--key); vertical-alig
 .fresh header h1 { font-size: 22px; }
 .fresh header p, .fresh #saveCard, .fresh #mapReset { display: none; }
 .start { gap: 14px; }
+.shead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: start; }
+.smark { position: relative; width: 84px; height: 100px; border-radius: 10px; background: var(--bg); display: grid; place-items: end center; padding-bottom: 13px; }
+.smark::after { content: ""; position: absolute; left: 16%; right: 16%; bottom: 12px; height: 2px; border-radius: 2px; background: var(--line); }
+.smark svg { position: relative; z-index: 1; width: 50px; height: 66px; overflow: visible; }
+.smark .face { fill: var(--key); stroke: var(--key); }
+.smark .hole { fill: var(--bg); }
+.mbr { display: none; }
+@media (max-width: 374px) { .start h2 .dbr, .start h2 .mbr { display: none; } .start h2 { font-size: 22px; } }
+@media (max-width: 400px) { .smark { width: 70px; height: 88px; padding-bottom: 11px; } .smark::after { bottom: 10px; } .smark svg { width: 42px; height: 56px; } .shead { gap: 10px; } .mbr { display: inline; } }
+@media (min-width: 640px) { .smark { width: 112px; height: 132px; padding-bottom: 17px; } .smark::after { bottom: 16px; } .smark svg { width: 66px; height: 88px; } }
 .start h2 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(23px, 6.2vw, 30px); line-height: 1.35; letter-spacing: -0.01em; text-wrap: balance; }
 .start.mini > :not(.smini) { display: none !important; }
 .smini { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; font-size: 16px; font-variant-numeric: tabular-nums; }
@@ -665,7 +675,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
 
 <div class="wrap">
   <header>
-    <div class="htop"><h1>우리집 열쇠가 내 손에<svg class="key" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 12h10M18.5 12v3.5M21.5 12v2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></h1><div class="hacct"><button type="button" class="hlogin" id="hLogin" aria-haspopup="false">로그인</button><div class="hmenu" id="hMenu" role="menu" hidden><button type="button" role="menuitem" data-hm="cands">우리집 후보 보기<small id="hmCandN"></small></button><button type="button" role="menuitem" data-hm="acct">내 기록·계정 정보</button><button type="button" role="menuitem" data-hm="logout">로그아웃</button></div></div></div>
+    <div class="htop"><h1>우리집 열쇠가 내 손에<svg class="key" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 10.2 7.6 5.4l5 4.8v8.3H2.6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.6" cy="13.4" r="1.7" fill="currentColor"/><path d="M12.6 14.4h9.2M18.6 14.4v3.4M21.4 14.4v2.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></h1><div class="hacct"><button type="button" class="hlogin" id="hLogin" aria-haspopup="false">로그인</button><div class="hmenu" id="hMenu" role="menu" hidden><button type="button" role="menuitem" data-hm="cands">우리집 후보 보기<small id="hmCandN"></small></button><button type="button" role="menuitem" data-hm="acct">내 기록·계정 정보</button><button type="button" role="menuitem" data-hm="logout">로그아웃</button></div></div></div>
     <p>집이 없어도, 아직 아무것도 몰라도 괜찮아요. 내 돈으로 지금 우리집 후보를 찾고, 계약부터 열쇠 받는 날까지 한 단계씩 같이 가요.</p>
   </header>
 
@@ -685,7 +695,10 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     <div class="vhead"><h2>예산 안에서 우리집 찾기</h2><p>출근역이나 동네로 찾고, 그 자리에서 가능 여부를 보고 담아요. 담은 집은 아래에서 나란히 비교해요.</p></div>
     <section class="card start" id="startHero" aria-labelledby="startTitle">
       <div class="fsum" id="fSum" hidden></div>
-      <h2 id="startTitle">출근하는 역을 넣으면,<br>갈 수 있는 단지가 바로 아래 나와요</h2>
+      <div class="shead">
+        <h2 id="startTitle">출근하는 역을 넣으면, <br class="dbr">갈 수 있는 단지가 바로 아래 나와요</h2>
+        <div class="smark" aria-hidden="true"><svg viewBox="0 0 48 64"><g class="face"><path d="M24 5.5 39.5 19.5V38.5h-31V19.5z" stroke-width="3" stroke-linejoin="round"/><path d="M24 38v19.5" stroke-width="6.4" stroke-linecap="round" fill="none"/><path d="M27.5 48.5h6M27.5 54.5h4" stroke-width="4.2" stroke-linecap="round" fill="none"/></g><path class="hole" d="M24 21a4.6 4.6 0 0 0-2.1 8.7V34.5h4.2v-4.8A4.6 4.6 0 0 0 24 21z"/></svg></div>
+      </div>
       <div class="seg" id="sMode" role="group" aria-label="찾는 방법"><button type="button" data-mode="work" aria-pressed="true">출근역으로</button><button type="button" data-mode="name" aria-pressed="false">동네·단지 이름으로</button></div>
       <label class="f" for="sWork"><span id="sWorkLbl">출근하는 역</span>
         <span class="inrow"><input type="search" id="sWork" maxlength="30" placeholder="예: 여의도, 강남, 판교" autocomplete="off" enterkeyhint="search"><button type="button" class="btn" id="sComGo">찾기</button></span>
@@ -3231,7 +3244,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
       if (ch) save();
     }
     var stats = STEPS.map(function (s, i) { var st = stepStat(i, sn, pl); if (st.full) done++; else if (cur < 0) cur = i; return st; });
-    var left = STEPS.length - done, KEY = '<svg class="key" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 12h10M18.5 12v3.5M21.5 12v2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    var left = STEPS.length - done, KEY = '<svg class="key" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 10.2 7.6 5.4l5 4.8v8.3H2.6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.6" cy="13.4" r="1.7" fill="currentColor"/><path d="M12.6 14.4h9.2M18.6 14.4v3.4M21.4 14.4v2.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
     var wide = window.matchMedia && window.matchMedia("(min-width: 960px)").matches;
     $("mapHead").innerHTML = "<div class='mtitle'>" + (left ? "열쇠까지 <b>" + left + "단계</b> 남았어요" : "열쇠를 받았어요. 축하해요!") + "</div>"
       + "<div class='mbarwrap" + (left ? "" : " full") + "'><div class='mbar' role='progressbar' aria-label='진행' aria-valuemin='0' aria-valuemax='8' aria-valuenow='" + done + "'><span style='width:" + Math.max(3, Math.round(done / STEPS.length * 100)) + "%'></span></div>" + KEY + "</div>"
