@@ -22,11 +22,11 @@
 <style>
 /* 레이아웃: 폰 기준 한 줄 흐름 — ① 사고 싶은 집 → ② 내 돈 → 답 한 문장 → 접힌 상세 */
 :root {
-  --bg: #eaede9;
+  --bg: #e7e6e2;
   --paper: #ffffff;
-  --ink: #1a201d;
-  --muted: #4e5852;
-  --line: #d3d9d4;
+  --ink: #1c1b19;
+  --muted: #55534e;
+  --line: #d4d2cc;
   --accent: #155c45;
   --accent-soft: #e3ece7;
   --key: #8f6418;
@@ -39,13 +39,13 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0e1411; --paper: #18201c; --ink: #edf2ee; --muted: #b0bdb5; --line: #2e3a34;
+    --bg: #121211; --paper: #1c1c1a; --ink: #efeee9; --muted: #b8b5ad; --line: #33322e;
     --accent: #5fc39a; --accent-soft: #1d3a2e; --key: #dcae5a; --warn: #e2a64a; --warn-soft: #3a2c15;
     --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0e1411; --paper: #18201c; --ink: #edf2ee; --muted: #b0bdb5; --line: #2e3a34;
+  --bg: #121211; --paper: #1c1c1a; --ink: #efeee9; --muted: #b8b5ad; --line: #33322e;
   --accent: #5fc39a; --accent-soft: #1d3a2e; --key: #dcae5a; --warn: #e2a64a; --warn-soft: #3a2c15;
   --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark;
 }
@@ -191,9 +191,9 @@ select { background-image: linear-gradient(45deg, transparent 50%, var(--muted) 
 .vhead { display: grid; gap: 4px; }
 .vhead h2 { margin: 0; font-size: clamp(21px, 5.6vw, 26px); font-weight: 800; letter-spacing: -0.01em; line-height: 1.35; }
 .vhead p { margin: 0; color: var(--muted); font-size: 15.5px; }
-.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
-.seg button { font: inherit; font-size: 15.5px; font-weight: 600; color: var(--muted); background: transparent; border: 0; border-radius: 7px; padding: 9px 6px; cursor: pointer; }
-.seg button[aria-pressed="true"] { background: var(--paper); color: var(--accent); font-weight: 800; box-shadow: 0 0 0 1px var(--line); }
+.seg { display: flex; gap: 22px; padding: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
+.seg button { font: inherit; font-size: 15.5px; font-weight: 600; color: var(--muted); background: transparent; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; border-radius: 0; padding: 8px 0 7px; cursor: pointer; }
+.seg button[aria-pressed="true"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--accent); }
 .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tag.task { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
 /* ---- 입주까지 일정 탭 (#viewPlan 안에서만) ---- */
@@ -669,6 +669,17 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   .mapgrid.wide .mstep.open .mhead { background: var(--bg); border-radius: 6px; box-shadow: inset 3px 0 0 var(--accent); }
   .mapgrid.wide .mt { font-size: 15.5px; }
 }
+
+/* 2026-12-07 질로우 벤치마킹: 가격 두 개 · 집마다 매달 낼 돈 · 노선 표시 */
+.sans .scf { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 15px; color: var(--ink); }
+.sans .scf .scfl { display: block; font-size: 14px; color: var(--muted); }
+.arow .apay { color: var(--muted); font-size: 13.5px; }
+.arow .apay b { color: var(--ink); font-weight: 700; }
+.ln { display: inline-block; min-width: 1.45em; padding: 0 .32em; margin-right: 4px; border-radius: 50%; font-size: 11.5px; font-weight: 700; line-height: 1.45; text-align: center; color: #fff; vertical-align: 1px; font-variant-numeric: normal; }
+.ln.lt { color: #1c1b19; }
+.ln.tx { border-radius: 4px; }
+#startHero > .btns { gap: 2px 22px; }
+#startHero > .btns .btn.ghost { border: 0; padding: 6px 0; background: none; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 </style>
 <script>
   // 방문 통계(GoatCounter, 쿠키 없음). 주소의 ?salary=&cash= 같은 입력값은 보내지 않고 경로만 보낸다.
@@ -759,6 +770,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
         <p class="hint" id="sOwnHint">적금 만기·퇴직금·집 판 돈처럼 날짜가 정해진 돈이에요.</p>
       </details>
       <label class="check" for="sFirst"><input type="checkbox" id="sFirst"> <span>생애 첫 집이에요</span></label>
+      <label class="check" for="sMem"><input type="checkbox" id="sMem"> <span>이 기기에 내 예산 기억하기 <small class="hint">다음에 와도 집마다 바로 판정 · 연봉·현금은 이 기기에만, 서버로 보내지 않아요</small></span></label>
       <div class="sans" id="sAnswer" aria-live="polite"></div>
       </div>
       <details class="sconds" id="sConds"><summary id="sCondSum">조건</summary>
@@ -1510,6 +1522,11 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   $("region").value = LTV_TABLE[q.region] ? q.region : DEFAULTS.region;
   $("first").checked = q.first ? q.first === "1" : DEFAULTS.first;
   $("baby").checked = q.baby === "1";
+  var savedBud = null;   // '이 기기에 내 예산 기억하기'를 켠 사람만(ujk-budget-v1, 서버로 보내지 않음). 링크로 숫자가 오면 링크가 이긴다
+  if (!fromLink && !q.salary && !q.cash) try {
+    var sb0 = JSON.parse(localStorage.getItem("ujk-budget-v1") || "null");
+    if (sb0 && isFinite(+sb0.salary) && +sb0.salary >= 0 && isFinite(+sb0.cash) && +sb0.cash >= 0) { savedBud = sb0; $("salary").value = +sb0.salary; $("cash").value = +sb0.cash; $("first").checked = !!sb0.first; }
+  } catch (err) { savedBud = null; }
   var fromPage = q.src === "apt" || q.src === "presale" || q.src === "ebook";
   var fromSns = "";   // 첫 유입이 쓰레드면(이 주소나 앞서 거친 단지 페이지의 ?src=threads) "계산해 봄"을 쓰레드 출처로 센다
   try { fromSns = q.src === "threads" ? "threads" : (sessionStorage.getItem("ujk-from") || ""); } catch (err) {}
@@ -1521,7 +1538,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   $("stress").addEventListener("input", function () { stressTouched = true; });
   $("region").addEventListener("change", function () { ltvTouched = false; stressTouched = false; syncAuto(); render(); });
   $("first").addEventListener("change", function () { ltvTouched = false; syncAuto(); render(); });
-  var usedSent = false, calcTouched = fromLink;
+  var usedSent = false, calcTouched = fromLink || !!savedBud;
   var CALC_KEYS = ["salary", "cash", "price", "rate", "years", "debt"];
   window.ujkCalcExport = function () {   // 이어하기 링크에만 담는다 (이 기기 저장소·서버에는 저장하지 않음)
     if (!calcTouched) return null;
@@ -1545,6 +1562,20 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
       debt: p.debt,
       saleNeed: function (pr) { var e = evaluate(Object.assign({}, p, { price: pr })); return { price: pr, need: Math.round(e.need), loan: Math.round(e.loan) }; },
       pay: function (pr) { var e = evaluate(Object.assign({}, p, { price: pr })); return { monthly: Math.round(e.monthly), share: payShare(p.salary, e.monthly).replace(/<[^>]*>/g, "") }; } };   // 열쇠 수령증: 찜한 집의 매달 은행에 낼 돈
+  };
+  // 질로우 BuyAbility 벤치마킹(2026-12-07): 집마다 '매달 은행에 낼 돈' + 가격 두 개(대출이 나오는 최고가 / 편하게 갚는 선)
+  window.ujkPayAt = function (price, region) {   // 이 가격·지역이면 매달 갚는 돈(만원)과 실수령 대비 비율
+    var b = regionOverride(read(), region || "capital"), e = evaluate(Object.assign(b, { price: +price || 0 }));
+    return { m: Math.round(e.monthly), share: payShare(b.salary, e.monthly).replace(/<[^>]*>/g, "") };
+  };
+  window.ujkComfortMax = function (region, pct) {   // 매달 갚는 돈이 월 실수령(어림)의 pct% 안인 가장 비싼 집 (최고가를 넘지 않는다). 이분 탐색 50회 고정
+    var b = regionOverride(read(), region || "capital"), mx = maxPrice(b), net = netMonthly(b.salary);
+    if (!(mx > 0) || !(net > 0)) return { price: 0, max: mx, limit: 0 };
+    var limit = net * pct / 100;
+    if (evaluate(Object.assign({}, b, { price: mx })).monthly <= limit) return { price: mx, max: mx, limit: limit };
+    var lo = 0, hi = mx;
+    for (var k = 0; k < 50; k++) { var mid = (lo + hi) / 2; if (evaluate(Object.assign({}, b, { price: mid })).monthly <= limit) lo = mid; else hi = mid; }
+    return { price: Math.floor(lo / 100) * 100, max: mx, limit: limit };
   };
   window.ujkUseMax = function (region) {   // 첫 화면에서 넘어올 때: 예시 집 대신 방금 본 최고가 집으로 (직접 고른 집은 건드리지 않는다)
     if (!houseExample && !houseAuto) return;
@@ -2034,7 +2065,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
       var r = commuteFrom(g, opt.work);
       if (r) { lastBest = r.best; lastOrigin = r.origin; }
       if (!r) return { error: "‘" + opt.work + "’ 역을 찾지 못했어요. 역 이름만 넣어 주세요 (예: 여의도, 강남, 판교)." };
-      var stations = Object.keys(r.best).map(function (i) { var b = r.best[i]; return { i: +i, name: g.s[i][0], x: g.s[i][1], y: g.s[i][2], min: Math.round(b[0]), tr: b[1], line: b[2] }; })
+      var stations = Object.keys(r.best).map(function (i) { var b = r.best[i]; return { i: +i, name: g.s[i][0], x: g.s[i][1], y: g.s[i][2], min: Math.round(b[0]), tr: b[1], line: b[2], ln: typeof b[2] === "number" ? g.l[b[2]] || "" : String(b[2] || "") }; })
         .filter(function (s) { return s.min <= opt.min && s.tr <= opt.tr; }).sort(function (a, b) { return a.min - b.min; });
       if (!geo) return { origin: r.origin, mode: "station", stations: stations, rows: [] };
       // 단지 → 가장 빨리 닿는 역 (0.01° 격자로 근처 역만 비교)
@@ -4040,11 +4071,29 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     var open = $("sAnsD") && $("sAnsD").open;   // 펼쳐 둔 사람은 다시 그려도 펼친 채로
     $("sAnswer").innerHTML = "<span class='sl'>" + (used ? "지금 우리집 후보 최고가 (그 밖 수도권)" : "예시 값이에요. 내 숫자로 바꿔 보세요") + "</span>"
       + (c > 0 ? "<span class='sb'>" + won(c) + "까지</span>" : "<span class='ss'>꺼낼 수 있는 현금을 넣으면 은행 대출을 더해 계산해요.</span>")
-      + (c > 0 ? "<span class='ss'>" + (r === c ? "서울·경기 규제지역도 같아요." : "서울·경기 규제지역은 <b>" + won(r) + "</b>까지") + "</span>"
+      + (c > 0 ? "<span class='ss'>" + (r === c ? "서울·경기 규제지역도 같아요." : "서울·경기 규제지역은 <b>" + won(r) + "</b>까지") + "</span>" + comfortHTML()
         + "<details class='sansd' id='sAnsD'" + (open ? " open" : "") + "><summary>대출·현금 나눠 보기</summary>" + br.html + "</details>" : "");
   }
+  function comfortHTML() {   // 가격 두 개: 대출이 나오는 최고가 vs 매달 실수령의 35% 안에서 갚는 선 (12-05 '35% 넘으면 빠듯' 참고, 판단 아님)
+    var cf = window.ujkComfortMax ? window.ujkComfortMax("capital", 35) : null; if (!cf || !(cf.max > 0) || !(cf.limit > 0)) return "";
+    var mo = window.ujkPayAt ? window.ujkPayAt(cf.max, "capital").m : 0;
+    if (cf.price >= cf.max) return "<span class='scf'><span class='scfl'>편하게 갚는 선</span>최고가로 사도 매달 약 <b>" + won(mo) + "</b> — 실수령의 35% 안이에요.</span>";
+    return "<span class='scf'><span class='scfl'>편하게 갚는 선</span><b>" + won(cf.price) + "</b>까지면 매달 약 <b>" + won(Math.round(cf.limit)) + "</b> 이하(실수령의 35%). 최고가로 사면 매달 약 <b>" + won(mo) + "</b>.</span>";
+  }
   function markUsed() { if (!used) { used = true; track("hero-used"); } }
-  var _answer = answer; answer = function () { _answer(); if ($("sBud")) bud(); };
+  var _answer = answer; answer = function () { _answer(); if ($("sBud")) bud(); memSave(); };
+  // ---- 이 기기에 내 예산 기억하기(켠 사람만): 연봉·현금(집 판 돈 빼고)·생애 첫 집. 서버·이어하기 동기화에는 올리지 않는다 ----
+  var MEMK = "ujk-budget-v1", memHold = /[?&](salary|cash)=/.test(location.search);   // 블로그·쓰레드 링크의 예시 숫자로 열면, 사용자가 직접 바꾸기 전까지 기억한 예산을 덮어쓰지 않는다
+  try { if (localStorage.getItem(MEMK)) { $("sMem").checked = true; used = true; } } catch (e) {}
+  function memSave() {
+    if (!$("sMem").checked || memHold) return;
+    try { localStorage.setItem("ujk-budget-v1", JSON.stringify({ salary: +$("sSalary").value || 0, cash: +$("sCash").value || 0, first: $("sFirst").checked, at: new Date().toISOString().slice(0, 10) })); } catch (e) {}
+  }
+  $("sMem").addEventListener("change", function () {
+    memHold = false;
+    if (this.checked) { memSave(); track("budget-mem-on"); } else { try { localStorage.removeItem(MEMK); } catch (e) {} track("budget-mem-off"); }
+    bud();
+  });
   function pass(src, dst, ev) {
     if (src.type === "checkbox") $(dst).checked = src.checked; else $(dst).value = src.value;
     $(dst).dispatchEvent(new Event("input", { bubbles: true }));
@@ -4054,6 +4103,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     answer();
     if (window.ujkJourneyRender) window.ujkJourneyRender();
   }
+  ["sSalary", "sCash", "sNet", "sFirst"].forEach(function (id) { $(id).addEventListener("input", function () { memHold = false; }, true); $(id).addEventListener("change", function () { memHold = false; }, true); });
   $("sSalary").addEventListener("input", function () { pass(this, "salary"); schedule(); });
   $("sCash").addEventListener("input", function () { pushCash(); markUsed(); if (window.ujkUseMax) window.ujkUseMax("capital"); answer(); schedule(); });
   $("sFirst").addEventListener("change", function () { pass(this, "first", true); schedule(); });
@@ -4117,7 +4167,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   }
   function bud() {   // 내 예산 한 줄
     var s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null, c = s ? Math.floor(s.maxCap / 100) * 100 : 0, open = !$("sBudX").hidden;
-    $("sBud").innerHTML = "<span>" + (used ? "내 예산" : "<span class='ex'>예시 예산</span>") + " · 연봉 <b>" + won($("sSalary").value) + "</b> · 현금 <b>" + won($("cash").value) + "</b>"
+    $("sBud").innerHTML = "<span>" + (used ? ($("sMem") && $("sMem").checked ? "내 예산 <span class='ex'>(기억 중)</span>" : "내 예산") : "<span class='ex'>예시 예산</span>") + " · 연봉 <b>" + won($("sSalary").value) + "</b> · 현금 <b>" + won($("cash").value) + "</b>"
       + (c > 0 ? " → 최고가 <b>" + won(c) + "</b>" : "") + "</span>"
       + "<button type='button' class='txtbtn strong' id='sBudBtn'>" + (open ? "접기" : used ? "바꾸기" : "내 숫자 넣기") + "</button>";
   }
@@ -4150,6 +4200,18 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     if (p.fL && !p.f.ok) b += "<small>" + laterYears() + "년 뒤: " + (p.fL.ok ? "예산 안" : won(-p.fL.o.gap) + " 부족") + "</small>";
     return b;
   }
+  // 서울 지하철 노선 표시(공식 노선 색): 이 역에서 타는 노선. 장식이 아니라 '몇 호선'이라는 정보 — 출근역 서비스의 얼굴
+  var LINE_C = { "1호선": "#0052A4", "2호선": "#00A84D", "3호선": "#EF7C1C", "4호선": "#00A5DE", "5호선": "#996CAC", "6호선": "#CD7C2F", "7호선": "#747F00", "8호선": "#E6186C", "9호선": "#BDB092",
+    "수인·분당선": "#F5A200", "신분당선": "#D4003B", "경의·중앙선": "#77C4A3", "인천국제공항철도": "#0090D2", "경춘선": "#0C8E72", "경강선": "#003DA5", "서해선": "#8FC31F", "김포 골드라인": "#A17E46",
+    "우이신설선": "#B7C452", "서울 경전철 신림선": "#6789CA", "수도권 광역급행철도 A선": "#9A6292", "인천 도시철도 1호선": "#7CA8D5", "인천 도시철도 2호선": "#ED8B00", "의정부경전철": "#FDA600", "용인 경전철": "#509F22" };
+  var LINE_S = { "수인·분당선": "수인", "신분당선": "신분", "경의·중앙선": "경의", "인천국제공항철도": "공항", "경춘선": "경춘", "경강선": "경강", "서해선": "서해", "김포 골드라인": "김포", "우이신설선": "우이",
+    "서울 경전철 신림선": "신림", "수도권 광역급행철도 A선": "GTX", "인천 도시철도 1호선": "인1", "인천 도시철도 2호선": "인2", "의정부경전철": "의정", "용인 경전철": "용인" };
+  var LINE_LIGHT = { "9호선": 1, "경의·중앙선": 1, "서해선": 1, "우이신설선": 1, "수인·분당선": 1, "의정부경전철": 1 };
+  function lineChip(n) {
+    if (!n || !LINE_C[n]) return "";
+    var m = /^(\d)호선$/.exec(n), t = m ? m[1] : LINE_S[n] || "";
+    return "<span class='ln" + (m ? "" : " tx") + (LINE_LIGHT[n] ? " lt" : "") + "' style='background:" + LINE_C[n] + "' title='" + esc(n) + "' aria-label='" + esc(n) + "'>" + esc(t) + "</span>";
+  }
   function shortUnit(l) { return String(l || "").replace(/^약 /, "").replace(/\s*\(전용 [\d.]+㎡\)/, "").replace(/·욕\d+/, ""); }
   function rowHTML(p) {   // 한 줄 = 3줄: 이름·가격 / 역·출근·평형 / 동네·연식·세대 · 예산 판정 (규제지역 안내는 목록 머리에 한 번)
     var nm = p.cx ? p.cx.n : p.ps ? p.ps.n : "", price = "", unit = "", stat = "";
@@ -4159,13 +4221,15 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
       stat = p.f.ok ? "<b class='rs ok'>예산 안 주택형 있음</b>" : "<b class='rs no'>예산 밖</b>";
     } else if (p.f && p.f.o) {
       price = won(p.f.o.price); unit = shortUnit(p.f.o.label || (p.f.o.area + "㎡"));
+      var mo = window.ujkPayAt ? window.ujkPayAt(p.f.o.price, p.reg ? "reg" : "capital").m : 0;   // 질로우식: 집마다 매달 은행에 낼 돈
+      if (mo >= 1) unit += " · 매달 " + Math.round(mo).toLocaleString("ko-KR") + "만";
       if (copt.when === "later" && p.fL) stat = p.fL.ok ? "<b class='rs ok'>" + laterYears() + "년 뒤 예산 안</b>" : "<b class='rs no'>" + won(-p.fL.o.gap) + " 부족</b>";
       else stat = p.f.ok ? "<b class='rs ok'>예산 안</b>" : "<b class='rs no'>" + won(-p.f.o.gap) + " 부족</b>" + (p.fL && p.fL.ok ? "<small class='rsl'>" + laterYears() + "년 뒤 가능</small>" : "");
     }
     var gu = p.apt ? String(p.apt[3]).split(" ").slice(-1)[0] : "";
     var where = p.apt ? esc(gu + " " + p.apt[2]) + (p.cx && p.cx.y ? " · " + esc(p.cx.y) + "년" : "") + (p.cx && p.cx.h ? " · " + Number(p.cx.h).toLocaleString("ko-KR") + "세대" : "")
       : '<span class="tag new">분양</span> ' + esc(p.ps.area || "") + " · 입주 " + esc(String(p.ps.mvn || "").replace(/^(\d{4})(\d{2}).*/, "$1.$2"));
-    var go = p.tot ? esc(p.st.name) + "역 " + (p.walk || Math.max(1, Math.round(p.d * 1.3 / 67))) + "분 · " + esc(lastRes && lastRes.origin || "") + " " + p.tot + "분" + (p.st.tr ? " · 환승 " + p.st.tr : "")
+    var go = p.tot ? lineChip(p.st.ln) + esc(p.st.name) + "역 " + (p.walk || Math.max(1, Math.round(p.d * 1.3 / 67))) + "분 · " + esc(lastRes && lastRes.origin || "") + " " + p.tot + "분" + (p.st.tr ? " · 환승 " + p.st.tr : "")
       : p.near ? esc(p.st.name) + "역 도보 " + p.walk + "분" : "";
     return '<span class="cn">' + esc(nm) + '</span><span class="rp">' + price + "</span>"
       + '<small class="rl">' + go + '</small><small class="rr">' + esc(unit) + "</small>"
@@ -4176,7 +4240,9 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     if (!opts.length) return "<p class='hint'>이 조건에 맞는 면적이 없어요. 면적 칸을 ‘전체’로 바꿔 보세요.</p>";
     return (p.reg ? "<p class='hint regn'>규제지역·토지거래허가구역이면 사고 2년 실거주 — 구청에서 확인</p>" : "") + opts.map(function (o) {
       var st = o.gap >= 0 ? "<span class='as ok'>지금 가능" + (o.gap >= 100 ? " · 남는 돈 " + won(o.gap) : "") + "</span>" : "<span class='as no'>" + won(-o.gap) + " 부족" + (o.gapL != null ? (o.gapL >= 0 ? " · " + laterYears() + "년 뒤 가능" : "") : "") + "</span>";
-      return "<div class='arow'><div class='al'>" + esc(o.label) + " <b>" + won(o.price) + "</b><br><small class='hint'>" + esc(o.sub) + "</small><br>" + st + "</div>"
+      var pa = window.ujkPayAt ? window.ujkPayAt(o.price, p.reg ? "reg" : "capital") : null;
+      var pm = pa && pa.m >= 1 ? "<br><small class='apay'>매달 은행에 약 <b>" + won(pa.m) + "</b>" + (pa.share ? " · " + esc(pa.share) : "") + "</small>" : "";
+      return "<div class='arow'><div class='al'>" + esc(o.label) + " <b>" + won(o.price) + "</b><br><small class='hint'>" + esc(o.sub) + "</small><br>" + st + pm + "</div>"
         + "<button type='button' class='btn" + (o.has ? " ghost" : "") + "' data-add='" + esc(o.key) + "'>" + (o.has ? "♥ 찜함" : "♡ 찜") + "</button></div>";
     }).join("") + "<div class='pfoot'><button type='button' class='txtbtn strong' data-calc='1'>이 집으로 모자란 돈 메우기 (돈 계획)</button>" + extLinks(p) + "</div>";
   }
