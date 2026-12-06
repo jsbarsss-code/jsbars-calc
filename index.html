@@ -62,7 +62,8 @@ body {
 .wrap { max-width: 640px; margin: 0 auto; display: grid; gap: 16px; }
 header h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(30px, 8vw, 40px); margin: 0; letter-spacing: -0.01em; line-height: 1.3; text-wrap: balance; }
 header p { margin: 6px 0 0; color: var(--muted); font-size: 16px; }
-header p.what { margin-top: 4px; color: var(--ink); font-weight: 600; }   /* 기능 한 줄 — 처음 온 사람도 이것만은 본다 */
+header p.what { margin-top: 4px; color: var(--ink); font-weight: 600; }
+header p.what span { white-space: nowrap; }   /* 줄바꿈은 의미 단위(집, / 출근 거리…)에서만 */   /* 기능 한 줄 — 처음 온 사람도 이것만은 본다 */
 .htop { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .hlogin { flex: none; margin-top: 4px; font: inherit; font-size: 14.5px; font-weight: 700; color: var(--accent); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
 .hlogin:hover { border-color: var(--accent); }
@@ -678,8 +679,8 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
 <div class="wrap">
   <header>
     <div class="htop"><h1>우리집 열쇠<svg class="key" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 10.2 7.6 5.4l5 4.8v8.3H2.6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.6" cy="13.4" r="1.7" fill="currentColor"/><path d="M12.6 14.4h9.2M18.6 14.4v3.4M21.4 14.4v2.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></h1><div class="hacct"><button type="button" class="hlogin" id="hLogin" aria-haspopup="false">로그인</button><div class="hmenu" id="hMenu" role="menu" hidden><button type="button" role="menuitem" data-hm="cands">우리집 후보 보기<small id="hmCandN"></small></button><button type="button" role="menuitem" data-hm="acct">내 기록·계정 정보</button><button type="button" role="menuitem" data-hm="logout">로그아웃</button></div></div></div>
-    <p class="what">내 월급·현금으로 갈 수 있는 집, 출근 거리까지 한 번에</p>
-    <p>내 집 찜은 먼저, 열쇠는 내 손에. 아직 아무것도 몰라도 괜찮아요 — 우리집 후보를 찾고, 계약부터 열쇠 수령까지 한 단계씩 같이 가요.</p>
+    <p class="what"><span>내 월급·현금으로 갈 수 있는 집,</span> <span>출근 거리까지 한 번에</span></p>
+    <p>내 집 찜은 먼저, 열쇠는 내 손에</p>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="화면 고르기">
