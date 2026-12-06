@@ -603,13 +603,21 @@ table.vst td .crowd { font-size: 12.5px; color: var(--ink); }
 .tchart .cg { stroke: var(--line); stroke-width: 1; }
 .tchart .ct { fill: var(--muted); font-size: 10.5px; font-variant-numeric: tabular-nums; }
 .tchart .cb { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 4; }
-.tchart .cbt { fill: var(--ink); font-size: 11px; font-weight: 700; }
+.tchart .cbt { fill: var(--ink); font-size: 11px; font-weight: 700; paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
 .tchart circle { stroke: var(--paper); stroke-width: 1.5; }
 .tchart circle.cok { fill: var(--accent); }
 .tchart circle.cno { fill: color-mix(in srgb, var(--muted) 55%, var(--paper)); }
 .tchart figcaption { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 13px; color: var(--muted); }
 .tchart .lg { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); }
 .tchart .dk { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.tchart circle.cd { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; }
+.tchart .dk.hol { background: transparent; border: 1.5px solid var(--ink); }
+.trec { display: grid; margin-top: 4px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.trec .trech { margin: 0 0 2px; font-size: 13.5px; color: var(--muted); }
+.trec .trow { display: grid; grid-template-columns: 4.6em minmax(0, 1fr) auto; gap: 8px; padding: 3px 0; border-top: 1px solid var(--line); }
+.trec .trow span:first-child { color: var(--muted); }
+.trec .trow em { font-style: normal; color: var(--warn); }
+.tchart .ttrust { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
 .tchart .dk.ok { background: var(--accent); }
 .tchart .dk.no { background: color-mix(in srgb, var(--muted) 55%, var(--paper)); }
 /* 담은 후보 비교 가이드 */
@@ -770,7 +778,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
         <p class="hint" id="sOwnHint">적금 만기·퇴직금·집 판 돈처럼 날짜가 정해진 돈이에요.</p>
       </details>
       <label class="check" for="sFirst"><input type="checkbox" id="sFirst"> <span>생애 첫 집이에요</span></label>
-      <label class="check" for="sMem"><input type="checkbox" id="sMem"> <span>이 기기에 내 예산 기억하기 <small class="hint">다음에 와도 집마다 바로 판정 · 연봉·현금은 이 기기에만, 서버로 보내지 않아요</small></span></label>
+      <label class="check" for="sMem"><input type="checkbox" id="sMem"> <span>이 기기에 내 예산 기억하기 <small class="hint">다음에 와도 집마다 바로 판정, 출근·면적 조건도 그대로 · 연봉·현금은 이 기기에만, 서버로 보내지 않아요</small></span></label>
       <div class="sans" id="sAnswer" aria-live="polite"></div>
       </div>
       <details class="sconds" id="sConds"><summary id="sCondSum">조건</summary>
@@ -1645,6 +1653,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   });
   function showMeta(m) {   // 신뢰 표시: 규모와 마지막 갱신일 (data/meta.json — 주간 자동 빌드가 쓴다)
     var d = String(m.built || "").match(/(\d{4})-(\d{2})-(\d{2})/), when = d ? (+d[2]) + "월 " + (+d[3]) + "일" : (m.built || "");
+    window.ujkMetaWhen = when;   // 실거래 그래프 아래 신뢰 한 줄이 같은 반영일을 쓴다
     $("dataMeta").innerHTML = "<b>매주 자동 반영</b>, 마지막 갱신 <b>" + esc(when) + "</b><br>실거래 " + (+m.complexes || 0).toLocaleString("ko-KR") + "개 단지(최근 " + (+m.months || 12) + "개월 " + (+m.trades || 0).toLocaleString("ko-KR") + "건), 분양 공고 " + (+m.presale || 0).toLocaleString("ko-KR") + "건";
   }
   function getJSON(url) { return fetch(url).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
@@ -4091,7 +4100,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   }
   $("sMem").addEventListener("change", function () {
     memHold = false;
-    if (this.checked) { memSave(); track("budget-mem-on"); } else { try { localStorage.removeItem(MEMK); } catch (e) {} track("budget-mem-off"); }
+    if (this.checked) { memSave(); if (window.ujkFindOptSave) window.ujkFindOptSave(); track("budget-mem-on"); } else { try { localStorage.removeItem(MEMK); localStorage.removeItem("ujk-find-opt-v1"); } catch (e) {} track("budget-mem-off"); }
     bud();
   });
   function pass(src, dst, ev) {
@@ -4188,10 +4197,26 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
       var k = b.getAttribute("data-k"), v = b.getAttribute("data-v");
       copt[k] = k === "area" ? v : +v;
       Array.prototype.forEach.call(b.parentNode.querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-      goLabel(); condSum(); track("com-opt-" + k + "-" + v);
+      goLabel(); condSum(); track("com-opt-" + k + "-" + v); optSave();
       if (lastRes) rerun();
     });
   });
+  // 검색 조건 기억(아실·호갱노노 공통 불만 '필터 초기화', 12-07): '내 예산 기억하기'를 켠 사람만 같은 기기에 함께 기억한다
+  function optSave() { if (!$("sMem").checked) return; try { localStorage.setItem("ujk-find-opt-v1", JSON.stringify({ min: copt.min, tr: copt.tr, area: copt.area, hh: copt.hh })); } catch (e) {} }
+  window.ujkFindOptSave = optSave;
+  (function optLoad() {
+    var o = null; try { o = JSON.parse(localStorage.getItem("ujk-find-opt-v1") || "null"); } catch (e) {}
+    if (!o || !$("sMem").checked) return;
+    if ([30, 45, 60].indexOf(+o.min) >= 0) copt.min = +o.min;
+    if ([0, 1, 9].indexOf(+o.tr) >= 0) copt.tr = +o.tr;
+    if (["all", "s", "m"].indexOf(o.area) >= 0) copt.area = o.area;
+    if ([0, 300, 1000].indexOf(+o.hh) >= 0) copt.hh = +o.hh;
+    Array.prototype.forEach.call(document.querySelectorAll("#sCom .sopt button"), function (b) {
+      var k = b.getAttribute("data-k"), v = b.getAttribute("data-v");
+      b.setAttribute("aria-pressed", String(k === "area" ? copt.area === v : copt[k] === +v));
+    });
+    condSum();
+  })();
   function okOf(p) { return copt.when === "later" && p.fL ? p.fL.ok : p.f.ok; }
   function isSeoul(p) { return p.apt ? /^11/.test(p.apt[4]) : p.ps ? p.ps.area === "서울" : false; }
   function badge(p) {
@@ -4289,15 +4314,23 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     var g = "", k;
     for (k = 0; k <= 2; k++) { var v = lo + (hi - lo) * k / 2, yy = y(v).toFixed(1); g += "<line x1='" + L + "' x2='" + (W - R) + "' y1='" + yy + "' y2='" + yy + "' class='cg'/><text x='" + (L - 6) + "' y='" + (+yy + 4) + "' class='ct' text-anchor='end'>" + eok(v) + "</text>"; }
     [0, 0.5, 1].forEach(function (f) { var d = new Date(t0.getTime() + (t1 - t0) * f); g += "<text x='" + x(d).toFixed(1) + "' y='" + (H - 5) + "' class='ct' text-anchor='" + (f === 0 ? "start" : f === 1 ? "end" : "middle") + "'>" + String(d.getFullYear()).slice(2) + "." + (d.getMonth() + 1) + "</text>"; });
-    var ok = 0, no = 0, dots = pts.map(function (q) {
+    var ok = 0, no = 0, nd = 0, dots = pts.map(function (q) {
       var inB = budget > 0 && q[2] <= budget; if (inB) ok++; else no++;
-      var dt = ymd(q[1]);
-      return "<circle cx='" + x(dt).toFixed(1) + "' cy='" + y(q[2]).toFixed(1) + "' r='4' class='" + (inB ? "cok" : "cno") + "'><title>" + dt.getFullYear() + "." + (dt.getMonth() + 1) + "." + dt.getDate() + " · 전용 " + q[0] + "㎡ · " + won(q[2]) + "</title></circle>";
+      var dt = ymd(q[1]), dir = q[4] === 1; if (dir) nd++;
+      return "<circle cx='" + x(dt).toFixed(1) + "' cy='" + y(q[2]).toFixed(1) + "' r='4' class='" + (inB ? "cok" : "cno") + (dir ? " cd" : "") + "'><title>" + dt.getFullYear() + "." + (dt.getMonth() + 1) + "." + dt.getDate() + " · 전용 " + q[0] + "㎡" + (q[3] ? " · " + q[3] + "층" : "") + " · " + won(q[2]) + (dir ? " · 직거래" : "") + "</title></circle>";
     }).join("");
     var line = showLine ? "<line x1='" + L + "' x2='" + (W - R) + "' y1='" + y(budget).toFixed(1) + "' y2='" + y(budget).toFixed(1) + "' class='cb'/><text x='" + (W - R) + "' y='" + (y(budget) - 5).toFixed(1) + "' class='cbt' text-anchor='end'>내 최고가 " + eok(budget) + "</text>" : "";
     var note = budget <= 0 ? "연봉·현금을 넣으면 내 최고가 선이 생겨요." : !showLine ? (budget > hi ? "내 최고가(" + eok(budget) + ")가 그래프 위쪽 밖 — 모든 거래가 예산 안이에요." : "내 최고가(" + eok(budget) + ")가 그래프 아래쪽 밖 — 모든 거래가 예산 밖이에요.") : "";
-    return "<figure class='tchart'><svg viewBox='0 0 " + W + " " + H + "' role='img' aria-label='최근 12개월 실거래 " + pts.length + "건, 내 최고가 " + eok(budget) + " 기준 예산 안 " + ok + "건'>" + g + line + dots + "</svg>"
-      + "<figcaption><span class='lg'><i class='dk ok'></i>예산 안 " + ok + "건</span><span class='lg'><i class='dk no'></i>예산 밖 " + no + "건</span><span>점 = 실거래 1건(최근 12개월) · 선 = 내 최고가(" + regLabel + ")</span>" + (note ? "<span>" + note + "</span>" : "") + "</figcaption></figure>";
+    return "<figure class='tchart'><svg viewBox='0 0 " + W + " " + H + "' role='img' aria-label='최근 12개월 실거래 " + pts.length + "건, 내 최고가 " + eok(budget) + " 기준 예산 안 " + ok + "건'>" + g + dots + line + "</svg>"
+      + "<figcaption><span class='lg'><i class='dk ok'></i>예산 안 " + ok + "건</span><span class='lg'><i class='dk no'></i>예산 밖 " + no + "건</span>" + (nd ? "<span class='lg'><i class='dk hol'></i>직거래 " + nd + "건</span>" : "") + "<span>점 = 실거래 1건(최근 12개월) · 선 = 내 최고가(" + regLabel + ")</span>" + (note ? "<span>" + note + "</span>" : "") + "</figcaption>"
+      + recentHTML(pts) + "<p class='ttrust'>국토부 신고 기준 · 취소된 거래는 뺐어요 · 신고까지 최대 30일이라 최근 거래는 덜 잡혀요" + (window.ujkMetaWhen ? " · " + esc(window.ujkMetaWhen) + " 반영" : "") + "</p></figure>";
+  }
+  function recentHTML(pts) {   // 아실 벤치마킹(12-07): 최근 거래 5건을 층까지 — 휴대폰은 점 위 설명(title)이 안 보이므로 글자로
+    var r = pts.slice().sort(function (a, b) { return b[1] - a[1]; }).slice(0, 5); if (!r.length) return "";
+    return "<div class='trec'><p class='trech'>최근 거래</p>" + r.map(function (q) {
+      var dt = ymd(q[1]);
+      return "<div class='trow'><span>" + String(dt.getFullYear()).slice(2) + "." + (dt.getMonth() + 1) + "." + dt.getDate() + "</span><span>" + q[0] + "㎡" + (q[3] ? " · " + q[3] + "층" : "") + (q[4] === 1 ? " · <em>직거래</em>" : "") + "</span><b>" + won(q[2]) + "</b></div>";
+    }).join("") + "</div>";
   }
   function addChart(pn, p) {
     if (!p.apt || !window.ujkTrades) return;
