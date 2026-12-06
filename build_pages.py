@@ -142,7 +142,7 @@ def page(path, title, desc, body, root, built):
 </head>
 <body>
 <main>
-<nav class="crumb"><a href="{root}">{KEY_SVG}우리집 열쇠가 내 손에</a></nav>
+<nav class="crumb"><a href="{root}">{KEY_SVG}우리집 열쇠</a></nav>
 {body}
 <p class="trust"><b>공공데이터 · 매주 자동 반영 · 분양 광고 없음</b> · 마지막 갱신 {e(built)}<br>국토교통부 아파트 매매 실거래가(공공데이터포털), 한국부동산원 청약홈 분양정보. 신고가 늦은 거래는 빠질 수 있어요.</p>
 <p class="foot">참고용 추정치예요. 금리 {RATE}% · {YEARS}년 원리금균등 · DSR 40% · 스트레스 금리(수도권·규제지역 3%p) · 기존 대출 없음 · 수도권 주담대 한도(15억 이하 6억 · 25억 이하 4억 · 초과 2억) 기준이며, 실제 한도와 금리는 은행 심사로 정해집니다. 규제지역 여부는 직접 확인해 주세요.</p>
@@ -433,7 +433,7 @@ def write_work_budget(out, slug, label, B, rows, cnt, built, urls):
 <a class="cta" href="{e(calc)}">내 연봉·현금으로 {e(label)} 출근 단지 다시 찾기</a>
 <p class="chips">{others}</p>
 <section class="card"><table><thead><tr><th>단지</th><th>역 · 출근</th><th class="n">가격·면적</th></tr></thead><tbody>{''.join(items)}</tbody></table>
-{'<p class="muted">출근이 가까운 40곳만 보여 드려요. 나머지는 계산기에서 찾아보세요.</p>' if n > 40 else ''}</section>
+{'<p class="muted">출근이 가까운 40곳만 보여 드려요. 나머지는 우리집 열쇠 집 찾기에서 찾아보세요.</p>' if n > 40 else ''}</section>
 <p class="foot">출근 시간은 지하철 역 사이 거리로 어림한 값이에요(기다림·환승 포함, 버스 제외). 가격은 단지의 {B}억 이하 면적 중 가장 넓은 면적의 최근 실거래가예요. 추천이 아니라 조건에 맞는 단지 목록이에요. 역·노선 © OpenStreetMap contributors</p>"""
     write(out, path, page(path, title, desc, body, root, built))
     urls.append(path)

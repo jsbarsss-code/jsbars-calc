@@ -7,16 +7,16 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23155c45%22/%3E%3Cpath d=%22M8 28 22 14.5 36 28v21H8z%22 fill=%22%23e8b85a%22/%3E%3Ccircle cx=%2222%22 cy=%2236%22 r=%224.5%22 fill=%22%23155c45%22/%3E%3Cpath d=%22M36 39h22v6H36zM48 45h6v7h-6z%22 fill=%22%23e8b85a%22/%3E%3C/svg%3E">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>if (window.top !== window.self) { try { window.top.location.replace(window.self.location.href); } catch (e) { document.documentElement.style.display = "none"; } }   // 다른 사이트가 이 페이지를 몰래 겹쳐 띄워 로그인·탈퇴 버튼을 누르게 하는 것(클릭재킹) 막기</script>
-<meta name="description" content="사고 싶은 집 가격과 내 연봉·현금만 넣으면 살 수 있는지, 모자란 금액, 필요한 연봉을 바로 계산합니다. 분양 계약금·중도금·잔금과 입주 전 업체 일정도 한 곳에서 관리하세요.">
-<meta property="og:title" content="내 연봉으로 이 집 살 수 있을까? — 우리집 열쇠가 내 손에">
-<meta property="og:description" content="찜한 집, 내 연봉이랑 모은 돈으로 열쇠까지 얼마 남았는지 계산해요. 수도권 실거래·분양가 자동 검색.">
+<meta name="description" content="내 월급·현금으로 갈 수 있는 집, 출근 거리까지 한 번에. 사고 싶은 집 가격과 내 연봉·현금만 넣으면 살 수 있는지, 모자란 금액, 필요한 연봉을 바로 계산합니다. 분양 계약금·중도금·잔금과 입주 전 업체 일정도 한 곳에서 관리하세요.">
+<meta property="og:title" content="내 집 찜은 먼저, 열쇠는 내 손에 — 우리집 열쇠">
+<meta property="og:description" content="내 월급·현금으로 갈 수 있는 집, 출근 거리까지 한 번에. 국토부 실거래가·청약홈 공공데이터, 매주 갱신.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jsbarsss-code.github.io/jsbars-calc/">
 <meta property="og:image" content="https://jsbarsss-code.github.io/jsbars-calc/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://jsbarsss-code.github.io/jsbars-calc/">
-<title>내 연봉으로 살 수 있는 집 계산기 · 주담대 한도·필요 현금 | 우리집 열쇠가 내 손에</title>
+<title>내 연봉으로 살 수 있는 집 계산 · 출근 거리·주담대 한도·필요 현금 | 우리집 열쇠</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" integrity="sha384-GIdEBaqGN9mNkDkMkzMHW8EKUqtpPIe/sLj1X7DIrnc9uPtLROJgmuDlh+3rBw0j" crossorigin="anonymous">
 <style>
@@ -62,6 +62,7 @@ body {
 .wrap { max-width: 640px; margin: 0 auto; display: grid; gap: 16px; }
 header h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(30px, 8vw, 40px); margin: 0; letter-spacing: -0.01em; line-height: 1.3; text-wrap: balance; }
 header p { margin: 6px 0 0; color: var(--muted); font-size: 16px; }
+header p.what { margin-top: 4px; color: var(--ink); font-weight: 600; }   /* 기능 한 줄 — 처음 온 사람도 이것만은 본다 */
 .htop { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .hlogin { flex: none; margin-top: 4px; font: inherit; font-size: 14.5px; font-weight: 700; color: var(--accent); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
 .hlogin:hover { border-color: var(--accent); }
@@ -303,7 +304,7 @@ header h1 .key { width: 0.82em; height: 0.82em; color: var(--key); vertical-alig
 .maphero { gap: 10px; }
 /* 처음 온 사람(값 없는 주소 + 이 기기 저장 없음)의 첫 화면: 답을 스크롤 없이, 저장·초기화는 숨김 */
 .fresh header h1 { font-size: 22px; }
-.fresh header p, .fresh #saveCard, .fresh #mapReset { display: none; }
+.fresh header p:not(.what), .fresh #saveCard, .fresh #mapReset { display: none; }
 .start { gap: 14px; }
 .shead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: start; }
 .smark { position: relative; width: 84px; height: 100px; border-radius: 10px; background: var(--bg); display: grid; place-items: end center; padding-bottom: 13px; }
@@ -676,8 +677,9 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
 
 <div class="wrap">
   <header>
-    <div class="htop"><h1>우리집 열쇠가 내 손에<svg class="key" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 10.2 7.6 5.4l5 4.8v8.3H2.6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.6" cy="13.4" r="1.7" fill="currentColor"/><path d="M12.6 14.4h9.2M18.6 14.4v3.4M21.4 14.4v2.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></h1><div class="hacct"><button type="button" class="hlogin" id="hLogin" aria-haspopup="false">로그인</button><div class="hmenu" id="hMenu" role="menu" hidden><button type="button" role="menuitem" data-hm="cands">우리집 후보 보기<small id="hmCandN"></small></button><button type="button" role="menuitem" data-hm="acct">내 기록·계정 정보</button><button type="button" role="menuitem" data-hm="logout">로그아웃</button></div></div></div>
-    <p>집이 없어도, 아직 아무것도 몰라도 괜찮아요. 내 돈으로 지금 우리집 후보를 찾고, 계약부터 열쇠 받는 날까지 한 단계씩 같이 가요.</p>
+    <div class="htop"><h1>우리집 열쇠<svg class="key" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 10.2 7.6 5.4l5 4.8v8.3H2.6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.6" cy="13.4" r="1.7" fill="currentColor"/><path d="M12.6 14.4h9.2M18.6 14.4v3.4M21.4 14.4v2.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></h1><div class="hacct"><button type="button" class="hlogin" id="hLogin" aria-haspopup="false">로그인</button><div class="hmenu" id="hMenu" role="menu" hidden><button type="button" role="menuitem" data-hm="cands">우리집 후보 보기<small id="hmCandN"></small></button><button type="button" role="menuitem" data-hm="acct">내 기록·계정 정보</button><button type="button" role="menuitem" data-hm="logout">로그아웃</button></div></div></div>
+    <p class="what">내 월급·현금으로 갈 수 있는 집, 출근 거리까지 한 번에</p>
+    <p>내 집 찜은 먼저, 열쇠는 내 손에. 아직 아무것도 몰라도 괜찮아요 — 우리집 후보를 찾고, 계약부터 열쇠 수령까지 한 단계씩 같이 가요.</p>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="화면 고르기">
@@ -693,7 +695,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   <div id="candNewsTop" class="nudge top" hidden></div>
 
   <div class="view" id="viewFind" role="tabpanel" aria-labelledby="tabFind" hidden>
-    <div class="vhead"><h2>예산 안에서 우리집 찾기</h2><p>출근역이나 동네로 찾고, 그 자리에서 가능 여부를 보고 담아요. 담은 집은 아래에서 나란히 비교해요.</p></div>
+    <div class="vhead"><h2>예산 안에서 우리집 찾기</h2><p>출근역이나 동네로 찾고, 그 자리에서 가능 여부를 보고 찜해요. 찜한 집은 아래에서 나란히 비교해요.</p></div>
     <section class="card start" id="startHero" aria-labelledby="startTitle">
       <div class="fsum" id="fSum" hidden></div>
       <div class="shead">
@@ -854,7 +856,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
       <span class="yes" id="aYes"></span>
       <div class="abar" id="aBar"></div>
       <span class="sub" id="aSub"></span>
-      <button type="button" class="btn candbtn" id="candBtn" hidden>우리집 후보에 담기</button>
+      <button type="button" class="btn candbtn" id="candBtn" hidden>♡ 찜</button>
       <button type="button" class="linkbtn toplan" id="toPlan" hidden>이 집으로 납입·입주 일정 짜기</button>
       <button type="button" class="txtbtn" id="toMap" style="justify-self:start">열쇠까지 지도에서 다음 단계 보기</button>
     </section>
@@ -867,7 +869,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     </section>
 
     <section class="card" id="candCard" hidden>
-      <h2 class="step">담아 둔 우리집 후보 <span class="candn" id="candN"></span></h2>
+      <h2 class="step">찜했집 <span class="candn" id="candN"></span></h2>
       <p class="hint" style="margin:0">지금 넣은 연봉·현금으로 집마다 되는지 나란히 보여 드려요. 연봉·현금을 바꾸면 바로 다시 계산해요.</p>
       <p class="hint" id="candTip" style="margin:0"></p>
       <div class="clist" id="candList"></div>
@@ -1001,7 +1003,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     <label class="check sl" for="hFirst" hidden><input type="checkbox" id="hFirst"> <span>생애 첫 집이에요 (취득세 최대 200만원 감면 반영)</span></label>
     <label class="check sl" for="hLand" hidden><input type="checkbox" id="hLand"> <span>토지거래허가구역 안의 집이에요 (계약 전에 구청 허가가 필요해요)</span></label>
     <p class="hint sl" hidden>2025년 10·15 대책 기준 서울 전역과 경기 12곳(분당·과천·광명 등)이 2026년 말까지 지정돼 있어요. 지정은 바뀔 수 있으니 <a href="https://www.eum.go.kr" target="_blank" rel="noopener" style="color:var(--accent)">토지이음</a>이나 구청에서 확인해 주세요.</p>
-    <p class="hint sl" hidden>취득세·중개보수는 계산기와 같은 기준(1주택 기본세율+지방교육세, 법정 상한)으로 자동으로 채워져요. 직접 고치면 그 값을 써요.</p>
+    <p class="hint sl" hidden>취득세·중개보수는 돈 계획과 같은 기준(1주택 기본세율+지방교육세, 법정 상한)으로 자동으로 채워져요. 직접 고치면 그 값을 써요.</p>
     <p class="hint" id="splitLine"></p>
     </div></details>
     <div class="btns"><button type="button" class="btn" id="genPay">납입 일정 만들기</button><button type="button" class="btn ghost" id="loadExample">예시 일정 보기</button></div>
@@ -1102,7 +1104,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
       <ul class="perks">
         <li><b>휴대폰을 바꾸거나 브라우저 기록을 지워도 그대로</b><span>로그인하지 않으면 이 기기 브라우저에만 저장돼요.</span></li>
         <li><b>휴대폰에서 체크하고 PC에서 일정 정리</b><span>같은 계정으로 로그인하면 어느 기기에서든 이어져요.</span></li>
-        <li><b>연봉·현금은 저장하지 않아요</b><span>지도 체크, 담아 둔 우리집 후보, 저축 목표, 은행 비교 메모, 입주까지 일정만 저장해요.</span></li>
+        <li><b>연봉·현금은 저장하지 않아요</b><span>지도 체크, 찜한 집, 저축 목표, 은행 비교 메모, 입주까지 일정만 저장해요.</span></li>
         <li><b>비밀번호 없이 카카오·Google로</b><span>탈퇴하면 저장 내용을 바로 지워요.</span></li>
       </ul>
       <label class="check small" for="acctAgree"><input type="checkbox" id="acctAgree"> <span>만 14세 이상이에요. <a href="terms.html#privacy" target="_blank" rel="noopener">개인정보 처리방침</a>(로그인 ID·닉네임·이메일·지도와 일정 저장, 탈퇴하면 바로 삭제)에 동의해요.</span></label>
@@ -1321,7 +1323,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
       if (!a || a[2] <= r.d) return null;
       var diff = a[1] - (+c.price);
       return { k: "trade", date: a[2], price: a[1], fresh: a[2] > (r.seen || r.d),
-        txt: "<span class='tag new'>새 거래</span>" + md2(a[2]) + " " + won(a[1]) + (Math.abs(diff) >= 100 ? ", 담을 때보다 " + won(Math.abs(diff)) + (diff < 0 ? " 내림" : " 오름") : "") };
+        txt: "<span class='tag new'>새 거래</span>" + md2(a[2]) + " " + won(a[1]) + (Math.abs(diff) >= 100 ? ", 찜할 때보다 " + won(Math.abs(diff)) + (diff < 0 ? " 내림" : " 오름") : "") };
     }
     if (r.k === "ps") {
       if (!presale.length) { if (!newsWait.ps) { newsWait.ps = 1; getJSON("data/presale.json").then(function (d) { if (d && !presale.length) presale = d; candRender(); if (window.ujkAccountRender && !$("viewAcct").hidden) window.ujkAccountRender(); }); } return null; }
@@ -1344,11 +1346,11 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
       var at = cur ? candIdx(list, cur) : -1;
       btn.hidden = !cur || (at < 0 && (houseAuto || houseExample || pickPending));   // 예시·자동 최고가·면적 고르기 전엔 담지 않는다(이미 담긴 집 빼기는 그대로)
       btn.className = at >= 0 ? "btn ghost candbtn" : "btn candbtn";
-      btn.textContent = at >= 0 ? "우리집 후보에 담겨 있어요 (빼기)" : "우리집 후보에 담기" + (list.length ? " (지금 " + list.length + "곳)" : "");
+      btn.textContent = at >= 0 ? "♥ 찜했어요 (빼기)" : "♡ 찜" + (list.length ? " (지금 " + list.length + "곳)" : "");
     }
     $("candCard").hidden = !list.length; $("candN").textContent = list.length ? list.length + "곳" : "";
     $("candTip").innerHTML = list.length && list.length < 3
-      ? "후보는 <b>3곳 이상</b>이 좋아요. 한 곳이 오르거나 거래가 몰려도 바로 다음 집으로 옮겨 볼 수 있어요. 지금 사는 동네와 비슷한 동네 2~3곳에서 더 담아 보세요."
+      ? "후보는 <b>3곳 이상</b>이 좋아요. 한 곳이 오르거나 거래가 몰려도 바로 다음 집으로 옮겨 볼 수 있어요. 지금 사는 동네와 비슷한 동네 2~3곳에서 더 찜해 보세요."
       : "예산을 넘은 집은 <b>다음 선택지</b>를 눌러 보세요. 같은 동네에서 지금 예산 안에 드는 비슷한 면적 단지를 찾아 드려요.";
     $("candList").innerHTML = list.map(function (c, i) {
       var st = candStatus(c);
@@ -1406,8 +1408,8 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     if (nw && nw.k === "trade") {   // 새 실거래가 있으면 그 가격으로 다시 계산하고, 후보도 새 가격으로 갱신
       var list = candList().slice(); list[i] = Object.assign({}, c, { price: nw.price, ref: Object.assign({}, c.ref, { d: nw.date, seen: nw.date }) }); candSave(list);
       pickedRef = list[i].ref;
-      fill(c.name || "", nw.price, c.region, "담아 둔 집의 새 실거래가(" + md2(nw.date) + ")로 다시 계산했어요.", c.ps);
-    } else fill(c.name || "", +c.price, c.region, "담아 둔 우리집 후보를 다시 계산했어요.", c.ps);
+      fill(c.name || "", nw.price, c.region, "찜한 집의 새 실거래가(" + md2(nw.date) + ")로 다시 계산했어요.", c.ps);
+    } else fill(c.name || "", +c.price, c.region, "찜한 집을 다시 계산했어요.", c.ps);
   };
   window.ujkCandRender = function () { try { candRender(); } catch (e) {} };
   function render() {
@@ -1558,7 +1560,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     var list = candList().slice(), cur = candCur(); if (!cur) return;
     var at = candIdx(list, cur);
     if (at >= 0) { list.splice(at, 1); track("cand-del"); }
-    else { if (list.length >= 20) { alert("우리집 후보는 20곳까지 담을 수 있어요. 안 볼 집을 빼고 담아 주세요."); return; } cur.at = Date.now(); list.unshift(cur); track("cand-add"); }
+    else { if (list.length >= 20) { alert("찜은 20곳까지 할 수 있어요. 안 볼 집을 빼고 찜해 주세요."); return; } cur.at = Date.now(); list.unshift(cur); track("cand-add"); }
     candSave(list); candRender();
     if (at < 0) try { $("candCard").scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
   });
@@ -1578,7 +1580,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     var hits = list.map(function (c) { return { c: c, n: candNews(c) }; }).filter(function (h) { return h.n && h.n.fresh; });
     if (!hits.length) return;
     var el = $("candNewsTop"), h = hits[0];
-    el.innerHTML = "<p><b>담아 둔 집에 새 소식</b> " + esc(h.c.name || NONAME) + " " + h.n.txt.replace(/<span class='tag new'>새 거래<\/span>/, "새 실거래 ") + (hits.length > 1 ? " 외 " + (hits.length - 1) + "곳" : "") + "</p>"
+    el.innerHTML = "<p><b>찜한 집에 새 소식</b> " + esc(h.c.name || NONAME) + " " + h.n.txt.replace(/<span class='tag new'>새 거래<\/span>/, "새 실거래 ") + (hits.length > 1 ? " 외 " + (hits.length - 1) + "곳" : "") + "</p>"
       + "<div class='btns'><button type='button' class='btn small' data-cn='go'>우리집 후보 보기</button><button type='button' class='txtbtn' data-cn='ok'>확인</button></div>";
     el.hidden = false; track("candnews-view");
     try { sessionStorage.setItem("ujk-candnews", "1"); } catch (e) {}
@@ -2269,7 +2271,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
       return { c: c, cx: cx, a: a, st: candStatus(c), flags: cmpFlags(c, cx, a) };
     });
     function row(th, fn) { return "<tr><th scope='row'>" + th + "</th>" + cols.map(function (k) { return "<td>" + fn(k) + "</td>"; }).join("") + "</tr>"; }
-    box.innerHTML = "<h2 class='step'>담은 우리집 후보 비교 <small style='font-weight:500;color:var(--muted)'>" + list.length + "곳</small></h2>"
+    box.innerHTML = "<h2 class='step'>찜했집 비교 <small style='font-weight:500;color:var(--muted)'>" + list.length + "곳</small></h2>"
       + "<p class='hint'>숫자는 공공데이터, 출근은 어림이에요. ‘여기 오른다’ 같은 추천 대신 판단할 거리만 나란히 놓아요.</p>"
       + "<div class='cmpwrap'><table class='cmpt'><thead><tr><th scope='col'></th>" + cols.map(function (k) { return "<th scope='col'>" + esc(k.c.name || NONAME) + "</th>"; }).join("") + "</tr></thead><tbody>"
       + row("가격", function (k) { return won(+k.c.price) + "<small>" + esc(REGION_NAME[k.c.region] || "") + "</small>"; })
@@ -2283,7 +2285,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
       + row("확인할 것", function (k) { return k.flags.length ? "<span class='warnf'>" + k.flags.map(esc).join("<br>") + "</span>" : "<small>눈에 띄는 것 없음</small>"; })
       + "</tbody></table></div>"
       + (list.length > 6 ? "<p class='hint'>앞의 6곳만 비교해요. 나머지는 돈 계획 탭 목록에서 보세요.</p>" : "")
-      + "<div class='btns'><button type='button' class='btn ghost' data-cmp-calc='1'>담은 집 목록·다시 계산 (돈 계획)</button></div>";
+      + "<div class='btns'><button type='button' class='btn ghost' data-cmp-calc='1'>찜한 집 목록·다시 계산 (돈 계획)</button></div>";
   }
   window.ujkCmpRender = cmpRender;
   document.addEventListener("click", function (ev) { if (ev.target.closest && ev.target.closest("[data-cmp-calc]")) { track("cmp-to-calc"); if (window.ujkShowTab) window.ujkShowTab("calc", true); setTimeout(function () { try { $("candCard").scrollIntoView({ block: "start" }); } catch (e) {} }, 60); } });
@@ -2953,10 +2955,10 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     var qp = parseFloat(price), qname = (name || "").slice(0, 40);
     var go = function (contract, movein, extra) {
       var fresh = !state.items.length && !state.house.price;
-      if (fresh) { applyCalc(qname, qp, contract, movein, ex); $("calcBanner").hidden = false; $("calcBanner").innerHTML = "<span>계산기에서 고른 <b>" + esc(qname || "집") + "</b>" + (qp ? " · " + esc(eul(won(qp))) : "") + " 채웠어요." + extra + (ex.mode === "sale" ? " <b>매매</b>로 맞췄어요" + (ex.loan ? "(대출 예상 " + esc(won(ex.loan)) + ", 취득세·중개보수 자동)" : "") + ". 계약일·잔금일을 넣고 <b>납입 일정 만들기</b>를 눌러 주세요." : " 납부 비율을 공고문과 맞춘 뒤 <b>납입 일정 만들기</b>를 눌러 주세요.") + "</span>"; }
+      if (fresh) { applyCalc(qname, qp, contract, movein, ex); $("calcBanner").hidden = false; $("calcBanner").innerHTML = "<span>돈 계획에서 고른 <b>" + esc(qname || "집") + "</b>" + (qp ? " · " + esc(eul(won(qp))) : "") + " 채웠어요." + extra + (ex.mode === "sale" ? " <b>매매</b>로 맞췄어요" + (ex.loan ? "(대출 예상 " + esc(won(ex.loan)) + ", 취득세·중개보수 자동)" : "") + ". 계약일·잔금일을 넣고 <b>납입 일정 만들기</b>를 눌러 주세요." : " 납부 비율을 공고문과 맞춘 뒤 <b>납입 일정 만들기</b>를 눌러 주세요.") + "</span>"; }
       else {
         $("calcBanner").hidden = false;
-        $("calcBanner").innerHTML = "<span>계산기에서 <b>" + esc(eul(qname || "다른 집")) + "</b> 골라 왔어요. 지금 일정은 그대로 두고 집 정보만 바꿀까요?</span><div class='btns'><button type='button' class='btn small' id='useCalc'>이 집으로 바꾸기</button></div>";
+        $("calcBanner").innerHTML = "<span>돈 계획에서 <b>" + esc(eul(qname || "다른 집")) + "</b> 골라 왔어요. 지금 일정은 그대로 두고 집 정보만 바꿀까요?</span><div class='btns'><button type='button' class='btn small' id='useCalc'>이 집으로 바꾸기</button></div>";
         $("useCalc").addEventListener("click", function () { applyCalc(qname, qp, contract, movein, ex); $("calcBanner").hidden = true; toast("집 정보를 바꿨어요. 납입 일정 만들기를 다시 눌러 주세요"); });
       }
     };
@@ -3085,8 +3087,8 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   var R_ALL = "", R_PS = "presale", R_SL = "sale";
   var STEPS = [
     { t: "지금 우리집 후보", feel: "우리도 살 수 있긴 할까?",
-      lines: ["연봉과 꺼낼 수 있는 현금만 넣으면, 은행 대출까지 더해 지금 우리집 후보 최고가가 나와요.", "지금 사는 동네와 비슷한 동네 2~3곳에서 후보를 3곳 이상 담아 두세요. 한 곳이 오르면 바로 다음 집으로 옮겨 볼 수 있어요.", "숫자는 참고용이고, 실제 한도는 은행 심사로 정해져요."],
-      checks: [["c0a", "연봉·현금 넣고 '지금 우리집 후보 최고가' 보기", R_ALL, "calc"], ["c0b", "관심 단지나 동네 하나 계산해 보기", R_ALL, "house"], ["c0c", "동네 2~3곳에서 우리집 후보 3곳 이상 담기 (권장)", R_ALL, "cands3", 1]] },
+      lines: ["연봉과 꺼낼 수 있는 현금만 넣으면, 은행 대출까지 더해 지금 우리집 후보 최고가가 나와요.", "지금 사는 동네와 비슷한 동네 2~3곳에서 후보를 3곳 이상 찜해 두세요. 한 곳이 오르면 바로 다음 집으로 옮겨 볼 수 있어요.", "숫자는 참고용이고, 실제 한도는 은행 심사로 정해져요."],
+      checks: [["c0a", "연봉·현금 넣고 '지금 우리집 후보 최고가' 보기", R_ALL, "calc"], ["c0b", "관심 단지나 동네 하나 계산해 보기", R_ALL, "house"], ["c0c", "동네 2~3곳에서 우리집 후보 3곳 이상 찜하기 (권장)", R_ALL, "cands3", 1]] },
     { t: "분양? 매매? 길 고르기", feel: "청약을 기다릴까, 지금 살까?",
       lines: ["분양(새 아파트 청약)은 계약금(보통 10~20%)을 먼저 내고, 2~3년 뒤 입주할 때 잔금을 내요. 중도금은 보통 대출로 내요.", "매매(기존 집)는 계약 후 2~3개월 안에 잔금까지 다 내요. 대신 바로 들어가 살 수 있어요.", "같은 예산으로 두 길에 필요한 돈이 언제 얼마인지 나란히 비교해 보세요."],
       checks: [["c1a", "분양과 매매 차이 비교해 보기", R_ALL], ["c1c", "우리 집 고르는 기준 3가지 정하기", R_ALL, "crit"], ["c1b", "우리 길 고르기", R_ALL, "route"]] },
@@ -3106,9 +3108,9 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     { t: "입주 준비", feel: "업체 바가지 쓰면 어떡하지?",
       lines: ["새 아파트는 입주 전 사전점검에서 하자를 찾아 접수해요. 기존 집은 도배·장판 같은 공사를 먼저 정해요.", "업체는 입주박람회·입주예정자협의회 공동구매·직접 찾기로 구해요. 박람회는 업체가 참가비를 내고 나와서 가격에 반영될 수 있어요. 같은 단지 사람들의 후기와 견적 2~3곳 비교가 가장 믿을 만해요.", "순서가 있어요: 실측 → 시공(탄성·줄눈·붙박이) → 입주청소 → 새집증후군·코팅 → 가구·가전 배송 → 이사."],
       checks: [["c6a", "사전점검에서 하자 확인·접수", R_PS], ["c6b", "필요한 품목 정하기 (업체 일정 3개 이상)", R_ALL, "works3"], ["c6c", "품목마다 견적 2곳 이상 받기", R_ALL], ["c6d", "업체 일정을 입주까지 일정에 넣기", R_ALL, "works"], ["c6e", "이사 날짜 잡기", R_ALL, "pmove"]] },
-    { t: "열쇠 받는 날", feel: "드디어! 근데 뭐 빠뜨린 거 없나?",
+    { t: "열쇠 수령하는 날", feel: "드디어! 근데 뭐 빠뜨린 거 없나?",
       lines: ["잔금을 내고 대출이 실행되면 열쇠를 받아요. 분양은 잔금을 내고 입주증을 받아야 열쇠를 줘요.", "잔금일부터 60일 안에 취득세를 신고·납부하고, 소유권 등기는 보통 법무사가 잔금날 접수해요.", "이사한 날부터 14일 안에 전입신고를 해요. 토지거래허가로 산 집은 2년 직접 살아야 해요."],
-      checks: [["c7a", "잔금 내고 대출 실행 확인", R_ALL, "pp:잔금"], ["c7b", "열쇠 받기 (분양은 입주증 먼저)", R_ALL], ["c7c", "취득세 신고·납부 (60일 안)", R_ALL, "pp:취득세"], ["c7d", "등기 완료 확인", R_ALL, "pd:등기"], ["c7e", "전입신고 (14일 안)", R_ALL, "pd:전입신고"]] }
+      checks: [["c7a", "잔금 내고 대출 실행 확인", R_ALL, "pp:잔금"], ["c7b", "열쇠 수령 (분양은 입주증 먼저)", R_ALL], ["c7c", "취득세 신고·납부 (60일 안)", R_ALL, "pp:취득세"], ["c7d", "등기 완료 확인", R_ALL, "pd:등기"], ["c7e", "전입신고 (14일 안)", R_ALL, "pd:전입신고"]] }
   ];
 
   // ---- 자동 체크: 다른 화면에서 이미 한 일 ----
@@ -3264,7 +3266,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     var stats = STEPS.map(function (s, i) { var st = stepStat(i, sn, pl); if (st.full) done++; else if (cur < 0) cur = i; return st; });
     var left = STEPS.length - done, KEY = '<svg class="key" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 10.2 7.6 5.4l5 4.8v8.3H2.6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.6" cy="13.4" r="1.7" fill="currentColor"/><path d="M12.6 14.4h9.2M18.6 14.4v3.4M21.4 14.4v2.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
     var wide = window.matchMedia && window.matchMedia("(min-width: 960px)").matches;
-    $("mapHead").innerHTML = "<div class='mtitle'>" + (left ? "열쇠까지 <b>" + left + "단계</b> 남았어요" : "열쇠를 받았어요. 축하해요!") + "</div>"
+    $("mapHead").innerHTML = "<div class='mtitle'>" + (left ? "열쇠까지 <b>" + left + "단계</b> 남았어요" : "열쇠를 수령했어요. 축하해요!") + "</div>"
       + "<div class='mbarwrap" + (left ? "" : " full") + "'><div class='mbar' role='progressbar' aria-label='진행' aria-valuemin='0' aria-valuemax='8' aria-valuenow='" + done + "'><span style='width:" + Math.max(3, Math.round(done / STEPS.length * 100)) + "%'></span></div>" + KEY + "</div>"
       + (function () {   // 다음 할 일 하나만 (체크 개수 대신)
         if (cur < 0) return "";
@@ -3293,7 +3295,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
             var d = isDone(c, sn, pl), auto = c[3] && autoDone(c[3], sn, pl);
             return "<label class='check'><input type='checkbox' data-ck='" + c[0] + "'" + (d ? " checked" : "") + (auto ? " disabled" : "") + "> <span>" + esc(c[1]) + (auto ? " <small>(자동 확인)</small>" : "") + "</span></label>";
           }).join("") + "</div>"
-          + (i === 0 ? "<div class='btns'>" + (sn && sn.touched ? "" : "<button type='button' class='btn small' data-mynum='1'>내 연봉·현금 넣기</button>") + "<button type='button' class='btn small" + (sn && sn.touched ? "" : " ghost") + "' data-go='calc'>단지 찾고 후보 담기</button></div>" : "")
+          + (i === 0 ? "<div class='btns'>" + (sn && sn.touched ? "" : "<button type='button' class='btn small' data-mynum='1'>내 연봉·현금 넣기</button>") + "<button type='button' class='btn small" + (sn && sn.touched ? "" : " ghost") + "' data-go='calc'>단지 찾고 찜하기</button></div>" : "")
           + "<div class='mnav'>" + (i > 0 ? "<button type='button' class='txtbtn' data-open='" + (i - 1) + "'>← 이전 단계</button>" : "<span></span>")
           + (i < STEPS.length - 1 ? "<button type='button' class='txtbtn strong' data-open='" + (i + 1) + "'>" + (st.full ? "다음 단계로 →" : "다음 단계 미리 보기 →") + "</button>" : "") + "</div></div>";
         if (wide) { detail = body; body = ""; }
@@ -3321,7 +3323,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     var sn = snap(), pl = plan(), done = 0, cur = -1;
     STEPS.forEach(function (s, i) { var st = stepStat(i, sn, pl); if (st.full) done++; else if (cur < 0) cur = i; });
     var p = sn && sn.touched ? sn : null, lines = [];
-    lines.push(["지금 단계", cur < 0 ? "열쇠 받기 완료" : cur + ". " + STEPS[cur].t]);
+    lines.push(["지금 단계", cur < 0 ? "열쇠 수령 완료" : cur + ". " + STEPS[cur].t]);
     var lm = p || J.last; if (lm) lines.push(["지금 우리집 후보", "그 밖 수도권 " + won(lm.maxCap) + ", 규제지역 " + won(lm.maxReg)]);
     if (J.route) lines.push(["고른 길", J.route === "presale" ? "분양(청약)" : "매매"]);
     var sv = J.save; if (sv.target) { var left = Math.max(0, sv.target - sv.have), m = sv.monthly > 0 ? Math.ceil(left / sv.monthly) : 0; lines.push(["첫 목돈", left ? "목표 " + won(sv.target) + " 중 " + won(left) + " 남음" + (m ? " · 약 " + m + "개월" : "") : "목표 " + won(sv.target) + " 모음"]); }
@@ -3506,11 +3508,11 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     ctx.fillStyle = "#f3f5f2"; ctx.fillRect(0, 0, W, H);
     rr(ctx, 48, 48, W - 96, H - 96, 36); ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.strokeStyle = line; ctx.lineWidth = 2; ctx.stroke();
     var x = 104, y = 150;
-    ctx.fillStyle = ink; ctx.font = "800 54px " + F; ctx.fillText("우리집 열쇠가 내 손에", x, y);
-    keyIcon(ctx, x + ctx.measureText("우리집 열쇠가 내 손에").width + 18, y - 50, 62, accent);
+    ctx.fillStyle = ink; ctx.font = "800 54px " + F; ctx.fillText("우리집 열쇠", x, y);
+    keyIcon(ctx, x + ctx.measureText("우리집 열쇠").width + 18, y - 50, 62, accent);
     var d = new Date(); ctx.fillStyle = muted; ctx.font = "500 30px " + F; ctx.fillText(d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 · 내 집 마련 리포트", x, y + 52);
     y += 150; ctx.fillStyle = ink; ctx.font = "800 70px " + F;
-    var head = s.left ? "열쇠까지 " : "열쇠를 받았어요!"; ctx.fillText(head, x, y);
+    var head = s.left ? "열쇠까지 " : "열쇠 수령 완료!"; ctx.fillText(head, x, y);
     if (s.left) { var hw = ctx.measureText(head).width; ctx.fillStyle = accent; ctx.fillText(s.left + "단계", x + hw, y); }
     y += 44; rr(ctx, x, y, W - 2 * x - 80, 22, 11); ctx.fillStyle = "#f3f5f2"; ctx.fill(); ctx.strokeStyle = line; ctx.stroke();
     rr(ctx, x, y, Math.max(22, (W - 2 * x - 80) * (8 - s.left) / 8), 22, 11); ctx.fillStyle = accent; ctx.fill();
@@ -3696,7 +3698,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
     $("acctFacts").innerHTML = row("열쇠까지 지도", sm ? (8 - sm.left) + "/8단계<small>" + (sm.now ? "지금 단계: " + esc(sm.now) + ", " : "") + "체크 " + cnt(j.checks) + "개</small>" : "체크 " + cnt(j.checks) + "개")
       + row("입주까지 일정", items.length ? "일정 " + items.length + "개" + (nx ? "<small>다음: " + (+nx.date.slice(5, 7)) + "/" + (+nx.date.slice(8, 10)) + " " + esc(nx.title || "") + "</small>" : "") : "아직 없음")
-      + row("우리집 후보", (j.cands || []).length ? (j.cands || []).length + "곳 담음" : "아직 없음<small>집 찾기에서 단지를 펼쳐 담아 보세요</small>")
+      + row("우리집 후보", (j.cands || []).length ? (j.cands || []).length + "곳 찜함" : "아직 없음<small>집 찾기에서 단지를 펼쳐 찜해 보세요</small>")
       + row("은행 비교", banks ? banks + "곳" : "아직 없음")
       + row("마지막 저장", meta && meta.uid === user.id && meta.at ? when(meta.at) : "확인 중");
     var cs = window.ujkCands ? window.ujkCands() : [];
@@ -3825,7 +3827,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
       if (window.ujkShowTab) window.ujkShowTab("calc", true);
       var c = $("candCard");
       if (c && !c.hidden) setTimeout(function () { try { var t = $("tabMap").parentNode.getBoundingClientRect().height + 12; window.scrollTo(0, c.getBoundingClientRect().top + window.pageYOffset - t); } catch (e) {} }, 60);   // 위에 붙은 탭에 제목이 가리지 않게
-      else toast("아직 담은 집이 없어요. 집을 검색하고 '우리집 후보에 담기'를 눌러 보세요");
+      else toast("아직 찜한 집이 없어요. 집을 검색하고 '♡ 찜'을 눌러 보세요");
     }
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-acct]"), function (b) { b.addEventListener("click", function () { goAcct(b.getAttribute("data-acct")); }); });
@@ -3846,7 +3848,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     sb.auth.signOut({ scope: "global" }).finally(function () { user = null; writeMeta(null); show(); toast("모든 기기에서 로그아웃했어요"); track("logout-all"); });
   });
   $("logoutWipe").addEventListener("click", function () {   // 공용 PC: 로그아웃하고 이 브라우저에 남은 지도·일정·담은 집까지 지운다(계정 사본은 그대로)
-    if (!sb || !confirm("로그아웃하고 이 기기의 지도·일정·담아 둔 집을 지울까요? 계정에 저장된 내용은 그대로라 다시 로그인하면 불러올 수 있어요.")) return;
+    if (!sb || !confirm("로그아웃하고 이 기기의 지도·일정·찜한 집을 지울까요? 계정에 저장된 내용은 그대로라 다시 로그인하면 불러올 수 있어요.")) return;
     sb.auth.signOut().finally(function () {
       try { Object.keys(localStorage).filter(function (k) { return /^ujk-/.test(k); }).forEach(function (k) { localStorage.removeItem(k); }); sessionStorage.clear(); } catch (e) {}
       track("logout-wipe"); location.replace(location.pathname);
@@ -4103,7 +4105,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     return (p.reg ? "<p class='hint regn'>규제지역·토지거래허가구역이면 사고 2년 실거주 — 구청에서 확인</p>" : "") + opts.map(function (o) {
       var st = o.gap >= 0 ? "<span class='as ok'>지금 가능" + (o.gap >= 100 ? " · 남는 돈 " + won(o.gap) : "") + "</span>" : "<span class='as no'>" + won(-o.gap) + " 부족" + (o.gapL != null ? (o.gapL >= 0 ? " · " + laterYears() + "년 뒤 가능" : "") : "") + "</span>";
       return "<div class='arow'><div class='al'>" + esc(o.label) + " <b>" + won(o.price) + "</b><br><small class='hint'>" + esc(o.sub) + "</small><br>" + st + "</div>"
-        + "<button type='button' class='btn" + (o.has ? " ghost" : "") + "' data-add='" + esc(o.key) + "'>" + (o.has ? "담김 ✓" : "담기") + "</button></div>";
+        + "<button type='button' class='btn" + (o.has ? " ghost" : "") + "' data-add='" + esc(o.key) + "'>" + (o.has ? "♥ 찜함" : "♡ 찜") + "</button></div>";
     }).join("") + "<div class='pfoot'><button type='button' class='txtbtn strong' data-calc='1'>이 집으로 모자란 돈 메우기 (돈 계획)</button>" + extLinks(p) + "</div>";
   }
   function extLinks(p) {   // 분양: 자격 진단 + 청약홈 공고(신청하는 공식 창구). 기존 단지: 같은 결과 안의 대안(우리 데이터로 끝낸다)
@@ -4184,7 +4186,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
           b.disabled = false;
           if (r.full) { b.textContent = "20곳까지예요"; return; }
           var pn2 = wrap.querySelector(".cpanel"); pn2.innerHTML = panelHTML(p); addChart(pn2, p);
-          toast(r.removed ? "후보에서 뺐어요" : "우리집 후보에 담았어요 (" + r.n + "곳) · 아래에서 비교해요");
+          toast(r.removed ? "찜에서 뺐어요" : "찜했어요 (" + r.n + "곳) · 아래에서 비교해요");
         });
       }
       if (b.hasAttribute("data-alt")) {
