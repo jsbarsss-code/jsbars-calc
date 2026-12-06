@@ -303,6 +303,22 @@ details.past[open] summary { color: var(--accent); }
 .tabs button { font-size: 15px; padding: 12px 2px 9px; white-space: nowrap; }
 header h1 .key { width: 0.82em; height: 0.82em; color: var(--key); vertical-align: -0.06em; margin-left: 6px; }
 .maphero { gap: 10px; }
+/* 열쇠 수령증 (12-06 Q8): 찜한 집이 있으면 지도 첫 카드. 점선 = 수령증의 절취선, 색은 accent·key 둘만 */
+.rchead { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.rchead b { display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 800; letter-spacing: 0.08em; }
+.rchead .key { width: 22px; height: 22px; color: var(--key); }
+.rchead span { font-size: 13px; color: var(--muted); }
+.rcrule { border-top: 2px dashed var(--line); }
+.rcdl { display: grid; grid-template-columns: 5.4em minmax(0, 1fr); gap: 6px 10px; margin: 0; font-size: 15px; }
+.rcdl dt { color: var(--muted); }
+.rcdl dd { margin: 0; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.rcdl dd small { font-weight: 500; color: var(--muted); }
+.rcdl .nw { white-space: nowrap; }   /* 품목은 품목 단위로만 줄바꿈 */
+.rcbig { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.rcbig b { font-size: clamp(38px, 11vw, 48px); font-weight: 800; color: var(--accent); line-height: 1.05; letter-spacing: -0.01em; }
+.rcbig b.sm { font-size: clamp(24px, 6.4vw, 28px); }
+.rcbig span { font-size: 14px; color: var(--muted); }
+.rcbtns { margin-top: 2px; }
 /* 처음 온 사람(값 없는 주소 + 이 기기 저장 없음)의 첫 화면: 답을 스크롤 없이, 저장·초기화는 숨김 */
 .fresh header h1 { font-size: 22px; }
 .fresh header p:not(.what), .fresh #saveCard, .fresh #mapReset { display: none; }
@@ -1527,7 +1543,8 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     return { touched: calcTouched, salary: p.salary, cash: p.cash, price: p.price, name: p.name, first: p.first, maxReg: maxFor("reg"), maxCap: maxFor("capital"),
       dsr: function (pr, debt) { var e = evaluate(Object.assign({}, p, { price: pr, debt: Math.max(0, +debt || 0) })); return { loan: Math.round(e.loan), bind: e.bind }; },
       debt: p.debt,
-      saleNeed: function (pr) { var e = evaluate(Object.assign({}, p, { price: pr })); return { price: pr, need: Math.round(e.need), loan: Math.round(e.loan) }; } };
+      saleNeed: function (pr) { var e = evaluate(Object.assign({}, p, { price: pr })); return { price: pr, need: Math.round(e.need), loan: Math.round(e.loan) }; },
+      pay: function (pr) { var e = evaluate(Object.assign({}, p, { price: pr })); return { monthly: Math.round(e.monthly), share: payShare(p.salary, e.monthly).replace(/<[^>]*>/g, "") }; } };   // 열쇠 수령증: 찜한 집의 매달 은행에 낼 돈
   };
   window.ujkUseMax = function (region) {   // 첫 화면에서 넘어올 때: 예시 집 대신 방금 본 최고가 집으로 (직접 고른 집은 건드리지 않는다)
     if (!houseExample && !houseAuto) return;
@@ -3252,6 +3269,20 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   }
 
   // ---- 그리기 ----
+  function receipt(sn, pl, done) {   // 열쇠 수령증(12-06 Q8 B·C): 찜했집 1순위(가장 최근 찜) 또는 입주 일정에 넣은 집 + 잔금일. 없으면 null
+    var h = pl && pl.house, c = (J.cands || [])[0] || null, t = todayS();
+    var hOk = h && h.price > 0 && h.name && h.name.indexOf("예시") !== 0;
+    var name = hOk ? h.name : c ? c.name : "", price = hOk ? h.price : c ? c.price : 0;
+    if (!name && !price) return null;
+    var date = h && h.movein && h.movein >= t && !(h.name && h.name.indexOf("예시") === 0) ? h.movein : "";   // 예시 일정표의 날짜는 쓰지 않는다
+    var mode = hOk ? h.mode : J.route, st = !hOk || (c && c.name === name) ? c && c.st : null;
+    var r = { name: name || "이름 없는 집", price: price, date: date, n: date ? diffD(t, date) : -1, done: done, left: STEPS.length - done,
+      items: mode === "presale" ? "현관 비밀번호(내가 새로 설정) · 방 열쇠" : "현관 비밀번호 · 열쇠" };
+    if (st && st.min > 0) r.commute = (st.work ? st.work + "까지 " : "출근 ") + st.min + "분" + (st.tr ? " · 환승 " + st.tr + "번" : "");
+    if (sn && sn.touched && sn.pay && price > 0) { var py = sn.pay(price); if (py.monthly > 0) r.pay = { monthly: py.monthly, share: py.share }; }
+    return r;
+  }
+  function diffD(a, b) { return Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 864e5); }
   function render() {
     var sn = snap(), pl = plan(), done = 0, cur = -1;
     if (!J.route && pl && pl.items.some(function (it) { return it.auto; }) && (pl.house.mode === "presale" || pl.house.mode === "sale")) {   // 일정표에 납입 일정을 이미 만들었으면 그 모드가 곧 고른 길
@@ -3267,14 +3298,24 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     var stats = STEPS.map(function (s, i) { var st = stepStat(i, sn, pl); if (st.full) done++; else if (cur < 0) cur = i; return st; });
     var left = STEPS.length - done, KEY = '<svg class="key" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 10.2 7.6 5.4l5 4.8v8.3H2.6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.6" cy="13.4" r="1.7" fill="currentColor"/><path d="M12.6 14.4h9.2M18.6 14.4v3.4M21.4 14.4v2.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
     var wide = window.matchMedia && window.matchMedia("(min-width: 960px)").matches;
-    $("mapHead").innerHTML = "<div class='mtitle'>" + (left ? "열쇠까지 <b>" + left + "단계</b> 남았어요" : "열쇠를 수령했어요. 축하해요!") + "</div>"
-      + "<div class='mbarwrap" + (left ? "" : " full") + "'><div class='mbar' role='progressbar' aria-label='진행' aria-valuemin='0' aria-valuemax='8' aria-valuenow='" + done + "'><span style='width:" + Math.max(3, Math.round(done / STEPS.length * 100)) + "%'></span></div>" + KEY + "</div>"
+    var tail = "<div class='mbarwrap" + (left ? "" : " full") + "'><div class='mbar' role='progressbar' aria-label='진행' aria-valuemin='0' aria-valuemax='8' aria-valuenow='" + done + "'><span style='width:" + Math.max(3, Math.round(done / STEPS.length * 100)) + "%'></span></div>" + KEY + "</div>"
       + (function () {   // 다음 할 일 하나만 (체크 개수 대신)
         if (cur < 0) return "";
         var nx = visibleChecks(cur).filter(function (c) { return !isDone(c, sn, pl); })[0];
         var k = nx && nx[3] || "", act = k === "calc" ? "data-mynum='1'" : k === "house" || k === "cands3" ? "data-go='calc'" : /^(works|pmove|pp:|pd:)/.test(k) ? "data-go='plan'" : "data-open='" + cur + "'";   // 그 일을 하는 곳으로 바로
         return "<div class='mnext'><span>다음 할 일 (" + cur + "단계)</span><b>" + esc(nx ? nx[1] : STEPS[cur].t) + "</b><button type='button' class='txtbtn' " + act + ">바로 하기</button></div>";
       })();
+    var rc = receipt(sn, pl, done);
+    $("mapHead").className = "card maphero" + (rc ? " rc" : "");
+    $("mapHead").innerHTML = rc ? "<div class='rchead'><b>" + KEY + "열쇠 수령증</b><span>우리집 열쇠</span></div><div class='rcrule'></div>"
+        + "<dl class='rcdl'><dt>수령인</dt><dd>나</dd><dt>찜한 집</dt><dd>" + esc(rc.name) + "</dd><dt>수령 품목</dt><dd>" + rc.items.split(" · ").map(function (x) { return "<span class='nw'>" + esc(x) + "</span>"; }).join(" · ") + "</dd>"
+        + "<dt>수령 예정</dt><dd>" + (rc.date ? esc(rc.date.slice(0, 4) + "년 " + (+rc.date.slice(5, 7)) + "월 " + (+rc.date.slice(8, 10)) + "일") : "<button type='button' class='txtbtn' data-go='plan'>잔금일 넣고 D-day 보기</button>") + "</dd>"
+        + (rc.pay ? "<dt>매달 은행에</dt><dd>" + esc(won(rc.pay.monthly)) + (rc.pay.share ? " <small>" + esc(rc.pay.share) + "</small>" : "") + "</dd>" : "")
+        + (rc.commute ? "<dt>출근</dt><dd>" + esc(rc.commute) + "</dd>" : "") + "</dl>"
+        + "<div class='rcbig'>" + (rc.n >= 0 ? "<b>" + (rc.n ? "D-" + rc.n : "D-day") + "</b>" : "<b class='sm'>" + (left ? "열쇠까지 " + left + "단계" : "열쇠 수령 완료") + "</b>") + "<span>" + STEPS.length + "단계 중 " + done + "단계 지나옴</span></div>"
+        + tail
+        + "<div class='btns rcbtns'><button type='button' class='btn small' data-rc='img'>수령증 저장</button><button type='button' class='btn small ghost' data-rc='kakao'>카톡 보내기</button></div>"
+      : "<div class='mtitle'>" + (left ? "열쇠까지 <b>" + left + "단계</b> 남았어요" : "열쇠를 수령했어요. 축하해요!") + "</div>" + tail;
     var open = J.open >= 0 ? J.open : (J.open === -2 && !wide ? -1 : cur);
     if (wide && open < 0) open = cur < 0 ? STEPS.length - 1 : cur;
     lastOpen = open >= 0 ? open : (cur < 0 ? STEPS.length - 1 : cur);
@@ -3332,11 +3373,12 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     if (pick) lines.push(["고른 은행", pick.name + (numOf(pick.lim) ? " · 한도 " + won(numOf(pick.lim)) : "") + (pick.rate ? " · " + pick.rate + (/%/.test(pick.rate) ? "" : "%") : "")]);
     var t = todayS(), nx = pl ? pl.items.filter(function (it) { return it.date && it.date >= t && it.status !== "done"; }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }).slice(0, 3) : [];
     if (nx.length) lines.push(["다음 할 일", nx.map(function (it) { return md(it.date) + " " + it.title; }).join(" · ")]);
-    return { left: STEPS.length - done, now: cur < 0 ? "" : STEPS[cur].t, next: nx.length ? md(nx[0].date) + " " + nx[0].title : "", lines: lines };
+    return { left: STEPS.length - done, now: cur < 0 ? "" : STEPS[cur].t, next: nx.length ? md(nx[0].date) + " " + nx[0].title : "", lines: lines, rc: receipt(sn, pl, done) };
   };
 
   // ---- 이벤트 ----
   var view = $("viewMap");
+  $("mapHead").addEventListener("click", function (ev) { var b = ev.target.closest("[data-rc]"); if (!b) return; var t = $(b.getAttribute("data-rc") === "img" ? "saveImage" : "saveKakao"); if (t) t.click(); track("receipt-" + b.getAttribute("data-rc")); });
   if ($("backMap")) $("backMap").querySelector("button").addEventListener("click", function () {
     var i = +$("backMap").getAttribute("data-step"); $("backMap").hidden = true;
     J.open = i; save(); if (window.ujkShowTab) window.ujkShowTab("map"); else render(); track("map-back-" + i);
@@ -3502,8 +3544,37 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     });
     if (line) out.push(line); return out;
   }
+  function drawReceipt(s) {   // 열쇠 수령증 공유 이미지(12-06 Q8 C) — 연봉·현금·매달 금액은 넣지 않는다(남에게 보내는 이미지)
+    var r = s.rc, W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+    var ctx = c.getContext("2d"), F = "'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
+    var ink = "#1a201d", muted = "#4e5852", line = "#d3d9d4", accent = "#155c45", key = "#8f6418";
+    ctx.fillStyle = "#eaede9"; ctx.fillRect(0, 0, W, H);
+    rr(ctx, 72, 72, W - 144, H - 144, 36); ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.strokeStyle = line; ctx.lineWidth = 2; ctx.stroke();
+    var x = 132, y = 200;
+    keyIcon(ctx, x, y - 52, 64, key);
+    ctx.fillStyle = ink; ctx.font = "800 46px " + F; ctx.fillText("열 쇠  수 령 증", x + 84, y);
+    ctx.fillStyle = muted; ctx.font = "600 28px " + F; ctx.textAlign = "right"; ctx.fillText("우리집 열쇠", W - x, y - 6); ctx.textAlign = "left";
+    var dash = function (yy) { ctx.save(); ctx.setLineDash([14, 12]); ctx.strokeStyle = line; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(100, yy); ctx.lineTo(W - 100, yy); ctx.stroke(); ctx.restore(); };
+    dash(y + 52); y += 140;
+    var md = r.date ? r.date.slice(0, 4) + "년 " + (+r.date.slice(5, 7)) + "월" : "날짜 정하는 중";
+    [["수령인", "나"], ["찜한 집", r.name], ["수령 품목", r.items], ["수령 예정", md]].forEach(function (row) {
+      ctx.fillStyle = muted; ctx.font = "500 36px " + F; ctx.fillText(row[0], x, y);
+      ctx.fillStyle = ink; ctx.font = "700 38px " + F; var ls = wrap(ctx, row[1], W - x - 330); ls.slice(0, 2).forEach(function (l, k) { ctx.fillText(l, x + 210, y + k * 50); });
+      y += 66 + (Math.min(2, ls.length) - 1) * 50;
+    });
+    y += 200; ctx.fillStyle = accent; ctx.font = "800 " + (r.n >= 0 ? 176 : 96) + "px " + F;
+    ctx.fillText(r.n >= 0 ? (r.n ? "D-" + r.n : "D-day") : (r.left ? "열쇠까지 " + r.left + "단계" : "열쇠 수령 완료"), x - 6, y);
+    y += 60; rr(ctx, x, y, W - 2 * x, 20, 10); ctx.fillStyle = "#eaede9"; ctx.fill();
+    rr(ctx, x, y, Math.max(20, (W - 2 * x) * r.done / 8), 20, 10); ctx.fillStyle = accent; ctx.fill();
+    ctx.fillStyle = muted; ctx.font = "500 30px " + F; ctx.fillText("8단계 중 " + r.done + "단계 지나옴", x, y + 70);
+    dash(H - 250);
+    ctx.fillStyle = ink; ctx.font = "700 38px " + F; ctx.fillText("내 집 찜은 먼저, 열쇠는 내 손에", x, H - 170);
+    ctx.fillStyle = muted; ctx.font = "500 26px " + F; ctx.fillText("jsbarsss-code.github.io/jsbars-calc", x, H - 122);
+    return c;
+  }
   function drawReport() {
-    var s = summary(), W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+    var s0 = summary(); if (s0.rc) return drawReceipt(s0);
+    var s = s0, W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
     var ctx = c.getContext("2d"), F = "'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
     var ink = "#17251f", muted = "#4a5751", line = "#d6ddd8", accent = "#1f6b4f", soft = "#e2efe8";
     ctx.fillStyle = "#f3f5f2"; ctx.fillRect(0, 0, W, H);
@@ -3538,7 +3609,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
       var c = drawReport();
       c.toBlob(function (blob) {
         if (!blob) { toast("이미지를 만들지 못했어요"); return; }
-        var name = "우리집열쇠-리포트.png", file = null;
+        var name = summary().rc ? "우리집열쇠-수령증.png" : "우리집열쇠-리포트.png", file = null;
         try { file = new File([blob], name, { type: "image/png" }); } catch (e) {}
         if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
           navigator.share({ files: [file], title: "우리집 열쇠 리포트" }).then(function () { track("save-image-share"); }, function () {});
