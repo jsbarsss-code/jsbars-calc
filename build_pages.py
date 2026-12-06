@@ -137,6 +137,7 @@ def page(path, title, desc, body, root, built):
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="{root}p.css">
+<script>(function () {{ var m = location.search.match(/[?&]src=(threads)(?=&|$)/); if (m) {{ try {{ sessionStorage.setItem("ujk-from", m[1]); }} catch (e) {{}} }} window.goatcounter = {{ path: function () {{ return location.pathname + (m ? "#from-" + m[1] : ""); }} }}; }})();</script>
 <script data-goatcounter="https://jsbars.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
