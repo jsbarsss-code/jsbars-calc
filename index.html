@@ -524,6 +524,28 @@ details.docs ul { margin: 8px 0 0; padding-left: 18px; font-size: 15px; display:
 .sconds summary b { color: var(--accent); }
 .sconds .scom { border-top: 0; padding-top: 10px; }
 .start #sWork { font-size: 18px; }
+/* 검색창 = 첫 화면의 주인공: 먹색 두 줄 테두리 + 붙은 초록 버튼(열쇠 구멍에 꽂는 느낌). 그림자·그라데이션 없음 */
+.start .sbar { gap: 0; align-items: stretch; }
+.start .sbar #sWork { height: 58px; font-size: 19px; font-weight: 600; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-right: 0; border-radius: 12px 0 0 12px; padding: 0 16px; }
+.start .sbar #sWork::placeholder { color: var(--muted); font-weight: 400; }
+.start .sbar #sComGo { height: 58px; border-radius: 0 12px 12px 0; padding: 0 22px; font-size: 17px; border: 2px solid var(--ink); border-left: 0; }
+.start .sbar:focus-within #sWork, .start .sbar:focus-within #sComGo { border-color: var(--accent); }
+.start .sbar #sWork:focus-visible { outline: none; }
+.start .sbar:focus-within { outline: 3px solid var(--accent-soft); outline-offset: 2px; border-radius: 13px; }
+.spop { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: -4px; }
+.spop[hidden] { display: none; }
+.spl { width: 100%; font-size: 13.5px; color: var(--muted); }
+.sp { font: inherit; font-size: 15px; font-weight: 600; color: var(--ink); background: var(--bg); border: 0; border-radius: 8px; padding: 8px 11px; cursor: pointer; white-space: nowrap; }
+.sp small { font-weight: 500; color: var(--accent); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.sp:hover { background: var(--line); }
+.sp:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sbl { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.sbsal { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+.sbsal input { width: 5.2em; font: inherit; font-weight: 700; font-size: 16px; color: var(--ink); background: transparent; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; padding: 2px 4px; text-align: right; font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
+.sbsal input::-webkit-outer-spin-button, .sbsal input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.sbsal input:focus-visible { outline: none; border-bottom-color: var(--accent); }
+.sbrest { white-space: nowrap; }
+#sWorkLbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 #sComOut:empty { display: none; }
 /* 갈아타기·나중 돈(접힘) */
 .sown { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 10px; }
@@ -731,17 +753,14 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   <div id="candNewsTop" class="nudge top" hidden></div>
 
   <div class="view" id="viewFind" role="tabpanel" aria-labelledby="tabFind" hidden>
-    <div class="vhead"><h2>예산 안에서 우리집 찾기</h2><p>출근역이나 동네로 찾고, 그 자리에서 가능 여부를 보고 찜해요. 찜한 집은 아래에서 나란히 비교해요.</p></div>
     <section class="card start" id="startHero" aria-labelledby="startTitle">
       <div class="fsum" id="fSum" hidden></div>
-      <div class="shead">
-        <h2 id="startTitle">출근하는 역을 넣으면, <br class="dbr">갈 수 있는 단지가 바로 아래 나와요</h2>
-        <div class="smark" aria-hidden="true"><svg viewBox="0 0 48 64"><g class="face"><path d="M24 5.5 39.5 19.5V38.5h-31V19.5z" stroke-width="3" stroke-linejoin="round"/><path d="M24 38v19.5" stroke-width="6.4" stroke-linecap="round" fill="none"/><path d="M27.5 48.5h6M27.5 54.5h4" stroke-width="4.2" stroke-linecap="round" fill="none"/></g><path class="hole" d="M24 21a4.6 4.6 0 0 0-2.1 8.7V34.5h4.2v-4.8A4.6 4.6 0 0 0 24 21z"/></svg></div>
-      </div>
+      <h2 id="startTitle">출근역만 넣으면, <br class="dbr">내 돈으로 갈 수 있는 단지가 나와요</h2>
       <div class="seg" id="sMode" role="group" aria-label="찾는 방법"><button type="button" data-mode="work" aria-pressed="true">출근역으로</button><button type="button" data-mode="name" aria-pressed="false">동네·단지 이름으로</button></div>
       <label class="f" for="sWork"><span id="sWorkLbl">출근하는 역</span>
-        <span class="inrow"><input type="search" id="sWork" maxlength="30" placeholder="예: 여의도, 강남, 판교" autocomplete="off" enterkeyhint="search"><button type="button" class="btn" id="sComGo">찾기</button></span>
+        <span class="inrow sbar"><input type="search" id="sWork" maxlength="30" placeholder="예: 여의도, 강남, 판교" autocomplete="off" enterkeyhint="search"><button type="button" class="btn" id="sComGo">찾기</button></span>
       </label>
+      <div class="spop" id="sPop" role="group" aria-label="많이 찾는 출근역"></div>
       <input type="hidden" id="sQ"><button type="button" id="sFind" hidden></button>
       <div class="sbud" id="sBud"></div>
       <div class="sbudx" id="sBudX" hidden>
@@ -4159,6 +4178,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     Array.prototype.forEach.call(document.querySelectorAll("#sMode button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-mode") === m ? "true" : "false"); });
     $("sWorkLbl").textContent = m === "work" ? "출근하는 역" : "동네·단지·역 이름";
     $("sWork").placeholder = m === "work" ? "예: 여의도, 강남, 판교" : "예: 가양 · 여러 곳은 가양, 구일, 개봉";
+    if ($("sPop")) $("sPop").hidden = m !== "work";
     track("mode-" + m);
     if ($("sWork").value.trim().length >= 2) runAny(false);
   }
@@ -4174,7 +4194,41 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     }
     $("sQ").value = $("sWork").value; runName(scroll);
   }
-  function bud() {   // 내 예산 한 줄
+  // 많이 찾는 출근역: 누르면 바로 결과. 숫자 = 예시 예산(연봉 6,000·현금 2.5억 → 5.36억)·45분·환승 1번까지 예산 안 단지 수(2026-12-07 실측).
+  // 내 숫자를 넣으면 숫자는 맞지 않으니 이름만 보인다.
+  var POP = [["여의도", 483], ["강남", 107], ["광화문", 103], ["판교", 58], ["마곡", 335], ["가산디지털단지", 974, "가산"]];
+  function popRender() {
+    var el = $("sPop"); if (!el) return;
+    el.hidden = mode === "name";
+    el.innerHTML = "<span class='spl'>" + (used ? "많이 찾는 출근역" : "눌러서 바로 보기 · 예시 예산으로 갈 수 있는 단지") + "</span>"
+      + POP.map(function (x) { return "<button type='button' class='sp' data-pop='" + esc(x[0]) + "'>" + esc(x[2] || x[0]) + (used ? "" : " <small>" + x[1].toLocaleString("ko-KR") + "곳</small>") + "</button>"; }).join("");
+  }
+  $("sPop").addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-pop]"); if (!b) return;
+    track("pop-" + b.getAttribute("data-pop"));
+    clearTimeout(autoT); $("sWork").value = b.getAttribute("data-pop"); runAny(true);
+  });
+  function bud() {   // 내 예산 한 줄: 연봉은 그 자리에서 바로 고친다(칸 하나). 현금·갈아타기는 '더 넣기'에서
+    var s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null, c = s ? Math.floor(s.maxCap / 100) * 100 : 0, open = !$("sBudX").hidden, el = $("sBud");
+    if (!$("sSalQ")) {
+      el.innerHTML = "<span class='sbl'><span id='sbTag'></span><label class='sbsal'>연봉 <input type='number' id='sSalQ' min='0' step='100' inputmode='numeric' aria-label='연봉(세전, 만원)'> 만원</label>"
+        + "<span class='sbrest'>현금 <b id='sbCash'></b> → 최고가 <b id='sbCap'></b></span></span>"
+        + "<button type='button' class='txtbtn strong' id='sBudBtn'></button>";
+      $("sSalQ").addEventListener("input", function () {
+        var v = this.value; $("sSalary").value = v;
+        if (payMode === "net") setPay("gross");
+        $("sSalary").dispatchEvent(new Event("input", { bubbles: true }));
+        track("bud-inline");
+      });
+    }
+    $("sbTag").innerHTML = used ? ($("sMem") && $("sMem").checked ? "내 예산 <span class='ex'>(기억 중)</span>" : "내 예산") : "<span class='ex'>예시 예산</span>";
+    if (document.activeElement !== $("sSalQ")) $("sSalQ").value = $("sSalary").value;
+    $("sbCash").textContent = won($("cash").value);
+    $("sbCap").textContent = c > 0 ? won(c) : "-";
+    $("sBudBtn").textContent = open ? "접기" : "현금·조건 더 넣기";
+    popRender();
+  }
+  function budOld() {   // (옛 한 줄 — 쓰지 않음)
     var s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null, c = s ? Math.floor(s.maxCap / 100) * 100 : 0, open = !$("sBudX").hidden;
     $("sBud").innerHTML = "<span>" + (used ? ($("sMem") && $("sMem").checked ? "내 예산 <span class='ex'>(기억 중)</span>" : "내 예산") : "<span class='ex'>예시 예산</span>") + " · 연봉 <b>" + won($("sSalary").value) + "</b> · 현금 <b>" + won($("cash").value) + "</b>"
       + (c > 0 ? " → 최고가 <b>" + won(c) + "</b>" : "") + "</span>"
@@ -4182,8 +4236,9 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   }
   $("sBud").addEventListener("click", function (ev) {
     if (!ev.target.closest("#sBudBtn")) return;
+    if ($("sBudX").hidden) setTimeout(function () { try { $("sCash").focus(); } catch (e) {} }, 0);
     var x = $("sBudX"); x.hidden = !x.hidden; bud(); track("bud-" + (x.hidden ? "fold" : "open"));
-    if (!x.hidden) try { (payMode === "net" ? $("sNet") : $("sSalary")).focus(); } catch (e) {}
+
   });
   function condSum() {
     var area = { all: "전체", s: "59㎡ 이하", m: "84㎡ 안팎" }[copt.area], tr = copt.tr === 0 ? "환승 없이" : copt.tr === 1 ? "환승 1번까지" : "환승 상관없음";
