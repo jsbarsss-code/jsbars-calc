@@ -891,7 +891,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
 
   <form id="form" autocomplete="off" style="display:grid; gap:16px;">
     <section class="card numfold" id="moneyCard">
-      <h2 class="step"><span class="no">1</span>내 집 마련 군자금</h2>
+      <h2 class="step"><span class="no">1</span>내 돈</h2>
       <p class="numsum" id="numSum"></p>
       <div class="row2">
         <label class="f" for="salary">연봉 (세전, 부부 합산 가능)
@@ -932,8 +932,8 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
         <input type="text" id="name" maxlength="40" placeholder="예: 정릉풍림아이원 59㎡, 우리 첫 집">
       </label>
       <div class="row2">
-        <label class="f" for="price">집 가격 (최근 실거래가)
-          <span class="inrow"><input type="number" id="price" min="0" step="500" inputmode="numeric"><span class="unit">만원</span></span>
+        <label class="f" for="priceV">집 가격 (최근 실거래가)
+          <span class="inrow"><input type="text" id="priceV" inputmode="numeric" maxlength="9" autocomplete="off"><input type="number" id="price" min="0" step="500" hidden><span class="unit">만원</span></span>
           <span class="echo" id="priceEcho"></span>
         </label>
         <label class="f" for="region">어디에 있나요
@@ -1510,6 +1510,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   function render() {
     var p = read(), e = evaluate(p), gap = p.cash - e.need;
     $("priceEcho").textContent = p.price ? "= " + won(p.price) : "";
+    if (document.activeElement !== $("priceV")) $("priceV").value = p.price ? (+p.price).toLocaleString("ko-KR") : "";
     $("salaryEcho").textContent = p.salary ? "= " + won(p.salary) : "";
     $("cashEcho").textContent = p.cash ? "= " + won(p.cash) : "";
 
@@ -1547,7 +1548,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     $("fMax").innerHTML = won(mpHere) + "<small>" + esc(REGION_NAME[p.region]) + " 기준</small>";
     var mr = maxFor("reg"), mc = maxFor("capital");
     $("budgetLine").innerHTML = (p.cash > 0 || p.salary > 0)
-      ? "이 군자금이면 <b>그 밖 수도권 " + won(mc) + "</b>까지가 우리집 후보예요." + (mr !== mc ? " 서울·경기 규제지역은 은행이 빌려주는 비율이 낮아 <b>" + won(mr) + "</b>까지예요." : " 서울·경기 규제지역도 같아요.")
+      ? "이 돈이면 <b>그 밖 수도권 " + won(mc) + "</b>까지가 우리집 후보예요." + (mr !== mc ? " 서울·경기 규제지역은 은행이 빌려주는 비율이 낮아 <b>" + won(mr) + "</b>까지예요." : " 서울·경기 규제지역도 같아요.")
       : "연봉과 현금을 넣으면 어디까지 노려볼 수 있는지 바로 알려 드려요";
     if (lastRows && !$("results").hidden) renderCandidates();
     candRender();
@@ -1581,6 +1582,10 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   var q = {};
   try { new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; }); } catch (err) { q = {}; }
   var fromLink = q.to !== "plan" && ["salary", "cash", "price"].some(function (k) { return q[k] && isFinite(parseFloat(q[k])); });
+  $("priceV").addEventListener("input", function () {   // 쉼표를 붙여 보여 주고, 계산은 숨은 숫자 칸(price)으로
+    var v = this.value.replace(/[^\d]/g, "").slice(0, 7); this.value = v ? (+v).toLocaleString("ko-KR") : "";
+    $("price").value = v; $("price").dispatchEvent(new Event("input", { bubbles: true }));
+  });
   ["salary", "cash", "price", "rate", "years", "debt"].forEach(function (k) {
     var v = parseFloat(q[k]); $(k).value = isFinite(v) && v >= 0 ? v : DEFAULTS[k];
   });
@@ -1833,7 +1838,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
       });
       box.appendChild(sb);
     }
-    if (fitOnly && !fits.length && rows.length) box.insertAdjacentHTML("beforeend", '<p class="hint">지금 군자금으로는 우리집 후보가 없어 전체를 보여 드려요. 아래 "열쇠에 필요한 연봉"으로 전략을 짜 보세요.</p>');
+    if (fitOnly && !fits.length && rows.length) box.insertAdjacentHTML("beforeend", '<p class="hint">지금 내 돈으로는 우리집 후보가 없어 전체를 보여 드려요. 아래 "열쇠에 필요한 연봉"으로 전략을 짜 보세요.</p>');
     if (!rows.length) { box.insertAdjacentHTML("beforeend", '<p class="hint">찾은 단지가 없어요. 가격을 직접 넣어 주세요.</p>'); }
     lastList = (lastStation ? lastStation.split(" ")[0] : "검색") + " 후보 " + rows.length + "곳";
     list.slice(0, 30).forEach(function (r, i) {
@@ -1847,7 +1852,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
         var st = r.d != null && lastStation ? { name: lastStation, d: r.d } : null;
         if (r.m && r.m.apt) pickApt(r.m.apt, st);
         else if (r.m && r.m.ps) pickPresale(r.m.ps, st);
-        else { $("name").value = nm.slice(0, 40); collapseResults(); $("exampleNote").textContent = "이 단지는 최근 거래·분양 정보가 없어요. 가격을 직접 넣어 주세요."; $("price").focus(); }
+        else { $("name").value = nm.slice(0, 40); collapseResults(); $("exampleNote").textContent = "이 단지는 최근 거래·분양 정보가 없어요. 가격을 직접 넣어 주세요."; $("priceV").focus(); }
       }));
       if (i >= 10) box.lastChild.hidden = true;
     });
@@ -3255,29 +3260,29 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   var R_ALL = "", R_PS = "presale", R_SL = "sale";
   var STEPS = [
     { t: "지금 우리집 후보", feel: "우리도 살 수 있긴 할까?",
-      lines: ["연봉과 꺼낼 수 있는 현금만 넣으면, 은행 대출까지 더해 지금 우리집 후보 최고가가 나와요.", "지금 사는 동네와 비슷한 동네 2~3곳에서 후보를 3곳 이상 찜해 두세요. 한 곳이 오르면 바로 다음 집으로 옮겨 볼 수 있어요.", "숫자는 참고용이고, 실제 한도는 은행 심사로 정해져요."],
+      lines: ["연봉과 현금을 넣으면 대출까지 더한 최고가가 나와요.", "동네 2~3곳에서 후보를 3곳 이상 찜해 두세요. 한 곳이 오르면 다음 집으로 옮기면 돼요."],
       checks: [["c0a", "연봉·현금 넣고 '지금 우리집 후보 최고가' 보기", R_ALL, "calc"], ["c0b", "관심 단지나 동네 하나 계산해 보기", R_ALL, "house"], ["c0c", "동네 2~3곳에서 우리집 후보 3곳 이상 찜하기 (권장)", R_ALL, "cands3", 1]] },
     { t: "분양? 매매? 길 고르기", feel: "청약을 기다릴까, 지금 살까?",
-      lines: ["분양(새 아파트 청약)은 계약금(보통 10~20%)을 먼저 내고, 2~3년 뒤 입주할 때 잔금을 내요. 중도금은 보통 대출로 내요.", "매매(기존 집)는 계약 후 2~3개월 안에 잔금까지 다 내요. 대신 바로 들어가 살 수 있어요.", "같은 예산으로 두 길에 필요한 돈이 언제 얼마인지 나란히 비교해 보세요."],
+      lines: ["분양: 계약금 10~20% 먼저, 잔금은 2~3년 뒤 입주할 때. 중도금은 보통 대출.", "매매: 계약 뒤 2~3개월 안에 잔금까지. 대신 바로 들어가 살아요."],
       checks: [["c1a", "분양과 매매 차이 비교해 보기", R_ALL], ["c1c", "우리 집 고르는 기준 3가지 정하기", R_ALL, "crit"], ["c1b", "우리 길 고르기", R_ALL, "route"]] },
     { t: "자격·규제 확인", feel: "나도 되는 걸까?",
-      lines: ["청약은 무주택·청약통장 순위·특별공급(생애최초·신혼부부·신생아 등) 자격에 따라 넣을 수 있는 곳이 달라요.", "대출은 지역(규제지역 여부)과 생애최초 여부에 따라 한도가 달라지고, 토지거래허가구역은 계약 전에 허가가 필요해요.", "규칙은 자주 바뀌어서, 여기서는 확인할 것과 공식 확인처만 알려 드려요."],
+      lines: ["청약은 무주택·통장 순위·특별공급 자격에 따라 넣을 곳이 달라요.", "대출 한도는 규제지역·생애최초 여부로 달라지고, 토지거래허가구역은 계약 전 허가가 필요해요."],
       checks: [["c2a", "우리 세대가 무주택인지 확인", R_ALL], ["c2b", "청약통장 순위·납입 인정 확인 (청약홈)", R_PS], ["c2c", "특별공급 대상인지 확인 (생애최초·신혼부부·신생아 등)", R_PS], ["c2d", "사려는 지역의 대출 규제 확인 (규제지역·생애최초)", R_ALL], ["c2e", "토지거래허가구역인지 확인 (토지이음)", R_SL]],
       links: [["청약홈 청약자격 확인", "https://www.applyhome.co.kr"], ["토지이음 (토지거래허가구역 조회)", "https://www.eum.go.kr"]] },
     { t: "첫 목돈 모으기", feel: "계약금, 언제까지 얼마나?",
-      lines: ["처음 필요한 큰돈은 계약금이에요. 분양은 계약하는 날, 매매는 계약서 쓰는 날 내요.", "목표 금액과 매달 모을 수 있는 돈을 넣으면 언제쯤 닿는지 보여 드려요.", "계약금 말고도 옵션·중개보수·취득세처럼 뒤에 나갈 돈이 있으니 조금 여유 있게 잡아요."],
+      lines: ["처음 필요한 큰돈은 계약금이에요. 계약서 쓰는 날 내요.", "옵션·중개보수·취득세도 뒤에 나가니 조금 여유 있게 모아요."],
       checks: [["c3a", "목표 금액 정하기", R_ALL, "target"], ["c3b", "매달 모을 돈 정하기", R_ALL, "monthly"], ["c3c", "목표 금액 모으기", R_ALL, "reached"]] },
     { t: "계약하기", feel: "혹시 잘못되면 어떡하지?",
-      lines: ["계약은 되돌리기 어려운 단계예요. 순서와 확인할 서류를 체크하며 가요.", "분양은 입주자모집공고에 계약 일정·서류·계약금 비율이 나와요.", "매매는 등기부등본으로 진짜 집주인과 빚(근저당)을 확인하고, 계약금은 집주인 명의 계좌로 보내요."],
+      lines: ["분양은 입주자모집공고에 계약 일정·서류·계약금 비율이 나와요.", "매매는 등기부등본으로 집주인과 빚(근저당)을 확인하고, 계약금은 집주인 계좌로만 보내요."],
       checks: [["c4p1", "입주자모집공고에서 계약 일정·서류 확인", R_PS], ["c4p2", "계약금 보내기 (분양 계약일)", R_PS, "pp:^계약금"], ["c4p3", "발코니 확장·옵션 정하기", R_PS], ["c4s1", "(토지거래허가구역이면) 허가 먼저 받기", R_SL, "pd:토지거래허가"], ["c4s2", "등기부등본으로 집주인·근저당 확인", R_SL], ["c4s3", "계약금은 등기부상 집주인 명의 계좌로", R_SL, "pp:^계약금"], ["c4s4", "특약 확인 (대출이 안 나오면 어떻게 할지 등)", R_SL], ["c4b", "입주까지 일정에 계약일·잔금일 넣기", R_ALL, "dates"]] },
     { t: "대출 준비", feel: "은행이 얼마나 빌려줄까?",
-      lines: ["분양은 중도금 대출(시행사가 정한 은행)로 버티다가, 입주할 때 잔금 대출(집단대출)로 갈아타요. 잔금 대출 한도는 분양가가 아니라 감정가(시세) 기준이라, 시세가 오르면 한도가 늘 수 있어요.", "매매는 주택담보대출을 잔금 한 달쯤 전에 신청해요. 심사·감정에 2~4주가 걸려요.", "은행마다 감정가(집값 평가)가 달라서 최대 한도도 달라져요. 한도 → 금리 → 중도상환수수료·우대 조건 순으로 비교해요."],
+      lines: ["분양은 입주 때 중도금 대출을 잔금 대출로 갈아타요. 한도는 감정가(시세) 기준이에요.", "매매는 잔금 한 달 전쯤 신청해요. 심사에 2~4주 걸려요.", "은행마다 감정가가 달라요. 한도, 금리, 중도상환수수료 순으로 비교해요."],
       checks: [["c5p1", "중도금 대출 은행·조건 확인", R_PS], ["c5p2", "입주 전 감정가 확인", R_PS], ["c5a", "대출 은행 2곳 이상 비교하기", R_ALL, "banks"], ["c5e", "기존 대출을 갚으면 한도가 얼마나 느는지 확인", R_ALL], ["c5s1", "잔금 한 달 전 대출 신청", R_SL, "pd:주택담보대출 신청"], ["c5d", "소득 서류 준비 (부부 각각)", R_ALL]] },
     { t: "입주 준비", feel: "업체 바가지 쓰면 어떡하지?",
-      lines: ["새 아파트는 입주 전 사전점검에서 하자를 찾아 접수해요. 기존 집은 도배·장판 같은 공사를 먼저 정해요.", "업체는 입주박람회·입주예정자협의회 공동구매·직접 찾기로 구해요. 박람회는 업체가 참가비를 내고 나와서 가격에 반영될 수 있어요. 같은 단지 사람들의 후기와 견적 2~3곳 비교가 가장 믿을 만해요.", "순서가 있어요: 실측 → 시공(탄성·줄눈·붙박이) → 입주청소 → 새집증후군·코팅 → 가구·가전 배송 → 이사."],
+      lines: ["새 아파트는 사전점검에서 하자를 접수해요. 기존 집은 도배·장판부터 정해요.", "업체는 같은 단지 후기와 견적 2~3곳 비교가 가장 믿을 만해요.", "순서: 실측, 시공, 입주청소, 새집증후군·코팅, 가구·가전, 이사."],
       checks: [["c6a", "사전점검에서 하자 확인·접수", R_PS], ["c6b", "필요한 품목 정하기 (업체 일정 3개 이상)", R_ALL, "works3"], ["c6c", "품목마다 견적 2곳 이상 받기", R_ALL], ["c6d", "업체 일정을 입주까지 일정에 넣기", R_ALL, "works"], ["c6e", "이사 날짜 잡기", R_ALL, "pmove"]] },
     { t: "열쇠 수령하는 날", feel: "드디어! 근데 뭐 빠뜨린 거 없나?",
-      lines: ["잔금을 내고 대출이 실행되면 열쇠를 받아요. 분양은 잔금을 내고 입주증을 받아야 열쇠를 줘요.", "잔금일부터 60일 안에 취득세를 신고·납부하고, 소유권 등기는 보통 법무사가 잔금날 접수해요.", "이사한 날부터 14일 안에 전입신고를 해요. 토지거래허가로 산 집은 2년 직접 살아야 해요."],
+      lines: ["잔금을 내고 대출이 나오면 열쇠를 받아요(분양은 입주증까지).", "취득세는 잔금일부터 60일 안, 전입신고는 이사한 날부터 14일 안이에요.", "토지거래허가로 산 집은 2년 직접 살아야 해요."],
       checks: [["c7a", "잔금 내고 대출 실행 확인", R_ALL, "pp:잔금"], ["c7b", "열쇠 수령 (분양은 입주증 먼저)", R_ALL], ["c7c", "취득세 신고·납부 (60일 안)", R_ALL, "pp:취득세"], ["c7d", "등기 완료 확인", R_ALL, "pd:등기"], ["c7e", "전입신고 (14일 안)", R_ALL, "pd:전입신고"]] }
   ];
 
