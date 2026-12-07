@@ -989,7 +989,7 @@ html.fmlock, html.fmlock body { overflow: hidden; }
   #sComOut .fmleft { display: block; }
   #sComOut .fmkeysL:not([hidden]) { display: grid; }
   .fmseg { display: none; }
-  #startHero:has(#sComOut .fmhead) #sConds { display: none; }   /* 결과가 나오면 조건은 지도 위 칩 한 곳에서만 */
+  #startHero:has(#sComOut .fmhead) #sConds:not([open]) { display: none; }   /* 결과가 나오면 조건은 지도 위 칩 — 왼쪽 "조건" 버튼을 누르면 그 자리에서 펼친다(12-08 안 열리던 것) */
   #sComOut { display: flex; flex-direction: column; }
   #sComOut > * { order: 2; }
   #sComOut > .fmhead { order: 0; }
