@@ -577,7 +577,7 @@ details.docs ul { margin: 8px 0 0; padding-left: 18px; font-size: 15px; display:
 .vsq { margin: 0; font-size: 14.5px; color: var(--muted); }
 .vsq b { color: var(--ink); }
 .vscl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.vchip { font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 7px 13px; white-space: nowrap; }
+.vchip { font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 999px; padding: 7px 13px; white-space: nowrap; }
 .vchip small { font-weight: 400; color: var(--muted); font-size: 13px; }
 .vchip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 .vchip[aria-pressed="true"] small { color: rgba(255,255,255,.85); }
@@ -587,14 +587,16 @@ details.docs ul { margin: 8px 0 0; padding-left: 18px; font-size: 15px; display:
 .vs { display: grid; gap: 12px; }
 .vsh { margin: 0; font-size: 19px; }
 .vsh small { display: block; font-size: 14px; font-weight: 400; color: var(--muted); margin-top: 2px; }
-.vsend { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--paper); display: grid; gap: 6px; }
+.vsend { display: grid; gap: 8px; padding: 2px 0 4px; }
 .vsend p { margin: 0; font-size: 18px; }
+.vsend .vsl { font-family: var(--font-display); font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+.vsend .vsl b { color: var(--accent); font-weight: 800; }
+.vsend .vsl small { display: block; font-family: var(--font-body); font-weight: 400; }
 .vsend p small { color: var(--muted); font-size: 14px; }
-.vsend .vsbest { font-size: 15px; color: var(--muted); }
-.vsend .vsbest b { color: var(--accent); }
+.vsend .vsbest { font-size: 15.5px; color: var(--ink); line-height: 1.6; }
+.vsend .vsbest b { color: var(--ink); }
 .vsk { display: inline-block; font-size: 13.5px; font-weight: 700; color: var(--accent); margin-right: 8px; }
 .vsout { list-style: none; margin: 2px 0 0; padding: 0; display: grid; gap: 4px; font-size: 14.5px; color: var(--muted); }
-.vsout li::before { content: "빠짐 · "; }
 .vsout b { color: var(--ink); font-weight: 600; }
 table.vst { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 table.vst th, table.vst td { padding: 8px 6px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; font-size: 15px; }
@@ -605,6 +607,14 @@ table.vst tbody th { font-weight: 600; color: var(--muted); font-size: 13.5px; w
 table.vst th small, table.vst td small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
 table.vst td { font-weight: 700; min-width: 64px; }
 table.vst td.win { color: var(--accent); }
+table.vst td.dead, table.vst thead th.dead { color: var(--muted); font-weight: 500; }
+.vsnote { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--muted); }
+@media (max-width: 480px) {
+  table.vst th, table.vst td { padding: 8px 4px; font-size: 14.5px; }
+  table.vst tbody th { width: 5.2em; min-width: 0; font-size: 13px; }
+  table.vst td { min-width: 0; }
+  table.vst thead th { font-size: 15px; }
+}
 table.vst td .crowd { font-size: 12.5px; color: var(--ink); }
 .vspick { display: grid; gap: 6px; }
 .vs > #vsBack { justify-self: start; padding-left: 0; }
@@ -4539,33 +4549,35 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
       var wT = res.origin ? winOf("tot") : null, wW = winOf("walk"), wA = winOf("area", true), wN = winOf("ok", true), wR = winOf("trades", true), wY = winOf("year", true);
       var h = "<div class='vs'>"
         + (vsBack ? "<button type='button' class='txtbtn' id='vsBack'>← " + esc(vsBack) + " 전체 목록으로</button>" : "")
-        + "<h3 class='vsh'>동네 맞대결 <small>" + (res.origin ? esc(res.origin) + " 출근 · " : "") + (cap ? "최고가 " + won(cap) + (used ? "" : " (예시 예산)") : "") + "</small></h3>";
+        + "<h3 class='vsh'>동네 맞대결 <small>" + (res.origin ? esc(res.origin) + " 출근" + (cap ? ", " : "") : "") + (cap ? "최고 " + won(cap) + (used ? "" : "(예시 예산)") : "") + "</small></h3>";
       if (!res.origin) h += "<div class='vswork'><label class='f'>" + (res.workMiss ? "‘" + esc(vsWork) + "’ 역을 찾지 못했어요. 출근역" : "출근역을 넣으면 출근 시간도 비교해요") + "<span class='inrow'><input type='search' id='vsWorkIn' maxlength='20' placeholder='예: 여의도' enterkeyhint='go'><button type='button' class='btn ghost' id='vsWorkGo'>적용</button></span></label></div>";
-      var best = [];
-      if (wT) best.push("출근은 <b>" + esc(wT.name) + "</b>(" + wT.tot + "분)");
-      if (wA) best.push("넓이는 <b>" + esc(wA.name) + "</b>(" + wA.area + "㎡)");
-      if (wY) best.push("새 아파트는 <b>" + esc(wY.name) + "</b>(" + wY.year + "년)");
-      h += "<div class='vsend'><p><span class='vsk'>남는 곳</span>" + (live.length ? "<b>" + live.map(function (pl) { return esc(pl.name); }).join(" · ") + "</b>" : "<b>없음</b> <small>출근 시간·면적 조건을 넓혀 보세요</small>") + "</p>"
-        + (best.length ? "<p class='vsbest'>" + best.join(" · ") + "</p>" : "")
-        + (gone.length ? "<ul class='vsout'>" + gone.map(function (pl) { return "<li><b>" + esc(pl.name) + "</b> " + esc(pl.out.join(" · ")) + "</li>"; }).join("") + "</ul>" : "") + "</div>";
+      function jo(w, a, b) { var c = w.charCodeAt(w.length - 1); return w + ((c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28) ? a : b); }   // 받침 따라 이/가, 은/는
+      var best = [], byWin = {};
+      [[wT, function (pl) { return "출근 " + pl.tot + "분"; }], [wA, function (pl) { return pl.area + "㎡"; }], [wY, function (pl) { return pl.year + "년 준공"; }]].forEach(function (x) {
+        if (!x[0]) return; var k = x[0].name; if (!byWin[k]) { byWin[k] = []; best.push(k); } byWin[k].push(x[1](x[0]));
+      });
+      h += "<div class='vsend'><p class='vsl'>" + (live.length ? "<b>" + jo(live.map(function (pl) { return esc(pl.name); }).join(", "), "이", "가") + "</b> 남아요" : "남는 동네가 없어요 <small>출근 시간이나 면적 조건을 넓혀 보세요</small>") + "</p>"
+        + (best.length ? "<p class='vsbest'>" + best.map(function (k) { return "<b>" + jo(esc(k), "이", "가") + "</b> 가장 나아요: " + byWin[k].join(", "); }).join("<br>") + "</p>" : "")
+        + (gone.length ? "<ul class='vsout'>" + gone.map(function (pl) { return "<li><b>" + esc(pl.name) + "</b> 빠짐: " + esc(pl.out.join(", ").replace(/ — /g, ", ").replace(/ \(/g, "(")) + "</li>"; }).join("") + "</ul>" : "") + "</div>";
       if (cols.length) {
-        var row = function (th, fn, win, sub) {
-          return "<tr><th scope='row'>" + th + (sub ? "<small>" + sub + "</small>" : "") + "</th>" + cols.map(function (pl) { var v = fn(pl); return "<td class='" + (pl === win ? "win" : "") + "'>" + v + "</td>"; }).join("") + "</tr>";
+        var row = function (th, fn, win, sub, must) {
+          if (must && cols.filter(function (pl) { return must(pl); }).length < 2) return "";
+          return "<tr><th scope='row'>" + th + (sub ? "<small>" + sub + "</small>" : "") + "</th>" + cols.map(function (pl) { var v = fn(pl); return "<td class='" + (pl === win ? "win" : pl.out.length ? "dead" : "") + "'>" + v + "</td>"; }).join("") + "</tr>";
         };
         h += "<div class='cmpwrap'><table class='vst'><thead><tr><th></th>" + cols.map(function (pl) { return "<th scope='col' class='" + (pl.out.length ? "dead" : "") + "'>" + esc(pl.name) + (pl.out.length ? "<small>빠짐</small>" : "") + "</th>"; }).join("") + "</tr></thead><tbody>"
           + (res.origin ? row("출근", function (pl) { return pl.tot ? pl.tot + "분<small>" + (pl.tr ? "환승 " + pl.tr : "환승 없이") + "</small>" : "-"; }, wT) : "")
           + row("역까지 도보", function (pl) { return pl.walk ? pl.walk + "분" : "-"; }, wW, "단지 중간값")
-          + row("예산 안 가장 넓은 집", function (pl) { return pl.area ? pl.area + "㎡<small>" + eokS(pl.areaPrice) + "</small>" : "없음"; }, wA)
+          + row("가장 넓은 집", function (pl) { return pl.area ? pl.area + "㎡<small>" + eokS(pl.areaPrice) + "</small>" : "없음"; }, wA)
           + row("예산 안 단지", function (pl) { return pl.ok + "곳<small>전체 " + pl.n + "</small>"; }, wN)
-          + row("거래 12개월", function (pl) { return pl.ok ? pl.trades + "건" : "-"; }, wR, "예산 안 면적")
-          + row("2021~22 고점 대비", function (pl) { return pl.peak ? pl.peak + "%" : "-"; }, null, "지금 거래가")
+          + row("1년 거래", function (pl) { return pl.ok ? pl.trades + "건" : "-"; }, wR, "예산 안 면적")
+          + row("고점 대비", function (pl) { return pl.peak ? pl.peak + "%" : "-"; }, null, "2021~22년 최고가", function (pl) { return pl.peak; })
           + row("연식", function (pl) { return pl.year ? pl.year + "년" : "-"; }, wY, "준공 중간값")
-          + (cols.some(function (pl) { return pl.crowd; }) ? row("출근길", function (pl) { return pl.crowd ? "<small class='crowd'>" + esc(pl.crowd.replace(" 출근길", "")) + "</small>" : "-"; }, null) : "")
+          + (cols.some(function (pl) { return pl.crowd; }) ? row("출근길", function (pl) { return pl.crowd ? "<small class='crowd'>" + esc(pl.crowd.replace(" 출근길", "").replace("김포골드라인", "김포골드")) + "</small>" : "-"; }, null) : "")
           + "</tbody></table></div>";
         h += "<div class='vspick'><p class='vsq'>단지 보기</p><div class='vscl'>" + res.places.map(function (pl, i) { return pl.n ? "<button type='button' class='vchip' data-vsl='" + i + "' aria-pressed='false'>" + esc(pl.name) + " <small>" + (pl.ok ? pl.ok : pl.n) + "곳</small></button>" : ""; }).join("") + "</div></div><div class='vslist' id='vsList'></div>";
       }
       h += "<div class='btns'><button type='button' class='btn ghost' id='vsShare'>이 맞대결 링크 보내기</button></div>"
-        + "<p class='note'>초록 굵은 칸 = 그 줄에서 가장 나은 곳. 빠지는 기준: 출근 " + VS_MAX + "분 넘음 · 환승 2번 이상 · 예산 안 단지 없음 · 예산 안 거래 12개월 3건 미만. ‘어디가 오른다’는 말하지 않아요. 동네 = 역 걸어서 약 20분(1km) 안 단지, 역이 없으면 법정동.</p></div>";
+        + "<p class='vsnote'>초록 글씨는 그 줄에서 가장 나은 동네예요. 출근이 " + VS_MAX + "분을 넘거나, 환승이 2번 이상이거나, 예산 안 단지가 없거나, 1년 거래가 3건 미만이면 빠져요. 동네는 역에서 1km(걸어서 약 20분) 안 단지이고, 역이 없으면 법정동으로 봐요. 어디가 오를지는 다루지 않아요.</p></div>";
       out.innerHTML = h;
       out._vs = res;
       track("vs-done-" + live.length);
