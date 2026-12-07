@@ -751,11 +751,10 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
 .fmbox { display: none; }
 #sComOut.mapon .fmbox { display: block; }
 #sComOut.mapon .fmleft { display: none; }
-@media (max-width: 959px) {   /* 휴대폰 지도 보기: 지도를 결과 머리 바로 밑으로(동네 비교·안내는 지도 아래) */
-  #sComOut.mapon > * { order: 2; }
-  #sComOut.mapon > .fmhead { order: 0; }
-  #sComOut.mapon > .fmlay { order: 1; margin-bottom: 8px; }
-}
+/* 지도 보기: 지도(PC는 목록+지도)를 결과 머리 바로 밑으로, 동네 비교·안내 문구는 그 아래 */
+#sComOut.mapon > * { order: 2; }
+#sComOut.mapon > .fmhead { order: 0; }
+#sComOut.mapon > .fmlay { order: 1; margin-bottom: 8px; }
 .fmapc { height: min(68vh, 600px); border-radius: 10px; overflow: hidden; background: var(--bg); }
 .fmapc .hint { padding: 18px; margin: 0; }
 .fmleg { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0; font-size: 14.5px; color: var(--muted); }
@@ -4738,7 +4737,7 @@ header { padding: 20px 0 8px; }
   // ---- 결과 지도 (MAP_PLAN.md 1차): 목록의 두 번째 보기. 금색 열쇠 3개 = 내 돈으로 되는 곳 중 먼저 볼 3곳, 나머지는 판정 3색 점 ----
   var KEYSVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 10.2 7.6 5.4l5 4.8v8.3H2.6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.6" cy="13.4" r="1.7" fill="currentColor"/><path d="M12.6 14.4h9.2M18.6 14.4v3.4M21.4 14.4v2.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   var MAP_DOTS = 500;   // 점 상한(예산 안·조금 넘침을 먼저 채운다)
-  function viewPref() { try { return sessionStorage.getItem("ujk-view") === "map" ? "map" : "list"; } catch (e) { return "list"; } }
+  function viewPref() { try { return sessionStorage.getItem("ujk-view") === "list" ? "list" : "map"; } catch (e) { return "map"; } }   // 기본 = 지도(12-08 대표 결정: 지도가 신뢰를 준다). 목록을 고르면 같은 탭 동안 목록
   function viewSave(v) { try { sessionStorage.setItem("ujk-view", v); } catch (e) {} }
   function fOf(p) { return copt.when === "later" && p.fL ? p.fL : p.f; }
   function judgeOf(p) {   // in = 예산 안 · near = 부족액이 가격의 10% 이내 · out = 그 밖
@@ -4926,6 +4925,7 @@ header { padding: 20px 0 8px; }
         };
         seg.addEventListener("click", function (ev) { var b = ev.target.closest("button"); if (b) setView(b.getAttribute("data-view"), true); });
         setView(viewPref(), false);
+        if (!renderList._mapSeen) { renderList._mapSeen = 1; track("map-default-" + viewPref()); }   // 방문당 한 번: 기본 지도로 본 사람 수(목록으로 바꾼 비율 = map-close ÷ 이것)
       }
       if (!rows.length) out.insertAdjacentHTML("beforeend", "<p class='hint'>조건에 맞는 단지가 없어요. 출근 시간이나 면적 칸을 넓혀 보세요.</p>");
     }
