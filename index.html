@@ -64,7 +64,7 @@ header h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp
 header p { margin: 6px 0 0; color: var(--muted); font-size: 16px; }
 header p.what { margin-top: 4px; color: var(--ink); font-weight: 600; }
 header p.what span { white-space: nowrap; }
-[data-tab="find"] header p.what { display: none; }   /* 줄바꿈은 의미 단위(집, / 출근 거리…)에서만 */   /* 기능 한 줄 — 처음 온 사람도 이것만은 본다 */
+[data-tab="find"] header p { display: none; }   /* 집 찾기에선 큰 제목 하나만 */   /* 줄바꿈은 의미 단위(집, / 출근 거리…)에서만 */   /* 기능 한 줄 — 처음 온 사람도 이것만은 본다 */
 .htop { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .hlogin { flex: none; margin-top: 4px; font: inherit; font-size: 14.5px; font-weight: 700; color: var(--accent); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
 .hlogin:hover { border-color: var(--accent); }
@@ -788,7 +788,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   <div class="view" id="viewFind" role="tabpanel" aria-labelledby="tabFind" hidden>
     <section class="card start" id="startHero" aria-labelledby="startTitle">
       <div class="fsum" id="fSum" hidden></div>
-      <h2 id="startTitle">출근역만 넣으면, <br class="dbr">내 돈으로 갈 수 있는 단지가 나와요</h2>
+      <h2 id="startTitle">내 돈으로 살 수 있는 <br class="dbr">아파트만 보여 드려요</h2>
       <div class="seg" id="sMode" role="group" aria-label="찾는 방법"><button type="button" data-mode="work" aria-pressed="true">출근역으로</button><button type="button" data-mode="school" aria-pressed="false">학교로</button><button type="button" data-mode="name" aria-pressed="false">동네·단지 이름으로</button></div>
       <label class="f" for="sWork"><span id="sWorkLbl">출근하는 역</span>
         <span class="inrow sbar"><input type="search" id="sWork" maxlength="30" placeholder="예: 여의도, 강남, 판교" autocomplete="off" enterkeyhint="search"><button type="button" class="btn" id="sComGo">찾기</button></span>
@@ -4296,7 +4296,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   function popRender() {
     var el = $("sPop"); if (!el) return;
     el.hidden = mode !== "work";
-    el.innerHTML = "<span class='spl'>" + (used ? "많이 찾는 출근역" : "많이 찾는 출근역과 예시 예산으로 갈 수 있는 단지 수") + "</span>"
+    el.innerHTML = "<span class='spl'>" + "많이 찾는 출근역" + "</span>"
       + POP.map(function (x) { return "<button type='button' class='sp' data-pop='" + esc(x[0]) + "'>" + esc(x[2] || x[0]) + (used ? "" : " <small>" + x[1].toLocaleString("ko-KR") + "곳</small>") + "</button>"; }).join("");
   }
   $("sPop").addEventListener("click", function (ev) {
