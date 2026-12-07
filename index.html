@@ -19,40 +19,40 @@
 <meta name="naver-site-verification" content="b54a668bbb30197ccd6c684823ab035a14d1985b">
 <title>내 연봉으로 살 수 있는 집 계산 · 출근 거리·주담대 한도·필요 현금 | 우리집 열쇠</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" integrity="sha384-GIdEBaqGN9mNkDkMkzMHW8EKUqtpPIe/sLj1X7DIrnc9uPtLROJgmuDlh+3rBw0j" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css" crossorigin="anonymous">
 <style>
 /* 레이아웃: 폰 기준 한 줄 흐름 — ① 사고 싶은 집 → ② 내 돈 → 답 한 문장 → 접힌 상세 */
 :root {
-  --bg: #e9eeea;
+  --bg: #f2f4f7;
   --paper: #ffffff;
-  --brand: #13503d;
+  --brand: #14284b;
   --on-brand: #ffffff;
-  --on-brand-2: rgba(255, 255, 255, 0.78);
-  --key-on-brand: #e9bd62;
-  --ink: #1c1b19;
-  --muted: #55534e;
-  --line: #d4d2cc;
-  --accent: #155c45;
-  --accent-soft: #e3ece7;
-  --key: #8f6418;
+  --on-brand-2: rgba(255, 255, 255, 0.8);
+  --key-on-brand: #f0c05a;
+  --ink: #141a26;
+  --muted: #4b5466;
+  --line: #d9dee6;
+  --accent: #2155d6;
+  --accent-soft: #e6edfb;
+  --key: #9a6a12;
   --warn: #9a5b00;
   --warn-soft: #fbefdc;
   --bad: #a3312a;
   --bad-soft: #f8e3e1;
-  --font-body: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --font-body: "Wanted Sans Variable", "Wanted Sans", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
   --font-display: var(--font-body);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #121211; --paper: #1c1c1a; --ink: #efeee9; --muted: #b8b5ad; --line: #33322e;
-    --accent: #5fc39a; --accent-soft: #1d3a2e; --key: #dcae5a; --warn: #e2a64a; --warn-soft: #3a2c15;
-    --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; --brand: #0f3328; --on-brand: #f1f5f2; --on-brand-2: rgba(241, 245, 242, 0.72); --key-on-brand: #e3b45a;
+    --bg: #0f131a; --paper: #171c25; --ink: #e9edf4; --muted: #aab3c3; --line: #2b3343;
+    --accent: #79a3ff; --accent-soft: #1b2944; --key: #e3b45a; --warn: #e2a64a; --warn-soft: #3a2c15;
+    --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; --brand: #0d1b33; --on-brand: #f1f4f9; --on-brand-2: rgba(241, 244, 249, 0.74); --key-on-brand: #e9bb5a;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #121211; --paper: #1c1c1a; --ink: #efeee9; --muted: #b8b5ad; --line: #33322e;
-  --accent: #5fc39a; --accent-soft: #1d3a2e; --key: #dcae5a; --warn: #e2a64a; --warn-soft: #3a2c15;
-  --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; --brand: #0f3328; --on-brand: #f1f5f2; --on-brand-2: rgba(241, 245, 242, 0.72); --key-on-brand: #e3b45a;
+  --bg: #0f131a; --paper: #171c25; --ink: #e9edf4; --muted: #aab3c3; --line: #2b3343;
+  --accent: #79a3ff; --accent-soft: #1b2944; --key: #e3b45a; --warn: #e2a64a; --warn-soft: #3a2c15;
+  --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; --brand: #0d1b33; --on-brand: #f1f4f9; --on-brand-2: rgba(241, 244, 249, 0.74); --key-on-brand: #e9bb5a;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -332,7 +332,7 @@ header h1 .key { width: 0.82em; height: 0.82em; color: var(--key); vertical-alig
 .rcbig span { font-size: 14px; color: var(--muted); }
 .rcbtns { margin-top: 2px; }
 /* 처음 온 사람(값 없는 주소 + 이 기기 저장 없음)의 첫 화면: 답을 스크롤 없이, 저장·초기화는 숨김 */
-.fresh header h1 { font-size: 22px; }
+/* (12-07) 처음 온 사람도 브랜드 크기는 같게 — 아래 가독성 절에서 정함 */
 .fresh header p:not(.what), .fresh #saveCard, .fresh #mapReset { display: none; }
 .start { gap: 14px; }
 .shead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: start; }
@@ -774,26 +774,35 @@ header h1 .key { color: var(--key-on-brand); }
 .tabs button:hover { color: var(--on-brand); background: rgba(255, 255, 255, 0.1); }
 .tabs button[aria-selected="true"] { color: var(--brand); background: var(--on-brand); font-weight: 800; border: 0; }
 .tabs button:focus-visible { outline: 2px solid var(--key-on-brand); outline-offset: 2px; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tabs button[aria-selected="true"] { color: #0f3328; } }
-:root[data-theme="dark"] .tabs button[aria-selected="true"] { color: #0f3328; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tabs button[aria-selected="true"] { color: #0d1b33; background: #f1f4f9; } }
+:root[data-theme="dark"] .tabs button[aria-selected="true"] { color: #0d1b33; background: #f1f4f9; }
 
 /* ===== 브랜드 글자(워드마크) + 캐치프레이즈(12-07): 브랜드는 작고 단단하게, 큰 글씨는 화면 제목 하나만 ===== */
 header h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.25; }
 header .htop { align-items: center; }
 .htag { margin: 2px 0 0; font-size: 14px; font-weight: 500; color: var(--on-brand-2); letter-spacing: -0.01em; }
 .hlogin { margin-top: 0; }
-/* ===== 색 시안(미리보기 전용) ===== */
-:root[data-look="navy"] { --bg: #f2f4f7; --line: #d9dee6; --brand: #14284b; --on-brand: #ffffff; --on-brand-2: rgba(255, 255, 255, 0.76); --key-on-brand: #f0c05a; --accent: #2155d6; --accent-soft: #e6edfb; --key: #9a6a12; }
-:root[data-look="white"] { --bg: #f4f5f7; --line: #dfe2e7; --brand: #ffffff; --on-brand: #111827; --on-brand-2: #4b5563; --key-on-brand: #b07d1f; --accent: #1a5fe0; --accent-soft: #e7effd; --key: #9a6a12; }
-:root[data-look="white"] header { border-bottom: 0; }
-:root[data-look="white"] .wrap > .tabs { border-bottom: 1px solid var(--line); }
-:root[data-look="white"] .tabs button:hover { background: rgba(17, 24, 39, 0.05); color: var(--on-brand); }
-:root[data-look="white"] .tabs button[aria-selected="true"] { background: var(--accent); color: #ffffff; }
-:root[data-look="white"] .hlogin { border-color: var(--line); color: var(--on-brand); }
-:root[data-look="charcoal"] { --bg: #f3f2ef; --line: #dcd9d2; --brand: #1e2124; --on-brand: #ffffff; --on-brand-2: rgba(255, 255, 255, 0.72); --key-on-brand: #e2b65c; --accent: #8a5a12; --accent-soft: #f5ecdc; --key: #8a5a12; }
 
-:root[data-font="wanted"] { --font-body: "Wanted Sans Variable", "Pretendard Variable", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
-:root[data-font="suit"] { --font-body: "SUIT Variable", "Pretendard Variable", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+/* ===== 첫 방문 가독성(12-07, A안 네이비 확정): 브랜드는 또렷하게, 보조 글씨는 14.5px 아래로 내려가지 않게 ===== */
+header h1 { font-size: clamp(26px, 7vw, 30px); letter-spacing: -0.03em; }
+.htag { font-size: 15.5px; margin-top: 4px; }
+header { padding: 20px 0 8px; }
+.tabs button { font-size: 16.5px; }
+.start h2 { font-size: clamp(26px, 7vw, 32px); line-height: 1.32; letter-spacing: -0.02em; }
+.start .seg button { font-size: 16.5px; }
+.spl { font-size: 14.5px; }
+.sp { font-size: 16px; padding: 7px 12px; }
+.sp small { font-size: 14px; }
+.sbud { font-size: 16.5px; }
+.sconds summary { font-size: 15.5px; }
+.hint { font-size: 15px; }
+.hint.note, .regn { font-size: 14.5px; }
+.crowc .cn { font-size: 17px; }
+#sComOut .crowc .rp { font-size: 17px; }
+#sComOut .crowc .rl, #sComOut .crowc .rr { font-size: 14.5px; }
+.chead .split { font-size: 14.5px; }
+.foot { font-size: 15px; }
+.sitefoot .fine { font-size: 13.5px; }
 </style>
 <script>
   // 방문 통계(GoatCounter, 쿠키 없음). 주소의 ?salary=&cash= 같은 입력값은 보내지 않고 경로만 보낸다.
@@ -813,13 +822,6 @@ header .htop { align-items: center; }
   if (fresh) try { fresh = !localStorage.getItem("ujk-journey-v1") && !localStorage.getItem("ujk-plan-v1") && !localStorage.getItem("sb-wovdntrjkguewxhhccxy-auth-token") && !/[?&]code=/.test(location.search); } catch (e) {}
   if (/[?&](work|vs)=/.test(location.search)) fresh = true;   // 쓰레드 질문 카드·맞대결 링크(?work=여의도)는 다시 온 사람에게도 출근역 첫 화면을 연다
   if (fresh) document.documentElement.classList.add("fresh");
-  // 색 시안 미리보기(12-07, 결정 뒤 지운다): ?look=navy|white|charcoal|green — 같은 탭 동안 유지, 시안은 밝은 화면으로 고정
-  try { var lk = (location.search.match(/[?&]look=(navy|white|charcoal|green)\b/) || [])[1]; if (lk) sessionStorage.setItem("ujk-look", lk); else lk = sessionStorage.getItem("ujk-look");
-    if (lk && lk !== "green") { document.documentElement.setAttribute("data-look", lk); document.documentElement.setAttribute("data-theme", "light"); } } catch (e) {}
-  // 글꼴 시안 미리보기: ?font=pretendard|wanted|suit
-  try { var FT = { wanted: "https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css", suit: "https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2.0.5/fonts/variable/woff2/SUIT-Variable.css" };
-    var ft = (location.search.match(/[?&]font=(pretendard|wanted|suit)\b/) || [])[1]; if (ft) sessionStorage.setItem("ujk-font", ft); else ft = sessionStorage.getItem("ujk-font");
-    if (ft && FT[ft]) { var l = document.createElement("link"); l.rel = "stylesheet"; l.href = FT[ft]; l.crossOrigin = "anonymous"; document.head.appendChild(l); document.documentElement.setAttribute("data-font", ft); } } catch (e) {}
 })();
 </script>
 
@@ -3752,9 +3754,9 @@ header .htop { align-items: center; }
   }
   function drawReceipt(s) {   // 열쇠 수령증 공유 이미지(12-06 Q8 C) — 연봉·현금·매달 금액은 넣지 않는다(남에게 보내는 이미지)
     var r = s.rc, W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
-    var ctx = c.getContext("2d"), F = "'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
-    var ink = "#1a201d", muted = "#4e5852", line = "#d3d9d4", accent = "#155c45", key = "#8f6418";
-    ctx.fillStyle = "#eaede9"; ctx.fillRect(0, 0, W, H);
+    var ctx = c.getContext("2d"), F = "'Wanted Sans Variable', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
+    var ink = "#141a26", muted = "#4b5466", line = "#d9dee6", accent = "#2155d6", key = "#9a6a12";
+    ctx.fillStyle = "#eef1f6"; ctx.fillRect(0, 0, W, H);
     rr(ctx, 72, 72, W - 144, H - 144, 36); ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.strokeStyle = line; ctx.lineWidth = 2; ctx.stroke();
     var x = 132, y = 200;
     keyIcon(ctx, x, y - 52, 64, key);
@@ -3770,7 +3772,7 @@ header .htop { align-items: center; }
     });
     y += 200; ctx.fillStyle = accent; ctx.font = "800 " + (r.n >= 0 ? 176 : 96) + "px " + F;
     ctx.fillText(r.n >= 0 ? (r.n ? "D-" + r.n : "D-day") : (r.left ? "열쇠까지 " + r.left + "단계" : "열쇠 수령 완료"), x - 6, y);
-    y += 60; rr(ctx, x, y, W - 2 * x, 20, 10); ctx.fillStyle = "#eaede9"; ctx.fill();
+    y += 60; rr(ctx, x, y, W - 2 * x, 20, 10); ctx.fillStyle = "#eef1f6"; ctx.fill();
     rr(ctx, x, y, Math.max(20, (W - 2 * x) * r.done / 8), 20, 10); ctx.fillStyle = accent; ctx.fill();
     ctx.fillStyle = muted; ctx.font = "500 30px " + F; ctx.fillText("8단계 중 " + r.done + "단계 지나옴", x, y + 70);
     dash(H - 250);
@@ -3781,9 +3783,9 @@ header .htop { align-items: center; }
   function drawReport() {
     var s0 = summary(); if (s0.rc) return drawReceipt(s0);
     var s = s0, W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
-    var ctx = c.getContext("2d"), F = "'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
+    var ctx = c.getContext("2d"), F = "'Wanted Sans Variable', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
     var ink = "#17251f", muted = "#4a5751", line = "#d6ddd8", accent = "#1f6b4f", soft = "#e2efe8";
-    ctx.fillStyle = "#f3f5f2"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#f2f4f7"; ctx.fillRect(0, 0, W, H);
     rr(ctx, 48, 48, W - 96, H - 96, 36); ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.strokeStyle = line; ctx.lineWidth = 2; ctx.stroke();
     var x = 104, y = 150;
     ctx.fillStyle = ink; ctx.font = "800 54px " + F; ctx.fillText("우리집 열쇠", x, y);
@@ -3792,7 +3794,7 @@ header .htop { align-items: center; }
     y += 150; ctx.fillStyle = ink; ctx.font = "800 70px " + F;
     var head = s.left ? "열쇠까지 " : "열쇠 수령 완료!"; ctx.fillText(head, x, y);
     if (s.left) { var hw = ctx.measureText(head).width; ctx.fillStyle = accent; ctx.fillText(s.left + "단계", x + hw, y); }
-    y += 44; rr(ctx, x, y, W - 2 * x - 80, 22, 11); ctx.fillStyle = "#f3f5f2"; ctx.fill(); ctx.strokeStyle = line; ctx.stroke();
+    y += 44; rr(ctx, x, y, W - 2 * x - 80, 22, 11); ctx.fillStyle = "#f2f4f7"; ctx.fill(); ctx.strokeStyle = line; ctx.stroke();
     rr(ctx, x, y, Math.max(22, (W - 2 * x - 80) * (8 - s.left) / 8), 22, 11); ctx.fillStyle = accent; ctx.fill();
     keyIcon(ctx, W - x - 62, y - 22, 66, s.left ? muted : accent);
     y += 92;
@@ -3825,7 +3827,7 @@ header .htop { align-items: center; }
         }
       }, "image/png");
     };
-    if (document.fonts && document.fonts.load) Promise.all(["800 70px 'Pretendard Variable'", "700 40px 'Pretendard Variable'", "500 30px 'Pretendard Variable'"].map(function (f) { return document.fonts.load(f, "우리집열쇠"); })).then(go, go);
+    if (document.fonts && document.fonts.load) Promise.all(["800 70px 'Wanted Sans Variable'", "700 40px 'Wanted Sans Variable'", "500 30px 'Wanted Sans Variable'"].map(function (f) { return document.fonts.load(f, "우리집열쇠"); })).then(go, go);
     else go();
   });
   window.ujkDrawReport = drawReport;
