@@ -1271,6 +1271,12 @@ header { padding: 20px 0 8px; }
 /* 12-08 지도 손가락: 지도 위 두 손가락·두 번 톡은 지도만 받는다(페이지 전체가 확대돼 목록까지 커지고 못 돌아오던 것) */
 html { touch-action: manipulation; }
 .fmapc, .fmapc * { touch-action: none; }
+
+/* 12-08 머리 로고 아이콘: 남색 위 얇은 금색 선이 안 보임 → 금색 앱 배지 + 남색 굵은 문 */
+header h1 .key { box-sizing: border-box; width: 1.12em; height: 1.12em; padding: 0.15em; margin-left: 8px; border-radius: 0.28em; background: var(--key-on-brand); color: var(--brand); vertical-align: -0.16em; box-shadow: 0 1px 0 rgba(0,0,0,.25); }
+header h1 .key path:first-child { stroke-width: 2.4; }
+header h1 .key rect:first-of-type { stroke-width: 2.1; }
+header h1 .key path:last-child { stroke: #fff; stroke-width: 1.8; }
 </style>
 <script>
   // 방문 통계(GoatCounter, 쿠키 없음). 주소의 ?salary=&cash= 같은 입력값은 보내지 않고 경로만 보낸다.
