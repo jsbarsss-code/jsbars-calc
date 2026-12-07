@@ -13,7 +13,7 @@ import re
 import sys
 from urllib.parse import quote, urlencode
 
-BASE = "https://jsbarsss-code.github.io/jsbars-calc/"
+BASE = "https://woorizipkey.com/"
 MIN_TRADES = 5          # 최근 12개월 거래가 이만큼 있는 단지만 페이지를 만든다(얇은 페이지 방지)
 RATE, YEARS = 4.2, 30   # 계산기 기본값과 같게
 LTV = {"reg": (40, 70), "capital": (70, 80), "local": (70, 80)}   # (일반 무주택, 생애최초)
