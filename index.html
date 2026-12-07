@@ -967,6 +967,7 @@ html.fmlock, html.fmlock body { overflow: hidden; }
 @media (min-width: 960px) {
   .fws { --fw: min(1360px, calc(100vw - 48px)); width: var(--fw); margin-left: calc((100% - var(--fw)) / 2); display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: 16px; align-items: start; }
   .fwl { min-width: 0; }
+  #viewFind > #cmpHome { --fw: min(1360px, calc(100vw - 48px)); width: var(--fw); margin-left: calc((100% - var(--fw)) / 2); }
   .fwr { position: sticky; top: 76px; height: calc(100vh - 92px); min-height: 520px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--paper); }
   .fwr .fwmap { margin: 0; height: 100%; }
   .fwr .fwst, .fwr .fwstc { height: 100%; }
@@ -1278,7 +1279,7 @@ header { padding: 20px 0 8px; }
       <span class="yes" id="aYes"></span>
       <div class="abar" id="aBar"></div>
       <span class="sub" id="aSub"></span>
-      <button type="button" class="btn candbtn" id="candBtn" hidden>♡ 찜</button>
+      <button type="button" class="btn ghost candbtn" id="candBtn" hidden>♡ 찜</button>
       <button type="button" class="linkbtn toplan" id="toPlan" hidden>이 집으로 납입·입주 일정 짜기</button>
       <button type="button" class="txtbtn" id="toMap" style="justify-self:start">열쇠까지 남은 단계 보기</button>
     </section>
@@ -1767,7 +1768,7 @@ header { padding: 20px 0 8px; }
     if (btn) {
       var at = cur ? candIdx(list, cur) : -1;
       btn.hidden = !cur || (at < 0 && (houseAuto || houseExample || pickPending));   // 예시·자동 최고가·면적 고르기 전엔 담지 않는다(이미 담긴 집 빼기는 그대로)
-      btn.className = at >= 0 ? "btn ghost candbtn" : "btn candbtn";
+      btn.className = at >= 0 ? "btn candbtn" : "btn ghost candbtn";   // 찜 전 = 빈 버튼, 찜 후 = 채운 버튼(12-08 대표)
       btn.textContent = at >= 0 ? "♥ 찜했어요 (빼기)" : "♡ 찜" + (list.length ? " (지금 " + list.length + "곳)" : "");
     }
     $("candCard").hidden = !list.length; $("candN").textContent = list.length ? list.length + "곳" : "";
@@ -4855,7 +4856,7 @@ header { padding: 20px 0 8px; }
       var pa = window.ujkPayAt ? window.ujkPayAt(o.price, p.reg ? "reg" : "capital") : null;
       var pm = pa && pa.m >= 1 ? "<br><small class='apay'>매달 은행에 약 <b>" + won(pa.m) + "</b>" + (pa.share ? " · " + esc(pa.share) : "") + "</small>" : "";
       return "<div class='arow'><div class='al'>" + esc(o.label) + " <b>" + won(o.price) + "</b><br><small class='hint'>" + esc(o.sub) + "</small><br>" + st + pm + "</div>"
-        + "<button type='button' class='btn" + (o.has ? " ghost" : "") + "' data-add='" + esc(o.key) + "'>" + (o.has ? "♥ 찜함" : "♡ 찜") + "</button></div>";
+        + "<button type='button' class='btn" + (o.has ? "" : " ghost") + "' data-add='" + esc(o.key) + "' aria-pressed='" + (o.has ? "true" : "false") + "'>" + (o.has ? "♥ 찜함" : "♡ 찜") + "</button></div>";
     }).join("") + "<div class='pfoot'><button type='button' class='txtbtn strong' data-calc='1'>이 집으로 모자란 돈 메우기 (돈 계획)</button>" + extLinks(p) + "</div>";
   }
   function extLinks(p) {   // 분양: 자격 진단 + 청약홈 공고(신청하는 공식 창구). 기존 단지: 같은 결과 안의 대안(우리 데이터로 끝낸다)
