@@ -787,7 +787,12 @@ header .htop { align-items: center; }
 .hlogin { margin-top: 0; }
 
 /* ===== 첫 방문 가독성(12-07, A안 네이비 확정): 브랜드는 또렷하게, 보조 글씨는 14.5px 아래로 내려가지 않게 ===== */
-header h1 { font-size: clamp(26px, 7vw, 30px); letter-spacing: -0.03em; }
+header h1 { font-size: clamp(28px, 7.6vw, 34px); letter-spacing: -0.035em; line-height: 1.2; }
+.hhome { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 0; border-radius: 6px; }
+.hhome:hover { opacity: 0.92; }
+.hhome:focus-visible { outline: 2px solid var(--key-on-brand); outline-offset: 4px; }
+header h1 .key { width: 0.9em; height: 0.9em; margin-left: 8px; vertical-align: 0; }
+.htag { font-size: 16px; font-weight: 600; color: rgba(255, 255, 255, 0.86); letter-spacing: -0.01em; }
 .htag { font-size: 15.5px; margin-top: 4px; }
 header { padding: 20px 0 8px; }
 .tabs button { font-size: 16.5px; }
@@ -831,7 +836,7 @@ header { padding: 20px 0 8px; }
 
 <div class="wrap">
   <header>
-    <div class="htop"><h1>우리집 열쇠<svg class="key" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 10.2 7.6 5.4l5 4.8v8.3H2.6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.6" cy="13.4" r="1.7" fill="currentColor"/><path d="M12.6 14.4h9.2M18.6 14.4v3.4M21.4 14.4v2.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></h1><div class="hacct"><button type="button" class="hlogin" id="hLogin" aria-haspopup="false">로그인</button><div class="hmenu" id="hMenu" role="menu" hidden><button type="button" role="menuitem" data-hm="cands">우리집 후보 보기<small id="hmCandN"></small></button><button type="button" role="menuitem" data-hm="acct">내 기록·계정 정보</button><button type="button" role="menuitem" data-hm="logout">로그아웃</button></div></div></div>
+    <div class="htop"><h1><a class="hhome" href="/#find" aria-label="우리집 열쇠 처음 화면으로">우리집 열쇠<svg class="key" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 10.2 7.6 5.4l5 4.8v8.3H2.6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.6" cy="13.4" r="1.7" fill="currentColor"/><path d="M12.6 14.4h9.2M18.6 14.4v3.4M21.4 14.4v2.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h1><div class="hacct"><button type="button" class="hlogin" id="hLogin" aria-haspopup="false">로그인</button><div class="hmenu" id="hMenu" role="menu" hidden><button type="button" role="menuitem" data-hm="cands">우리집 후보 보기<small id="hmCandN"></small></button><button type="button" role="menuitem" data-hm="acct">내 기록·계정 정보</button><button type="button" role="menuitem" data-hm="logout">로그아웃</button></div></div></div>
     <div class="htag">찾고, 계산하고, 열쇠 받는 날까지</div>
     <p class="what"><span>내 월급·현금으로 갈 수 있는 집,</span> <span>출근 거리까지 한 번에</span></p>
     <p>내 집 찜은 먼저, 열쇠는 내 손에</p>
@@ -2550,6 +2555,11 @@ header { padding: 20px 0 8px; }
     try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: "tab-" + name, title: "tab-" + name, event: true }); } catch (e) {}
   }
   window.ujkShowTab = show;
+  // 브랜드(우리집 열쇠)를 누르면 메인 = 집 찾기 첫 화면, 맨 위로(새로고침 없이). 새 탭으로 열기(ctrl·가운데 클릭)는 그대로 둔다
+  (function () { var a = document.querySelector(".hhome"); if (!a) return; a.addEventListener("click", function (ev) {
+    if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button === 1) return;
+    ev.preventDefault(); show("find", true); try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({ path: "brand-home", title: "brand-home", event: true }); } catch (e) {}
+  }); })();
   NAMES.forEach(function (k) { if (tabs[k]) tabs[k].addEventListener("click", function () { show(k); }); });
   function fromUrl() {
     if (/^#(plan|v=)/.test(location.hash) || /[?&]to=plan/.test(location.search)) return "plan";
