@@ -528,11 +528,16 @@ details.docs ul { margin: 8px 0 0; padding-left: 18px; font-size: 15px; display:
 .sbud b { white-space: nowrap; }
 .sbud .ex { color: var(--muted); }
 .sbudx { display: grid; gap: 12px; padding: 4px 0 8px; border-bottom: 1px solid var(--line); }
-.sconds summary { cursor: pointer; font-size: 14.5px; color: var(--muted); padding: 0 12px; list-style: none; margin-top: -6px; }
+.sconds summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 12px; border: 1.5px solid var(--ink); border-radius: 10px; background: var(--paper); font-size: 14.5px; }
+.sconds summary:hover { border-color: var(--accent); }
+.sconds summary .ck { font-weight: 700; color: var(--ink); margin-right: 2px; }
+.sconds summary .cp { background: var(--bg); color: var(--ink); font-weight: 600; border-radius: 6px; padding: 3px 8px; white-space: nowrap; }
+.sconds[open] summary { border-color: var(--accent); border-radius: 10px 10px 0 0; }
 .sconds summary::-webkit-details-marker { display: none; }
-.sconds summary .chg { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; margin-left: 4px; }
-.sconds[open] summary .chg { text-decoration: none; }
-.sconds .scom { border-top: 0; padding-top: 10px; }
+.sconds summary .chg { margin-left: auto; color: var(--accent); font-weight: 700; white-space: nowrap; }
+.sconds summary .chg::after { content: ""; display: inline-block; width: 0.42em; height: 0.42em; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-0.2em) rotate(45deg); margin-left: 0.45em; }
+.sconds[open] summary .chg::after { transform: translateY(0.05em) rotate(-135deg); }
+.sconds .scom { border: 1.5px solid var(--accent); border-top: 0; border-radius: 0 0 10px 10px; padding: 10px 12px 12px; }
 .start #sWork { font-size: 18px; }
 /* 검색창 = 첫 화면의 주인공: 먹색 두 줄 테두리 + 붙은 초록 버튼(열쇠 구멍에 꽂는 느낌). 그림자·그라데이션 없음 */
 .start .sbar { gap: 0; align-items: stretch; }
@@ -849,7 +854,6 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
       </details>
       <div id="sComOut" aria-live="polite"></div>
       <div class="btns" hidden><button type="button" class="btn ghost" id="sToCalc">모자란 돈 메우는 법 (돈 계획)</button><button type="button" class="btn ghost" id="sToMap">열쇠까지 남은 단계 (지도)</button></div>
-      <p class="proof1"><span id="sData">국토교통부 실거래가로 매주 갱신해요.</span> 광고받고 올리는 단지는 없고, 넣은 연봉·현금은 서버에 남지 않아요.</p>
     </section>
     <section class="card" id="cmpHome"></section>
   </div>
@@ -1229,7 +1233,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   </div>
 
   <footer class="sitefoot">
-    <p class="foot"><b>참고용 추정치예요.</b> 실제 대출 한도와 금리는 은행 심사로 정해져요.</p>
+    <p class="foot"><b>참고용 추정치예요.</b> 실제 대출 한도와 금리는 은행 심사로 정해져요. <span id="sData">국토교통부 실거래가로 매주 갱신해요.</span> 광고받고 올리는 단지는 없어요.</p>
     <details class="footd"><summary>계산 기준과 데이터 출처</summary>
       <p class="foot">계산 기준: 수도권·규제지역 주담대 한도(시가 15억 이하 6억 · 15억~25억 4억 · 25억 초과 2억), DSR 40%, 취득세 1주택 기본세율+지방교육세(생애최초 12억 이하 최대 200만원 감면), 중개보수 법정 상한.</p>
       <p class="foot">데이터 출처: 국토교통부 아파트 매매 실거래가(공공데이터포털), 한국부동산원 청약홈 분양정보. 매주 자동 갱신하며 신고가 늦은 거래는 빠질 수 있어요. 분양가는 주택형별 최고가입니다.</p>
@@ -4291,6 +4295,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     });
   }
   function runAny(scroll) {
+    if (mode === "work" && /[,，]/.test($("sWork").value) && vsNamesOf($("sWork").value).parts.length >= 2) { track("work-comma-vs"); setMode("name"); return; }   // 출근역 칸에 여러 곳 = 동네 비교
     if (mode === "school") { runSchool(scroll); return; }
     if (mode !== "name") { runCommute(scroll); return; }
     var v = vsNamesOf($("sWork").value);
@@ -4350,7 +4355,8 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   });
   function condSum() {
     var area = { all: "전체", s: "24평형(59㎡) 이하", m: "34평형(84㎡) 안팎" }[copt.area], tr = copt.tr === 0 ? "환승 없이" : copt.tr === 1 ? "환승 1번까지" : "환승 상관없음";
-    $("sCondSum").innerHTML = "<span>" + (mode === "work" ? "출근 " + copt.min + "분, " + tr + ", " : "") + "면적 " + area + (copt.hh ? ", " + copt.hh.toLocaleString("ko-KR") + "세대 이상" : "") + "</span> <span class='chg'>바꾸기</span>";
+    var cps = (mode === "work" ? ["출근 " + copt.min + "분", tr] : mode === "school" ? ["학교까지 걸어서 10분"] : []).concat(["면적 " + area, copt.hh ? copt.hh.toLocaleString("ko-KR") + "세대 이상" : "규모 전체"]);
+    $("sCondSum").innerHTML = "<span class='ck'>조건</span>" + cps.map(function (c) { return "<span class='cp'>" + esc(c) + "</span>"; }).join("") + "<span class='chg'>바꾸기</span>";
   }
   // ---- 찾기: 출근역(sWork) / 동네·단지·역 이름(sQ) — 결과는 언제나 이 화면 #sComOut ----
   var copt = { min: 45, tr: 1, area: "all", when: "now", hh: 0 }, lastRes = null, lastKind = "", lastQuery = "";
