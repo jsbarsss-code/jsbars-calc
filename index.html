@@ -838,7 +838,7 @@ header { padding: 20px 0 8px; }
     <button type="button" role="tab" id="tabFind" aria-controls="viewFind" aria-selected="true">집 찾기</button>
     <button type="button" role="tab" id="tabCalc" aria-controls="viewCalc" aria-selected="false">돈 계획</button>
     <button type="button" role="tab" id="tabPlan" aria-controls="viewPlan" aria-selected="false">입주 일정</button>
-    <button type="button" role="tab" id="tabMap" aria-controls="viewMap" aria-selected="false">내 단계</button>
+    <button type="button" role="tab" id="tabMap" aria-controls="viewMap" aria-selected="false">열쇠까지</button>
   </nav>
 
   <div id="restoreBanner" class="banner warn" hidden></div>
@@ -904,7 +904,7 @@ header { padding: 20px 0 8px; }
       </div>
       </details>
       <div id="sComOut" aria-live="polite"></div>
-      <div class="btns" hidden><button type="button" class="btn ghost" id="sToCalc">모자란 돈 메우는 법 (돈 계획)</button><button type="button" class="btn ghost" id="sToMap">열쇠까지 남은 단계 (내 단계)</button></div>
+      <div class="btns" hidden><button type="button" class="btn ghost" id="sToCalc">모자란 돈 메우는 법 (돈 계획)</button><button type="button" class="btn ghost" id="sToMap">열쇠까지 남은 단계</button></div>
     </section>
     <section class="card" id="cmpHome"></section>
   </div>
@@ -1004,7 +1004,7 @@ header { padding: 20px 0 8px; }
       <span class="sub" id="aSub"></span>
       <button type="button" class="btn candbtn" id="candBtn" hidden>♡ 찜</button>
       <button type="button" class="linkbtn toplan" id="toPlan" hidden>이 집으로 납입·입주 일정 짜기</button>
-      <button type="button" class="txtbtn" id="toMap" style="justify-self:start">내 단계에서 다음 할 일 보기</button>
+      <button type="button" class="txtbtn" id="toMap" style="justify-self:start">열쇠까지 남은 단계 보기</button>
     </section>
 
     <section class="card facts" aria-label="핵심 숫자">
@@ -3559,7 +3559,7 @@ header { padding: 20px 0 8px; }
   window.ujkJourneyRender = render;
   window.ujkJourney = function () { return JSON.parse(JSON.stringify(J)); };
   $("resetMap").addEventListener("click", function () {
-    if (!confirm("내 단계의 체크·고른 길·저축 목표·은행 비교를 모두 지울까요? (입주까지 일정은 그대로예요)")) return;
+    if (!confirm("열쇠까지 단계의 체크·고른 길·저축 목표·은행 비교를 모두 지울까요? (입주까지 일정은 그대로예요)")) return;
     window.ujkJourneyReplace({}); try { window.scrollTo(0, 0); } catch (e) {} track("map-reset");
   });
   $("resetEverything").addEventListener("click", function () {
@@ -3976,7 +3976,7 @@ header { padding: 20px 0 8px; }
     var banks = (j.banks || []).filter(function (b) { return b.name; }).length, meta = readMeta();
     var row = function (k, v) { return "<div class='fact'><span class='k'>" + k + "</span><span class='v'>" + v + "</span></div>"; };
     var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
-    $("acctFacts").innerHTML = row("내 단계", sm ? (8 - sm.left) + "/8단계<small>" + (sm.now ? "지금 단계: " + esc(sm.now) + ", " : "") + "체크 " + cnt(j.checks) + "개</small>" : "체크 " + cnt(j.checks) + "개")
+    $("acctFacts").innerHTML = row("열쇠까지 단계", sm ? (8 - sm.left) + "/8단계<small>" + (sm.now ? "지금 단계: " + esc(sm.now) + ", " : "") + "체크 " + cnt(j.checks) + "개</small>" : "체크 " + cnt(j.checks) + "개")
       + row("입주까지 일정", items.length ? "일정 " + items.length + "개" + (nx ? "<small>다음: " + (+nx.date.slice(5, 7)) + "/" + (+nx.date.slice(8, 10)) + " " + esc(nx.title || "") + "</small>" : "") : "아직 없음")
       + row("우리집 후보", (j.cands || []).length ? (j.cands || []).length + "곳 찜함" : "아직 없음<small>집 찾기에서 단지를 펼쳐 찜해 보세요</small>")
       + row("은행 비교", banks ? banks + "곳" : "아직 없음")
@@ -4501,7 +4501,7 @@ header { padding: 20px 0 8px; }
     }).join("") + "<div class='pfoot'><button type='button' class='txtbtn strong' data-calc='1'>이 집으로 모자란 돈 메우기 (돈 계획)</button>" + extLinks(p) + "</div>";
   }
   function extLinks(p) {   // 분양: 자격 진단 + 청약홈 공고(신청하는 공식 창구). 기존 단지: 같은 결과 안의 대안(우리 데이터로 끝낸다)
-    if (p.ps) return "<button type='button' class='txtbtn' data-elig='1'>이 분양 넣어 볼 수 있을까? 자격 진단 (내 단계 2)</button>"
+    if (p.ps) return "<button type='button' class='txtbtn' data-elig='1'>이 분양 넣어 볼 수 있을까? 자격 진단 (열쇠까지 2단계)</button>"
       + (p.ps.url ? "<a class='ext' data-ext='applyhome' href='" + esc(p.ps.url) + "' target='_blank' rel='noopener'>청약홈 공고</a>" : "");
     return altHTML(p);
   }
