@@ -776,6 +776,24 @@ header h1 .key { color: var(--key-on-brand); }
 .tabs button:focus-visible { outline: 2px solid var(--key-on-brand); outline-offset: 2px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tabs button[aria-selected="true"] { color: #0f3328; } }
 :root[data-theme="dark"] .tabs button[aria-selected="true"] { color: #0f3328; }
+
+/* ===== 브랜드 글자(워드마크) + 캐치프레이즈(12-07): 브랜드는 작고 단단하게, 큰 글씨는 화면 제목 하나만 ===== */
+header h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.25; }
+header .htop { align-items: center; }
+.htag { margin: 2px 0 0; font-size: 14px; font-weight: 500; color: var(--on-brand-2); letter-spacing: -0.01em; }
+.hlogin { margin-top: 0; }
+/* ===== 색 시안(미리보기 전용) ===== */
+:root[data-look="navy"] { --bg: #f2f4f7; --line: #d9dee6; --brand: #14284b; --on-brand: #ffffff; --on-brand-2: rgba(255, 255, 255, 0.76); --key-on-brand: #f0c05a; --accent: #2155d6; --accent-soft: #e6edfb; --key: #9a6a12; }
+:root[data-look="white"] { --bg: #f4f5f7; --line: #dfe2e7; --brand: #ffffff; --on-brand: #111827; --on-brand-2: #4b5563; --key-on-brand: #b07d1f; --accent: #1a5fe0; --accent-soft: #e7effd; --key: #9a6a12; }
+:root[data-look="white"] header { border-bottom: 0; }
+:root[data-look="white"] .wrap > .tabs { border-bottom: 1px solid var(--line); }
+:root[data-look="white"] .tabs button:hover { background: rgba(17, 24, 39, 0.05); color: var(--on-brand); }
+:root[data-look="white"] .tabs button[aria-selected="true"] { background: var(--accent); color: #ffffff; }
+:root[data-look="white"] .hlogin { border-color: var(--line); color: var(--on-brand); }
+:root[data-look="charcoal"] { --bg: #f3f2ef; --line: #dcd9d2; --brand: #1e2124; --on-brand: #ffffff; --on-brand-2: rgba(255, 255, 255, 0.72); --key-on-brand: #e2b65c; --accent: #8a5a12; --accent-soft: #f5ecdc; --key: #8a5a12; }
+
+:root[data-font="wanted"] { --font-body: "Wanted Sans Variable", "Pretendard Variable", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+:root[data-font="suit"] { --font-body: "SUIT Variable", "Pretendard Variable", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
 </style>
 <script>
   // 방문 통계(GoatCounter, 쿠키 없음). 주소의 ?salary=&cash= 같은 입력값은 보내지 않고 경로만 보낸다.
@@ -795,6 +813,13 @@ header h1 .key { color: var(--key-on-brand); }
   if (fresh) try { fresh = !localStorage.getItem("ujk-journey-v1") && !localStorage.getItem("ujk-plan-v1") && !localStorage.getItem("sb-wovdntrjkguewxhhccxy-auth-token") && !/[?&]code=/.test(location.search); } catch (e) {}
   if (/[?&](work|vs)=/.test(location.search)) fresh = true;   // 쓰레드 질문 카드·맞대결 링크(?work=여의도)는 다시 온 사람에게도 출근역 첫 화면을 연다
   if (fresh) document.documentElement.classList.add("fresh");
+  // 색 시안 미리보기(12-07, 결정 뒤 지운다): ?look=navy|white|charcoal|green — 같은 탭 동안 유지, 시안은 밝은 화면으로 고정
+  try { var lk = (location.search.match(/[?&]look=(navy|white|charcoal|green)\b/) || [])[1]; if (lk) sessionStorage.setItem("ujk-look", lk); else lk = sessionStorage.getItem("ujk-look");
+    if (lk && lk !== "green") { document.documentElement.setAttribute("data-look", lk); document.documentElement.setAttribute("data-theme", "light"); } } catch (e) {}
+  // 글꼴 시안 미리보기: ?font=pretendard|wanted|suit
+  try { var FT = { wanted: "https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css", suit: "https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2.0.5/fonts/variable/woff2/SUIT-Variable.css" };
+    var ft = (location.search.match(/[?&]font=(pretendard|wanted|suit)\b/) || [])[1]; if (ft) sessionStorage.setItem("ujk-font", ft); else ft = sessionStorage.getItem("ujk-font");
+    if (ft && FT[ft]) { var l = document.createElement("link"); l.rel = "stylesheet"; l.href = FT[ft]; l.crossOrigin = "anonymous"; document.head.appendChild(l); document.documentElement.setAttribute("data-font", ft); } } catch (e) {}
 })();
 </script>
 
@@ -802,6 +827,7 @@ header h1 .key { color: var(--key-on-brand); }
 <div class="wrap">
   <header>
     <div class="htop"><h1>우리집 열쇠<svg class="key" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 10.2 7.6 5.4l5 4.8v8.3H2.6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.6" cy="13.4" r="1.7" fill="currentColor"/><path d="M12.6 14.4h9.2M18.6 14.4v3.4M21.4 14.4v2.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></h1><div class="hacct"><button type="button" class="hlogin" id="hLogin" aria-haspopup="false">로그인</button><div class="hmenu" id="hMenu" role="menu" hidden><button type="button" role="menuitem" data-hm="cands">우리집 후보 보기<small id="hmCandN"></small></button><button type="button" role="menuitem" data-hm="acct">내 기록·계정 정보</button><button type="button" role="menuitem" data-hm="logout">로그아웃</button></div></div></div>
+    <div class="htag">찾고, 계산하고, 열쇠 받는 날까지</div>
     <p class="what"><span>내 월급·현금으로 갈 수 있는 집,</span> <span>출근 거리까지 한 번에</span></p>
     <p>내 집 찜은 먼저, 열쇠는 내 손에</p>
   </header>
