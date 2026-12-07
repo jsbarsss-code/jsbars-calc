@@ -539,9 +539,10 @@ details.docs ul { margin: 8px 0 0; padding-left: 18px; font-size: 15px; display:
 .spop { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: -4px; }
 .spop[hidden] { display: none; }
 .spl { width: 100%; font-size: 13.5px; color: var(--muted); }
-.sp { font: inherit; font-size: 15px; font-weight: 600; color: var(--ink); background: var(--bg); border: 0; border-radius: 8px; padding: 8px 11px; cursor: pointer; white-space: nowrap; }
-.sp small { font-weight: 500; color: var(--accent); font-size: 13.5px; font-variant-numeric: tabular-nums; }
-.sp:hover { background: var(--line); }
+.sp { font: inherit; font-size: 15px; font-weight: 600; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 6px 10px; cursor: pointer; white-space: nowrap; }
+.sp small { font-weight: 500; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.sp:hover { border-color: var(--ink); }
+.sp:hover small { color: var(--accent); }
 .sp:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sbl { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .sbsal { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
@@ -2964,7 +2965,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     if (state.items.length && !confirm("예시 일정으로 바꿀까요? 지금 일정은 지워져요.")) return;
     if (state.house.mode === "sale") { saleExample(); return; }
     var mv = addDays(today(), 24), c = addDays(mv, -5);
-    state = { v: 1, house: Object.assign({}, DEF_HOUSE, { name: "예시: 분양 아파트 84㎡", price: 54810, loan: 50000, contract: addDays(mv, -900), movein: mv, opt: 1585, tax: 400, midInt: 1900 }), items: [], seq: 1, created: Date.now().toString(36) };
+    state = { v: 1, house: Object.assign({}, DEF_HOUSE, { name: "예시: 분양 아파트 84㎡", price: 55000, loan: 38500, contract: addDays(mv, -900), movein: mv, opt: 1500, tax: 600, midInt: 1500 }), items: [], seq: 1, created: Date.now().toString(36) };
     houseToForm(); genPayQuiet();
     var W = function (title, vendor, stage, d, dep, bal, paid) { var o = { id: newId(), kind: "work", title: title, vendor: vendor, stage: stage, date: d, dep: dep, bal: bal, depPaid: paid, status: "todo", hist: [] }; state.items.push(o); return o; };
     var m1 = W("현관중문 실측", "A중문", "measure", addDays(c, -7), 0, 0, false), s1 = W("현관중문 시공", "A중문", "install", addDays(c, 3), 26, 59, true); m1.pair = s1.id; s1.pair = m1.id;
@@ -4220,18 +4221,18 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   function bud() {   // 내 예산 한 줄: 연봉은 그 자리에서 바로 고친다(칸 하나). 현금·갈아타기는 '더 넣기'에서
     var s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null, c = s ? Math.floor(s.maxCap / 100) * 100 : 0, open = !$("sBudX").hidden, el = $("sBud");
     if (!$("sSalQ")) {
-      el.innerHTML = "<span class='sbl'><span id='sbTag'></span><label class='sbsal'>연봉 <input type='number' id='sSalQ' min='0' step='100' inputmode='numeric' aria-label='연봉(세전, 만원)'> 만원</label>"
+      el.innerHTML = "<span class='sbl'><span id='sbTag'></span><label class='sbsal'>연봉 <input type='text' id='sSalQ' inputmode='numeric' maxlength='7' autocomplete='off' aria-label='연봉(세전, 만원)'> 만원</label>"
         + "<span class='sbrest'>현금 <b id='sbCash'></b>이면 최고 <b id='sbCap'></b></span></span>"
         + "<button type='button' class='txtbtn strong' id='sBudBtn'></button>";
       $("sSalQ").addEventListener("input", function () {
-        var v = this.value; $("sSalary").value = v;
+        var v = this.value.replace(/[^\d]/g, "").slice(0, 6); this.value = v ? (+v).toLocaleString("ko-KR") : ""; $("sSalary").value = v;
         if (payMode === "net") setPay("gross");
         $("sSalary").dispatchEvent(new Event("input", { bubbles: true }));
         track("bud-inline");
       });
     }
     $("sbTag").innerHTML = used ? ($("sMem") && $("sMem").checked ? "내 예산 <span class='ex'>(기억 중)</span>" : "내 예산") : "<span class='ex'>예시 예산</span>";
-    if (document.activeElement !== $("sSalQ")) $("sSalQ").value = $("sSalary").value;
+    if (document.activeElement !== $("sSalQ")) $("sSalQ").value = $("sSalary").value ? (+$("sSalary").value).toLocaleString("ko-KR") : "";
     $("sbCash").textContent = won($("cash").value);
     $("sbCap").textContent = c > 0 ? won(c) : "-";
     $("sBudBtn").textContent = open ? "접기" : "현금·조건 더 넣기";
