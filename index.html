@@ -4810,7 +4810,7 @@ header { padding: 20px 0 8px; }
       if (res.at) {
         var an = document.createElement("div"); an.className = "fmat";
         an.innerHTML = "<i>" + KEYSVG + "</i><span>" + esc(res.atName || "") + "</span>";
-        new kakao.maps.CustomOverlay({ map: map, position: LL(res.at[0], res.at[1]), content: an, xAnchor: 0.5, yAnchor: 0.5, zIndex: 11 });
+        new kakao.maps.CustomOverlay({ map: map, position: LL(res.at[0], res.at[1]), content: an, xAnchor: 0.5, yAnchor: 0.5, zIndex: 4 });   // 열쇠 말풍선 아래(말풍선 글자를 가리지 않게)
       }
       box._fit = function () {   // 손가락을 움직이기 전에 답이 보이게: 기준점 + 열쇠 3개(없으면 예산 안 가까운 10곳, 그것도 없으면 가까운 10곳)
         var use = keys.length ? keys : pts.filter(function (x) { return x.j === "in"; }).slice(0, 10);
@@ -4818,7 +4818,7 @@ header { padding: 20px 0 8px; }
         var b = new kakao.maps.LatLngBounds();
         use.forEach(function (x) { b.extend(LL(x.x, x.y)); });
         if (res.at) b.extend(LL(res.at[0], res.at[1]));
-        var side = Math.min(70, Math.round(cv.clientWidth * 0.18));   // 말풍선(위로 약 60px, 좌우 약 95px)이 덜 잘리게. 크면 너무 멀리 보여 말풍선끼리 겹친다
+        var side = Math.min(105, Math.round(cv.clientWidth * 0.3));   // 말풍선(위로 약 60px, 좌우 약 100px)이 잘리지 않게. 확대 단계가 띄엄띄엄이라 여백을 줄여도 휴대폰 축척은 그대로였다(12-07 실측)
         map.setBounds(b, 70, side, 20, side);
         if (map.getLevel() < 4) map.setLevel(4);
       };
