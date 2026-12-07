@@ -4409,9 +4409,9 @@ header h1 .key path:last-child { stroke: #fff; stroke-width: 1.6; transform: tra
     if (!MOBILE) return "";
     if (installEv) return "";
     if (AND && INAPP) return "<p class='hint'>이 앱 안 화면에서는 홈 화면에 둘 수 없어요. 아래 단추를 누르면 크롬으로 열려요(찜·예산도 같이). 크롬에서 <b>⋮ → 홈 화면에 추가</b>를 눌러 주세요.</p>";
-    if (IOS && KAKAO) return "<p class='hint'>아래 단추를 누르면 사파리로 열려요(찜·예산도 같이). 사파리에서:</p>" + steps(["아래쪽 <b>공유 단추</b>(네모에 위 화살표)", "<b>홈 화면에 추가</b>", "오른쪽 위 <b>추가</b>"]);
+    if (IOS && KAKAO) return "<p class='hint'>아래 단추를 누르면 사파리로 열려요(찜·예산도 같이). 사파리에서:</p>" + steps(["아래 오른쪽 <b>··· 단추</b> → <b>공유</b> (아래에 공유 단추가 바로 보이면 그걸 눌러요)", "목록을 아래로 내려 <b>홈 화면에 추가</b>", "오른쪽 위 <b>추가</b>"]);
     if (IOS && INAPP) return "<p class='hint'>이 앱 안 화면에서는 홈 화면에 둘 수 없어요. 먼저 사파리로 옮겨 주세요.</p>" + steps(["오른쪽 위(또는 아래) <b>··· 단추</b>", "<b>외부 브라우저로 열기</b> 또는 <b>Safari로 열기</b>", "사파리에서 <b>공유 단추 → 홈 화면에 추가</b>"]) + "<p class='hint'>어렵다면 위의 ‘카톡 나에게 저장’이 가장 쉬워요.</p>";
-    if (IOS) return steps(["아래쪽 <b>공유 단추</b>(네모에 위 화살표)", "목록을 내려 <b>홈 화면에 추가</b>", "오른쪽 위 <b>추가</b>"]);
+    if (IOS) return steps(["아래 오른쪽 <b>··· 단추</b> → <b>공유</b> (아래에 공유 단추가 바로 보이면 그걸 눌러요)", "목록을 아래로 내려 <b>홈 화면에 추가</b>", "오른쪽 위 <b>추가</b>"]);
     if (SAMSUNG) return steps(["아래쪽 <b>≡</b> 단추", "<b>현재 페이지 추가</b> → <b>홈 화면</b>"]);
     return steps(["오른쪽 위 <b>⋮</b>", "<b>홈 화면에 추가</b> 또는 <b>앱 설치</b>"]);
   }
