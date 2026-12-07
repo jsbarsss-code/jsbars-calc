@@ -63,7 +63,8 @@ body {
 header h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(30px, 8vw, 40px); margin: 0; letter-spacing: -0.01em; line-height: 1.3; text-wrap: balance; }
 header p { margin: 6px 0 0; color: var(--muted); font-size: 16px; }
 header p.what { margin-top: 4px; color: var(--ink); font-weight: 600; }
-header p.what span { white-space: nowrap; }   /* 줄바꿈은 의미 단위(집, / 출근 거리…)에서만 */   /* 기능 한 줄 — 처음 온 사람도 이것만은 본다 */
+header p.what span { white-space: nowrap; }
+[data-tab="find"] header p.what { display: none; }   /* 줄바꿈은 의미 단위(집, / 출근 거리…)에서만 */   /* 기능 한 줄 — 처음 온 사람도 이것만은 본다 */
 .htop { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .hlogin { flex: none; margin-top: 4px; font: inherit; font-size: 14.5px; font-weight: 700; color: var(--accent); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
 .hlogin:hover { border-color: var(--accent); }
@@ -135,7 +136,7 @@ h3 { font-size: 15.5px; color: var(--ink); margin: 6px 0 0; }
 .footd summary { cursor: pointer; font-size: 14.5px; font-weight: 600; color: var(--accent); }
 .footd summary:focus-visible, .footnav a:focus-visible, .sitefoot .fine a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .footd .foot { margin-top: 8px; }
-.footnav { display: grid; gap: 6px; font-size: 14.5px; }
+.footnav { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
 .sitefoot .fine { font-size: 13px; }
 .results, .picked { display: grid; gap: 8px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -365,6 +366,7 @@ header h1 .key { width: 0.82em; height: 0.82em; color: var(--key); vertical-alig
 .lim b, .mfact .lim b { color: var(--ink); }
 .abar:empty { display: none; }
 .mlbar { margin-top: 4px; }
+.proof1 { margin: 4px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--muted); padding-top: 12px; border-top: 1px solid var(--line); }
 .proof { list-style: none; margin: 0; padding: 0; display: grid; }
 .proof li { font-size: 14.5px; color: var(--muted); padding: 8px 0; border-top: 1px solid var(--line); }
 .mtitle { font-size: clamp(21px, 5.6vw, 26px); font-weight: 800; letter-spacing: -0.01em; line-height: 1.35; }
@@ -520,8 +522,10 @@ details.docs ul { margin: 8px 0 0; padding-left: 18px; font-size: 15px; display:
 .sbud b { white-space: nowrap; }
 .sbud .ex { color: var(--muted); }
 .sbudx { display: grid; gap: 12px; padding: 4px 0 8px; border-bottom: 1px solid var(--line); }
-.sconds summary { cursor: pointer; font-size: 15px; color: var(--ink); padding: 2px 0; }
-.sconds summary b { color: var(--accent); }
+.sconds summary { cursor: pointer; font-size: 14.5px; color: var(--muted); padding: 0 12px; list-style: none; margin-top: -6px; }
+.sconds summary::-webkit-details-marker { display: none; }
+.sconds summary .chg { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; margin-left: 4px; }
+.sconds[open] summary .chg { text-decoration: none; }
 .sconds .scom { border-top: 0; padding-top: 10px; }
 .start #sWork { font-size: 18px; }
 /* 검색창 = 첫 화면의 주인공: 먹색 두 줄 테두리 + 붙은 초록 버튼(열쇠 구멍에 꽂는 느낌). 그림자·그라데이션 없음 */
@@ -809,12 +813,8 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
       </div>
       </details>
       <div id="sComOut" aria-live="polite"></div>
-      <div class="btns"><button type="button" class="btn ghost" id="sToCalc">모자란 돈 메우는 법 (돈 계획)</button><button type="button" class="btn ghost" id="sToMap">열쇠까지 남은 단계 (지도)</button></div>
-      <ul class="proof">
-        <li>운영자가 직접 지나온 길이에요. 분양가 5억 4,810만 원 집을 모은 돈 5천만 원으로 시작해 2026년 11월 열쇠를 받았어요.</li>
-        <li id="sData">국토교통부 실거래가와 청약홈 분양가를 매주 반영해요.</li>
-        <li><b>분양 광고 없음 · 가입 없음.</b> 광고비 받는 단지를 위에 올리지 않고, 넣은 연봉·현금은 서버에 남지 않아요.</li>
-      </ul>
+      <div class="btns" hidden><button type="button" class="btn ghost" id="sToCalc">모자란 돈 메우는 법 (돈 계획)</button><button type="button" class="btn ghost" id="sToMap">열쇠까지 남은 단계 (지도)</button></div>
+      <p class="proof1"><span id="sData">국토교통부 실거래가로 매주 갱신해요.</span> 광고받고 올리는 단지는 없고, 넣은 연봉·현금은 서버에 남지 않아요.</p>
     </section>
     <section class="card" id="cmpHome"></section>
   </div>
@@ -1200,9 +1200,9 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
       <p class="foot">데이터 출처: 국토교통부 아파트 매매 실거래가(공공데이터포털), 한국부동산원 청약홈 분양정보. 매주 자동 갱신하며 신고가 늦은 거래는 빠질 수 있어요. 분양가는 주택형별 최고가입니다.</p>
     </details>
     <nav class="footnav" aria-label="더 보기">
-      <a href="apt/">지역별 아파트 실거래로 본 필요 현금·연봉</a>
-      <a href="presale/">분양 단지별 계약금·필요 연봉</a>
-      <a href="https://blog.naver.com/jsbars">만든 곳: jsbars 블로그(뉴스 속 집·돈 이야기를 내 연봉으로 계산)</a>
+      <a href="apt/">지역별 실거래와 필요 연봉</a>
+      <a href="presale/">분양 단지별 계약금</a>
+      <a href="https://blog.naver.com/jsbars">만든 곳 jsbars 블로그</a>
     </nav>
     <p class="foot fine">© 2026 jsbars 우리집 열쇠. 화면 구성·문구·코드는 저작권법으로 보호되며 무단 복제·재배포를 금지합니다. <a href="terms.html">이용약관·개인정보 안내</a></p>
   </footer>
@@ -4209,7 +4209,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   function popRender() {
     var el = $("sPop"); if (!el) return;
     el.hidden = mode === "name";
-    el.innerHTML = "<span class='spl'>" + (used ? "많이 찾는 출근역" : "눌러서 바로 보기 · 예시 예산으로 갈 수 있는 단지") + "</span>"
+    el.innerHTML = "<span class='spl'>" + (used ? "많이 찾는 출근역" : "많이 찾는 출근역과 예시 예산으로 갈 수 있는 단지 수") + "</span>"
       + POP.map(function (x) { return "<button type='button' class='sp' data-pop='" + esc(x[0]) + "'>" + esc(x[2] || x[0]) + (used ? "" : " <small>" + x[1].toLocaleString("ko-KR") + "곳</small>") + "</button>"; }).join("");
   }
   $("sPop").addEventListener("click", function (ev) {
@@ -4221,7 +4221,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     var s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null, c = s ? Math.floor(s.maxCap / 100) * 100 : 0, open = !$("sBudX").hidden, el = $("sBud");
     if (!$("sSalQ")) {
       el.innerHTML = "<span class='sbl'><span id='sbTag'></span><label class='sbsal'>연봉 <input type='number' id='sSalQ' min='0' step='100' inputmode='numeric' aria-label='연봉(세전, 만원)'> 만원</label>"
-        + "<span class='sbrest'>현금 <b id='sbCash'></b> → 최고가 <b id='sbCap'></b></span></span>"
+        + "<span class='sbrest'>현금 <b id='sbCash'></b>이면 최고 <b id='sbCap'></b></span></span>"
         + "<button type='button' class='txtbtn strong' id='sBudBtn'></button>";
       $("sSalQ").addEventListener("input", function () {
         var v = this.value; $("sSalary").value = v;
@@ -4251,7 +4251,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   });
   function condSum() {
     var area = { all: "전체", s: "59㎡ 이하", m: "84㎡ 안팎" }[copt.area], tr = copt.tr === 0 ? "환승 없이" : copt.tr === 1 ? "환승 1번까지" : "환승 상관없음";
-    $("sCondSum").innerHTML = "조건 <b>" + (mode === "work" ? "출근 " + copt.min + "분 · " + tr + " · " : "") + "면적 " + area + (copt.hh ? " · " + copt.hh.toLocaleString("ko-KR") + "세대+" : "") + "</b> (바꾸기)";
+    $("sCondSum").innerHTML = "<span>" + (mode === "work" ? "출근 " + copt.min + "분, " + tr + ", " : "") + "면적 " + area + (copt.hh ? ", " + copt.hh.toLocaleString("ko-KR") + "세대 이상" : "") + "</span> <span class='chg'>바꾸기</span>";
   }
   // ---- 찾기: 출근역(sWork) / 동네·단지·역 이름(sQ) — 결과는 언제나 이 화면 #sComOut ----
   var copt = { min: 45, tr: 1, area: "all", when: "now", hh: 0 }, lastRes = null, lastKind = "", lastQuery = "";
@@ -4672,7 +4672,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   if (qsWork) { try { $("sWork").value = decodeURIComponent(qsWork).slice(0, 20); } catch (e) {} track("com-link-open"); setTimeout(function () { runAny(false); }, 300); }
   condSum();
   fetch("data/meta.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
-    if (m && m.complexes) $("sData").textContent = "국토교통부 실거래가와 청약홈 분양가를 반영해요(" + String(m.built || "").slice(0, 10) + " 기준). 단지 " + (+m.complexes).toLocaleString("ko-KR") + "곳, 분양 공고 " + (+m.presale || 0).toLocaleString("ko-KR") + "건.";
+    if (m && m.complexes) $("sData").textContent = "국토교통부 실거래가 기준(" + (+String(m.built || "").slice(5, 7)) + "월 " + (+String(m.built || "").slice(8, 10)) + "일 갱신, 단지 " + (+m.complexes).toLocaleString("ko-KR") + "곳).";
   }).catch(function () {});
   answer();
   if (window.ujkCmpRender) window.ujkCmpRender();
