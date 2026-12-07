@@ -2419,7 +2419,16 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     if (location.hash === "#account") return "acct";
     if (location.hash === "#calc" || /[?&](salary|cash|price)=/.test(location.search)) return "calc";
     if (location.hash === "#find" || /[?&](work|vs)=/.test(location.search) || document.documentElement.classList.contains("fresh")) return "find";   // 처음 온 사람은 집 찾기부터
-    return "map";
+    return contracted() ? "map" : "find";   // 다시 온 사람: 계약했거나 입주 일정이 있으면 열쇠 지도(다음 할 일), 찜만 했으면 집 찾기(2026-12-07)
+  }
+  function contracted() {   // 계약 이후 단계(지도 5~8단계: 계약하기·대출 준비·입주 준비·열쇠 수령)에 체크가 있거나, 입주 일정을 저장해 둔 사람
+    try {
+      var j = JSON.parse(localStorage.getItem("ujk-journey-v1") || "null");
+      if (j && j.checks && Object.keys(j.checks).some(function (k) { return /^c[4-7]/.test(k) && j.checks[k]; })) return true;
+      var pl = JSON.parse(localStorage.getItem("ujk-plan-v1") || "null");
+      if (pl && pl.house && +pl.house.price > 0 && pl.items && pl.items.some(function (it) { return it && it.date; })) return true;
+    } catch (e) {}
+    return false;
   }
   set(fromUrl());
   window.addEventListener("hashchange", function () { if (/^#v=/.test(location.hash)) location.reload(); else set(fromUrl()); });
@@ -4318,7 +4327,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   function panelHTML(p) {
     var opts = window.ujkAreaOpts ? window.ujkAreaOpts(p, copt.area, laterExtra()) : [];
     if (!opts.length) return "<p class='hint'>이 조건에 맞는 면적이 없어요. 면적 칸을 ‘전체’로 바꿔 보세요.</p>";
-    return (p.reg ? "<p class='hint regn'>규제지역·토지거래허가구역이면 사고 2년 실거주 — 구청에서 확인</p>" : "") + opts.map(function (o) {
+    return (p.apt ? "<p class='hint regn'>면적별 가격 = 최근 실거래 · 지금 매물 가격은 중개사에게 확인</p>" : "") + (p.reg ? "<p class='hint regn'>규제지역·토지거래허가구역이면 사고 2년 실거주 — 구청에서 확인</p>" : "") + opts.map(function (o) {
       var st = o.gap >= 0 ? "<span class='as ok'>지금 가능" + (o.gap >= 100 ? " · 남는 돈 " + won(o.gap) : "") + "</span>" : "<span class='as no'>" + won(-o.gap) + " 부족" + (o.gapL != null ? (o.gapL >= 0 ? " · " + laterYears() + "년 뒤 가능" : "") : "") + "</span>";
       var pa = window.ujkPayAt ? window.ujkPayAt(o.price, p.reg ? "reg" : "capital") : null;
       var pm = pa && pa.m >= 1 ? "<br><small class='apay'>매달 은행에 약 <b>" + won(pa.m) + "</b>" + (pa.share ? " · " + esc(pa.share) : "") + "</small>" : "";
@@ -4457,6 +4466,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
         out.appendChild(b);
       });
     } else {
+      if (rows.some(function (p) { return p.apt; })) out.insertAdjacentHTML("beforeend", "<p class='hint regn'>가격은 최근 실거래예요. 거래 신고는 최대 30일 늦게 잡히고, 지금 나와 있는 매물 가격은 다를 수 있어요.</p>");
       if (rows.some(function (p) { return p.reg; })) out.insertAdjacentHTML("beforeend", "<p class='hint regn'>서울 등 규제지역 단지는 사고 2년 실거주(토지거래허가) — 단지를 펼치면 다시 알려 드려요</p>");
       var list = document.createElement("div"); list.className = "clist";
       rows.slice(0, 60).forEach(function (p, i) {
