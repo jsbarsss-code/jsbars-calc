@@ -762,15 +762,18 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
 .fmleg .fd { display: inline-block; width: 11px; height: 11px; border-radius: 50%; box-sizing: border-box; }
 .fd.in { background: #2155d6; }   /* 지도 타일은 다크 모드에서도 밝아서 점 색은 고정 — 범례도 같은 색 */
 .fd.near { background: #fff; border: 2.5px solid #2155d6; }
-.fd.out { background: #9aa3b2; }
+.fd.out { background: #7d8799; }
 .fmleg .fk svg { width: 19px; height: 19px; color: var(--key); }
 .fmsub { margin: 4px 0 0; font-size: 14.5px; color: var(--muted); }
 .fmdot { width: 24px; height: 24px; padding: 0; border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; }
 .fmdot::after { content: ""; width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; transition: transform .12s; }
 .fmdot.in::after { background: #2155d6; border: 1.5px solid #fff; }
 .fmdot.near::after { background: #fff; border: 2.5px solid #2155d6; }
-.fmdot.out::after { width: 9px; height: 9px; background: #9aa3b2; border: 1px solid #fff; }
+.fmdot.out::after { width: 11px; height: 11px; background: #7d8799; border: 1.5px solid #fff; }
 .fmdot.hi::after { transform: scale(1.8); }
+.fmdot.sel { z-index: 9; }
+.fmdot.sel::after { transform: scale(2); outline: 2px solid #141a26; outline-offset: 1px; }
+.fmkey.sel { outline: 3px solid #f0c05a; outline-offset: 1px; }
 .fmdot:focus-visible { outline: 2px solid #141a26; border-radius: 50%; }
 .fmkey { position: relative; display: flex; align-items: center; gap: 7px; max-width: 220px; padding: 6px 10px 7px 8px; margin-bottom: 9px; border: 0; border-radius: 8px; background: #14284b; color: #fff; font: inherit; text-align: left; cursor: pointer; }
 .fmkey::after { content: ""; position: absolute; left: 50%; bottom: -7px; margin-left: -7px; border: 7px solid transparent; border-bottom: 0; border-top-color: #14284b; }
@@ -4778,6 +4781,7 @@ header { padding: 20px 0 8px; }
       rows.forEach(function (p) {
         if (!p.apt || !p.f || !p.f.o) return;
         var c = geo[p.apt[4] + "|" + p.apt[2] + "|" + p.apt[6]]; if (!c) return;
+        p._xy = c; p._dot = null;
         pts.push({ p: p, x: c[0], y: c[1], j: judgeOf(p), tr: trades12(p) });
       });
       if (!pts.length) { cv.innerHTML = "<p class='hint fmfail'>위치를 아는 단지가 없어 지도로 보여 드릴 수 없어요.</p>"; return; }
@@ -4857,6 +4861,14 @@ header { padding: 20px 0 8px; }
     toggle(wrap, p);
   }
   function hiDot(p, on) { if (p && p._dot) p._dot.classList.toggle("hi", on); }
+  function focusOnMap(box, p) {   // 목록 행을 누르면 지도가 그 단지로 옮겨 가고 점을 표시(12-08 대표 요청)
+    var m = box && box._map; if (!m || !p._xy || !window.kakao) return;
+    if (box._sel && box._sel._dot) box._sel._dot.classList.remove("sel");
+    box._sel = p; if (p._dot) p._dot.classList.add("sel");
+    if (m.getLevel() > 5) m.setLevel(4);
+    m.panTo(new kakao.maps.LatLng(p._xy[1], p._xy[0]));
+    track("map-row-focus");
+  }
   function renderList(res, headHTML, target) {
     var out = target || $("sComOut"); out.innerHTML = ""; out.classList.remove("mapon");
     var sh0 = $("fmSheet"); if (sh0) sh0.hidden = true;
@@ -4901,6 +4913,7 @@ header { padding: 20px 0 8px; }
         var wrap = document.createElement("div"); wrap.className = "crow2";
         wrap.innerHTML = '<button type="button" class="crowc">' + rowHTML(p) + '</button><div class="cpanel" hidden></div>';
         bindPanel(wrap, p); p._w = wrap;
+        wrap.querySelector(".crowc").addEventListener("click", function () { if (out.classList.contains("mapon") && wrap.classList.contains("open")) focusOnMap(out._fmbox, p); });
         wrap.addEventListener("mouseenter", function () { hiDot(p, true); });
         wrap.addEventListener("mouseleave", function () { hiDot(p, false); });
         if (i >= 12) wrap.hidden = true;
@@ -4916,7 +4929,7 @@ header { padding: 20px 0 8px; }
       if (canMap) {
         var mb = document.createElement("div"); mb.className = "fmbox";
         mb.innerHTML = "<div class='fmapc'></div>" + mapLegend() + "<p class='fmsub'></p>";
-        lay.appendChild(mb);
+        lay.appendChild(mb); out._fmbox = mb;
         var setView = function (v, how) {
           seg.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-view") === v ? "true" : "false"); });
           out.classList.toggle("mapon", v === "map");
