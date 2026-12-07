@@ -622,7 +622,7 @@ table.vst td.dead, table.vst thead th.dead { color: var(--muted); font-weight: 5
 .ask { display: grid; gap: 8px; padding: 12px 0 4px; border-top: 1px solid var(--line); margin-top: 4px; }
 .askh { margin: 0; font-size: 17px; font-weight: 700; }
 .askd { margin: -4px 0 0; font-size: 14px; color: var(--muted); }
-.askrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; }
+.askrow { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.7fr); gap: 8px; align-items: center; }
 @media (max-width: 480px) { .askrow { grid-template-columns: 1fr; } }
 .asksel { font: inherit; font-size: 15px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); max-width: 100%; }
 .askin { min-width: 0; }
@@ -850,6 +850,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
         <div class="sopt" role="group" aria-label="갈아타기"><span>환승</span><button type="button" data-k="tr" data-v="0" aria-pressed="false">없이</button><button type="button" data-k="tr" data-v="1" aria-pressed="true">1번까지</button><button type="button" data-k="tr" data-v="9" aria-pressed="false">상관없음</button></div>
         <div class="sopt" role="group" aria-label="면적"><span>면적</span><button type="button" data-k="area" data-v="all" aria-pressed="true">전체</button><button type="button" data-k="area" data-v="s" aria-pressed="false">24평형 이하</button><button type="button" data-k="area" data-v="m" aria-pressed="false">34평형 안팎</button></div>
         <div class="sopt" role="group" aria-label="단지 규모"><span>규모</span><button type="button" data-k="hh" data-v="0" aria-pressed="true">전체</button><button type="button" data-k="hh" data-v="300" aria-pressed="false">300세대+</button><button type="button" data-k="hh" data-v="1000" aria-pressed="false">1,000세대+</button></div>
+        <div class="sopt" role="group" aria-label="연식"><span>연식</span><button type="button" data-k="yr" data-v="0" aria-pressed="true">전체</button><button type="button" data-k="yr" data-v="10" aria-pressed="false">10년 이내</button><button type="button" data-k="yr" data-v="20" aria-pressed="false">20년 이내</button></div>
       </div>
       </details>
       <div id="sComOut" aria-live="polite"></div>
@@ -2122,6 +2123,8 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     return { best: best, origin: g.s[src[0]][0] };
   }
   function walkMin(m) { return Math.max(1, Math.round(m * 1.3 / 67)); }
+  var NOW_Y = new Date().getFullYear();
+  function yrOk(cx, opt) { if (!opt || !opt.yr) return true; var y = parseInt(cx.y, 10); return y > 0 && y >= NOW_Y - opt.yr; }   // 연식: N년 이내 준공(준공 연도 모르는 단지는 뺀다)
   function areaOk(area, mode) { if (area < 30) return false; return mode === "s" ? area <= 60 : mode === "m" ? area >= 74 && area <= 90 : true; }   // 30㎡ 미만(원룸형)은 빼고 본다
   function fitArea(cx, code, mode) {   // 면적 조건 안에서 예산에 드는 가장 넓은 면적, 없으면 가장 싼 면적과 부족액
     var reg = regionForSgg(code);
@@ -2160,7 +2163,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
         var rows = [];
         picks.forEach(function (p) {
           var cx = (sggCache[p.apt[4]] || {})[p.apt[0]]; if (!cx) return;
-          if (opt.hh && !(cx.h >= opt.hh)) return;   // 단지 규모(세대수 모르는 소규모 단지는 뺀다)
+          if (opt.hh && !(cx.h >= opt.hh)) return; if (!yrOk(cx, opt)) return;   // 단지 규모(세대수 모르는 소규모 단지는 뺀다)
           var f = fitArea(cx, p.apt[4], opt.area); if (!f) return;
           p.f = f; p.cx = cx; p.reg = regionForSgg(p.apt[4]) === "reg"; p.fL = opt.later ? fitWith(cx, p.apt[4], opt.area, opt.later) : null; rows.push(p);
         });
@@ -2225,7 +2228,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
         var rows = [];
         picks.forEach(function (p) {
           var cx = (sggCache[p.apt[4]] || {})[p.apt[0]]; if (!cx) return;
-          if (opt.hh && !(cx.h >= opt.hh)) return;
+          if (opt.hh && !(cx.h >= opt.hh)) return; if (!yrOk(cx, opt)) return;
           var f = fitArea(cx, p.apt[4], opt.area); if (!f) return;
           p.f = f; p.cx = cx; p.reg = regionForSgg(p.apt[4]) === "reg"; p.fL = opt.later ? fitWith(cx, p.apt[4], opt.area, opt.later) : null; rows.push(p);
         });
@@ -2319,7 +2322,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
         rows = rows.filter(function (r) {
           if (r.ps) { var pr = psRegion(r.ps); r.f = { ok: (r.ps.t || []).some(function (t) { return budgetGap(t[2], pr) >= 0; }) }; r.reg = pr === "reg"; return true; }
           var cx = (sggCache[r.apt[4]] || {})[r.apt[0]]; if (!cx) return false;
-          if (opt && opt.hh && !(cx.h >= opt.hh)) return false;
+          if (opt && opt.hh && !(cx.h >= opt.hh)) return false; if (!yrOk(cx, opt)) return false;
           r.cx = cx; r.f = fitArea(cx, r.apt[4], mode); if (!r.f) return false;
           r.fL = extra ? fitWith(cx, r.apt[4], mode, extra) : null; r.reg = regionForSgg(r.apt[4]) === "reg";
           if (r.near) { r.walk = walkMin(r.d); if (lastBest && lastBest[si]) { r.tot = Math.round(lastBest[si][0]) + r.walk; r.st.tr = lastBest[si][1]; } }
@@ -2362,7 +2365,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
           var rows = [];
           pl.rows.forEach(function (p) {
             var cx = (sggCache[p.apt[4]] || {})[p.apt[0]]; if (!cx) return;
-            if (opt.hh && !(cx.h >= opt.hh)) return;
+            if (opt.hh && !(cx.h >= opt.hh)) return; if (!yrOk(cx, opt)) return;
             var f = fitArea(cx, p.apt[4], opt.area || "all"); if (!f) return;
             p.cx = cx; p.f = f; p.reg = regionForSgg(p.apt[4]) === "reg"; p.fL = opt.later ? fitWith(cx, p.apt[4], opt.area || "all", opt.later) : null;
             p.walk = walkMin(p.d); p.near = true; p.st = { name: p.si >= 0 ? g.s[p.si][0] : "", tr: 0 };
@@ -4287,7 +4290,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     if (!window.ujkSchool) return;
     lastKind = "school"; lastQuery = w;
     $("sComOut").innerHTML = '<p class="hint">' + esc(w) + " 근처 단지를 찾는 중…</p>";
-    window.ujkSchool({ q: w, pick: schPick, area: copt.area, hh: copt.hh, later: laterExtra(), walk: 10 }).then(function (res) {
+    window.ujkSchool({ q: w, pick: schPick, area: copt.area, hh: copt.hh, yr: copt.yr, later: laterExtra(), walk: 10 }).then(function (res) {
       if (res.choices) {
         $("sComOut").innerHTML = "<p class='chead'>같은 이름 학교가 " + res.choices.length + "곳이에요. 어느 학교인가요?</p><div class='vscl'>"
           + res.choices.map(function (c) { return "<button type='button' class='vchip' data-schpick='" + c.i + "'>" + esc(c.name) + " <small>" + esc(c.where) + "</small></button>"; }).join("") + "</div>";
@@ -4360,11 +4363,11 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   });
   function condSum() {
     var area = { all: "전체", s: "24평형(59㎡) 이하", m: "34평형(84㎡) 안팎" }[copt.area], tr = copt.tr === 0 ? "환승 없이" : copt.tr === 1 ? "환승 1번까지" : "환승 상관없음";
-    var cps = (mode === "work" ? ["출근 " + copt.min + "분", tr] : mode === "school" ? ["학교까지 걸어서 10분"] : []).concat(["면적 " + area, copt.hh ? copt.hh.toLocaleString("ko-KR") + "세대 이상" : "규모 전체"]);
+    var cps = (mode === "work" ? ["출근 " + copt.min + "분", tr] : mode === "school" ? ["학교까지 걸어서 10분"] : []).concat(["면적 " + area, copt.hh ? copt.hh.toLocaleString("ko-KR") + "세대 이상" : "규모 전체", copt.yr ? copt.yr + "년 이내 준공" : "연식 전체"]);
     $("sCondSum").innerHTML = "<span class='ck'>조건</span>" + cps.map(function (c) { return "<span class='cp'>" + esc(c) + "</span>"; }).join("") + "<span class='chg'>바꾸기</span>";
   }
   // ---- 찾기: 출근역(sWork) / 동네·단지·역 이름(sQ) — 결과는 언제나 이 화면 #sComOut ----
-  var copt = { min: 45, tr: 1, area: "all", when: "now", hh: 0 }, lastRes = null, lastKind = "", lastQuery = "";
+  var copt = { min: 45, tr: 1, area: "all", when: "now", hh: 0, yr: 0 }, lastRes = null, lastKind = "", lastQuery = "";
   function goLabel() {}
   Array.prototype.forEach.call(document.querySelectorAll("#sCom .sopt button"), function (b) {
     b.addEventListener("click", function () {
@@ -4376,7 +4379,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     });
   });
   // 검색 조건 기억(아실·호갱노노 공통 불만 '필터 초기화', 12-07): '내 예산 기억하기'를 켠 사람만 같은 기기에 함께 기억한다
-  function optSave() { if (!$("sMem").checked) return; try { localStorage.setItem("ujk-find-opt-v1", JSON.stringify({ min: copt.min, tr: copt.tr, area: copt.area, hh: copt.hh })); } catch (e) {} }
+  function optSave() { if (!$("sMem").checked) return; try { localStorage.setItem("ujk-find-opt-v1", JSON.stringify({ min: copt.min, tr: copt.tr, area: copt.area, hh: copt.hh, yr: copt.yr })); } catch (e) {} }
   window.ujkFindOptSave = optSave;
   (function optLoad() {
     var o = null; try { o = JSON.parse(localStorage.getItem("ujk-find-opt-v1") || "null"); } catch (e) {}
@@ -4385,6 +4388,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     if ([0, 1, 9].indexOf(+o.tr) >= 0) copt.tr = +o.tr;
     if (["all", "s", "m"].indexOf(o.area) >= 0) copt.area = o.area;
     if ([0, 300, 1000].indexOf(+o.hh) >= 0) copt.hh = +o.hh;
+    if ([0, 10, 20].indexOf(+o.yr) >= 0) copt.yr = +o.yr;
     Array.prototype.forEach.call(document.querySelectorAll("#sCom .sopt button"), function (b) {
       var k = b.getAttribute("data-k"), v = b.getAttribute("data-v");
       b.setAttribute("aria-pressed", String(k === "area" ? copt.area === v : copt[k] === +v));
@@ -4521,11 +4525,21 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     var want = p.f && p.f.o ? Math.round(p.f.o.area) : 0, def = by[want] ? want : ks.slice().sort(function (a, b) { return by[b].length - by[a].length; })[0];
     return "<div class='ask'><p class='askh'>이 가격 괜찮나?</p><p class='askd'>중개사가 부른 가격을 넣으면 이 단지 같은 면적의 최근 1년 실거래와 비교해요.</p>"
       + "<div class='askrow'><select class='asksel' aria-label='면적'>" + ks.map(function (k) { return "<option value='" + k + "'" + (k === def ? " selected" : "") + ">" + esc(PY(k)) + " (" + k + "㎡), 거래 " + by[k].length + "건</option>"; }).join("") + "</select>"
-      + "<span class='inrow askin'><input type='text' class='askv' inputmode='decimal' maxlength='12' placeholder='예: 5억 5천' aria-label='부른 가격'><span class='unit'>원</span></span></div><div class='askout' aria-live='polite'></div></div>";
+      + "<span class='inrow askin'><input type='text' class='askv' inputmode='decimal' maxlength='12' placeholder='예: 5억 5천' aria-label='부른 가격'><span class='unit'>원</span></span>"
+      + "<span class='inrow askfl'><input type='text' class='askf' inputmode='numeric' maxlength='3' placeholder='몇 층 (선택)' aria-label='층'><span class='unit'>층</span></span></div><div class='askout' aria-live='polite'></div></div>";
   }
   function askRun(box, all, p) {
     var v = parseMan(box.querySelector(".askv").value), k = +box.querySelector(".asksel").value, out = box.querySelector(".askout");
-    var qs = all.filter(function (q) { return Math.round(q[0]) === k; }).sort(function (a, b) { return a[2] - b[2]; });
+    var qsAll = all.filter(function (q) { return Math.round(q[0]) === k; }).sort(function (a, b) { return a[2] - b[2]; }), qs = qsAll;
+    var fl = parseInt(box.querySelector(".askf").value, 10) || 0, flNote = "";
+    if (fl > 0) {   // 층을 넣으면 비슷한 층(±3층)끼리. 2건 미만이면 전체와 비교하고 그렇다고 알린다
+      var near = qsAll.filter(function (q) { return +q[3] && Math.abs(+q[3] - fl) <= 3; });
+      if (near.length >= 2) { qs = near; flNote = "비슷한 층(" + Math.max(1, fl - 3) + "~" + (fl + 3) + "층) 거래와 비교했어요. "; }
+      else flNote = "비슷한 층 거래가 " + near.length + "건뿐이라 모든 층과 비교했어요. ";
+    }
+    var lowG = qsAll.filter(function (q) { return +q[3] && +q[3] <= 3; }), upG = qsAll.filter(function (q) { return +q[3] > 3; });
+    var avg = function (a) { return a.reduce(function (t, q) { return t + q[2]; }, 0) / a.length; };
+    var lowGap = lowG.length >= 3 && upG.length >= 3 ? Math.round((1 - avg(lowG) / avg(upG)) * 100) : null;
     if (!v) { out.innerHTML = ""; return; }
     if (v < 3000 || v > 1000000) { out.innerHTML = "<p class='hint'>가격을 다시 확인해 주세요 (예: 5억 5천, 55000)</p>"; return; }
     track("ask-run");
@@ -4547,9 +4561,10 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     var pay = window.ujkPayAt ? window.ujkPayAt(v, p.reg ? "reg" : "capital") : null;
     out.innerHTML = "<p class='askl " + cls + "'>" + won(v) + "이면 " + head + "</p>" + svg
       + "<ul class='askm'>" + (n > 1 ? "<li>" + midL + "</li>" : "") + "<li>" + (n > 1 ? "범위 " + won(lo) + " ~ " + won(hi) + ", " : "") + "가장 최근 " + String(ld.getFullYear()).slice(2) + "." + (ld.getMonth() + 1) + "." + ld.getDate() + " " + won(last[2]) + (last[3] ? "(" + last[3] + "층)" : "") + "</li>"
+      + (lowGap != null && Math.abs(lowGap) >= 2 ? "<li>이 면적 1~3층 거래는 4층 이상보다 평균 " + Math.abs(lowGap) + "% " + (lowGap > 0 ? "쌌어요" : "비쌌어요") + " (" + lowG.length + "건 대 " + upG.length + "건)</li>" : "")
       + (pk ? "<li>2021~22년 최고가 " + won(pk[10]) + "의 " + Math.round(v / pk[10] * 100) + "%</li>" : "")
       + (pay && pay.m >= 1 ? "<li>이 가격이면 매달 은행에 약 " + won(pay.m) + "</li>" : "") + "</ul>"
-      + "<p class='hint'>" + (n < 3 ? "거래가 " + n + "건뿐이라 비교가 거칠어요. " : "") + "같은 면적도 층·향·수리 상태로 차이가 나요. 최근 거래와 지금 나온 매물을 함께 보세요.</p>";
+      + "<p class='hint'>" + flNote + (n < 3 ? "거래가 " + n + "건뿐이라 비교가 거칠어요. " : "") + (fl ? "" : "층을 넣으면 비슷한 층끼리 비교해요. ") + "향·수리 상태로도 차이가 나요.</p>";
   }
   function addChart(pn, p) {
     if (!p.apt || !window.ujkTrades) return;
@@ -4565,6 +4580,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
         if (box) {
           box.querySelector(".askv").addEventListener("input", function () { clearTimeout(tm); tm = setTimeout(function () { askRun(box, all, p); }, 350); });
           box.querySelector(".asksel").addEventListener("change", function () { askRun(box, all, p); });
+          box.querySelector(".askf").addEventListener("input", function () { this.value = this.value.replace(/[^\d]/g, ""); clearTimeout(tm); tm = setTimeout(function () { askRun(box, all, p); }, 350); });
           box.addEventListener("click", function (ev) { ev.stopPropagation(); });
         }
       }
@@ -4695,7 +4711,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     var out = $("sComOut");
     out.innerHTML = '<p class="hint">' + esc(vsNames.join(" · ")) + " 맞대결 계산 중…</p>";
     track("vs-run-" + vsNames.length);
-    window.ujkVersus(vsNames, { work: vsWork, area: copt.area, hh: copt.hh, later: laterExtra() }).then(function (res) {
+    window.ujkVersus(vsNames, { work: vsWork, area: copt.area, hh: copt.hh, yr: copt.yr, later: laterExtra() }).then(function (res) {
       if (res.error) { out.innerHTML = '<p class="hint">' + esc(res.error) + "</p>"; return; }
       var s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null, cap = s ? Math.floor(s.maxCap / 100) * 100 : 0;
       var live = res.places.filter(function (pl) { return !pl.out.length; }), gone = res.places.filter(function (pl) { return pl.out.length; });
@@ -4774,7 +4790,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     if (!window.ujkCommute) return;
     lastKind = "commute"; lastQuery = w;
     $("sComOut").innerHTML = '<p class="hint">' + esc(w) + "까지 갈 수 있는 곳을 찾는 중…</p>";
-    window.ujkCommute({ work: w, min: copt.min, tr: copt.tr, area: copt.area, hh: copt.hh, later: laterExtra() }).then(function (res) {
+    window.ujkCommute({ work: w, min: copt.min, tr: copt.tr, area: copt.area, hh: copt.hh, yr: copt.yr, later: laterExtra() }).then(function (res) {
       lastRes = res;
       renderList(res, res.error ? "" : esc(res.origin) + "까지 약 " + copt.min + "분 안");
       if (!res.error) track("com-view-" + res.mode);
@@ -4788,7 +4804,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     lastKind = "name"; lastQuery = t;
     $("sComOut").innerHTML = '<p class="hint">‘' + esc(t) + "’ 찾는 중…</p>";
     track("hero-find");
-    window.ujkFindByName(t, { area: copt.area, hh: copt.hh, later: laterExtra() }).then(function (res) {
+    window.ujkFindByName(t, { area: copt.area, hh: copt.hh, yr: copt.yr, later: laterExtra() }).then(function (res) {
       res.origin = lastRes && lastRes.origin; lastRes = res;
       renderList(res, res.head);
       showResult(scroll !== false);
