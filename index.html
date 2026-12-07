@@ -742,6 +742,9 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
 .btn:disabled { opacity: 0.6; cursor: progress; }
 /* 넓은 웹 화면: 왼쪽 길(단계), 오른쪽 내용 */
 /* 집 찾기 결과 지도 (MAP_PLAN 1차): 목록 | 지도 · 열쇠 3개 · 판정 3색 점 */
+.pickc { margin: 2px 0 4px; }
+.pickq { margin: 0 0 6px; font-size: 15px; font-weight: 700; color: var(--ink); }
+.pickc .chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 700; }
 .fmhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .fmhead .chead { flex: 1; min-width: 0; }
 .fmseg { flex: none; display: inline-flex; gap: 2px; padding: 3px; margin-top: 2px; background: var(--bg); border-radius: 8px; }
@@ -1023,8 +1026,9 @@ header { padding: 20px 0 8px; }
 
     <section class="card">
       <h2 class="step"><span class="no">2</span>계산할 집</h2>
-      <p class="hint" style="margin:0">단지 찾기·비교는 <button type="button" class="txtbtn strong" id="toFind">집 찾기 탭</button>에서 해요. 여기서는 고른 집 하나를 자세히 계산해요.</p>
-      <label class="f" for="q" hidden>단지 이름으로 가격 채우기
+      <div id="pickCands" class="pickc" hidden></div>
+      <label class="f" for="q">단지 이름으로 찾기
+
         <input type="search" id="q" maxlength="40" placeholder="단지·동네·역 이름 (예: 동탄, 운정중앙역, 헬리오시티)" autocomplete="off">
       </label>
       <div id="results" class="results" hidden></div>
@@ -1039,7 +1043,7 @@ header { padding: 20px 0 8px; }
           <li><span class="tchk" aria-hidden="true">✓</span>한국부동산원 청약홈 분양정보 <small>(입주자모집공고 분양가)</small></li>
         </ul>
         </details>
-        <span class="hint">단지를 고르면 가격이 자동으로 채워져요. 없으면 아래에 직접 넣으세요.</span>
+        <span class="hint">단지를 고르면 가격이 자동으로 채워져요. 없으면 아래에 직접 넣으세요. 출근역·학교로 찾으려면 <button type="button" class="txtbtn strong" id="toFind">집 찾기</button></span>
       </div>
       <label class="f" for="name">우리집 후보 별명 (선택)
         <input type="text" id="name" maxlength="40" placeholder="예: 정릉풍림아이원 59㎡, 우리 첫 집">
@@ -1557,6 +1561,13 @@ header { padding: 20px 0 8px; }
       btn.textContent = at >= 0 ? "♥ 찜했어요 (빼기)" : "♡ 찜" + (list.length ? " (지금 " + list.length + "곳)" : "");
     }
     $("candCard").hidden = !list.length; $("candN").textContent = list.length ? list.length + "곳" : "";
+    var pc = $("pickCands");   // 계산할 집: 찜한 집을 이 자리에서 바로 고른다(집 찾기 탭을 다녀오지 않게, 12-08)
+    if (pc) {
+      pc.hidden = !list.length;
+      pc.innerHTML = list.length ? "<p class='pickq'>찜한 집에서 고르기</p><div class='chips'>" + list.slice(0, 8).map(function (c, i) {
+        return "<button type='button' class='chip' data-cand-open='" + i + "'" + (cur && candIdx(list, cur) === i ? " aria-pressed='true'" : "") + ">" + esc(c.name || NONAME) + " <small>" + won(+c.price) + "</small></button>";
+      }).join("") + "</div>" : "";
+    }
     $("candTip").innerHTML = list.length && list.length < 3
       ? "후보는 <b>3곳 이상</b>이 좋아요. 한 곳이 오르거나 거래가 몰려도 바로 다음 집으로 옮겨 볼 수 있어요. 지금 사는 동네와 비슷한 동네 2~3곳에서 더 찜해 보세요."
       : "예산을 넘은 집은 <b>다음 선택지</b>를 눌러 보세요. 같은 동네에서 지금 예산 안에 드는 비슷한 면적 단지를 찾아 드려요.";
@@ -2583,6 +2594,7 @@ header { padding: 20px 0 8px; }
   $("numSum").addEventListener("click", function (ev) { if (!ev.target.closest("#numEdit")) return; var c = $("moneyCard"); c.classList.toggle("fold"); numSum(); track("num-" + (c.classList.contains("fold") ? "fold" : "edit")); if (!c.classList.contains("fold")) try { $("salary").focus(); } catch (e) {} });
   ["salary", "cash", "first"].forEach(function (id) { $(id).addEventListener("input", numSum); $(id).addEventListener("change", numSum); });
   numSum();
+  $("pickCands").addEventListener("click", function (ev) { var o = ev.target.closest("[data-cand-open]"); if (o && window.ujkCandOpen) { track("calc-pick-cand"); window.ujkCandOpen(+o.getAttribute("data-cand-open")); } });
   $("toFind").addEventListener("click", function () { track("calc-to-find"); if (window.ujkShowTab) window.ujkShowTab("find", true); });
   ["salary", "cash", "first"].forEach(function (id) { $(id).addEventListener("input", function () { if (window.ujkFindSync) window.ujkFindSync(); }); });
 
