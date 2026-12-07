@@ -1247,11 +1247,11 @@ header { padding: 20px 0 8px; }
 .hkeep[hidden] { display: none; }
 .hkeep:not([hidden]) ~ .hacct { margin-left: 0; }
 @media (max-width: 959px) {
-  .wrap > .tabs { background: #fff; border-top: 1px solid #e3e7ee; box-shadow: 0 -2px 12px rgba(20, 40, 75, .06); }
-  .tabs button { color: #5b6476; font-weight: 600; gap: 3px; }
+  .wrap > .tabs { background: #14284b; border-top: 0; box-shadow: 0 -4px 16px rgba(20, 40, 75, .18); }
+  .tabs button { color: rgba(241, 244, 249, .72); font-weight: 600; gap: 3px; }
   .tabs .tic { padding: 3px 16px; border-radius: 999px; box-sizing: content-box; }
-  .tabs button[aria-selected="true"], :root:not([data-theme="light"]) .tabs button[aria-selected="true"], :root[data-theme="dark"] .tabs button[aria-selected="true"] { color: #14284b; font-weight: 800; background: transparent; }
-  .tabs button[aria-selected="true"] .tic { color: #14284b; background: #fbe3a6; }
+  .tabs button[aria-selected="true"], :root:not([data-theme="light"]) .tabs button[aria-selected="true"], :root[data-theme="dark"] .tabs button[aria-selected="true"] { color: #fff; font-weight: 800; background: transparent; }
+  .tabs button[aria-selected="true"] .tic { color: #14284b; background: #f0c05a; }
   .tabs .tbn { top: -36px; left: calc(50% + 8px); }
   .start.done { padding-top: 12px; gap: 10px; }
   .start.done h2, .start.done .sgl { display: none; }
@@ -1276,7 +1276,7 @@ html { touch-action: manipulation; }
 header h1 .key { box-sizing: border-box; width: 1.12em; height: 1.12em; padding: 0.15em; margin-left: 8px; border-radius: 0.28em; background: var(--key-on-brand); color: var(--brand); vertical-align: -0.16em; box-shadow: 0 1px 0 rgba(0,0,0,.25); }
 header h1 .key path:first-child { stroke-width: 2.4; }
 header h1 .key rect:first-of-type { stroke-width: 2.1; }
-header h1 .key path:last-child { stroke: #fff; stroke-width: 1.8; }
+header h1 .key path:last-child { stroke: #fff; stroke-width: 1.6; transform: translateX(.7px); }
 </style>
 <script>
   // 방문 통계(GoatCounter, 쿠키 없음). 주소의 ?salary=&cash= 같은 입력값은 보내지 않고 경로만 보낸다.
