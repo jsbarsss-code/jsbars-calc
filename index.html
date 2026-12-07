@@ -4818,8 +4818,8 @@ header { padding: 20px 0 8px; }
         var b = new kakao.maps.LatLngBounds();
         use.forEach(function (x) { b.extend(LL(x.x, x.y)); });
         if (res.at) b.extend(LL(res.at[0], res.at[1]));
-        var side = Math.min(110, Math.round(cv.clientWidth * 0.28));   // 말풍선이 점 좌우로 넓어서 옆 여백을 크게
-        map.setBounds(b, 80, side, 30, side);
+        var side = Math.min(70, Math.round(cv.clientWidth * 0.18));   // 말풍선(위로 약 60px, 좌우 약 95px)이 덜 잘리게. 크면 너무 멀리 보여 말풍선끼리 겹친다
+        map.setBounds(b, 70, side, 20, side);
         if (map.getLevel() < 4) map.setLevel(4);
       };
       box._fit();
