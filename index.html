@@ -4864,6 +4864,20 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   answer();
   if (window.ujkCmpRender) window.ujkCmpRender();
   track("hero-view");
+  // 재방문 측정(12-07): 쿠키 없이, 이 기기에 '마지막 방문일'만 남겨 하루 한 번 새 방문/다시 온 방문을 센다. 개인정보·기기 식별자는 보내지 않는다.
+  //   visit-new = 처음 온 기기 · visit-return-1d = 지난 방문 1~6일 뒤 · visit-return-7d = 7일 이상 뒤. 재방문율 ≈ return ÷ (new + return)
+  (function visitMark() {
+    var K = "ujk-seen-v1", now = new Date(), day = now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate(), o = null;
+    try { o = JSON.parse(localStorage.getItem(K) || "null"); } catch (e) { return; }
+    if (o && o.last === day) return;
+    var ev = !o ? "visit-new" : (now.getTime() - (+o.t || 0) >= 7 * 864e5 ? "visit-return-7d" : "visit-return-1d");
+    try { localStorage.setItem(K, JSON.stringify({ first: o && o.first || day, last: day, t: now.getTime(), n: (o && +o.n || 0) + 1 })); } catch (e) { return; }
+    var tries = 0;
+    (function send() {   // 통계 스크립트는 늦게 뜬다: 0.5초 간격 최대 20번(10초) 기다리고 그래도 없으면 포기
+      if (window.goatcounter && window.goatcounter.count) { track(ev); return; }
+      if (++tries < 20) setTimeout(send, 500);
+    })();
+  })();
 })();
 </script>
 </body>
