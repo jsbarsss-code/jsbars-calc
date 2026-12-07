@@ -308,7 +308,7 @@ details.past[open] summary { color: var(--accent); }
 .tag.work { background: var(--bg); color: var(--ink); border: 1px solid var(--line); }
 .tag.est, .tag.wk { background: var(--warn-soft); color: var(--warn); }
 .empty { color: var(--muted); font-size: 15.5px; }
-.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 8px; font-size: 15px; max-width: calc(100% - 32px); z-index: 10; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 8px; font-size: 15px; max-width: calc(100% - 32px); z-index: 50; }
 
 /* ---- 열쇠까지 지도 (DESIGN.md: 열쇠를 향한 길 — 단계는 세로 선으로 이어진 하나의 길, 지나온 단계=accent 채움, 지금=accent 테두리) ---- */
 .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -769,17 +769,26 @@ details.ask[open] > summary::after { content: " ⌃"; }
 #sComOut.mapon > * { order: 2; }
 #sComOut.mapon > .fmhead { order: 0; }
 #sComOut.mapon > .fmlay { order: 1; margin-bottom: 8px; }
-.fmapc { height: calc(100svh - 300px); min-height: 360px; max-height: 640px; border-radius: 10px; overflow: hidden; background: var(--bg); }
+.fmmw { position: relative; isolation: isolate; }   /* 지도 위 말풍선이 아래 카드(fmsheet)를 뚫고 올라오지 않게 */
+.fmkeysL { display: none; }
+.fmleft.dmode > :not(.fmdetail) { display: none !important; }
+.fmdetail .fmx { display: block; margin: 4px 0 4px; padding: 8px 0; font-size: 15.5px; font-weight: 700; color: var(--accent); text-decoration: none; }
+.fmapc { position: relative; z-index: 0; height: calc(100svh - 205px); min-height: 380px; max-height: 760px; border-radius: 10px; overflow: hidden; background: var(--bg); }
 .fmkeys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0 0; }
+.fmmw > .fmkeys { position: absolute; left: 8px; right: 8px; bottom: 26px; z-index: 3; margin: 0; }   /* 휴대폰: 지도 아래쪽에 떠 있는 열쇠 카드(앱 지도 패턴) */
 .fmkeys[hidden] { display: none; }
 .fmkc { display: grid; gap: 1px; justify-items: start; text-align: left; min-width: 0; padding: 10px 12px 11px; border: 0; border-radius: 8px; background: #14284b; color: rgba(255, 255, 255, 0.86); font: inherit; font-size: 13.5px; cursor: pointer; }
-.fmkc svg { width: 22px; height: 22px; color: #f0c05a; margin-bottom: 3px; }
+.fmkc { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 10px; row-gap: 2px; align-items: center; justify-items: stretch; }
+.fmkc svg { width: 24px; height: 24px; color: #f0c05a; grid-row: span 2; }
+.fmkc b { grid-column: 2; }
+.fmkc .g { grid-column: 3; grid-row: 1; text-align: right; }
+.fmkc span:last-child { grid-column: 2 / 4; }
 .fmkc b { max-width: 100%; font-size: 16px; font-weight: 800; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fmkc .g { font-size: 15px; font-weight: 800; color: #f0c05a; font-variant-numeric: tabular-nums; }
 .fmkc span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .fmkc:hover { background: #1b3563; }
 .fmkc:focus-visible { outline: 3px solid #f0c05a; outline-offset: 1px; }
-@media (max-width: 520px) { .fmkeys { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 74%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 2px; } .fmkc { scroll-snap-align: start; } }
+@media (max-width: 720px) { .fmmw > .fmkeys { left: 0; right: 0; padding: 0 8px; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 78%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; } .fmkc { scroll-snap-align: center; } .fmmw > .fmkeys .fmkc { padding: 9px 12px; } }
 .fmapc .hint { padding: 18px; margin: 0; }
 .fmleg { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0; font-size: 14.5px; color: var(--muted); }
 .fmleg span { display: inline-flex; align-items: center; gap: 5px; }
@@ -795,6 +804,16 @@ details.ask[open] > summary::after { content: " ⌃"; }
 .fmdot.near::after { background: #fff; border: 2.5px solid #2155d6; }
 .fmdot.out::after { width: 11px; height: 11px; background: #7d8799; border: 1.5px solid #fff; }
 .fmdot.hi::after { transform: scale(1.8); }
+.fmdot span { display: none; }
+.fmapc.lbl .fmdot { width: auto; height: auto; padding: 0; }
+.fmapc.lbl .fmdot:not(.nl)::after { display: none; }
+.fmapc.lbl .fmdot.nl { width: 24px; height: 24px; }
+.fmapc.lbl .fmdot.nl span { display: none !important; }
+.fmapc.lbl .fmdot span { display: block; padding: 2px 6px; border-radius: 4px; font-size: 12.5px; font-weight: 800; line-height: 1.35; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fmapc.lbl .fmdot.in span { background: #2155d6; color: #fff; }
+.fmapc.lbl .fmdot.near span { background: #fff; color: #2155d6; box-shadow: inset 0 0 0 1.5px #2155d6; }
+.fmapc.lbl .fmdot.out span { background: #7d8799; color: #fff; font-weight: 700; }
+.fmapc.lbl .fmdot.sel span, .fmapc.lbl .fmdot.hi span { outline: 2px solid #141a26; outline-offset: 1px; }
 .fmdot.sel { z-index: 9; }
 .fmdot.sel::after { transform: scale(2); outline: 2px solid #141a26; outline-offset: 1px; }
 .fmkey.sel { outline: 3px solid #f0c05a; outline-offset: 1px; }
@@ -810,14 +829,56 @@ details.ask[open] > summary::after { content: " ⌃"; }
 .fmat i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #14284b; border: 2px solid #f0c05a; box-sizing: border-box; }
 .fmat svg { width: 22px; height: 22px; color: #f0c05a; }
 .fmat span { font-size: 13px; font-weight: 800; color: #14284b; background: #fff; border-radius: 4px; padding: 1px 5px; white-space: nowrap; }
-.fmsheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; max-height: 72vh; overflow: auto; overscroll-behavior: contain; background: var(--paper); border-top: 1px solid var(--line); border-radius: 10px 10px 0 0; padding: 6px 16px calc(16px + env(safe-area-inset-bottom)); }
+.fmsheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; max-height: 72vh; overflow: auto; overscroll-behavior: contain; background: var(--paper); border-top: 1px solid var(--line); border-radius: 10px 10px 0 0; padding: 6px 16px calc(16px + env(safe-area-inset-bottom)); }
 .fmsheet[hidden] { display: none; }
+html.fmlock, html.fmlock body { overflow: hidden; }
+.fmbar { display: none; align-items: center; gap: 12px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; background: #14284b; color: rgba(255, 255, 255, 0.86); font-size: 15px; }
+.fmbar b { color: #fff; font-size: 18px; font-weight: 800; }
+.fmclose { font: inherit; font-size: 15.5px; font-weight: 800; color: #14284b; background: #fff; border: 0; border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+.fmopen { display: none; }
+@media (max-width: 959px) {   /* 휴대폰(12-08 개편): 결과 = 미리보기 지도(안 움직임) + 열쇠 카드 + 목록, 지도는 '크게 보기'·찾기로 화면 전체 */
+  .fmseg { display: none; }
+  #sComOut .fmbox, #sComOut .fmleft { display: block; }
+  #sComOut .fmlay { display: flex; flex-direction: column; }
+  #sComOut .fmlay > .fmbox { order: -1; }   /* 미리보기 지도 → 열쇠 카드 → 목록 */
+  #sComOut > * { order: 2; }
+  #sComOut > .fmhead { order: 0; }
+  #sComOut > .fmlay { order: 1; }   /* 동네끼리 비교는 목록 아래 */
+  #sComOut .fmbox.full { display: flex; }
+  .fmbox:not(.full) .fmapc { height: 230px; min-height: 0; }
+  .fmbox:not(.full) .fmmw > .fmkeys { display: none !important; }
+  .fmbox:not(.full) .fmsub { display: none; }
+  .fmopen { display: flex; position: absolute; inset: 0; z-index: 4; align-items: flex-end; justify-content: flex-end; padding: 10px; background: transparent; border: 0; cursor: pointer; }
+  .fmopen span { display: inline-flex; align-items: center; gap: 6px; background: #14284b; color: #fff; font: inherit; font-size: 15px; font-weight: 800; padding: 9px 13px; border-radius: 8px; }
+  .fmopen svg { width: 20px; height: 20px; color: #f0c05a; }
+  .fmkeysL:not([hidden]) { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 82%; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 10px 0 4px; }
+  .fmkeysL .fmkc { scroll-snap-align: start; }
+  .fmbox.full { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; background: var(--paper); }
+  .fmbox.full .fmbar { display: flex; }
+  .fmbox.full .fmmw { flex: 1; min-height: 0; }
+  .fmbox.full .fmapc { height: 100%; max-height: none; border-radius: 0; }
+  .fmbox.full .fmopen { display: none; }
+  .fmbox.full .fmleg { margin: 0; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); }
+  .fmbox.full .fmsub { display: none; }
+}
+.fmfab { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 7; display: inline-flex; align-items: center; gap: 6px; padding: 12px 20px; border: 0; border-radius: 8px; background: #14284b; color: #fff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+.fmfab[hidden] { display: none; }
+.fmfab svg { width: 22px; height: 22px; color: #f0c05a; }
+.fmfab:focus-visible { outline: 3px solid #f0c05a; outline-offset: 2px; }
 .fmsheet .fmx { display: block; margin: 0 0 2px auto; padding: 8px 2px; font-size: 15px; }
 @media (min-width: 700px) and (max-width: 959px) { .fmsheet { left: 50%; right: auto; width: 640px; transform: translateX(-50%); } }
 @media (min-width: 960px) {
   .wrap { max-width: 800px; }
-  #sComOut.mapon .fmapc { height: calc(100vh - 230px); max-height: 680px; min-height: 460px; }
-  .fmsheet { left: auto; right: max(16px, calc(50vw - 640px)); top: 84px; bottom: 16px; width: 420px; max-height: none; border: 1px solid var(--line); border-radius: 10px; }
+  /* PC 지도 보기 = 지도 작업 화면: 왼쪽 목록 400px(열쇠 3곳 → 단지 행, 누르면 같은 자리에 단지 정보) + 오른쪽 넓은 지도. 카드 폭(800)을 넘어 화면 폭 1360까지 */
+  #sComOut.mapon .fmlay { --fw: min(1360px, calc(100vw - 48px)); width: var(--fw); margin-left: calc((100% - var(--fw)) / 2); display: grid; grid-template-columns: 400px minmax(0, 1fr); height: calc(100vh - 92px); min-height: 520px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  #sComOut.mapon .fmleft { display: block; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 4px 16px 16px; border-right: 1px solid var(--line); }
+  #sComOut.mapon .fmbox { display: flex; flex-direction: column; min-height: 0; }
+  #sComOut.mapon .fmmw { flex: 1; min-height: 0; }
+  #sComOut.mapon .fmapc { height: 100%; min-height: 0; max-height: none; border-radius: 0; }
+  #sComOut.mapon .fmleg, #sComOut.mapon .fmsub { padding: 0 14px 8px; }
+  .fmbox .fmkeys { display: none !important; }
+  #sComOut.mapon .fmkeysL:not([hidden]) { display: grid; }
+  .fmkeysL { grid-template-columns: minmax(0, 1fr); margin: 10px 0 6px; }
 
   .mapgrid.wide { grid-template-columns: 270px minmax(0, 1fr); align-items: start; }
   .mapgrid.wide .msteps { position: sticky; top: 76px; }
@@ -4824,15 +4885,18 @@ header { padding: 20px 0 8px; }
       var LL = function (x, y) { return new kakao.maps.LatLng(y, x); };
       var map = new kakao.maps.Map(cv, { center: LL(pts[0].x, pts[0].y), level: 6 });
       box._map = map;
-      map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
+      var big = !narrow.matches || box.classList.contains("full");   // 휴대폰 미리보기 지도는 움직이지 않는다(손가락이 페이지를 내리게) — 크게 보기에서만 움직임
+      map.setDraggable(big); map.setZoomable(big);
+      if (big) { map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT); box._zc = 1; }
       var onPick = function (p, kind) { track(kind === "key" ? "map-key-click" : "map-dot-click"); openFromMap(box, p, res); };
       pts.slice(0, MAP_DOTS).reverse().forEach(function (x) {   // 예산 밖부터 깔고 예산 안을 위에
         if (keySet.indexOf(x.p) >= 0) return;
         var el = document.createElement("button"); el.type = "button"; el.className = "fmdot " + x.j;
+        var gp = fOf(x.p).o.gap; el.innerHTML = "<span>" + (gp >= 0 ? "+" : "−") + shortMan(gp) + "</span>";   // 가까이 보면 점 = 내 돈 기준 숫자(남는 돈/모자란 돈) — 시세가 아니라 '나에게' 얼마인지
         el.setAttribute("aria-label", x.p.cx.n + " " + (x.j === "in" ? "예산 안" : x.j === "near" ? "조금 넘침" : "예산 밖"));
         el.title = x.p.cx.n;
         el.addEventListener("click", function (ev) { ev.stopPropagation(); onPick(x.p, "dot"); });
-        x.p._dot = el;
+        x.p._dot = el; x.el = el;
         new kakao.maps.CustomOverlay({ map: map, position: LL(x.x, x.y), content: el, xAnchor: 0.5, yAnchor: 0.5, zIndex: rank[x.j] === 2 ? 1 : rank[x.j] === 1 ? 2 : 3, clickable: true });
       });
       keys.forEach(function (x, i) {
@@ -4857,9 +4921,24 @@ header { padding: 20px 0 8px; }
         map.setBounds(b, 70, side, 20, side);
         if (map.getLevel() < 4) map.setLevel(4);
       };
-      box._fit();
-      var strip = box.querySelector(".fmkeys");   // 지도 아래 '먼저 볼 3곳' 카드 — 누르면 지도가 옮겨 가고 단지가 펼쳐진다
-      if (strip) {
+      var lblSet = function () {   // 가까이(4단계 이하) = 숫자 라벨. 겹치면 우선순위(예산 안 → 출근 짧은 순) 높은 단지만 숫자, 나머지는 점
+        var on = map.getLevel() <= 4; cv.classList.toggle("lbl", on); if (!on) return;
+        var proj = map.getProjection && map.getProjection(), placed = [], keyEls = keys.map(function (k) { return k.p; });
+        pts.slice(0, MAP_DOTS).forEach(function (x) {
+          if (!x.el || keyEls.indexOf(x.p) >= 0) return;
+          var hide = false;
+          if (proj) { try {   // 라벨 상자(글자 수로 폭 어림)끼리 겹치면 뒤 순위는 점으로
+            var c = proj.containerPointFromCoords(LL(x.x, x.y)), w = (x.el.textContent.length * 7.6 + 14) / 2 + 2, r = [c.x - w, c.y - 12, c.x + w, c.y + 12];
+            hide = placed.some(function (q) { return r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3]; });
+            if (!hide) placed.push(r);
+          } catch (e) {} }
+          x.el.classList.toggle("nl", hide);
+        });
+      };
+      if (kakao.maps.event && kakao.maps.event.addListener) kakao.maps.event.addListener(map, "idle", lblSet);
+      box._fit(); lblSet(); box._lbl = lblSet;
+      [box.querySelector(".fmkeys"), box._keysL].forEach(function (strip) {   // '먼저 볼 3곳' 카드: 휴대폰 = 지도 아래쪽에 떠 있는 띠, PC = 왼쪽 목록 맨 위
+        if (!strip) return;
         strip.innerHTML = keys.map(function (x, i) {
           var gap = fOf(x.p).o.gap, m = minsOf(x.p);
           var how = res.school ? "학교 걸어서 " + m + "분" : x.p.tot != null && res.origin ? "출근 " + x.p.tot + "분" : "역 걸어서 " + m + "분";
@@ -4870,36 +4949,83 @@ header { padding: 20px 0 8px; }
           var b = ev.target.closest("[data-k]"); if (!b) return; var x = keys[+b.getAttribute("data-k")];
           track("map-keycard-click"); map.panTo(LL(x.x, x.y)); openFromMap(box, x.p, res);
         };
-      }
+      });
       var leg = box.querySelector(".fmsub");
       if (leg) leg.textContent = keys.length ? "" : "거래가 꾸준한 예산 안 단지가 없어 열쇠는 없어요. 점을 눌러 보세요.";
     });
   }
+  function hostBind(host) {   // 단지 카드(휴대폰 아래 카드 · PC 왼쪽 패널) 공통 클릭: 닫기 · 돈 계획으로 가면 닫기 · 비슷한 곳은 같은 자리에서 바꿔 보여 주고 지도 이동
+    host.addEventListener("click", function (ev) {
+      var b = ev.target.closest && ev.target.closest("button"); if (!b) return;
+      if (b.hasAttribute("data-fmclose")) { hostClose(host); track("map-sheet-close"); return; }
+      if (b.hasAttribute("data-calc") || b.hasAttribute("data-elig")) { hostClose(host); return; }
+      if (b.hasAttribute("data-alt")) {
+        var cur = host._p, x = cur && (cur._alt || [])[+b.getAttribute("data-alt")]; if (!x) return;
+        ev.stopPropagation(); track("map-alt"); openFromMap(host._box, x.q, host._res); focusOnMap(host._box, x.q);
+      }
+    }, true);
+  }
+  function hostClose(host) {
+    host.hidden = true;
+    if (host.classList.contains("fmdetail")) { var l = host.parentNode; l.classList.remove("dmode"); if (host._back) { try { l.scrollTop = host._back; } catch (e) {} } }
+  }
   function openFromMap(box, p, res) {
     if (box._sel && box._sel._dot) box._sel._dot.classList.remove("sel");   // 누른 점 표시(카드를 닫아도 남는다)
     box._sel = p; if (p._dot) p._dot.classList.add("sel");
-    var sh = $("fmSheet");   // 휴대폰 = 아래에서 올라오는 카드, PC = 지도 오른쪽에 뜨는 패널(12-08: 지도가 주인공, 목록은 보조)
-    if (!sh) {
-      sh = document.createElement("div"); sh.id = "fmSheet"; sh.className = "fmsheet"; sh.setAttribute("role", "dialog"); sh.setAttribute("aria-label", "단지 정보");
-      ($("viewFind") || document.body).appendChild(sh);   // 탭을 바꾸면 집 찾기 화면과 함께 숨는다
-      sh.addEventListener("click", function (ev) {
-        var b = ev.target.closest && ev.target.closest("button"); if (!b) return;
-        if (b.hasAttribute("data-fmclose")) { sh.hidden = true; track("map-sheet-close"); return; }
-        if (b.hasAttribute("data-calc") || b.hasAttribute("data-elig")) { sh.hidden = true; return; }
-        if (b.hasAttribute("data-alt")) {   // 대안 단지: 목록이 숨어 있으니 같은 카드에서 바꿔 보여 주고 지도도 옮긴다
-          var cur = sh._p, x = cur && (cur._alt || [])[+b.getAttribute("data-alt")]; if (!x) return;
-          ev.stopPropagation(); track("map-alt"); openFromMap(sh._box, x.q, sh._res);
-          if (sh._box && sh._box._map && x.q.apt) window.ujkMapGeo().then(function (g) { var c = g && g[x.q.apt[4] + "|" + x.q.apt[2] + "|" + x.q.apt[6]]; if (c) sh._box._map.panTo(new kakao.maps.LatLng(c[1], c[0])); });
-        }
-      }, true);
-      document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !sh.hidden) sh.hidden = true; });
+    var side = !narrow.matches && box._left, host;
+    if (side) host = box._left.querySelector(".fmdetail");   // PC: 왼쪽 목록 자리에 단지 정보(← 목록으로) — 지도를 가리지 않는다
+    else {   // 휴대폰: 아래에서 올라오는 카드
+      host = $("fmSheet");
+      if (!host) {
+        host = document.createElement("div"); host.id = "fmSheet"; host.className = "fmsheet"; host.setAttribute("role", "dialog"); host.setAttribute("aria-label", "단지 정보");
+        ($("viewFind") || document.body).appendChild(host);   // 탭을 바꾸면 집 찾기 화면과 함께 숨는다
+        hostBind(host);
+        document.addEventListener("keydown", function (ev) { var h = $("fmSheet"); if (ev.key === "Escape" && h && !h.hidden) h.hidden = true; });
+      }
     }
-    sh._p = p; sh._box = box; sh._res = res;
-    sh.innerHTML = "<button type='button' class='txtbtn fmx' data-fmclose='1'>닫기</button>";
+    host._p = p; host._box = box; host._res = res;
+    host.innerHTML = "<button type='button' class='txtbtn fmx' data-fmclose='1'>" + (side ? "← 목록으로" : "닫기") + "</button>";
     var wrap = document.createElement("div"); wrap.className = "crow2";
     wrap.innerHTML = '<button type="button" class="crowc">' + rowHTML(p) + '</button><div class="cpanel" hidden></div>';
-    bindPanel(wrap, p); sh.appendChild(wrap); sh.hidden = false; sh.scrollTop = 0;
+    bindPanel(wrap, p); host.appendChild(wrap); host.hidden = false;
+    if (side) {
+      var l = box._left; if (!l.classList.contains("dmode")) host._back = l.scrollTop; l.classList.add("dmode"); l.scrollTop = 0;
+      if (!$("sComOut").classList.contains("mapon")) scrollUnderTabs($("sComOut").querySelector(".fmhead") || l);
+    } else host.scrollTop = 0;
     toggle(wrap, p);
+  }
+  function openFull(box) {   // 휴대폰: 앱처럼 화면 전체 지도(위 띠 ← 목록 · 예산 안 N곳, 아래 열쇠 카드)
+    if (!box) return;
+    box.classList.add("full"); document.documentElement.classList.add("fmlock"); track("map-full-open");
+    var f = $("fmFab"); if (f) f.hidden = true;
+    var m = box._map;
+    if (m) { m.setDraggable(true); m.setZoomable(true); if (!box._zc) { m.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT); box._zc = 1; } m.relayout(); if (box._fit) box._fit(); }
+    else if (box._build) box._build();
+  }
+  function closeFull(box) {
+    if (!box) return;
+    box.classList.remove("full"); document.documentElement.classList.remove("fmlock");
+    var sh = $("fmSheet"); if (sh) sh.hidden = true;
+    var m = box._map; if (m) { m.setDraggable(false); m.setZoomable(false); m.relayout(); if (box._fit) box._fit(); }
+  }
+  document.addEventListener("keydown", function (ev) { if (ev.key !== "Escape") return; var b = document.querySelector(".fmbox.full"), sh = $("fmSheet"); if (b && (!sh || sh.hidden)) closeFull(b); });
+  var fabIO = null;
+  function fabBind(out, hr, setView) {   // 목록을 내려도 보기를 바꿀 수 있게: 결과 머리가 화면 밖이면 아래 가운데 떠 있는 버튼(12-08 대표 지적)
+    var fab = $("fmFab");
+    if (!fab) {
+      fab = document.createElement("button"); fab.type = "button"; fab.id = "fmFab"; fab.className = "fmfab"; fab.hidden = true;
+      ($("viewFind") || document.body).appendChild(fab);
+    }
+    var paint = function () { var map = !narrow.matches && out.classList.contains("mapon"); fab.innerHTML = map ? "목록으로 보기" : KEYSVG + "지도로 보기"; fab.classList.toggle("tomap", !map); };
+    fab.onclick = function () {
+      if (narrow.matches) { track("map-fab"); openFull(out._fmbox); return; }
+      var map = out.classList.contains("mapon"); setView(map ? "list" : "map", true); paint(); scrollUnderTabs(hr);
+    };
+    paint(); fab.hidden = true;
+    if (fabIO) fabIO.disconnect();
+    if (!window.IntersectionObserver) return;
+    fabIO = new IntersectionObserver(function (en) { var e = en[0]; paint(); fab.hidden = e.isIntersecting || e.boundingClientRect.top > 0 || !document.body.contains(hr) || !!document.querySelector(".fmbox.full"); }, { threshold: 0 });
+    fabIO.observe(hr);
   }
   function hiDot(p, on) { if (p && p._dot) p._dot.classList.toggle("hi", on); }
   function focusOnMap(box, p) {   // 목록 행을 누르면 지도가 그 단지로 옮겨 가고 점을 표시(12-08 대표 요청)
@@ -4912,6 +5038,7 @@ header { padding: 20px 0 8px; }
   }
   function renderList(res, headHTML, target) {
     var out = target || $("sComOut"); out.innerHTML = ""; out.classList.remove("mapon");
+    if (!target) document.documentElement.classList.remove("fmlock");
     var sh0 = $("fmSheet"); if (sh0) sh0.hidden = true;
     if (res.error) { out.innerHTML = '<p class="hint">' + esc(res.error) + "</p>"; return; }
     var rows = res.rows || [];
@@ -4945,13 +5072,20 @@ header { padding: 20px 0 8px; }
       });
     } else {
       var lay = document.createElement("div"); lay.className = "fmlay";
+      var mb = canMap ? document.createElement("div") : null;   // 지도 상자(행을 누를 때도 같은 카드를 쓰려고 먼저 만든다)
       var left = document.createElement("div"); left.className = "fmleft";
       var list = document.createElement("div"); list.className = "clist";
+      if (canMap) {
+        var det = document.createElement("div"); det.className = "fmdetail"; det.hidden = true; hostBind(det); left.appendChild(det);
+        var lk = document.createElement("div"); lk.className = "fmkeys fmkeysL"; lk.hidden = true; left.appendChild(lk);
+        mb._left = left; mb._keysL = lk;
+      }
       rows.slice(0, 60).forEach(function (p, i) {
         var wrap = document.createElement("div"); wrap.className = "crow2";
         wrap.innerHTML = '<button type="button" class="crowc">' + rowHTML(p) + '</button><div class="cpanel" hidden></div>';
-        bindPanel(wrap, p); p._w = wrap;
-        wrap.querySelector(".crowc").addEventListener("click", function () { if (out.classList.contains("mapon") && wrap.classList.contains("open")) focusOnMap(out._fmbox, p); });
+        p._w = wrap;
+        if (canMap) wrap.querySelector(".crowc").addEventListener("click", function () { track("list-row-card"); openFromMap(mb, p, res); if (out.classList.contains("mapon")) focusOnMap(mb, p); });   // 12-08: 목록 속에서 길게 펼치지 않고 카드로(목록은 짧게 남는다)
+        else bindPanel(wrap, p);
         wrap.addEventListener("mouseenter", function () { hiDot(p, true); });
         wrap.addEventListener("mouseleave", function () { hiDot(p, false); });
         if (i >= 12) wrap.hidden = true;
@@ -4965,17 +5099,22 @@ header { padding: 20px 0 8px; }
         left.appendChild(more);
       }
       if (canMap) {
-        var mb = document.createElement("div"); mb.className = "fmbox";
-        mb.innerHTML = "<div class='fmapc'></div><div class='fmkeys' hidden></div>" + mapLegend() + "<p class='fmsub'></p>";
+        mb.className = "fmbox";
+        mb.innerHTML = "<div class='fmbar'><button type='button' class='fmclose' data-fmfull='0'>← 목록</button><span>예산 안 <b>" + ok.length.toLocaleString("ko-KR") + "곳</b></span></div>"
+          + "<div class='fmmw'><button type='button' class='fmopen' data-fmfull='1' aria-label='지도 크게 보기'><span>" + KEYSVG + "지도 크게 보기</span></button><div class='fmapc'></div><div class='fmkeys' hidden></div></div>" + mapLegend() + "<p class='fmsub'></p>";
         lay.appendChild(mb); out._fmbox = mb;
+        mb._build = function () { buildMap(mb, res, rows); };
+        mb.addEventListener("click", function (ev) { var b = ev.target.closest && ev.target.closest("[data-fmfull]"); if (!b) return; if (b.getAttribute("data-fmfull") === "1") openFull(mb); else closeFull(mb); });
         var setView = function (v, how) {
+          if (narrow.matches) { if (how) { if (v === "map") openFull(mb); else closeFull(mb); } return; }   // 휴대폰: 미리보기 + 목록이 기본, 지도는 크게 보기로
           seg.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-view") === v ? "true" : "false"); });
           out.classList.toggle("mapon", v === "map");
           if (v === "map") buildMap(mb, res, rows); else { var s2 = $("fmSheet"); if (s2) s2.hidden = true; }
           if (how) { viewSave(v); track(v === "map" ? "map-open" : "map-close"); if (v === "map" && narrow.matches) scrollUnderTabs(hr); }
         };
         seg.addEventListener("click", function (ev) { var b = ev.target.closest("button"); if (b) setView(b.getAttribute("data-view"), true); });
-        setView(viewPref(), false);
+        fabBind(out, hr, setView);
+        if (narrow.matches) mb._build(); else setView(viewPref(), false);
         if (!renderList._mapSeen) { renderList._mapSeen = 1; track("map-default-" + viewPref()); }   // 방문당 한 번: 기본 지도로 본 사람 수(목록으로 바꾼 비율 = map-close ÷ 이것)
       }
       if (!rows.length) out.insertAdjacentHTML("beforeend", "<p class='hint'>조건에 맞는 단지가 없어요. 출근 시간이나 면적 칸을 넓혀 보세요.</p>");
@@ -5136,6 +5275,7 @@ header { padding: 20px 0 8px; }
   var toMap = false;   // 찾기·Enter·출근역 칩으로 찾았을 때만(입력 중 자동 찾기는 화면을 움직이지 않는다)
   function showResult(move) {   // 결과는 입력칸 바로 아래. 머리가 화면 아래쪽에 있으면 입력칸이 화면 위에 오도록 올린다
     var hr = $("sComOut").querySelector(".fmhead");
+    if (toMap && hr && narrow.matches && $("sComOut")._fmbox && document.body.contains($("sComOut")._fmbox)) { toMap = false; try { document.activeElement && document.activeElement.blur(); } catch (e) {} scrollUnderTabs(hr); openFull($("sComOut")._fmbox); return; }   // 휴대폰: 찾기를 누르면 바로 화면 전체 지도
     if (toMap && hr && $("sComOut").classList.contains("mapon")) { toMap = false; try { document.activeElement && document.activeElement.blur(); } catch (e) {} setTimeout(function () { scrollUnderTabs(hr); }, 30); return; }   // 지도 보기: 지도가 화면에 꽉 차게
     toMap = false;
     if (!move) return;
