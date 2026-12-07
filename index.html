@@ -743,6 +743,17 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
 /* 넓은 웹 화면: 왼쪽 길(단계), 오른쪽 내용 */
 /* 집 찾기 결과 지도 (MAP_PLAN 1차): 목록 | 지도 · 열쇠 3개 · 판정 3색 점 */
 .pickc { margin: 2px 0 4px; }
+.regtag { display: inline-block; margin: 2px 0 6px; padding: 2px 6px; border-radius: 4px; font-size: 13.5px; font-weight: 700; background: var(--warn-soft); color: var(--warn); }
+details.ask > summary { cursor: pointer; list-style: none; }
+details.ask > summary::-webkit-details-marker { display: none; }
+details.ask > summary small { font-weight: 500; color: var(--muted); font-size: 14.5px; margin-left: 4px; }
+details.ask > summary::after { content: " ⌄"; color: var(--accent); }
+details.ask[open] > summary::after { content: " ⌃"; }
+.vsq small { color: var(--muted); font-size: 14px; margin-left: 4px; }
+#sComOut .chead { font-size: 15px; color: var(--muted); }
+#sComOut .chead b { font-size: 24px; color: var(--ink); font-weight: 800; }
+#sComOut .chead .split { color: var(--muted); }
+#sComOut .chead .split b { font-size: inherit; color: var(--ink); font-weight: 700; }
 .pickq { margin: 0 0 6px; font-size: 15px; font-weight: 700; color: var(--ink); }
 .pickc .chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 700; }
 .fmhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
@@ -4579,7 +4590,7 @@ header { padding: 20px 0 8px; }
   function panelHTML(p) {
     var opts = window.ujkAreaOpts ? window.ujkAreaOpts(p, copt.area, laterExtra()) : [];
     if (!opts.length) return "<p class='hint'>이 조건에 맞는 면적이 없어요. 면적 칸을 ‘전체’로 바꿔 보세요.</p>";
-    return (p.apt ? "<p class='hint regn'>면적별 가격은 최근 실거래예요. 중개사가 부른 가격은 아래 ‘이 가격 괜찮나?’에 넣어 보세요.</p>" : "") + (p.reg ? "<p class='hint regn'>규제지역·토지거래허가구역이면 사고 2년 실거주 — 구청에서 확인</p>" : "") + opts.map(function (o) {
+    return (p.reg ? "<p class='regtag'>규제지역 · 사면 2년 실거주</p>" : "") + opts.map(function (o) {
       var st = o.gap >= 0 ? "<span class='as ok'>지금 가능" + (o.gap >= 100 ? " · 남는 돈 " + won(o.gap) : "") + "</span>" : "<span class='as no'>" + won(-o.gap) + " 부족" + (o.gapL != null ? (o.gapL >= 0 ? " · " + laterYears() + "년 뒤 가능" : "") : "") + "</span>";
       var pa = window.ujkPayAt ? window.ujkPayAt(o.price, p.reg ? "reg" : "capital") : null;
       var pm = pa && pa.m >= 1 ? "<br><small class='apay'>매달 은행에 약 <b>" + won(pa.m) + "</b>" + (pa.share ? " · " + esc(pa.share) : "") + "</small>" : "";
@@ -4611,7 +4622,7 @@ header { padding: 20px 0 8px; }
   function altHTML(p) {
     var a = altPick(p); p._alt = a;
     if (!a.length) return "";
-    return "<div class='alt'><p class='alth'>같은 조건에서 비교해 볼 곳 <small>(이 검색 결과 안, 비슷한 면적 · 예산 안)</small></p>"
+    return "<div class='alt'><p class='alth'>비슷한 곳</p>"
       + a.map(function (x, i) { return "<button type='button' class='altb' data-alt='" + i + "'><b>" + esc(x.label) + "</b> " + esc(x.q.cx.n) + "<small>" + esc(x.why) + "</small></button>"; }).join("") + "</div>";
   }
   document.addEventListener("click", function (ev) { var a = ev.target.closest && ev.target.closest("a.ext"); if (a) track("ext-" + a.getAttribute("data-ext")); });
@@ -4638,8 +4649,8 @@ header { padding: 20px 0 8px; }
     var line = showLine ? "<line x1='" + L + "' x2='" + (W - R) + "' y1='" + y(budget).toFixed(1) + "' y2='" + y(budget).toFixed(1) + "' class='cb'/><text x='" + (W - R) + "' y='" + (y(budget) - 5).toFixed(1) + "' class='cbt' text-anchor='end'>내 최고가 " + eok(budget) + "</text>" : "";
     var note = budget <= 0 ? "연봉·현금을 넣으면 내 최고가 선이 생겨요." : !showLine ? (budget > hi ? "내 최고가(" + eok(budget) + ")가 그래프 위쪽 밖 — 모든 거래가 예산 안이에요." : "내 최고가(" + eok(budget) + ")가 그래프 아래쪽 밖 — 모든 거래가 예산 밖이에요.") : "";
     return "<figure class='tchart'><svg viewBox='0 0 " + W + " " + H + "' role='img' aria-label='최근 12개월 실거래 " + pts.length + "건, 내 최고가 " + eok(budget) + " 기준 예산 안 " + ok + "건'>" + g + dots + line + "</svg>"
-      + "<figcaption><span class='lg'><i class='dk ok'></i>예산 안 " + ok + "건</span><span class='lg'><i class='dk no'></i>예산 밖 " + no + "건</span>" + (nd ? "<span class='lg'><i class='dk hol'></i>직거래 " + nd + "건</span>" : "") + "<span>점 = 실거래 1건(최근 12개월) · 선 = 내 최고가(" + regLabel + ")</span>" + (note ? "<span>" + note + "</span>" : "") + "</figcaption>"
-      + recentHTML(pts) + "<p class='ttrust'>국토부 신고 기준 · 취소된 거래는 뺐어요 · 신고까지 최대 30일이라 최근 거래는 덜 잡혀요" + (window.ujkMetaWhen ? " · " + esc(window.ujkMetaWhen) + " 반영" : "") + "</p></figure>";
+      + "<figcaption><span class='lg'><i class='dk ok'></i>예산 안 " + ok + "건</span><span class='lg'><i class='dk no'></i>예산 밖 " + no + "건</span>" + (nd ? "<span class='lg'><i class='dk hol'></i>직거래 " + nd + "건</span>" : "") + (note ? "<span>" + note + "</span>" : "") + "</figcaption>"
+      + recentHTML(pts) + "<p class='ttrust'>국토부 실거래 최근 12개월" + (window.ujkMetaWhen ? " · " + esc(window.ujkMetaWhen) + " 반영" : "") + "</p></figure>";
   }
   function recentHTML(pts) {   // 아실 벤치마킹(12-07): 최근 거래 5건을 층까지 — 휴대폰은 점 위 설명(title)이 안 보이므로 글자로
     var r = pts.slice().sort(function (a, b) { return b[1] - a[1]; }).slice(0, 5); if (!r.length) return "";
@@ -4660,10 +4671,10 @@ header { padding: 20px 0 8px; }
     var ks = Object.keys(by).map(Number).filter(function (k) { return k >= 30; }).sort(function (a, b) { return a - b; });
     if (!ks.length) return "";
     var want = p.f && p.f.o ? Math.round(p.f.o.area) : 0, def = by[want] ? want : ks.slice().sort(function (a, b) { return by[b].length - by[a].length; })[0];
-    return "<div class='ask'><p class='askh'>이 가격 괜찮나?</p><p class='askd'>중개사가 부른 가격을 넣으면 이 단지 같은 면적의 최근 1년 실거래와 비교해요.</p>"
+    return "<details class='ask'><summary class='askh'>이 가격 괜찮나? <small>부른 가격을 실거래와 비교</small></summary>"
       + "<div class='askrow'><select class='asksel' aria-label='면적'>" + ks.map(function (k) { return "<option value='" + k + "'" + (k === def ? " selected" : "") + ">" + esc(PY(k)) + " (" + k + "㎡), 거래 " + by[k].length + "건</option>"; }).join("") + "</select>"
       + "<span class='inrow askin'><input type='text' class='askv' inputmode='decimal' maxlength='12' placeholder='예: 5억 5천' aria-label='부른 가격'><span class='unit'>원</span></span>"
-      + "<span class='inrow askfl'><input type='text' class='askf' inputmode='numeric' maxlength='3' placeholder='몇 층 (선택)' aria-label='층'><span class='unit'>층</span></span></div><div class='askout' aria-live='polite'></div></div>";
+      + "<span class='inrow askfl'><input type='text' class='askf' inputmode='numeric' maxlength='3' placeholder='몇 층 (선택)' aria-label='층'><span class='unit'>층</span></span></div><div class='askout' aria-live='polite'></div></details>";
   }
   function askRun(box, all, p) {
     var v = parseMan(box.querySelector(".askv").value), k = +box.querySelector(".asksel").value, out = box.querySelector(".askout");
@@ -4710,9 +4721,10 @@ header { padding: 20px 0 8px; }
       pts = pts.filter(function (q) { return q[0] >= 30 && (copt.area === "all" || (copt.area === "s" ? q[0] <= 60 : q[0] >= 74 && q[0] <= 90)); });
       var snap = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null;
       var budget = snap ? (p.reg ? snap.maxReg : snap.maxCap) : 0;
-      if (!pn.hidden && pts.length) pn.insertAdjacentHTML("afterbegin", chartSVG(pts, Math.floor(budget / 100) * 100, p.reg ? "규제지역 기준" : "그 밖 수도권 기준"));
+      var foot = pn.querySelector(".pfoot");   // 순서(12-08): 면적별 답·찜 → 실거래 그래프 → 이 가격 괜찮나?(접힘) → 돈 계획·대안
+      if (!pn.hidden && pts.length) (foot ? foot.insertAdjacentHTML.bind(foot, "beforebegin") : pn.insertAdjacentHTML.bind(pn, "beforeend"))(chartSVG(pts, Math.floor(budget / 100) * 100, p.reg ? "규제지역 기준" : "그 밖 수도권 기준"));
       if (!pn.hidden && all.length && !pn.querySelector(".ask")) {
-        var fig = pn.querySelector(".tchart"); (fig || pn.firstChild).insertAdjacentHTML(fig ? "afterend" : "beforebegin", askHTML(all, p));
+        (foot ? foot.insertAdjacentHTML.bind(foot, "beforebegin") : pn.insertAdjacentHTML.bind(pn, "beforeend"))(askHTML(all, p));
         var box = pn.querySelector(".ask"), tm = null;
         if (box) {
           box.querySelector(".askv").addEventListener("input", function () { clearTimeout(tm); tm = setTimeout(function () { askRun(box, all, p); }, 350); });
@@ -4785,7 +4797,7 @@ header { padding: 20px 0 8px; }
     return "+" + shortMan(gap) + " 남음 · " + how;
   }
   function mapLegend() {
-    return "<p class='fmleg'><span><i class='fd in'></i>예산 안</span><span><i class='fd near'></i>조금 넘침</span><span><i class='fd out'></i>예산 밖</span><span class='fk'>" + KEYSVG + "먼저 볼 3곳</span></p>";
+    return "<p class='fmleg'><span><i class='fd in'></i>예산 안</span><span><i class='fd near'></i>조금 넘침</span><span><i class='fd out'></i>예산 밖</span><span class='fk' title='예산 안에서 출근이 짧고 거래가 꾸준한 곳, 한 동네에 하나'>" + KEYSVG + "먼저 볼 3곳</span></p>";
   }
   function buildMap(box, res, rows) {
     if (box._built) { if (box._map) { box._map.relayout(); box._fit && box._fit(); } return; }
@@ -4860,7 +4872,7 @@ header { padding: 20px 0 8px; }
         };
       }
       var leg = box.querySelector(".fmsub");
-      if (leg) leg.textContent = keys.length ? "열쇠는 예산 안에서 출근이 짧고 거래가 꾸준하고 남는 돈이 있는 곳이에요(한 동네에 하나). 누르면 단지가 펼쳐져요." : "예산 안이면서 1년 거래가 3건 넘는 단지가 없어 열쇠를 꽂지 못했어요. 점을 누르면 단지가 펼쳐져요.";
+      if (leg) leg.textContent = keys.length ? "" : "거래가 꾸준한 예산 안 단지가 없어 열쇠는 없어요. 점을 눌러 보세요.";
     });
   }
   function openFromMap(box, p, res) {
@@ -4907,8 +4919,8 @@ header { padding: 20px 0 8px; }
     var ok = rows.filter(okOf), okS = ok.filter(isSeoul).length;
     var later = laterExtra() && rows.some(function (p) { return p.fL; }) ? rows.filter(function (p) { return p.fL ? p.fL.ok : p.f.ok; }).length : null;
     var head = document.createElement("p"); head.className = "chead";
-    head.innerHTML = headHTML + ", " + (copt.when === "later" ? laterYears() + "년 뒤 " : "") + "예산 안 단지 <b>" + ok.length + "곳</b>"
-      + "<span class='split'>서울 " + okS + "곳 · 경기·인천 " + (ok.length - okS) + "곳" + (ok.length < rows.length ? " · 예산 밖 " + (rows.length - ok.length) + "곳" : "")
+    head.innerHTML = (copt.when === "later" ? laterYears() + "년 뒤 " : "") + "예산 안 <b>" + ok.length.toLocaleString("ko-KR") + "곳</b>"   // 12-08 가독성: 답(곳 수) 먼저, 조건은 한 줄
+      + "<span class='split'>" + headHTML + (ok.length ? " · 서울 " + okS + " · 경기·인천 " + (ok.length - okS) : "")
       + (later != null && copt.when === "now" ? " · " + laterYears() + "년 뒤엔 " + later + "곳" : "") + "</span>";
     var canMap = !target && res.mode !== "station" && rows.some(function (p) { return p.apt; });
     if (canMap) {   // 결과 머리 옆 "목록 | 지도"
@@ -4932,9 +4944,6 @@ header { padding: 20px 0 8px; }
         out.appendChild(b);
       });
     } else {
-      if (rows.some(function (p) { return p.apt; })) out.insertAdjacentHTML("beforeend", "<p class='hint regn'>가격은 최근 실거래예요. 거래 신고는 최대 30일 늦게 잡히고, 지금 나와 있는 매물 가격은 다를 수 있어요.</p>");
-      if (res.school) out.insertAdjacentHTML("beforeend", "<p class='hint regn'>학교까지 걸음은 직선거리로 어림했어요. 실제 배정 학교는 주소로 학구도 안내서비스(schoolzone.emac.kr)에서 확인하세요.</p>");
-      if (rows.some(function (p) { return p.reg; })) out.insertAdjacentHTML("beforeend", "<p class='hint regn'>서울 등 규제지역 단지는 사고 2년 실거주(토지거래허가) — 단지를 펼치면 다시 알려 드려요</p>");
       var lay = document.createElement("div"); lay.className = "fmlay";
       var left = document.createElement("div"); left.className = "fmleft";
       var list = document.createElement("div"); list.className = "clist";
@@ -4971,7 +4980,9 @@ header { padding: 20px 0 8px; }
       }
       if (!rows.length) out.insertAdjacentHTML("beforeend", "<p class='hint'>조건에 맞는 단지가 없어요. 출근 시간이나 면적 칸을 넓혀 보세요.</p>");
     }
-    out.insertAdjacentHTML("beforeend", '<p class="note">단지를 누르면 면적별 가격과 가능 여부가 펼쳐져요. 출근 시간은 지하철 역 사이 거리로 어림한 값이에요(기다림·환승 포함, 버스 제외). 전용 30㎡ 미만은 뺐어요. 역·노선 © OpenStreetMap contributors</p>');
+    out.insertAdjacentHTML("beforeend", '<p class="note">가격은 최근 실거래(신고 최대 30일 늦음, 매물 가격과 다를 수 있음). '
+      + (res.school ? "학교까지 걸음은 직선거리 어림, 배정 학교는 학구도 안내서비스에서 확인. " : "출근 시간은 지하철 기준 어림(버스 제외). ")
+      + (rows.some(function (p) { return p.reg; }) ? "서울 등 규제지역은 사면 2년 실거주. " : "") + '역·노선 © OpenStreetMap</p>');
   }
   function scrollUnderTabs(el) {   // 위에 붙은 탭 줄 밑으로 보이게(scrollIntoView는 탭 줄에 가린다)
     var tabs = document.querySelector(".tabs"), off = (tabs ? tabs.getBoundingClientRect().height : 50) + 12;
@@ -4984,7 +4995,7 @@ header { padding: 20px 0 8px; }
     var top = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }).slice(0, 6), pick = {};
     var box = document.createElement("div"); box.className = "vschips";
     if (top.length < 2) return box;
-    box.innerHTML = "<p class='vsq'><b>동네끼리 비교</b> · 예산 안 단지가 많은 역이에요. 2~4곳 골라 보세요</p><div class='vscl'>"
+    box.innerHTML = "<p class='vsq'><b>동네끼리 비교</b> <small>2~4곳 고르기</small></p><div class='vscl'>"
       + top.map(function (n) { return "<button type='button' class='vchip' data-vsn='" + esc(n) + "' aria-pressed='false'>" + esc(n) + " <small>" + cnt[n] + "곳</small></button>"; }).join("")
       + "<button type='button' class='btn vsgo' data-vsgo='1' disabled>비교하기</button></div>";
     box.addEventListener("click", function (ev) {
