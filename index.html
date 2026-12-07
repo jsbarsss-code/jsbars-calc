@@ -3859,19 +3859,16 @@ header { padding: 20px 0 8px; }
 
   if (window.ujkPlanLoadShared) window.ujkPlanLoadShared();
 
-  // ---- 카톡·네이버 안 브라우저: 저장소가 그 창에만 따로 있어서, 다음에 사파리·크롬으로 열면 이어지지 않는다 ----
-  (function () {
-    var ua = navigator.userAgent || "", kakao = /KAKAOTALK/i.test(ua), inapp = kakao || /NAVER\(inapp|Instagram|FBAN|FBAV|Line\//i.test(ua);
-    var seen = false; try { seen = sessionStorage.getItem("ujk-inapp-seen") === "1"; } catch (e) {}
-    if (!inapp || seen) return;
-    var bn = $("inappBanner");
-    bn.innerHTML = "<span><b>" + (kakao ? "카카오톡" : "앱") + " 안 브라우저</b>로 보고 있어요. 여기서 한 내용은 이 창에만 저장돼서, 다음에 사파리·크롬으로 열면 이어지지 않아요.</span>"
-      + "<div class='btns'>" + (kakao ? "<button type='button' class='btn small' id='inappOpen'>기본 브라우저로 열기</button>" : "") + "<button type='button' class='btn small ghost' id='inappClose'>여기서 계속</button></div>"
-      + (kakao ? "" : "<span class='hint'>오른쪽 위 메뉴에서 '다른 브라우저로 열기'를 눌러 주세요.</span>");
-    bn.hidden = false; track("inapp-banner");
-    if (kakao) $("inappOpen").addEventListener("click", function () { track("inapp-open-external"); location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(location.href); });
-    $("inappClose").addEventListener("click", function () { bn.hidden = true; try { sessionStorage.setItem("ujk-inapp-seen", "1"); } catch (e) {} });
-  })();
+  // ---- 앱 안 브라우저(카톡·네이버·인스타·쓰레드 등) 안내 (12-07 개편) ----
+  // 들어오자마자 띄우던 경고 띠는 없앴다(처음 온 사람에게 겁부터 주고, 앱마다 메뉴 위치가 달라 안내가 틀렸다).
+  // 정말 필요한 순간 = 처음 찜할 때 한 번만, '다른 브라우저' 대신 어디서나 되는 해결책(카카오 로그인)을 알려 준다.
+  window.ujkInappNote = function () {
+    var ua = navigator.userAgent || "", inapp = /KAKAOTALK|NAVER\(inapp|Instagram|Barcelona|FBAN|FBAV|Line\/|; wv\)/i.test(ua);
+    if (!inapp) return "";
+    try { if (localStorage.getItem("ujk-inapp-note") === "1") return ""; localStorage.setItem("ujk-inapp-note", "1"); } catch (e) { return ""; }
+    track("inapp-note");
+    return " · 앱 안 화면이라 이 창에만 저장돼요. 카카오로 로그인하면 어디서든 이어져요";
+  };
 
   // ---- 이어하기 링크로 열었을 때 ----
   if (/^#r=/.test(location.hash)) {
@@ -4083,7 +4080,7 @@ header { padding: 20px 0 8px; }
     if (provider === "google" && inApp) {   // 구글은 앱 안 브라우저(웹뷰) 로그인을 막는다(403 disallowed_useragent) → 기본 브라우저로 연다
       track("login-google-inapp");
       if (inKakao) { toast("구글 로그인은 카카오톡 안에서 막혀 있어요. 기본 브라우저로 열게요"); setTimeout(function () { location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(location.origin + location.pathname); }, 900); }
-      else toast("구글 로그인은 앱 안 브라우저에서 막혀 있어요. 오른쪽 위 메뉴의 '다른 브라우저로 열기'로 연 뒤 눌러 주세요");
+      else toast("구글 로그인은 앱 안 화면에서 막혀 있어요. 카카오로 로그인하거나, 사파리·크롬에서 woorizipkey.com을 열어 주세요");
       return;
     }
     var b = $(provider === "kakao" ? "loginKakao" : "loginGoogle"); b.disabled = true;
@@ -4652,7 +4649,7 @@ header { padding: 20px 0 8px; }
           b.disabled = false;
           if (r.full) { b.textContent = "20곳까지예요"; return; }
           var pn2 = wrap.querySelector(".cpanel"); pn2.innerHTML = panelHTML(p); addChart(pn2, p);
-          toast(r.removed ? "찜에서 뺐어요" : "찜했어요 (" + r.n + "곳) · 아래에서 비교해요");
+          toast(r.removed ? "찜에서 뺐어요" : "찜했어요 (" + r.n + "곳) · 아래에서 비교해요" + (window.ujkInappNote ? window.ujkInappNote() : ""));
         });
       }
       if (b.hasAttribute("data-alt")) {
@@ -4669,7 +4666,7 @@ header { padding: 20px 0 8px; }
       }
     });
   }
-  function toast(t) { var el = $("toast"); if (!el) return; el.textContent = t; el.hidden = false; clearTimeout(el._h); el._h = setTimeout(function () { el.hidden = true; }, 2200); }
+  function toast(t) { var el = $("toast"); if (!el) return; el.textContent = t; el.hidden = false; clearTimeout(el._h); el._h = setTimeout(function () { el.hidden = true; }, Math.max(2200, t.length * 75)); }
   function renderList(res, headHTML, target) {
     var out = target || $("sComOut"); out.innerHTML = "";
     if (res.error) { out.innerHTML = '<p class="hint">' + esc(res.error) + "</p>"; return; }
