@@ -1262,7 +1262,7 @@ header { padding: 20px 0 8px; }
   .strust { display: none; }
 }
 @media (min-width: 960px) {
-  .hkeep { display: none; }
+  .hkeep:not(.pc) { display: none; }
   .htop .tabs { justify-content: flex-start; margin-left: 8px; }
   .htop .tabs button { min-width: 0; padding: 9px 16px; }
   html[data-tab="find"] .sitefoot { --fw: min(1360px, calc(100vw - 48px)); width: var(--fw); margin-left: calc((100% - var(--fw)) / 2); }
@@ -1277,6 +1277,18 @@ header h1 .key { box-sizing: border-box; width: 1.12em; height: 1.12em; padding:
 header h1 .key path:first-child { stroke-width: 2.4; }
 header h1 .key rect:first-of-type { stroke-width: 2.1; }
 header h1 .key path:last-child { stroke: #fff; stroke-width: 1.6; transform: translateX(.7px); }
+
+/* 12-08 홈 화면 추가 화살표(아이폰 사파리): 시트 위에 떠서 화면 아래 ··· 단추를 가리킨다 */
+.kpoint { position: fixed; z-index: 60; right: 10px; bottom: calc(4px + env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 2px; pointer-events: none; color: #14284b; animation: kpb 1s ease-in-out infinite; }
+.kpoint.old { right: auto; left: 50%; transform: translateX(-50%); animation-name: kpbc; }
+.kpoint[hidden] { display: none; }
+.kpoint span { background: #f0c05a; color: #14284b; font-size: 13px; font-weight: 800; padding: 5px 10px; border-radius: 999px; white-space: nowrap; box-shadow: 0 2px 8px rgba(20,40,75,.3); }
+.kpoint svg { width: 34px; height: 34px; filter: drop-shadow(0 1px 0 #fff) drop-shadow(0 0 3px #fff); }
+@keyframes kpb { 50% { translate: 0 6px; } }
+@keyframes kpbc { 50% { translate: 0 6px; } }
+@media (prefers-reduced-motion: reduce) { .kpoint { animation: none; } }
+
+@media (min-width: 960px) { .htop .hkeep.pc { order: 9; margin-left: auto; } .htop .hacct { order: 10; } }
 </style>
 <script>
   // 방문 통계(GoatCounter, 쿠키 없음). 주소의 ?salary=&cash= 같은 입력값은 보내지 않고 경로만 보낸다.
@@ -4391,8 +4403,9 @@ header h1 .key path:last-child { stroke: #fff; stroke-width: 1.6; transform: tra
   var MOBILE = IOS || AND || /Mobi/i.test(UA);
   var STANDALONE = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
   var installEv = null;
-  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); installEv = e; });
-  window.addEventListener("appinstalled", function () { track("pwa-installed"); installEv = null; toast("홈 화면에 ‘우리집 열쇠’를 두었어요"); });
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); installEv = e; var hb = $("hKeep"); if (hb && !MOBILE && !STANDALONE) { hb.hidden = false; hb.classList.add("pc"); hb.textContent = "PC에 앱으로 설치"; } });   // 12-08: PC 크롬·엣지는 한 번에 설치
+  var MACSAF = !MOBILE && /Macintosh/.test(UA) && /Safari/.test(UA) && !/Chrome|CriOS|Edg|Firefox|FxiOS/.test(UA), IOSSAF = IOS && !INAPP && !/CriOS|FxiOS|EdgiOS|NAVER|Whale/i.test(UA);
+  window.addEventListener("appinstalled", function () { track("pwa-installed"); installEv = null; var hb = $("hKeep"); if (hb && hb.classList.contains("pc")) hb.hidden = true; toast("홈 화면에 ‘우리집 열쇠’를 두었어요"); });
   if (STANDALONE) track("pwa-open");   // 앱 판단 숫자: 홈 화면 아이콘으로 연 횟수
   function familyLink() {   // 다른 사람에게 보내는 링크: 연봉·현금·일정 없이 찜한 집만
     var j = window.ujkJourney ? window.ujkJourney() : null;
@@ -4402,12 +4415,13 @@ header h1 .key path:last-child { stroke: #fff; stroke-width: 1.6; transform: tra
   function selfLink() { var j = window.ujkJourney ? window.ujkJourney() : null; return pack(Object.assign(bundle(), { tab: j && (j.cands || []).length ? "cand" : "find" })).then(function (c) { return SITE + "#r=" + c; }); }
   function selfQ() { return selfLink().then(function (u) { return u.replace("#r=", "?r="); }); }   // 앱 밖으로 넘길 때는 #가 잘리지 않게 ?r=
   var sh = null, dim = null;
-  function keepClose(fromBack) { if (!sh || sh.hidden) return; sh.hidden = true; dim.hidden = true; document.documentElement.classList.remove("fwsheet"); if (!fromBack && window.ujkLayerDone) window.ujkLayerDone("keep"); }
+  function keepClose(fromBack) { if (!sh || sh.hidden) return; sh.hidden = true; var kp = $("kPoint"); if (kp) kp.hidden = true; dim.hidden = true; document.documentElement.classList.remove("fwsheet"); if (!fromBack && window.ujkLayerDone) window.ujkLayerDone("keep"); }
   function steps(list) { return "<ol class='ksteps'>" + list.map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ol>"; }
   function homeHow() {
     if (STANDALONE) return "<p class='hint'>지금 홈 화면 아이콘으로 열었어요. 이대로 쓰시면 돼요.</p>";
-    if (!MOBILE) return "";
     if (installEv) return "";
+    if (MACSAF) return steps(["화면 맨 위 메뉴 <b>파일</b>", "<b>Dock에 추가</b>", "<b>추가</b>"]);
+    if (!MOBILE) return "";
     if (AND && INAPP) return "<p class='hint'>이 앱 안 화면에서는 홈 화면에 둘 수 없어요. 아래 단추를 누르면 크롬으로 열려요(찜·예산도 같이). 크롬에서 <b>⋮ → 홈 화면에 추가</b>를 눌러 주세요.</p>";
     if (IOS && KAKAO) return "<p class='hint'>아래 단추를 누르면 사파리로 열려요(찜·예산도 같이). 사파리에서:</p>" + steps(["아래 오른쪽 <b>··· 단추</b> → <b>공유</b> (아래에 공유 단추가 바로 보이면 그걸 눌러요)", "목록을 아래로 내려 <b>홈 화면에 추가</b>", "오른쪽 위 <b>추가</b>"]);
     if (IOS && INAPP) return "<p class='hint'>이 앱 안 화면에서는 홈 화면에 둘 수 없어요. 먼저 사파리로 옮겨 주세요.</p>" + steps(["오른쪽 위(또는 아래) <b>··· 단추</b>", "<b>외부 브라우저로 열기</b> 또는 <b>Safari로 열기</b>", "사파리에서 <b>공유 단추 → 홈 화면에 추가</b>"]) + "<p class='hint'>어렵다면 위의 ‘카톡 나에게 저장’이 가장 쉬워요.</p>";
@@ -4418,19 +4432,25 @@ header h1 .key path:last-child { stroke: #fff; stroke-width: 1.6; transform: tra
   function keepOpen(src) {
     sh = sh || $("keepSheet"); dim = dim || $("keepDim"); if (!sh) return;
     track("keep-open-" + (src || "btn") + (INAPP ? "-inapp" : "") + (IOS ? "-ios" : AND ? "-and" : MOBILE ? "-m" : "-pc"));
-    var canHome = MOBILE && !STANDALONE, homeBtn = installEv ? "앱처럼 설치하기" : AND && INAPP ? "크롬으로 열기" : IOS && KAKAO ? "사파리로 열기" : "";
-    sh.innerHTML = "<h2 id='keepT'>핸드폰에 두기</h2>"
+    var canHome = (MOBILE || installEv || MACSAF) && !STANDALONE, homeBtn = installEv ? (MOBILE ? "앱처럼 설치하기" : "PC에 앱으로 설치") : AND && INAPP ? "크롬으로 열기" : IOS && KAKAO ? "사파리로 열기" : "";
+    sh.innerHTML = "<h2 id='keepT'>" + (MOBILE ? "핸드폰에 두기" : "PC·휴대폰에 두기") + "</h2>"
       + "<button type='button' class='kopt pri' data-k='self'><b>카톡 나에게 저장</b><span>‘나와의 채팅’에 이어보기 링크를 남겨요. 누르면 찜·예산 그대로 열려요.</span></button>"
-      + (canHome ? "<div class='kopt' style='cursor:default'><b>홈 화면에 앱처럼 두기</b><span>아이콘을 누르면 주소창 없이 바로 열려요.</span></div>" + homeHow() + (homeBtn ? "<button type='button' class='btn' data-k='home'>" + homeBtn + "</button>" : "") : "")
+      + (canHome ? "<div class='kopt' style='cursor:default'><b>" + (MOBILE ? "홈 화면에 앱처럼 두기" : "PC에 앱으로 두기") + "</b><span>" + (MOBILE ? "아이콘을 누르면 주소창 없이 바로 열려요." : "바탕화면·작업 표시줄 아이콘으로 창 하나에 바로 열려요.") + "</span></div>" + homeHow() + (homeBtn ? "<button type='button' class='btn' data-k='home'>" + homeBtn + "</button>" : "") : "")
       + (!MOBILE ? "<div class='kqr' id='keepQr'><p class='hint' style='margin:0'>휴대폰 카메라로 찍으면 찜·예산 그대로 열려요</p></div>" : "")
       + "<button type='button' class='kopt' data-k='family'><b>가족에게 보내기</b><span>찜한 집만 보내요. 연봉·현금은 빠져요.</span></button>"
       + "<button type='button' class='btn ghost kx' data-k='x'>닫기</button>";
     sh.hidden = false; dim.hidden = false; document.documentElement.classList.add("fwsheet");
     if (window.ujkLayerOpen) window.ujkLayerOpen("keep", function () { keepClose(true); });
+    if (canHome && IOSSAF) {   // 12-08: 아이폰 사파리 — 화면 아래 ··· (새 사파리) / 공유 단추(옛 사파리)를 가리키는 화살표
+      var kp = $("kPoint"); if (!kp) { kp = document.createElement("div"); kp.id = "kPoint"; kp.className = "kpoint"; kp.setAttribute("aria-hidden", "true"); document.body.appendChild(kp); }
+      var v = +((UA.match(/Version\/(\d+)/) || [])[1] || 0); kp.classList.toggle("old", v > 0 && v < 26);
+      kp.innerHTML = "<span>" + (v > 0 && v < 26 ? "공유 단추" : "여기 ··· 누르고 공유") + "</span><svg viewBox='0 0 24 24'><path d='M12 3v16m0 0-6-6m6 6 6-6' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>";
+      kp.hidden = false;
+    }
     if (!MOBILE) selfQ().then(function (u) { var q = $("keepQr"); if (!q || !window.ujkQR) return; var cv = window.ujkQR(u); if (cv) q.insertBefore(cv, q.firstChild); else q.innerHTML = "<p class='hint'>기록이 많아 QR로 담기 어려워요. 위의 ‘카톡 나에게 저장’을 써 주세요(PC 카톡에서 보내면 휴대폰에서 열려요).</p>"; });
   }
   window.ujkKeepOpen = keepOpen;
-  (function () { var hb = $("hKeep"); if (!hb) return; hb.hidden = STANDALONE || !MOBILE; hb.addEventListener("click", function () { keepOpen("header"); }); })();   // 12-08: 찜 전에도 늘 보이는 입구(휴대폰, 홈 화면 앱이 아닐 때)
+  (function () { var hb = $("hKeep"); if (!hb) return; hb.hidden = STANDALONE || !(MOBILE || MACSAF); if (MACSAF) { hb.classList.add("pc"); hb.textContent = "Mac에 앱으로 두기"; } hb.addEventListener("click", function () { keepOpen("header"); }); })();   // 12-08: 찜 전에도 늘 보이는 입구(휴대폰, 홈 화면 앱이 아닐 때)
   document.addEventListener("click", function (ev) {
     var k = ev.target.closest && ev.target.closest("[data-keep]"); if (k) { keepOpen(k.getAttribute("data-keep-src") || "btn"); return; }
     if (ev.target.id === "keepDim") { keepClose(); return; }
