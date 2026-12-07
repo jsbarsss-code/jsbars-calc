@@ -64,7 +64,7 @@ header h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp
 header p { margin: 6px 0 0; color: var(--muted); font-size: 16px; }
 header p.what { margin-top: 4px; color: var(--ink); font-weight: 600; }
 header p.what span { white-space: nowrap; }
-[data-tab="find"] header p { display: none; }   /* 집 찾기에선 큰 제목 하나만 */   /* 줄바꿈은 의미 단위(집, / 출근 거리…)에서만 */   /* 기능 한 줄 — 처음 온 사람도 이것만은 본다 */
+header p { display: none; }   /* 탭마다 큰 제목이 따로 있어 머리는 브랜드만(질로우식) */   /* 줄바꿈은 의미 단위(집, / 출근 거리…)에서만 */   /* 기능 한 줄 — 처음 온 사람도 이것만은 본다 */
 .htop { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .hlogin { flex: none; margin-top: 4px; font: inherit; font-size: 14.5px; font-weight: 700; color: var(--accent); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
 .hlogin:hover { border-color: var(--accent); }
@@ -93,8 +93,14 @@ label.f { display: grid; gap: 6px; font-size: 15.5px; font-weight: 500; color: v
 input[type=number], input[type=text], input[type=search], select {
   -webkit-appearance: none; appearance: none;
   font: inherit; word-break: keep-all; font-size: 18px; font-variant-numeric: tabular-nums; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px;
-  background: var(--bg); color: var(--ink); width: 100%;
+  background: var(--paper); color: var(--ink); width: 100%;
 }
+#formCard.fpick > :not(h2):not(#tpl) { display: none; }
+.tchip.tmine { border-style: dashed; }
+details > summary { list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details:not(.sconds) > summary::after { content: ""; display: inline-block; width: 0.42em; height: 0.42em; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-0.2em) rotate(45deg); margin-left: 0.55em; }
+details:not(.sconds)[open] > summary::after { transform: translateY(0.05em) rotate(-135deg); }
 input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .check { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; }
 .check input { margin-top: 5px; accent-color: var(--accent); width: 20px; height: 20px; }
@@ -167,7 +173,7 @@ h3 { font-size: 15.5px; color: var(--ink); margin: 6px 0 0; }
 select { background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 36px; }
 .hint.note { font-size: 13.5px; margin: -4px 0 0; }
 /* 신뢰 표시: 공공데이터 출처·규모·갱신일 (DESIGN.md — 사실은 accent, 장식 없음) */
-.trust { display: grid; gap: 8px; padding: 12px 14px; border: 0; border-radius: 6px; background: var(--bg); }
+.trust { display: grid; gap: 6px; padding: 10px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; }
 .trow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 16px; }
 .trow b { color: var(--ink); }
 .tbadge { font-size: 16px; font-weight: 800; color: var(--accent); }
@@ -202,7 +208,7 @@ select { background-image: linear-gradient(45deg, transparent 50%, var(--muted) 
 .pintro { font-size: 16px !important; }
 .row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 420px) { .row3 { grid-template-columns: minmax(0, 1fr); } }
-input[type=date] { -webkit-appearance: none; appearance: none; font: inherit; font-size: 17px; font-variant-numeric: tabular-nums; padding: 11px 13px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); width: 100%; min-width: 0; min-height: 48px; }
+input[type=date] { -webkit-appearance: none; appearance: none; font: inherit; font-size: 17px; font-variant-numeric: tabular-nums; padding: 11px 13px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); width: 100%; min-width: 0; min-height: 48px; }
 #viewPlan input[type=number], #viewPlan input[type=text], #viewPlan select { font-size: 17px; padding: 11px 13px; }
 .btn { font: inherit; font-size: 16px; font-weight: 700; border-radius: 8px; padding: 11px 16px; cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: var(--paper); }
 .btn.ghost { background: transparent; color: var(--accent); }
@@ -908,7 +914,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
       <button type="button" id="again" class="linkbtn" hidden></button>
       <div id="picked" class="picked" hidden></div>
       <div class="trust" aria-label="데이터 출처">
-        <div class="trow"><b>실제 거래가와 분양가(공공데이터)로 계산해요</b></div>
+        <div class="trow"><b>국토교통부 실거래가와 청약홈 분양가로 계산해요</b></div>
         <div class="tmeta" id="dataMeta">매주 자동 반영</div>
         <details class="tsrcd"><summary>출처 2곳 보기</summary>
         <ul class="tsrc">
@@ -1094,7 +1100,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     <div class="btns"><button type="button" class="btn" id="genPay">납입 일정 만들기</button><button type="button" class="btn ghost" id="loadExample">예시 일정 보기</button></div>
   </section>
 
-  <section class="card" id="formCard">
+  <section class="card fpick" id="formCard">
     <h2 class="step"><span class="no">2</span><span id="formTitle">일정 추가</span></h2>
     <div class="chips" id="tpl"></div>
     <div class="row2">
@@ -1144,7 +1150,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     <ul class="warns" id="warns"></ul>
   </section>
 
-  <section class="card">
+  <section class="card" id="tlCard">
     <h2 class="step"><span class="no">4</span>날짜순 일정</h2>
     <div class="seg" role="group" aria-label="일정 보기 방식" id="tlView"><button type="button" data-tv="cal" aria-pressed="true">한눈에 (달력)</button><button type="button" data-tv="list" aria-pressed="false">목록</button></div>
     <p class="hint">날짜 칸을 바꾸면 바로 옮겨지고 변경 기록이 남아요. 상태는 예정 → 확정 → 완료로 바꿔 두세요.</p>
@@ -2667,7 +2673,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
     $("fDepPaid").checked = false; $("fPair").checked = true; kindUI();
   }
   function fillForm(it) {
-    editing = it.id; $("formTitle").textContent = "일정 고치기"; $("saveItem").textContent = "고친 내용 저장"; $("cancelEdit").hidden = false;
+    $("formCard").classList.remove("fpick"); editing = it.id; $("formTitle").textContent = "일정 고치기"; $("saveItem").textContent = "고친 내용 저장"; $("cancelEdit").hidden = false;
     $("fKind").value = it.kind; $("fDate").value = it.date || ""; $("fTitle").value = it.title || ""; $("fVendor").value = it.vendor || "";
     $("fStage").value = it.stage || "etc"; $("fDepAmt").value = it.dep || ""; $("fBalAmt").value = it.bal || ""; $("fAmt").value = it.amt || "";
     $("fWho").value = it.who || "cash"; $("fDepPaid").checked = !!it.depPaid; kindUI();
@@ -2872,6 +2878,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   }
   function render() {
     var f = renderSum(); renderTimeline(f);
+    var none = !state.items.length && !readOnly; $("sumCard").hidden = none; $("tlCard").hidden = none; $("toolCard").hidden = none;
     try { var ch = changedIds().length + (state.icsMap ? Object.keys(state.icsMap).filter(function (k) { return !byId(k); }).length : 0); $("exportChanged").hidden = readOnly || !changedIds().length; $("exportChanged").textContent = "바뀐 일정만 다시 넣기 (" + changedIds().length + "건)"; renderGcal(); calHint(); } catch (e) {}
     $("houseCard").hidden = $("formCard").hidden = readOnly; $("toolCard").querySelector("details").hidden = readOnly;
     $("shareLink").hidden = readOnly;
@@ -3053,9 +3060,14 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
   // ---- 시작 ----
   TPL.forEach(function (t) {
     var b = document.createElement("button"); b.type = "button"; b.className = "tchip"; b.textContent = t[0];
-    b.addEventListener("click", function () { if (editing) clearForm(); $("fKind").value = "work"; $("fTitle").value = t[0] === "실측" ? "" : t[0]; $("fStage").value = t[1]; kindUI(); (t[0] === "실측" ? $("fTitle") : $("fDate")).focus(); if (t[0] === "실측") $("fTitle").placeholder = "예: 붙박이장 실측"; });
+    b.addEventListener("click", function () { $("formCard").classList.remove("fpick"); if (editing) clearForm(); $("fKind").value = "work"; $("fTitle").value = t[0] === "실측" ? "" : t[0]; $("fStage").value = t[1]; kindUI(); (t[0] === "실측" ? $("fTitle") : $("fDate")).focus(); if (t[0] === "실측") $("fTitle").placeholder = "예: 붙박이장 실측"; });
     $("tpl").appendChild(b);
   });
+  (function () {   // 칩을 고르기 전엔 입력칸을 접어 둔다. 칩에 없는 일정·납입·할 일은 '직접 넣기'
+    var b = document.createElement("button"); b.type = "button"; b.className = "tchip tmine"; b.textContent = "직접 넣기";
+    b.addEventListener("click", function () { $("formCard").classList.remove("fpick"); if (editing) clearForm(); $("fTitle").focus(); track("plan-form-open"); });
+    $("tpl").appendChild(b);
+  })();
   $("fKind").addEventListener("change", kindUI); $("fStage").addEventListener("change", kindUI);
   $("saveItem").addEventListener("click", saveItem); $("cancelEdit").addEventListener("click", clearForm);
   $("genPay").addEventListener("click", genPay);
@@ -3437,7 +3449,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
         if (cur < 0) return "";
         var nx = visibleChecks(cur).filter(function (c) { return !isDone(c, sn, pl); })[0];
         var k = nx && nx[3] || "", act = k === "calc" ? "data-mynum='1'" : k === "house" || k === "cands3" ? "data-go='calc'" : /^(works|pmove|pp:|pd:)/.test(k) ? "data-go='plan'" : "data-open='" + cur + "'";   // 그 일을 하는 곳으로 바로
-        return "<div class='mnext'><span>다음 할 일 (" + cur + "단계)</span><b>" + esc(nx ? nx[1] : STEPS[cur].t) + "</b><button type='button' class='txtbtn' " + act + ">바로 하기</button></div>";
+        return "<div class='mnext'><span>다음 할 일</span><b>" + esc(nx ? nx[1] : STEPS[cur].t) + "</b><button type='button' class='txtbtn' " + act + ">바로 하기</button></div>";
       })();
     var rc = receipt(sn, pl, done);
     $("mapHead").className = "card maphero" + (rc ? " rc" : "");
@@ -3462,7 +3474,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
       var badge = st.passed ? "지나옴" : st.full ? "완료" : i === cur ? "지금 여기" + (st.done ? " · " + prog : "") : st.done ? prog : "";
       var body = "";
       if (i === open) {
-        var where = i === cur ? "<p class='mwhere now'>지금 여기예요 · 체크 " + prog + "</p>"
+        var where = i === cur ? ""
           : st.full ? "<p class='mwhere'>" + (st.passed ? "지나온 단계예요" : "끝낸 단계예요") + "</p>"
           : cur >= 0 ? "<p class='mwhere'>미리 보는 단계예요 · 체크 " + prog + " · 지금 여기는 <button type='button' class='txtbtn' data-open='" + cur + "'>" + cur + ". " + esc(STEPS[cur].t) + "</button></p>" : "";
         body = "<div class='mbody'>" + (wide ? "<h2>" + i + ". " + esc(s.t) + "</h2>" : "") + where + "<p class='feel'>“" + esc(s.feel) + "”</p><ul class='lines'>" + s.lines.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ul>"
@@ -3473,7 +3485,7 @@ details.hmore .inner { display: grid; gap: 12px; margin-top: 12px; }
           }).join("") + "</div>"
           + (i === 0 ? "<div class='btns'>" + (sn && sn.touched ? "" : "<button type='button' class='btn small' data-mynum='1'>내 연봉·현금 넣기</button>") + "<button type='button' class='btn small" + (sn && sn.touched ? "" : " ghost") + "' data-go='calc'>단지 찾고 찜하기</button></div>" : "")
           + "<div class='mnav'>" + (i > 0 ? "<button type='button' class='txtbtn' data-open='" + (i - 1) + "'>← 이전 단계</button>" : "<span></span>")
-          + (i < STEPS.length - 1 ? "<button type='button' class='txtbtn strong' data-open='" + (i + 1) + "'>" + (st.full ? "다음 단계로 →" : "다음 단계 미리 보기 →") + "</button>" : "") + "</div></div>";
+          + (i < STEPS.length - 1 ? "<button type='button' class='txtbtn strong' data-open='" + (i + 1) + "'>" + (st.full ? "다음 단계로" : "다음 단계 미리 보기") + "</button>" : "") + "</div></div>";
         if (wide) { detail = body; body = ""; }
       }
       var no = st.full ? "✓" : i === STEPS.length - 1 ? KEY : String(i);
