@@ -172,6 +172,19 @@ h3 { font-size: 15.5px; color: var(--ink); margin: 6px 0 0; }
 .chip b { color: var(--accent); font-variant-numeric: tabular-nums; }
 .tag { display: inline-block; font-size: 12.5px; font-weight: 700; padding: 0 5px; border-radius: 4px; margin-right: 6px; background: var(--accent-soft); color: var(--accent); }
 .tag.new { background: var(--warn-soft); color: var(--warn); }
+/* 12-08 사이버 임장 노트 */
+.notecard { display: grid; gap: 14px; }
+.notecard h2 { margin: 0; font-size: 19px; }
+.notecard .nrow { display: grid; grid-template-columns: 92px 1fr; gap: 8px; align-items: center; }
+.notecard .nrow > span { color: var(--muted); font-size: 15px; }
+.notecard .nch { display: flex; flex-wrap: wrap; gap: 6px; }
+.nchip { font: inherit; font-size: 14.5px; min-height: 34px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); cursor: pointer; }
+.nchip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.nchip.bad[aria-pressed="true"] { background: var(--warn); border-color: var(--warn); }
+.notecard textarea { font: inherit; font-size: 16px; width: 100%; box-sizing: border-box; min-height: 84px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
+.notegate { display: grid; gap: 8px; padding: 14px; border-radius: 10px; background: var(--accent-soft); }
+.notegate p { margin: 0; }
+.cmpt .nsum { display: block; font-size: 14px; color: var(--muted); }
 .tag.psnow { background: var(--accent); color: #fff; }   /* 12-08 대표: 분양중(청약 접수~계약 끝) */
 .tag.pssoon { background: var(--warn-soft); color: var(--warn); }   /* 분양예정(청약 접수 전) */
 .pk-title { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
@@ -1499,6 +1512,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     <div class="vhead"><h2>찜한 집</h2><p>찜한 집을 나란히 놓고 비교한 뒤, 한 곳을 정하면 그 집 기준으로 돈 계획과 열쇠까지 일정을 이어서 보여 드려요.</p></div>
     <section class="card candempty" id="candEmpty"><p class="cet">아직 찜한 집이 없어요</p><p class="hint">집 찾기 지도에서 단지를 누르고 <b>♡ 찜</b>을 눌러 보세요.</p><button type="button" class="btn" id="candToFind">집 찾기로 가기</button></section>
     <section class="card" id="cmpHome"></section>
+    <section class="card notecard" id="noteCard" hidden></section>
     <section class="card alertcard" id="alertCard" aria-live="polite" hidden></section>
     <section class="card keepcard" id="keepCard"><div><p class="kct">다음에 바로 이어 보기</p><p class="hint">찜한 집·예산을 그대로 다시 열 수 있어요.</p></div><button type="button" class="btn ghost" data-keep="1">바로가기·저장</button></section>
   </div>
@@ -3219,6 +3233,9 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       + row("세대수", function (k) { return k.cx && k.cx.h ? Number(k.cx.h).toLocaleString("ko-KR") + "세대" : "<small>정보 없음 (소규모일 수 있음)</small>"; })
       + row("최근 거래", function (k) { return k.a ? "30일 " + (k.a[7] || 0) + "건<small>12개월 " + k.a[4] + "건</small>" : "-"; })
       + row("가격 흐름", function (k) { return k.a ? (flowTxt(k.a) || "-") : "-"; })
+      + row("내 임장", function (k) { var n = k.c.note, i = list.indexOf(k.c);
+          return (n ? "<b>" + (n.s ? n.s + "점" : "점수 없음") + "</b><span class='nsum'>" + [n.v ? "가 봤어요" : "", noteBad(n) ? "아쉬움 " + noteBad(n) : "", n.m ? "메모 있음" : ""].filter(Boolean).join(" · ") + "</span>" : "")
+            + "<button type='button' class='txtbtn strong' data-note='" + i + "'>" + (n ? "노트 보기" : "임장 노트 쓰기") + "</button>"; })
       + row("확인할 것", function (k) { return k.flags.length ? "<span class='warnf'>" + k.flags.map(esc).join("<br>") + "</span>" : "<small>눈에 띄는 것 없음</small>"; })
       + "<tr class='cpkr'><th scope='row'></th>" + cols.map(function (k, i) { return "<td>" + (picked && i === 0 ? "<button type='button' class='btn' data-cmp-pick='0'>이 집 돈 계획 보기</button>" : "<button type='button' class='btn" + (picked ? " ghost" : "") + "' data-cmp-pick='" + i + "'>이 집으로 정하기</button>") + "</td>"; }).join("") + "</tr>"
       + "</tbody></table></div>"
@@ -3226,6 +3243,53 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       + "<p class='hint'>한 곳을 정하면 그 집 기준으로 돈 계획(대출·매달 갚을 돈)을 열고, 열쇠까지 일정에도 그 집이 들어가요. 언제든 다시 바꿀 수 있어요.</p>";
   }
   window.ujkCmpRender = cmpRender;
+  // ---- 12-08 사이버 임장: 찜한 집마다 나만 보는 현장 기록. 로그인 없이 이 기기에 저장, 두 번째 집부터 '내 임장 기록 지키기'(막지 않음) ----
+  var NOTE_K = [["sun", "채광"], ["noise", "소음"], ["park", "주차"], ["slope", "경사·언덕"], ["shop", "상권"], ["school", "학교 가는 길"]], noteAt = -1;
+  function noteBad(n) { return n && n.k ? Object.keys(n.k).filter(function (k) { return n.k[k] === -1; }).length : 0; }
+  function noteDraft(i) { var c = candList()[i]; return JSON.parse(JSON.stringify((c && c.note) || { s: 0, k: {}, m: "", v: false })); }
+  var draft = null;
+  function noteOpen(i, keepDraft) {
+    var c = candList()[i], el = $("noteCard"); if (!c || !el) return;
+    noteAt = i; if (!keepDraft) draft = noteDraft(i);
+    var map = "https://map.kakao.com/link/search/" + encodeURIComponent((c.name || "").replace(/\s*\d+[A-Z]?평형.*$/, "").replace(/\(.*$/, "").trim());
+    el.hidden = false;
+    el.innerHTML = "<h2>임장 노트 · " + esc(c.name || NONAME) + "</h2>"
+      + "<p class='hint' style='margin:0'>나만 보는 기록이에요. 숫자(가격·출근·거래)는 위 표에 있고, 여기엔 현장에서 느낀 걸 남겨요. <a href='" + map + "' target='_blank' rel='noopener'>카카오맵·로드뷰로 둘러보기</a></p>"
+      + "<div class='nrow'><span>내 점수</span><div class='nch'>" + [1, 2, 3, 4, 5].map(function (v) { return "<button type='button' class='nchip' data-ns='" + v + "' aria-pressed='" + (draft.s === v) + "'>" + v + "점</button>"; }).join("") + "</div></div>"
+      + NOTE_K.map(function (k) { var v = draft.k[k[0]]; return "<div class='nrow'><span>" + k[1] + "</span><div class='nch'>"
+          + [[1, "좋아요"], [0, "보통"], [-1, "아쉬워요"]].map(function (o) { return "<button type='button' class='nchip" + (o[0] < 0 ? " bad" : "") + "' data-nk='" + k[0] + "' data-nv='" + o[0] + "' aria-pressed='" + (v === o[0]) + "'>" + o[1] + "</button>"; }).join("") + "</div></div>"; }).join("")
+      + "<label class='check'><input type='checkbox' id='noteV'" + (draft.v ? " checked" : "") + "> <span>직접 가 봤어요</span></label>"
+      + "<textarea id='noteM' maxlength='500' placeholder='예: 놀이터 앞 동은 시끄러움, 언덕이 생각보다 가파름, 주차 여유 있음'>" + esc(draft.m || "") + "</textarea>"
+      + "<div class='btns'><button type='button' class='btn' data-note-save='1'>노트 저장</button><button type='button' class='btn ghost' data-note-x='1'>닫기</button></div>"
+      + "<div id='noteGate'></div>";
+  }
+  function noteGate() {   // 두 번째 집 노트부터, 로그인 안 한 사람에게 한 번(이번 방문) — 저장은 이미 됐다
+    var g = $("noteGate"); if (!g || (window.ujkSignedIn && window.ujkSignedIn())) return;
+    var n = candList().filter(function (c) { return c.note; }).length;
+    try { if (n < 2 || sessionStorage.getItem("ujk-note-gate")) return; sessionStorage.setItem("ujk-note-gate", "1"); } catch (e) { return; }
+    track("note-gate-view");
+    g.innerHTML = "<div class='notegate'><p><b>임장 노트 " + n + "곳, 내 계정에 지켜 둘까요?</b></p><p class='hint' style='margin:0'>지금은 이 기기에만 있어요. 로그인하면 휴대폰을 바꾸거나 PC에서 열어도 그대로예요. 카카오·구글로 3초.</p>"
+      + "<div class='btns'><button type='button' class='btn' data-note-login='1'>로그인하고 지키기</button><button type='button' class='btn ghost' data-note-later='1'>나중에</button></div></div>";
+  }
+  document.addEventListener("click", function (ev) {
+    var t = ev.target.closest && ev.target.closest("[data-note],[data-ns],[data-nk],[data-note-save],[data-note-x],[data-note-login],[data-note-later]"); if (!t) return;
+    if (t.hasAttribute("data-note")) { track("note-open"); noteOpen(+t.getAttribute("data-note")); try { $("noteCard").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} return; }
+    if (!draft) return;
+    var keepM = $("noteM") ? $("noteM").value : draft.m, keepV = $("noteV") ? $("noteV").checked : draft.v;
+    draft.m = keepM; draft.v = keepV;
+    if (t.hasAttribute("data-ns")) { var sv = +t.getAttribute("data-ns"); draft.s = draft.s === sv ? 0 : sv; noteOpen(noteAt, true); return; }
+    if (t.hasAttribute("data-nk")) { var k = t.getAttribute("data-nk"), v = +t.getAttribute("data-nv"); if (draft.k[k] === v) delete draft.k[k]; else draft.k[k] = v; noteOpen(noteAt, true); return; }
+    if (t.hasAttribute("data-note-x")) { $("noteCard").hidden = true; draft = null; noteAt = -1; return; }
+    if (t.hasAttribute("data-note-later")) { track("note-gate-later"); $("noteGate").innerHTML = ""; return; }
+    if (t.hasAttribute("data-note-login")) { track("note-gate-login"); if (window.ujkGoAccount) window.ujkGoAccount("note"); return; }
+    if (t.hasAttribute("data-note-save")) {
+      var list = candList().slice(), c = list[noteAt]; if (!c) return;
+      list[noteAt] = Object.assign({}, c, { note: { s: draft.s, k: draft.k, m: (draft.m || "").slice(0, 500), v: !!draft.v, at: Date.now() } });
+      candSave(list); track("note-save"); cmpRender();
+      var tt = $("toast"); if (tt) { tt.textContent = "임장 노트를 저장했어요"; tt.hidden = false; clearTimeout(noteOpen.h); noteOpen.h = setTimeout(function () { tt.hidden = true; }, 2200); }
+      noteOpen(noteAt, true); noteGate();
+    }
+  });
   document.addEventListener("click", function (ev) { var pk = ev.target.closest && ev.target.closest("[data-cmp-pick]"); if (pk && window.ujkCandPick) { track("cmp-pick"); window.ujkCandPick(+pk.getAttribute("data-cmp-pick")); } });
   document.addEventListener("click", function (ev) { if (ev.target.closest && ev.target.closest("[data-cmp-calc]")) { track("cmp-to-calc"); if (window.ujkShowTab) window.ujkShowTab("calc", true); setTimeout(function () { try { $("candCard").scrollIntoView({ block: "start" }); } catch (e) {} }, 60); } });
 
@@ -3994,7 +4058,10 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       else if (r && r.k === "ps" && /^\d{1,20}$/.test(r.no)) ref = { k: "ps", no: r.no };
       var t = x.st && typeof x.st === "object" ? x.st : null;   // 집 찾기에서 담을 때 붙인 역·출근(이름은 글자, 나머지는 숫자만)
       var st = t ? { name: cstr(t.name, 20), walk: cnum(t.walk), min: cnum(t.min), tr: cnum(t.tr), work: cstr(t.work, 20) } : null;
-      return { name: cstr(x.name, 40), price: cnum(x.price), region: { reg: 1, capital: 1, local: 1 }[x.region] ? x.region : "capital", ps: /^\d{1,20}$/.test(x.ps) ? x.ps : null, ref: ref, at: cnum(x.at), st: st, picked: cnum(x.picked) || undefined };   // picked = 찜 탭에서 '이 집으로 정하기'(12-08)
+      var n0 = x.note && typeof x.note === "object" ? x.note : null, note = null;   // 12-08 사이버 임장 노트: 점수 1~5 · 현장 체크(좋아요 1 / 보통 0 / 아쉬워요 -1) · 메모 · 가 봤어요
+      if (n0) { var nk = {}; ["sun", "noise", "park", "slope", "shop", "school"].forEach(function (k) { var v = n0.k && n0.k[k]; if (v === 1 || v === 0 || v === -1) nk[k] = v; });
+        note = { s: Math.max(0, Math.min(5, Math.round(cnum(n0.s)))), k: nk, m: cstr(n0.m, 500), v: !!n0.v, at: cnum(n0.at) }; }
+      return { name: cstr(x.name, 40), price: cnum(x.price), region: { reg: 1, capital: 1, local: 1 }[x.region] ? x.region : "capital", ps: /^\d{1,20}$/.test(x.ps) ? x.ps : null, ref: ref, at: cnum(x.at), st: st, picked: cnum(x.picked) || undefined, note: note || undefined };   // picked = 찜 탭에서 '이 집으로 정하기'(12-08)
     }).filter(function (x) { return x.price > 0; });
     return c;
   }
@@ -4575,7 +4642,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   if (STANDALONE) track("pwa-open");   // 앱 판단 숫자: 홈 화면 아이콘으로 연 횟수
   function familyLink() {   // 다른 사람에게 보내는 링크: 연봉·현금·일정 없이 찜한 집만
     var j = window.ujkJourney ? window.ujkJourney() : null;
-    var b = { app: "ujk", v: 1, at: Date.now(), tab: "cand", calc: null, plan: null, journey: j ? { cands: (j.cands || []).map(function (c) { var x = Object.assign({}, c); delete x.picked; return x; }), checks: {}, route: "" } : null };
+    var b = { app: "ujk", v: 1, at: Date.now(), tab: "cand", calc: null, plan: null, journey: j ? { cands: (j.cands || []).map(function (c) { var x = Object.assign({}, c); delete x.picked; delete x.note; return x; }), checks: {}, route: "" } : null };
     return pack(b).then(function (c) { return SITE + "#r=" + c; });
   }
   function selfLink() { var j = window.ujkJourney ? window.ujkJourney() : null; return pack(Object.assign(bundle(), { tab: j && (j.cands || []).length ? "cand" : "find" })).then(function (c) { return SITE + "#r=" + c; }); }
@@ -4896,6 +4963,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     track((user ? "account-open-" : "login-open-") + (src || "header"));
   }
   window.ujkGoAccount = goAcct;
+  window.ujkSignedIn = function () { return !!user; };   // 12-08 사이버 임장: 로그인 장치가 읽는다
   function cnt(o) { return o ? Object.keys(o).filter(function (k) { return o[k]; }).length : 0; }
   function md(t) { var d = new Date(t); return isNaN(d) ? "" : (d.getMonth() + 1) + "월 " + d.getDate() + "일"; }
   function renderAcct() {   // 내 계정: 로그인 정보·내 기록 요약
