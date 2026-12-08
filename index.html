@@ -4764,9 +4764,9 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (installEv) return "";
     if (MACSAF) return steps(["화면 맨 위 메뉴 <b>파일</b>", "<b>Dock에 추가</b>", "<b>추가</b>"]);
     if (!MOBILE) return "";
-    if (AND && INAPP) return "<p class='hint'>이 앱 안 화면에서는 홈 화면에 둘 수 없어요. 아래 칸을 누르면 크롬으로 열려요(찜·예산도 같이). 크롬에서 <b>⋮ → 홈 화면에 추가</b>를 눌러 주세요.</p>";
-    if (IOS && KAKAO) return "<p class='hint'>아래 칸을 누르면 사파리로 열려요(찜·예산도 같이). 사파리에서:</p>" + steps(["아래 오른쪽 <b>··· 단추</b> → <b>공유</b> (아래에 공유 단추가 바로 보이면 그걸 눌러요)", "목록을 아래로 내려 <b>홈 화면에 추가</b>", "오른쪽 위 <b>추가</b>"]);
-    if (IOS && INAPP) return "<p class='hint'>이 앱 안 화면에서는 홈 화면에 둘 수 없어요. 먼저 사파리로 옮겨 주세요.</p>" + steps(["오른쪽 위(또는 아래) <b>··· 단추</b>", "<b>외부 브라우저로 열기</b> 또는 <b>Safari로 열기</b>", "사파리에서 <b>공유 단추 → 홈 화면에 추가</b>"]) + "<p class='hint'>어렵다면 위의 ‘카톡 나에게 저장’이 가장 쉬워요.</p>";
+    if (AND && INAPP) return "<p class='hint'>이 앱 안 화면에서는 홈 화면에 둘 수 없어요. 아래 칸을 누르면 넓은 화면으로 열려요(찜·예산도 같이). 거기서 <b>⋮ → 홈 화면에 추가</b>를 눌러 주세요.</p>";
+    if (IOS && KAKAO) return "<p class='hint'>아래 칸을 누르면 넓은 화면으로 열려요(찜·예산도 같이). 거기서:</p>" + steps(["아래 오른쪽 <b>··· 단추</b> → <b>공유</b> (아래에 공유 단추가 바로 보이면 그걸 눌러요)", "목록을 아래로 내려 <b>홈 화면에 추가</b>", "오른쪽 위 <b>추가</b>"]);
+    if (IOS && INAPP) return "<p class='hint'>이 앱 안 화면에서는 홈 화면에 둘 수 없어요. 먼저 넓은 화면으로 옮겨 주세요.</p>" + steps(["오른쪽 위(또는 아래) <b>··· 단추</b>", "<b>외부 브라우저에서 열기</b>", "열린 화면에서 <b>공유 단추 → 홈 화면에 추가</b>"]) + "<p class='hint'>어렵다면 위의 ‘카톡 나에게 저장’이 가장 쉬워요.</p>";
     if (IOS) return steps(["아래 오른쪽 <b>··· 단추</b> → <b>공유</b> (아래에 공유 단추가 바로 보이면 그걸 눌러요)", "목록을 아래로 내려 <b>홈 화면에 추가</b>", "오른쪽 위 <b>추가</b>"]);
     if (SAMSUNG) return steps(["아래쪽 <b>≡</b> 단추", "<b>현재 페이지 추가</b> → <b>홈 화면</b>"]);
     return steps(["오른쪽 위 <b>⋮</b>", "<b>홈 화면에 추가</b> 또는 <b>앱 설치</b>"]);
@@ -4774,7 +4774,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   function keepOpen(src) {
     sh = sh || $("keepSheet"); dim = dim || $("keepDim"); if (!sh) return;
     track("keep-open-" + (src || "btn") + (INAPP ? "-inapp" : "") + (IOS ? "-ios" : AND ? "-and" : MOBILE ? "-m" : "-pc"));
-    var canHome = (MOBILE || installEv || MACSAF) && !STANDALONE, homeBtn = installEv ? (MOBILE ? "홈 화면에 바로가기 아이콘 추가" : "바탕화면에 바로가기 추가") : AND && INAPP ? "크롬으로 열기" : IOS && INAPP ? "사파리로 열기" : "";
+    var canHome = (MOBILE || installEv || MACSAF) && !STANDALONE, homeBtn = installEv ? (MOBILE ? "홈 화면에 바로가기 아이콘 추가" : "바탕화면에 바로가기 추가") : INAPP ? "넓은 화면으로 열기" : "";
     var selfHtml = "<button type='button' class='kopt" + (canHome ? "" : " pri") + "' data-k='self'><b>카톡 나에게 저장</b><span>‘나와의 채팅’에 이어보기 링크를 남겨요. 누르면 찜·예산 그대로 열려요.</span></button>";   // 12-08 대표: 강조는 하나만 — 바로가기가 되는 기기면 바로가기가 기본(맨 위)
     sh.innerHTML = "<h2 id='keepT'>" + "다음에 바로 열기" + "</h2>"
       + (canHome ? (homeBtn   // 12-08: 눌러서 바로 되는 기기(안드로이드·PC 크롬·엣지·인앱→브라우저)는 칸 자체가 단추(설명 칸만 따로 있어 '선택이 안 된다')
@@ -4811,18 +4811,19 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     selfQ().then(function (u) {
       if (KAKAO) { location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(u); return; }
       if (AND) { location.href = "intent://" + u.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.android.chrome;end"; return; }
+      try { history.replaceState(history.state, "", u); } catch (e) {}   // 12-09: 쓰레드는 사파리 주소를 막는다 → ··· 메뉴로 열어도 찜·예산이 따라가게 지금 주소를 이어보기 링크로
       var t0 = Date.now(); location.href = "x-safari-" + u;   // iOS 17+ 사파리 주소. 앱이 막으면 화면이 그대로 → 메뉴 안내
       setTimeout(function () { if (document.visibilityState === "visible" && Date.now() - t0 < 4000) { track("inapp-out-fallback"); outHint(); } }, 1600);
     });
   }
   function outHint() {   // 앱 안 화면 오른쪽 위 ··· 를 가리킨다(앱 메뉴는 웹이 대신 못 누른다)
     var h = $("outHint"); if (!h) { h = document.createElement("div"); h.id = "outHint"; h.className = "outhint"; h.setAttribute("role", "status"); document.body.appendChild(h); }
-    h.innerHTML = "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M7 17 17 7m0 0H9m8 0v8' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg><p><b>오른쪽 위 ··· 를 누르고</b><span>‘외부 브라우저에서 열기’(또는 Safari로 열기)를 골라 주세요. 찜한 집은 그대로 따라가요.</span></p><button type='button' class='txtbtn' data-outhint-x='1'>닫기</button>";
+    h.innerHTML = "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M7 17 17 7m0 0H9m8 0v8' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg><p><b>오른쪽 위 ··· 를 눌러 주세요</b><span>메뉴에서 ‘외부 브라우저에서 열기’를 고르면 위아래가 잘리지 않는 넓은 화면으로 열려요. 찜·예산도 그대로 따라가요.</span></p><button type='button' class='txtbtn' data-outhint-x='1'>닫기</button>";
     h.hidden = false; clearTimeout(outHint.t); outHint.t = setTimeout(function () { h.hidden = true; }, 15000);
   }
   document.addEventListener("click", function (ev) { if (ev.target.closest && ev.target.closest("[data-outhint-x]")) { var h = $("outHint"); if (h) h.hidden = true; } });
   window.ujkOpenOut = openOut;
-  (function () { var hb = $("hKeep"); if (!hb) return; if (INAPP && MOBILE && !STANDALONE) { hb.hidden = false; hb.textContent = IOS ? "사파리로 열기" : "크롬으로 열기"; hb.classList.add("out"); hb.addEventListener("click", function (ev) { ev.stopImmediatePropagation(); openOut("header"); }); return; }
+  (function () { var hb = $("hKeep"); if (!hb) return; if (INAPP && MOBILE && !STANDALONE) { hb.hidden = false; hb.textContent = "넓게 보기"; hb.classList.add("out"); hb.addEventListener("click", function (ev) { ev.stopImmediatePropagation(); openOut("header"); }); return; }
     hb.hidden = STANDALONE || !(MOBILE || MACSAF); if (MACSAF) { hb.classList.add("pc"); hb.textContent = "바로가기 추가"; } hb.addEventListener("click", function () { keepOpen("header"); }); })();   // 12-08: 찜 전에도 늘 보이는 입구(휴대폰, 홈 화면 앱이 아닐 때)
   document.addEventListener("click", function (ev) {
     var k = ev.target.closest && ev.target.closest("[data-keep]"); if (k) { keepOpen(k.getAttribute("data-keep-src") || "btn"); return; }
