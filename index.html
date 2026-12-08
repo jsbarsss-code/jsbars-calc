@@ -124,7 +124,7 @@ input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px 
 .answer.ok { background: var(--paper); }
 .answer.short { background: var(--paper); }
 .answer .house { font-size: 16px; color: var(--muted); font-weight: 500; overflow-wrap: anywhere; }
-#aYes::before { content: ""; display: inline-block; width: .78em; height: .78em; margin-right: .22em; vertical-align: -.06em; background: var(--key); -webkit-mask: var(--keymask) center / contain no-repeat; mask: var(--keymask) center / contain no-repeat; }   /* 12-08 점검: 금색 열쇠가 주인공인 한 곳 = 돈 계획 답 */
+#aYes::before { content: ""; display: inline-block; width: .78em; height: .78em; margin-right: .22em; vertical-align: -.06em; background: var(--key); -webkit-mask: var(--keymask) center / contain no-repeat; mask: var(--keymask) center / contain no-repeat; }   /* 12-08 점검: 금색 열쇠가 주인공인 한 곳 = 자금 계획 답 */
 .answer .yes { font-family: var(--font-display); font-weight: 800; font-size: clamp(30px, 8vw, 40px); letter-spacing: -0.02em; line-height: 1.3; }
 .answer.ok .yes { color: var(--accent); }
 .answer.short .yes { color: var(--ink); }
@@ -560,12 +560,12 @@ details.docs ul { margin: 8px 0 0; padding-left: 18px; font-size: 15px; display:
 .crowc .tag { margin-right: 4px; }
 .scom .note { font-size: 13.5px; color: var(--muted); margin: 6px 0 0; }
 .scom .askrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-/* 돈 계획 탭 군자금: 집 찾기와 같은 숫자라 한 줄로 접고 '바꾸기'로 편다 */
+/* 자금 계획 탭 군자금: 집 찾기와 같은 숫자라 한 줄로 접고 '바꾸기'로 편다 */
 .numsum .exl { font-size: 13.5px; font-weight: 700; color: var(--warn); background: var(--warn-soft); border-radius: 4px; padding: 1px 6px; vertical-align: 1px; }
 .numsum { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 16px; font-variant-numeric: tabular-nums; }
 .numfold.fold > .row2, .numfold.fold > .check, .numfold.fold > .example { display: none; }
 .housefold.fold > :not(h2):not(#houseSum):not(#pickCands) { display: none !important; }   /* 찜 칩은 접어도 보인다(집 바꾸기 = 칩 한 번) */
-#houseCard .trust:not(:has(.err)) { display: none; }   /* 12-08 대표: 검색칸 아래 출처·안내 문장은 빼고(출처는 맨 아래), 데이터 오류 문장만 */   /* 12-08 돈 계획 줄이기 ①: 집이 정해지면 한 줄 요약 + 바꾸기 */
+#houseCard .trust:not(:has(.err)) { display: none; }   /* 12-08 대표: 검색칸 아래 출처·안내 문장은 빼고(출처는 맨 아래), 데이터 오류 문장만 */   /* 12-08 자금 계획 줄이기 ①: 집이 정해지면 한 줄 요약 + 바꾸기 */
 /* 집 찾기 배치: PC = 왼쪽 조건(고정) + 오른쪽 결과, 휴대폰 = 조건 → 결과(결과가 나오면 조건을 한 줄로 접음) */
 .findgrid { display: grid; gap: 16px; }
 .fleft, .fright { display: grid; gap: 16px; min-width: 0; align-content: start; }
@@ -1156,6 +1156,9 @@ header { padding: 20px 0 8px; }
 .sqb[aria-expanded="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .sqb:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tabs .tic { display: none; }
+.mysub { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 0 0 12px; border-radius: 12px; background: var(--line); }
+.mysub button { font: inherit; font-size: 15.5px; min-height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-weight: 600; cursor: pointer; }
+.mysub button[aria-selected="true"] { background: var(--paper); color: var(--ink); font-weight: 800; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
 .tbn { display: inline-block; min-width: 18px; margin-left: 4px; padding: 0 5px; border-radius: 9px; background: var(--key-on-brand); color: #14284b; font-size: 12.5px; font-weight: 800; line-height: 18px; text-align: center; vertical-align: 1px; }
 .tbn:empty { display: none; }
 .picknext { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 12px 14px; background: var(--accent-soft); border-radius: 10px; font-size: 16px; }
@@ -1215,7 +1218,7 @@ header { padding: 20px 0 8px; }
   header { padding: 10px 0 10px; }
   header h1 { font-size: 22px; }
   .htag { display: none; }
-  .wrap > .tabs { position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 35; margin: 0; padding: 4px 2px env(safe-area-inset-bottom); grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; box-shadow: none; clip-path: none; background: var(--brand); border-top: 1px solid rgba(255, 255, 255, .12); }
+  .wrap > .tabs { position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 35; margin: 0; padding: 4px 2px env(safe-area-inset-bottom); grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; box-shadow: none; clip-path: none; background: var(--brand); border-top: 1px solid rgba(255, 255, 255, .12); }
   .tabs button { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 56px; padding: 4px 0; font-size: 12.5px; font-weight: 700; border-radius: 10px; color: rgba(255, 255, 255, .72); background: transparent; }
   .tabs button[aria-selected="true"] { color: #fff; background: transparent; font-weight: 800; }
   .tabs button[aria-selected="true"] .tic { color: #f0c05a; }
@@ -1451,9 +1454,9 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   <nav class="tabs" role="tablist" aria-label="화면 고르기">
     <button type="button" role="tab" id="tabFind" aria-controls="viewFind" aria-selected="true"><svg class="tic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.4 15.4 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>집 찾기</span></button>
     <button type="button" role="tab" id="tabCand" aria-controls="viewCand" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>찜<b class="tbn" id="tabCandN"></b></span></button>
-    <button type="button" role="tab" id="tabCalc" aria-controls="viewCalc" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 7h6M9 11.5h.01M12 11.5h.01M15 11.5h.01M9 15.5h.01M12 15.5h.01M15 15.5h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>돈 계획</span></button>
-    <button type="button" role="tab" id="tabMap" aria-controls="viewMap" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21H2.8V10.2L12 3l9.2 7.2V21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="7" y="11" width="8.6" height="10" rx=".8" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="11.9" y="12.9" width="2.6" height="4.9" rx=".7" fill="currentColor"/></svg><span>일정</span></button>
-    <button type="button" role="tab" id="tabPlan" aria-controls="viewPlan" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8 3.5v4M16 3.5v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>입주 관리</span></button>
+    <button type="button" role="tab" id="tabCalc" aria-controls="viewCalc" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 7h6M9 11.5h.01M12 11.5h.01M15 11.5h.01M9 15.5h.01M12 15.5h.01M15 15.5h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>자금 계획</span></button>
+    <button type="button" role="tab" id="tabMap" aria-controls="viewMap" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21H2.8V10.2L12 3l9.2 7.2V21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="7" y="11" width="8.6" height="10" rx=".8" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="11.9" y="12.9" width="2.6" height="4.9" rx=".7" fill="currentColor"/></svg><span>내 집</span></button>
+    <button type="button" role="tab" id="tabPlan" aria-controls="viewPlan" aria-selected="false" hidden><svg class="tic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8 3.5v4M16 3.5v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>입주 관리</span></button>
   </nav>
 
   <div id="restoreBanner" class="banner warn" hidden></div>
@@ -1527,13 +1530,13 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       </div>
       </details>
       <div id="sComOut" aria-live="polite"></div>
-      <div class="btns" hidden><button type="button" class="btn ghost" id="sToCalc">모자란 돈 메우는 법 (돈 계획)</button><button type="button" class="btn ghost" id="sToMap">열쇠까지 남은 단계</button></div>
+      <div class="btns" hidden><button type="button" class="btn ghost" id="sToCalc">모자란 돈 메우는 법 (자금 계획)</button><button type="button" class="btn ghost" id="sToMap">열쇠까지 남은 단계</button></div>
     </section>
     </div><aside class="fwr" id="fwR" aria-label="지도"></aside></div>
     <div class="fwdim" id="fwDim" hidden></div>
   </div>
   <div class="view" id="viewCand" role="tabpanel" aria-labelledby="tabCand" hidden>
-    <div class="vhead"><h2>찜한 집</h2><p>찜한 집을 나란히 놓고 비교한 뒤, 한 곳을 정하면 그 집 기준으로 돈 계획과 열쇠까지 일정을 이어서 보여 드려요.</p></div>
+    <div class="vhead"><h2>찜한 집</h2><p>찜한 집을 나란히 놓고 비교한 뒤, 한 곳을 정하면 그 집 기준으로 자금 계획과 내 집(열쇠까지 단계·입주 일정)을 이어서 보여 드려요.</p></div>
     <section class="card candempty" id="candEmpty"><p class="cet">아직 찜한 집이 없어요</p><p class="hint">집 찾기 지도에서 단지를 누르고 <b>♡ 찜</b>을 눌러 보세요.</p><button type="button" class="btn" id="candToFind">집 찾기로 가기</button></section>
     <section class="card" id="cmpHome"></section>
     <section class="card notecard" id="noteCard" hidden></section>
@@ -1541,6 +1544,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     <section class="card keepcard" id="keepCard"><div><p class="kct">다음에 바로 이어 보기</p><p class="hint">찜한 집·예산을 그대로 다시 열 수 있어요.</p></div><button type="button" class="btn ghost" data-keep="1">바로가기·저장</button></section>
   </div>
   <div class="view" id="viewMap" role="tabpanel" aria-labelledby="tabMap">
+    <div class="mysub" role="tablist" aria-label="내 집 화면"><button type="button" role="tab" data-mysub="map">열쇠까지 단계</button><button type="button" role="tab" data-mysub="plan">입주 일정·준비</button></div>
     <section class="card maphero" id="mapHead"></section>
     <div id="nudgeMap" class="nudge card" hidden></div>
     <div class="mapgrid" id="mapGrid"><div class="msteps" id="mapSteps"></div><div class="mdetail" id="mapDetail" hidden></div></div>
@@ -1571,7 +1575,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
 
   <div class="view" id="viewCalc" role="tabpanel" aria-labelledby="tabCalc" hidden>
   <div class="picknext" id="pickNext" hidden></div>
-  <div class="vhead"><h2>한 집 기준 돈 계획</h2><p>이 집을 사려면 대출·현금이 얼마 필요한지, 모자란 돈은 어떻게 메울지 계산해요. 넣은 연봉·현금은 저장하지 않아요.</p></div>
+  <div class="vhead"><h2>한 집 기준 자금 계획</h2><p>이 집을 사려면 대출·현금이 얼마 필요한지, 모자란 돈은 어떻게 메울지 계산해요. 넣은 연봉·현금은 저장하지 않아요.</p></div>
 
   <form id="form" autocomplete="off" style="display:grid; gap:16px;">
     <section class="card numfold" id="moneyCard">
@@ -1692,7 +1696,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   </form>
   </div>
 
-  <div class="view" id="viewPlan" role="tabpanel" aria-labelledby="tabPlan" hidden>
+  <div class="view" id="viewPlan" role="tabpanel" aria-labelledby="tabMap" hidden>
+  <div class="mysub" role="tablist" aria-label="내 집 화면"><button type="button" role="tab" data-mysub="map">열쇠까지 단계</button><button type="button" role="tab" data-mysub="plan">입주 일정·준비</button></div>
   <div class="vhead"><h2>계약부터 입주까지, 돈과 일정 한 번에</h2></div>
   <div id="nudgePlan" class="nudge card" hidden></div>
   <p class="hint pintro">납입일과 실측·시공·배송 일정을 한 곳에 모아요. 날짜 순서가 꼬이면 알려 드려요.</p>
@@ -1774,7 +1779,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     <label class="check sl" for="hFirst" hidden><input type="checkbox" id="hFirst"> <span>생애 첫 집이에요 (취득세 최대 200만원 감면 반영)</span></label>
     <label class="check sl" for="hLand" hidden><input type="checkbox" id="hLand"> <span>토지거래허가구역 안의 집이에요 (계약 전에 구청 허가가 필요해요)</span></label>
     <p class="hint sl" hidden>2025년 10·15 대책 기준 서울 전역과 경기 12곳(분당·과천·광명 등)이 2026년 말까지 지정돼 있어요. 지정은 바뀔 수 있으니 <a href="https://www.eum.go.kr" target="_blank" rel="noopener" style="color:var(--accent)">토지이음</a>이나 구청에서 확인해 주세요.</p>
-    <p class="hint sl" hidden>취득세·중개보수는 돈 계획과 같은 기준(1주택 기본세율+지방교육세, 법정 상한)으로 자동으로 채워져요. 직접 고치면 그 값을 써요.</p>
+    <p class="hint sl" hidden>취득세·중개보수는 자금 계획과 같은 기준(1주택 기본세율+지방교육세, 법정 상한)으로 자동으로 채워져요. 직접 고치면 그 값을 써요.</p>
     <p class="hint" id="splitLine"></p>
     </div></details>
     <div class="btns"><button type="button" class="btn" id="genPay">납입 일정 만들기</button><button type="button" class="btn ghost" id="loadExample">예시 일정 보기</button></div>
@@ -2155,7 +2160,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (typeof cmpRender === "function") cmpRender();
     candSync();
   }
-  function candSync() {   // 12-08 탭 검토: 찜한 집이 있는데 돈 계획이 예시·최고가 집이면 → 찜 1순위로 계산(탭마다 '우리 집'이 달라 헷갈리던 문제). 스크롤·통계 이벤트 없음
+  function candSync() {   // 12-08 탭 검토: 찜한 집이 있는데 자금 계획이 예시·최고가 집이면 → 찜 1순위로 계산(탭마다 '우리 집'이 달라 헷갈리던 문제). 스크롤·통계 이벤트 없음
     var c = candList()[0];
     if (!c || !(+c.price > 0) || !LTV_TABLE[c.region] || !(houseExample || houseAuto || houseCand)) return;
     if (houseCand && $("name").value === (c.name || "").slice(0, 40) && +$("price").value === +c.price && $("region").value === c.region) return;   // 이미 그 집
@@ -2213,7 +2218,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     } else fill(c.name || "", +c.price, c.region, "찜한 집을 다시 계산했어요.", c.ps);
   };
   window.ujkCandRender = function () { try { candRender(); } catch (e) {} };
-  window.ujkCandPick = function (i) {   // 찜 비교 → 이 집으로 정하기(12-08): 그 집을 1순위(열쇠까지 수령증·일정이 읽는 자리)로 올리고 돈 계획을 그 집으로 연다
+  window.ujkCandPick = function (i) {   // 찜 비교 → 이 집으로 정하기(12-08): 그 집을 1순위(열쇠까지 수령증·일정이 읽는 자리)로 올리고 자금 계획을 그 집으로 연다
     var list = candList().slice(), c = list[i]; if (!c) return;
     list.splice(i, 1); list = list.map(function (x) { var y = Object.assign({}, x); delete y.picked; return y; });
     list.unshift(Object.assign({}, c, { picked: Date.now() })); candSave(list);
@@ -2221,12 +2226,12 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     try { window.scrollTo(0, 0); } catch (e) {}
     pickBar();
   };
-  function pickBar() {   // 돈 계획 맨 위: 정한 집 + 다음 단계(열쇠까지 일정)
+  function pickBar() {   // 자금 계획 맨 위: 정한 집 + 다음 단계(열쇠까지 일정)
     var el = $("pickNext"); if (!el) return;
     var c = candList()[0];
     if (!c || !c.picked) { el.hidden = true; return; }
     el.hidden = false;
-    el.innerHTML = "<span><b>정한 집</b> " + esc(c.name || NONAME) + " · " + won(+c.price) + "</span><button type='button' class='btn' data-pick-next='1'>열쇠까지 일정 보기</button>";
+    el.innerHTML = "<span><b>정한 집</b> " + esc(c.name || NONAME) + " · " + won(+c.price) + "</span><button type='button' class='btn' data-pick-next='1'>내 집에서 열쇠까지 보기</button>";
   }
   window.ujkPickBar = pickBar;
   document.addEventListener("click", function (ev) {
@@ -3073,7 +3078,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       return { ok: true, n: list.length };
     });
   };
-  window.ujkOpenInCalc = function (p, key) {   // 돈 계획 탭에서 이 집 기준으로 자세히(모자란 돈 메우기)
+  window.ujkOpenInCalc = function (p, key) {   // 자금 계획 탭에서 이 집 기준으로 자세히(모자란 돈 메우기)
     if (p.apt) {
       var cx = (sggCache[p.apt[4]] || {})[p.apt[0]], a = cx && cx.a.filter(function (z) { return z[0] === key; })[0]; if (!a) return;
       pickedRef = { k: "apt", id: p.apt[0], sgg: p.apt[4], ar: a[0], d: a[2] };
@@ -3271,10 +3276,10 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
           return (n ? "<b>" + (n.s ? n.s + "점" : cq.done ? "체크 " + cq.done + "/" + cq.all : "점수 없음") + "</b><span class='nsum'>" + [n.v ? "가 봤어요" : "", n.s && cq.done ? "체크 " + cq.done + "/" + cq.all : "", cq.bad ? "문제 " + cq.bad : "", noteBad(n) ? "아쉬움 " + noteBad(n) : "", n.m ? "메모 있음" : ""].filter(Boolean).join(" · ") + "</span>" : "")
             + "<button type='button' class='txtbtn strong' data-note='" + i + "'>" + (n ? "노트 보기" : "임장 체크리스트") + "</button>" + (n && !(window.ujkSignedIn && window.ujkSignedIn()) ? "<small class='nlocal'>이 기기에만 저장</small>" : ""); })
       + row("확인할 것", function (k) { return k.flags.length ? "<span class='warnf'>" + k.flags.map(esc).join("<br>") + "</span>" : "<small>눈에 띄는 것 없음</small>"; })
-      + "<tr class='cpkr'><th scope='row'></th>" + cols.map(function (k, i) { return "<td>" + (picked && i === 0 ? "<button type='button' class='btn' data-cmp-pick='0'>이 집 돈 계획 보기</button>" : "<button type='button' class='btn" + (picked ? " ghost" : "") + "' data-cmp-pick='" + i + "'>이 집으로 정하기</button>") + "</td>"; }).join("") + "</tr>"
+      + "<tr class='cpkr'><th scope='row'></th>" + cols.map(function (k, i) { return "<td>" + (picked && i === 0 ? "<button type='button' class='btn' data-cmp-pick='0'>이 집 자금 계획 보기</button>" : "<button type='button' class='btn" + (picked ? " ghost" : "") + "' data-cmp-pick='" + i + "'>이 집으로 정하기</button>") + "</td>"; }).join("") + "</tr>"
       + "</tbody></table></div>"
-      + (list.length > 6 ? "<p class='hint'>앞의 6곳만 비교해요. 나머지는 돈 계획 탭 목록에서 보세요.</p>" : "")
-      + "<p class='hint'>한 곳을 정하면 그 집 기준으로 돈 계획(대출·매달 갚을 돈)을 열고, 열쇠까지 일정에도 그 집이 들어가요. 언제든 다시 바꿀 수 있어요.</p>";
+      + (list.length > 6 ? "<p class='hint'>앞의 6곳만 비교해요. 나머지는 자금 계획 탭 목록에서 보세요.</p>" : "")
+      + "<p class='hint'>한 곳을 정하면 그 집 기준으로 자금 계획(대출·매달 갚을 돈)을 열고, 내 집 탭의 열쇠까지 단계에도 그 집이 들어가요. 언제든 다시 바꿀 수 있어요.</p>";
   }
   window.ujkCmpRender = cmpRender;
   // ---- 12-08 사이버 임장: 찜한 집마다 나만 보는 현장 기록. 로그인 없이 이 기기에 저장, 두 번째 집부터 '내 임장 기록 지키기'(막지 않음) ----
@@ -3413,7 +3418,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   var views = { map: document.getElementById("viewMap"), find: document.getElementById("viewFind"), cand: document.getElementById("viewCand"), calc: document.getElementById("viewCalc"), plan: document.getElementById("viewPlan"), acct: document.getElementById("viewAcct") };
   var tabs = { map: document.getElementById("tabMap"), find: document.getElementById("tabFind"), cand: document.getElementById("tabCand"), calc: document.getElementById("tabCalc"), plan: document.getElementById("tabPlan"), acct: null };
   function set(name) {
-    NAMES.forEach(function (k) { views[k].hidden = k !== name; if (tabs[k]) tabs[k].setAttribute("aria-selected", k === name ? "true" : "false"); });
+    NAMES.forEach(function (k) { views[k].hidden = k !== name; if (tabs[k]) tabs[k].setAttribute("aria-selected", k === name || (k === "map" && name === "plan") ? "true" : "false"); });   // 12-08: 내 집 = 열쇠까지 단계(map) + 입주 일정(plan)
+    Array.prototype.forEach.call(document.querySelectorAll("[data-mysub]"), function (b) { b.setAttribute("aria-selected", b.getAttribute("data-mysub") === name ? "true" : "false"); });
     document.documentElement.setAttribute("data-tab", name);
     if (name === "map" && window.ujkJourneyRender) window.ujkJourneyRender();
     if (name === "cand" && window.ujkCmpRender) window.ujkCmpRender();
@@ -3429,6 +3435,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: "tab-" + name, title: "tab-" + name, event: true }); } catch (e) {}
   }
   window.ujkShowTab = show;
+  document.addEventListener("click", function (ev) { var b = ev.target.closest && ev.target.closest("[data-mysub]"); if (b) show(b.getAttribute("data-mysub"), true); });
   (function navPlace() {   // 12-08 밤: PC = 머리 한 줄 안(브랜드 · 탭 · 로그인), 휴대폰 = 화면 아래 고정 탭(앱처럼)
     var nav = document.querySelector("nav.tabs"), hdr = document.querySelector("header"), htop = hdr && hdr.querySelector(".htop"), acct = htop && htop.querySelector(".hacct");
     if (!nav || !htop) return;
@@ -3460,7 +3467,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     return false;
   }
   set(fromUrl());
-  window.addEventListener("hashchange", function () { if (/^#v=/.test(location.hash)) location.reload(); else set(fromUrl()); });
+  window.addEventListener("hashchange", function () { if (/^#v=/.test(location.hash)) location.reload(); else set(history.state && history.state.tab ? history.state.tab : fromUrl()); });   // 12-08: 입주 일정(#plan) → 뒤로 = 열쇠까지 단계(주소엔 해시가 없어 fromUrl은 집 찾기로 보냈다)
   window.addEventListener("popstate", function (e) { if (/^#[vr]=/.test(location.hash)) return; set(e.state && e.state.tab ? e.state.tab : fromUrl()); });
   try { history.replaceState({ tab: NAMES.filter(function (k) { return !views[k].hidden; })[0] }, "", location.href); } catch (e) {}
 })();
@@ -4082,10 +4089,10 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var qp = parseFloat(price), qname = (name || "").slice(0, 40);
     var go = function (contract, movein, extra) {
       var fresh = !state.items.length && (!state.house.price || (auto && state.house.auto));   // 자동으로 채운 집은 새 찜 1순위로 바꿔 채운다(사람이 고친 뒤엔 그대로)
-      if (fresh) { applyCalc(qname, qp, contract, movein, ex); state.house.auto = !!auto; save(); $("calcBanner").hidden = false; $("calcBanner").innerHTML = "<span>" + (auto ? "찜한 집" : "돈 계획에서 고른") + " <b>" + esc(qname || "집") + "</b>" + (qp ? " · " + esc(eul(won(qp))) : "") + " 채웠어요." + extra + (ex.mode === "sale" ? " <b>매매</b>로 맞췄어요" + (ex.loan ? "(대출 예상 " + esc(won(ex.loan)) + ", 취득세·중개보수 자동)" : "") + ". 계약일·잔금일을 넣고 <b>납입 일정 만들기</b>를 눌러 주세요." : " 납부 비율을 공고문과 맞춘 뒤 <b>납입 일정 만들기</b>를 눌러 주세요.") + "</span>"; }
+      if (fresh) { applyCalc(qname, qp, contract, movein, ex); state.house.auto = !!auto; save(); $("calcBanner").hidden = false; $("calcBanner").innerHTML = "<span>" + (auto ? "찜한 집" : "자금 계획에서 고른") + " <b>" + esc(qname || "집") + "</b>" + (qp ? " · " + esc(eul(won(qp))) : "") + " 채웠어요." + extra + (ex.mode === "sale" ? " <b>매매</b>로 맞췄어요" + (ex.loan ? "(대출 예상 " + esc(won(ex.loan)) + ", 취득세·중개보수 자동)" : "") + ". 계약일·잔금일을 넣고 <b>납입 일정 만들기</b>를 눌러 주세요." : " 납부 비율을 공고문과 맞춘 뒤 <b>납입 일정 만들기</b>를 눌러 주세요.") + "</span>"; }
       else {
         $("calcBanner").hidden = false;
-        $("calcBanner").innerHTML = "<span>돈 계획에서 <b>" + esc(eul(qname || "다른 집")) + "</b> 골라 왔어요. 지금 일정은 그대로 두고 집 정보만 바꿀까요?</span><div class='btns'><button type='button' class='btn small' id='useCalc'>이 집으로 바꾸기</button></div>";
+        $("calcBanner").innerHTML = "<span>자금 계획에서 <b>" + esc(eul(qname || "다른 집")) + "</b> 골라 왔어요. 지금 일정은 그대로 두고 집 정보만 바꿀까요?</span><div class='btns'><button type='button' class='btn small' id='useCalc'>이 집으로 바꾸기</button></div>";
         $("useCalc").addEventListener("click", function () { applyCalc(qname, qp, contract, movein, ex); $("calcBanner").hidden = true; toast("집 정보를 바꿨어요. 납입 일정 만들기를 다시 눌러 주세요"); });
       }
     };
@@ -4216,7 +4223,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
 
   // ---- 단계 정의 (규칙은 자주 바뀌므로 판정 대신 '확인할 것'과 공식 확인처를 준다) ----
   var R_ALL = "", R_PS = "presale", R_SL = "sale";
-  var STEPS = [
+  var OLD = [
     { t: "지금 우리집 후보", feel: "우리도 살 수 있긴 할까?",
       lines: ["연봉과 현금을 넣으면 대출까지 더한 최고가가 나와요."],   // 12-08 탭 검토: '3곳 이상 찜'은 체크 항목에 있어 설명 줄에서 뺐다
       checks: [["c0a", "연봉·현금 넣고 '지금 우리집 후보 최고가' 보기", R_ALL, "calc"], ["c0b", "관심 단지나 동네 하나 계산해 보기", R_ALL, "house"], ["c0c", "동네 2~3곳에서 우리집 후보 3곳 이상 찜하기 (권장)", R_ALL, "cands3", 1], ["c0d", "찜한 집 임장 노트 남기기 (가기 전엔 로드뷰로 먼저)", R_ALL, "notes", 1]] },
@@ -4243,6 +4250,13 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       lines: [["잔금을 내고 대출이 나오면 열쇠를 받아요.", R_SL], ["잔금을 내고 대출이 나오면 입주증을 받고 열쇠를 받아요.", R_PS], "취득세는 잔금일부터 60일 안, 전입신고는 이사한 날부터 14일 안이에요.", ["토지거래허가로 산 집은 2년 직접 살아야 해요.", R_SL]],
       checks: [["c7a", "잔금 내고 대출 실행 확인", R_ALL, "pp:잔금"], ["c7b", "열쇠 수령 (분양은 입주증 먼저)", R_ALL], ["c7c", "취득세 신고·납부 (60일 안)", R_ALL, "pp:취득세"], ["c7d", "등기 완료 확인", R_ALL, "pd:등기"], ["c7e", "전입신고 (14일 안)", R_ALL, "pd:전입신고"]] }
   ];
+  // 12-08 대표 "7단계 복잡" → 5단계로 묶는다. src = 옛 단계 번호(내 숫자 칸은 옛 번호로 그린다)
+  var STEPS = [[[0], "집 후보 찾기", "우리 돈으로 어디까지 될까?"], [[1, 2], "길·자격 확인", "나도 대출·청약 자격이 될까?"], [[3], "계약금 모으기", "계약금, 언제까지 얼마나?"],
+    [[4, 5], "계약하고 대출 받기", "계약도 대출도, 빠뜨린 거 없을까?"], [[6, 7], "입주하고 열쇠 받기", "드디어! 근데 뭐 빠뜨린 거 없나?"]].map(function (g) {
+    var o = { src: g[0], t: g[1], feel: g[2], lines: [], checks: [], links: [] };
+    g[0].forEach(function (k) { o.lines = o.lines.concat(OLD[k].lines || []); o.checks = o.checks.concat(OLD[k].checks || []); o.links = o.links.concat(OLD[k].links || []); });
+    return o;
+  });
 
   // ---- 자동 체크: 다른 화면에서 이미 한 일 ----
   function autoDone(kind, sn, pl) {
@@ -4269,7 +4283,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   function visibleChecks(i) { return STEPS[i].checks.filter(function (c) { return !J.route || !c[2] || c[2] === J.route; }); }
   function isDone(c, sn, pl) { return !!J.checks[c[0]] || (c[3] ? autoDone(c[3], sn, pl) : false); }
   function passedUntil(pl) {   // 계약금을 이미 냈으면(일정표 기준) 0~4단계(계약까지)는 지나온 단계로 본다
-    return pl && pl.items.some(function (it) { return it.kind === "pay" && it.status === "done" && /^계약금/.test(it.title); }) ? 4 : -1;
+    return pl && pl.items.some(function (it) { return it.kind === "pay" && it.status === "done" && /^계약금/.test(it.title); }) ? 2 : -1;   // 5단계: 0~2(계약금 모으기까지)
   }
   function stepStat(i, sn, pl) {
     var cs = visibleChecks(i).filter(function (c) { return !c[4]; });   // c[4] = 권장 항목: 보이기만 하고 단계 진행 판정엔 넣지 않는다(이미 앞서간 사용자를 되돌리지 않게)
@@ -4291,7 +4305,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     return has && !set ? "<details class='more critmore'><summary>우리 집 고르는 기준 정하기 (선택)</summary><div class='inner'>" + critBlock(p) + "</div></details>" : critBlock(p);
   }
   // ---- 단계별 '내 숫자' ----
-  function mine(i, sn, pl) {
+  function mine(i, sn, pl) { return STEPS[i].src.map(function (k) { return mineOld(k, sn, pl); }).join(""); }
+  function mineOld(i, sn, pl) {
     var p = sn && sn.touched ? sn : null;
     if (i === 0) return p ? "<div class='mfact'>연봉 <b>" + won(p.salary) + "</b>, 현금 <b>" + won(p.cash) + "</b>이면<br>그 밖 수도권 <b>" + won(p.maxCap) + "</b>, 서울·경기 규제지역 <b>" + won(p.maxReg) + "</b>까지가 지금 우리집 후보예요."
         + (window.ujkMaxBreak && p.maxCap > 0 ? "<div class='mlbar'>" + window.ujkMaxBreak("capital").html + "</div>" : "") + "</div>"
@@ -4317,7 +4332,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         + routeBtns + critWrap(p);
     }
     if (i === 2) return (J.route === "sale" ? "" : eligHTML()) + "<div class='mfact'>" + (J.route === "presale" ? "분양 길: 청약 자격부터 확인해요." : J.route === "sale" ? "매매 길: 대출 규제와 토지거래허가부터 확인해요." : "길을 고르면 확인할 것이 그 길에 맞게 줄어요.") + "</div>"
-      + "<div class='links'>" + STEPS[2].links.map(function (l) { return "<a href='" + l[1] + "' target='_blank' rel='noopener'>" + esc(l[0]) + " ↗</a>"; }).join("") + "</div>";
+      + "<div class='links'>" + OLD[2].links.map(function (l) { return "<a href='" + l[1] + "' target='_blank' rel='noopener'>" + esc(l[0]) + " ↗</a>"; }).join("") + "</div>";
     if (i === 3) {
       var sv = J.save, need = sv.target, left = Math.max(0, need - sv.have), months = sv.monthly > 0 ? Math.ceil(left / sv.monthly) : 0;
       var when = ""; if (need && left > 0 && months) { var d = new Date(); d.setMonth(d.getMonth() + months); when = "<b>" + months + "개월 뒤</b>(" + d.getFullYear() + "년 " + (d.getMonth() + 1) + "월)쯤 닿아요."; }
@@ -4330,7 +4345,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     }
     if (i === 4) {
       var h4 = pl ? pl.house : {}, ready = J.save.target > 0 && J.save.have >= J.save.target, hasAuto = !!(pl && pl.items.some(function (it) { return it.auto; }));
-      return (ready ? "<div class='exp'><b>계약할 준비가 됐어요</b><span>3단계 목표 금액 " + won(J.save.target) + "을 모았어요.</span></div>" : "")
+      return (ready ? "<div class='exp'><b>계약할 준비가 됐어요</b><span>2단계 목표 금액 " + won(J.save.target) + "을 모았어요.</span></div>" : "")
         + "<div class='row2 d4'><label class='f'>계약일<input type='date' data-pd='contract' value='" + esc(h4.contract || "") + "'></label><label class='f'>" + (J.route === "presale" ? "잔금일(입주일)" : "잔금일") + "<input type='date' data-pd='movein' value='" + esc(h4.movein || "") + "'></label></div>"
         + "<div class='btns'><button type='button' class='btn small' data-gen='1'>" + (hasAuto ? "이 날짜로 일정 다시 만들기" : "이 날짜로 납입 일정 만들기") + "</button><button type='button' class='btn small ghost' data-go='plan'>입주까지 일정 열기</button></div>"
         + "<span class='hint'>날짜는 일정표에도 같이 들어가요. 만들기를 누르면 계약금·잔금·신고 기한이 일정표에 생기고, 일정표에서 '완료'로 바꾸면 여기 체크도 따라와요.</span>";
@@ -4426,7 +4441,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var stats = STEPS.map(function (s, i) { var st = stepStat(i, sn, pl); if (st.full) done++; else if (cur < 0) cur = i; return st; });
     var left = STEPS.length - done, KEY = '<svg class="key" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21H2.8V10.2L12 3l9.2 7.2V21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="7" y="11" width="8.6" height="10" rx=".8" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="11.9" y="12.9" width="2.6" height="4.9" rx=".7" fill="currentColor"/><path d="M16.6 11.4v9.2" stroke="#f0c05a" stroke-width="1.4" stroke-linecap="round"/></svg>';
     var wide = window.matchMedia && window.matchMedia("(min-width: 960px)").matches;
-    var tail = "<div class='mbarwrap" + (left ? "" : " full") + "'><div class='mbar' role='progressbar' aria-label='진행' aria-valuemin='0' aria-valuemax='8' aria-valuenow='" + done + "'><span style='width:" + Math.max(3, Math.round(done / STEPS.length * 100)) + "%'></span></div>" + KEY + "</div>"
+    var tail = "<div class='mbarwrap" + (left ? "" : " full") + "'><div class='mbar' role='progressbar' aria-label='진행' aria-valuemin='0' aria-valuemax='" + STEPS.length + "' aria-valuenow='" + done + "'><span style='width:" + Math.max(3, Math.round(done / STEPS.length * 100)) + "%'></span></div>" + KEY + "</div>"
       + (function () {   // 다음 할 일 하나만 (체크 개수 대신)
         if (cur < 0) return "";
         var nx = visibleChecks(cur).filter(function (c) { return !isDone(c, sn, pl); })[0];
@@ -4444,6 +4459,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         + tail
         + "<div class='btns rcbtns'><button type='button' class='btn small' data-rc='img'>수령증 저장</button><button type='button' class='btn small ghost' data-rc='kakao'>카톡 보내기</button></div>"
       : "<div class='mtitle'>" + (left ? "열쇠까지 <b>" + left + "단계</b> 남았어요" : "열쇠를 수령했어요. 축하해요!") + "</div>" + tail;
+    if (J.open >= STEPS.length) J.open = -1;   // 8단계 때 펼쳐 둔 번호
     var open = J.open >= 0 ? J.open : (J.open === -2 && !wide ? -1 : cur);
     if (wide && open < 0) open = cur < 0 ? STEPS.length - 1 : cur;
     lastOpen = open >= 0 ? open : (cur < 0 ? STEPS.length - 1 : cur);
@@ -4864,7 +4880,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     ctx.fillText(r.n >= 0 ? (r.n ? "D-" + r.n : "D-day") : (r.left ? "열쇠까지 " + r.left + "단계" : "열쇠 수령 완료"), x - 6, y);
     y += 60; rr(ctx, x, y, W - 2 * x, 20, 10); ctx.fillStyle = "#eef1f6"; ctx.fill();
     rr(ctx, x, y, Math.max(20, (W - 2 * x) * r.done / 8), 20, 10); ctx.fillStyle = accent; ctx.fill();
-    ctx.fillStyle = muted; ctx.font = "500 30px " + F; ctx.fillText("8단계 중 " + r.done + "단계 지나옴", x, y + 70);
+    ctx.fillStyle = muted; ctx.font = "500 30px " + F; ctx.fillText((r.left + r.done) + "단계 중 " + r.done + "단계 지나옴", x, y + 70);
     dash(H - 250);
     ctx.fillStyle = ink; ctx.font = "700 38px " + F; ctx.fillText("내 집 찜은 먼저, 열쇠는 내 손에", x, H - 170);
     ctx.fillStyle = muted; ctx.font = "500 26px " + F; ctx.fillText("woorizipkey.com", x, H - 122);
@@ -5064,7 +5080,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var banks = (j.banks || []).filter(function (b) { return b.name; }).length, meta = readMeta();
     var row = function (k, v) { return "<div class='fact'><span class='k'>" + k + "</span><span class='v'>" + v + "</span></div>"; };
     var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
-    $("acctFacts").innerHTML = row("열쇠까지 단계", sm ? (8 - sm.left) + "/8단계<small>" + (sm.now ? "지금 단계: " + esc(sm.now) + ", " : "") + "체크 " + cnt(j.checks) + "개</small>" : "체크 " + cnt(j.checks) + "개")
+    $("acctFacts").innerHTML = row("열쇠까지 단계", sm ? (5 - sm.left) + "/5단계<small>" + (sm.now ? "지금 단계: " + esc(sm.now) + ", " : "") + "체크 " + cnt(j.checks) + "개</small>" : "체크 " + cnt(j.checks) + "개")
       + row("입주까지 일정", items.length ? "일정 " + items.length + "개" + (nx ? "<small>다음: " + (+nx.date.slice(5, 7)) + "/" + (+nx.date.slice(8, 10)) + " " + esc(nx.title || "") + "</small>" : "") : "아직 없음")
       + row("우리집 후보", (j.cands || []).length ? (j.cands || []).length + "곳 찜함" : "아직 없음<small>집 찾기에서 단지를 펼쳐 찜해 보세요</small>")
       + row("은행 비교", banks ? banks + "곳" : "아직 없음")
@@ -5192,7 +5208,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (k === "acct") goAcct("menu");
     else if (k === "logout") $("logout").click();
     else if (k === "cands") {
-      if (window.ujkShowTab) window.ujkShowTab("cand", true);   // 12-08: 돈 계획의 찜 목록을 줄여 찜 탭으로(빈 찜이면 찜 탭이 안내한다)
+      if (window.ujkShowTab) window.ujkShowTab("cand", true);   // 12-08: 자금 계획의 찜 목록을 줄여 찜 탭으로(빈 찜이면 찜 탭이 안내한다)
     }
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-acct]"), function (b) { b.addEventListener("click", function () { goAcct(b.getAttribute("data-acct")); }); });
@@ -5292,7 +5308,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     $("first").dispatchEvent(new Event("input", { bubbles: true })); $("first").dispatchEvent(new Event("change", { bubbles: true }));
   }
   $("sSalary").value = $("salary").value; $("sCash").value = $("cash").value; $("sFirst").checked = $("first").checked;
-  window.ujkFindSync = function () {   // 돈 계획 탭에서 숫자를 바꾸면 이쪽 칸도 맞춘다
+  window.ujkFindSync = function () {   // 자금 계획 탭에서 숫자를 바꾸면 이쪽 칸도 맞춘다
     if (document.activeElement && document.activeElement.closest && document.activeElement.closest("#startHero")) return;
     $("sSalary").value = $("salary").value; if (!$("sHas").checked) $("sCash").value = $("cash").value; $("sFirst").checked = $("first").checked; answer();
   };
@@ -5361,7 +5377,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     $(dst).dispatchEvent(new Event("input", { bubbles: true }));
     if (ev) $(dst).dispatchEvent(new Event("change", { bubbles: true }));
     markUsed();
-    if (window.ujkUseMax) window.ujkUseMax("capital");   // 돈 계획 탭의 예시 집을 방금 본 최고가 집으로
+    if (window.ujkUseMax) window.ujkUseMax("capital");   // 자금 계획 탭의 예시 집을 방금 본 최고가 집으로
     answer();
     if (window.ujkJourneyRender) window.ujkJourneyRender();
   }
@@ -5883,10 +5899,10 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       var pm = pa && pa.m >= 1 ? "<br><small class='apay'>매달 은행에 약 <b>" + won(pa.m) + "</b>" + (pa.share ? " · " + esc(pa.share) : "") + "</small>" : "";
       return "<div class='arow'><div class='al'>" + esc(o.label) + " <b>" + won(o.price) + "</b><br><small class='hint'>" + esc(o.sub) + "</small><br>" + st + pm + "</div>"
         + "<button type='button' class='btn" + (o.has ? "" : " ghost") + "' data-add='" + esc(o.key) + "' aria-pressed='" + (o.has ? "true" : "false") + "'>" + (o.has ? "♥ 찜함" : "♡ 찜") + "</button></div>";
-    }).join("") + "<div class='pfoot'><button type='button' class='txtbtn strong' data-calc='1'>이 집으로 모자란 돈 메우기 (돈 계획)</button>" + (p.apt ? "<button type='button' class='txtbtn' data-home='1'>우리 집으로 등록(새 거래 알림)</button>" : "") + extLinks(p) + "</div>";
+    }).join("") + "<div class='pfoot'><button type='button' class='txtbtn strong' data-calc='1'>이 집으로 모자란 돈 메우기 (자금 계획)</button>" + (p.apt ? "<button type='button' class='txtbtn' data-home='1'>우리 집으로 등록(새 거래 알림)</button>" : "") + extLinks(p) + "</div>";
   }
   function extLinks(p) {   // 분양: 자격 진단 + 청약홈 공고(신청하는 공식 창구). 기존 단지: 같은 결과 안의 대안(우리 데이터로 끝낸다)
-    if (p.ps) return "<button type='button' class='txtbtn' data-elig='1'>이 분양 넣어 볼 수 있을까? 자격 진단 (열쇠까지 2단계)</button>"
+    if (p.ps) return "<button type='button' class='txtbtn' data-elig='1'>이 분양 넣어 볼 수 있을까? 자격 진단 (열쇠까지 1단계)</button>"
       + (p.ps.url ? "<a class='ext' data-ext='applyhome' href='" + esc(p.ps.url) + "' target='_blank' rel='noopener'>청약홈 공고</a>" : "");
     return altHTML(p);
   }
@@ -6008,7 +6024,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       pts = pts.filter(function (q) { return q[0] >= 30 && (copt.area === "all" || (copt.area === "s" ? q[0] <= 60 : q[0] >= 74 && q[0] <= 90)); });
       var snap = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null;
       var budget = snap ? (p.reg ? snap.maxReg : snap.maxCap) : 0;
-      var foot = pn.querySelector(".pfoot");   // 순서(12-08): 면적별 답·찜 → 실거래 그래프 → 이 가격 괜찮나?(접힘) → 돈 계획·대안
+      var foot = pn.querySelector(".pfoot");   // 순서(12-08): 면적별 답·찜 → 실거래 그래프 → 이 가격 괜찮나?(접힘) → 자금 계획·대안
       if (!pn.hidden && pts.length) (foot ? foot.insertAdjacentHTML.bind(foot, "beforebegin") : pn.insertAdjacentHTML.bind(pn, "beforeend"))(chartSVG(pts, Math.floor(budget / 100) * 100, p.reg ? "규제지역 기준" : "그 밖 수도권 기준"));
       if (!pn.hidden && all.length && !pn.querySelector(".ask")) {
         (foot ? foot.insertAdjacentHTML.bind(foot, "beforebegin") : pn.insertAdjacentHTML.bind(pn, "beforeend"))(askHTML(all, p));
@@ -6049,7 +6065,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         scrollUnderTabs(w2);
         return;
       }
-      if (b.hasAttribute("data-elig")) { track("find-to-elig"); if (window.ujkOpenStep) window.ujkOpenStep(2); return; }
+      if (b.hasAttribute("data-elig")) { track("find-to-elig"); if (window.ujkOpenStep) window.ujkOpenStep(1); return; }
       if (b.hasAttribute("data-home") && p.apt) {   // 우리 집 등록(이 기기에만): 시세 알림용 — 서버엔 알림을 켠 경우 단지 번호·면적만
         try { localStorage.setItem("ujk-home", JSON.stringify({ a: p.apt[0], ar: p.f && p.f.o ? p.f.o.area : null, n: p.cx ? p.cx.n : "" })); } catch (e) {}
         track("home-set"); if (window.ujkPush) window.ujkPush.sync(); if (window.ujkAlertRender) window.ujkAlertRender();
@@ -6381,7 +6397,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       if (leg) leg.textContent = keys.length ? "" : "거래가 꾸준한 예산 안 단지가 없어 열쇠는 없어요. 점을 눌러 보세요.";
     });
   }
-  function hostBind(host) {   // 단지 카드(휴대폰 아래 카드 · PC 왼쪽 패널) 공통 클릭: 닫기 · 돈 계획으로 가면 닫기 · 비슷한 곳은 같은 자리에서 바꿔 보여 주고 지도 이동
+  function hostBind(host) {   // 단지 카드(휴대폰 아래 카드 · PC 왼쪽 패널) 공통 클릭: 닫기 · 자금 계획으로 가면 닫기 · 비슷한 곳은 같은 자리에서 바꿔 보여 주고 지도 이동
     host.addEventListener("click", function (ev) {
       var b = ev.target.closest && ev.target.closest("button"); if (!b) return;
       if (b.hasAttribute("data-fmclose")) { hostClose(host); track("map-sheet-close"); return; }
@@ -6418,7 +6434,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var l = layers.pop(); if (l) try { l.fn(); } catch (e) {}
   });
   window.ujkLayerOpen = layerOpen; window.ujkLayerDone = layerDone;
-  function cardPick(p) {   // 작은 카드에 보여 줄 면적: 예산 안 가장 넓은 면적, 없으면 가장 싼 면적(돈 계획 넘기기와 같은 규칙)
+  function cardPick(p) {   // 작은 카드에 보여 줄 면적: 예산 안 가장 넓은 면적, 없으면 가장 싼 면적(자금 계획 넘기기와 같은 규칙)
     var opts = window.ujkAreaOpts ? window.ujkAreaOpts(p, copt.area, 0) : [];
     return opts.filter(function (o) { return o.gap >= 0; }).slice(-1)[0] || opts[0] || null;
   }
