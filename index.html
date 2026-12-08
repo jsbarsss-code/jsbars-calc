@@ -1346,11 +1346,18 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
 .fmmw.cponly .fmdot:not(.cpa) { display: none !important; }
 .fmkey.cpa small::after { content: " · 초품아"; color: #b8861e; font-weight: 800; }
 .cpab { display: inline-block; font-size: 12px; font-weight: 800; color: #7a5410; background: #fff3d6; border: 1px solid #e0b75a; border-radius: 5px; padding: 0 5px; margin-left: 4px; vertical-align: 2px; line-height: 1.5; }
+
+/* 새 거래 알림 카드(12-08) */
+.alertcard { display: grid; gap: 10px; }
+.alertcard .alh, .alertcard .alst { margin: 0; font-size: 15.5px; }
+.alertcard .alh b, .alertcard .alst b { color: #14284b; }
+.alertcard .almsg { margin: 0; font-size: 15px; color: #2155d6; font-weight: 700; }
+.alertcard .btn { justify-self: start; }
 </style>
 <script>
   // 방문 통계(GoatCounter, 쿠키 없음). 주소의 ?salary=&cash= 같은 입력값은 보내지 않고 경로만 보낸다.
   window.goatcounter = { path: function () {
-    var linked = /[?&](salary|cash|price)=/.test(location.search), src = (location.search.match(/[?&]src=(apt|presale|ebook|threads|blog|insta|cafe|disquiet|geeknews|kakao|qr|ad)\b/) || [])[1];
+    var linked = /[?&](salary|cash|price)=/.test(location.search), src = (location.search.match(/[?&]src=(apt|presale|ebook|threads|blog|insta|cafe|disquiet|geeknews|kakao|qr|ad|push)\b/) || [])[1];
     if (src === "threads") { try { sessionStorage.setItem("ujk-from", "threads"); } catch (e) {} }   // 쓰레드 → 단지 페이지 → 계산기로 와도 출처를 잃지 않게(같은 탭 동안)
     return location.pathname + (src ? "#from-" + src + "-page" : linked ? "#from-blog-link" : "");
   } };
@@ -1466,6 +1473,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   <div class="view" id="viewCand" role="tabpanel" aria-labelledby="tabCand" hidden>
     <div class="vhead"><h2>찜한 집</h2><p>찜한 집을 나란히 놓고 비교한 뒤, 한 곳을 정하면 그 집 기준으로 돈 계획과 열쇠까지 일정을 이어서 보여 드려요.</p></div>
     <section class="card candempty" id="candEmpty"><p class="cet">아직 찜한 집이 없어요</p><p class="hint">집 찾기 지도에서 단지를 누르고 <b>♡ 찜</b>을 눌러 보세요.</p><button type="button" class="btn" id="candToFind">집 찾기로 가기</button></section>
+    <section class="card alertcard" id="alertCard" aria-live="polite"></section>
     <section class="card" id="cmpHome"></section>
     <section class="card keepcard" id="keepCard"><div><p class="kct">다음에 바로 이어 보기</p><p class="hint">찜한 집·예산을 그대로 다시 열 수 있어요.</p></div><button type="button" class="btn ghost" data-keep="1">바로가기·저장</button></section>
   </div>
@@ -2017,7 +2025,13 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   };
   // ---- 우리집 후보 담기: 여러 집을 담아 두고 지금 내 돈으로 되는지 나란히 본다 ----
   function candList() { var j = window.ujkJourney ? window.ujkJourney() : null; return j && Array.isArray(j.cands) ? j.cands : []; }
-  function candSave(list) { if (!window.ujkJourney) return; var j = window.ujkJourney(); j.cands = list.slice(0, 20); window.ujkJourneyReplace(j); }
+  function candSave(list) { if (!window.ujkJourney) return; var j = window.ujkJourney(); j.cands = list.slice(0, 20); window.ujkJourneyReplace(j); if (window.ujkPush) setTimeout(window.ujkPush.sync, 50); }
+  window.ujkPushApts = function () {   // 새 거래 알림 받을 단지: 우리 집(이 기기) + 찜한 매매 단지. 서버엔 단지 번호·면적·이름만
+    var out = [], h = null; try { h = JSON.parse(localStorage.getItem("ujk-home") || "null"); } catch (e) {}
+    if (h && h.a) out.push({ a: h.a, ar: h.ar, k: "home", n: String(h.n || "").slice(0, 20) });
+    candList().forEach(function (c) { var r = c.ref; if (r && r.k === "apt" && r.id && !(h && h.a === r.id && h.ar === r.ar)) out.push({ a: r.id, ar: r.ar, k: "cand", n: String(c.name || "").replace(/\s*\d+평.*$/, "").slice(0, 20) }); });
+    return out.slice(0, 30);
+  };
   var NONAME = "직접 넣은 집", pickPending = false;   // pickPending: 단지는 골랐는데 면적을 아직 안 고름 → 담기 숨김
   function candCur() { var p = read(); return p.price > 0 ? { name: p.name && p.name.indexOf("예시") !== 0 ? p.name : NONAME, price: p.price, region: p.region, ps: pickedPs || null, ref: pickedRef || null } : null; }
   var newsWait = {};
@@ -5620,7 +5634,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       var pm = pa && pa.m >= 1 ? "<br><small class='apay'>매달 은행에 약 <b>" + won(pa.m) + "</b>" + (pa.share ? " · " + esc(pa.share) : "") + "</small>" : "";
       return "<div class='arow'><div class='al'>" + esc(o.label) + " <b>" + won(o.price) + "</b><br><small class='hint'>" + esc(o.sub) + "</small><br>" + st + pm + "</div>"
         + "<button type='button' class='btn" + (o.has ? "" : " ghost") + "' data-add='" + esc(o.key) + "' aria-pressed='" + (o.has ? "true" : "false") + "'>" + (o.has ? "♥ 찜함" : "♡ 찜") + "</button></div>";
-    }).join("") + "<div class='pfoot'><button type='button' class='txtbtn strong' data-calc='1'>이 집으로 모자란 돈 메우기 (돈 계획)</button>" + extLinks(p) + "</div>";
+    }).join("") + "<div class='pfoot'><button type='button' class='txtbtn strong' data-calc='1'>이 집으로 모자란 돈 메우기 (돈 계획)</button>" + (p.apt ? "<button type='button' class='txtbtn' data-home='1'>🏠 우리 집으로 등록(새 거래 알림)</button>" : "") + extLinks(p) + "</div>";
   }
   function extLinks(p) {   // 분양: 자격 진단 + 청약홈 공고(신청하는 공식 창구). 기존 단지: 같은 결과 안의 대안(우리 데이터로 끝낸다)
     if (p.ps) return "<button type='button' class='txtbtn' data-elig='1'>이 분양 넣어 볼 수 있을까? 자격 진단 (열쇠까지 2단계)</button>"
@@ -5787,6 +5801,11 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         return;
       }
       if (b.hasAttribute("data-elig")) { track("find-to-elig"); if (window.ujkOpenStep) window.ujkOpenStep(2); return; }
+      if (b.hasAttribute("data-home") && p.apt) {   // 우리 집 등록(이 기기에만): 시세 알림용 — 서버엔 알림을 켠 경우 단지 번호·면적만
+        try { localStorage.setItem("ujk-home", JSON.stringify({ a: p.apt[0], ar: p.f && p.f.o ? p.f.o.area : null, n: p.cx ? p.cx.n : "" })); } catch (e) {}
+        track("home-set"); if (window.ujkPush) window.ujkPush.sync(); if (window.ujkAlertRender) window.ujkAlertRender();
+        toast("우리 집으로 등록했어요 · 찜 탭에서 새 거래 알림을 켤 수 있어요"); return;
+      }
       if (b.hasAttribute("data-calc")) {
         var opts = window.ujkAreaOpts(p, copt.area, 0), pick = opts.filter(function (o) { return o.gap >= 0; }).slice(-1)[0] || opts[0];
         if (pick) window.ujkOpenInCalc(p, pick.key);
@@ -6702,6 +6721,81 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
 (function () {
   ["gesturestart", "gesturechange", "gestureend"].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false }); });
   document.addEventListener("touchmove", function (e) { if (e.touches && e.touches.length > 1 && !(e.target.closest && e.target.closest(".fmapc"))) e.preventDefault(); }, { passive: false });
+})();
+</script>
+
+<script>
+// 새 거래 알림(웹 푸시, 12-08): 기기 알림 주소 + 단지 번호만 Supabase(ujk_push_save)에. 연봉·현금·이름은 보내지 않는다. 발송 = web-calc-data push.yml(월 11시).
+(function () {
+  var VAPID_PUBLIC = "BGe1qZaebSzsbRAWgQaEyEYnaYg00XQ9fCPwJyNaizH67ltyrJRGLn5eOWBDFSiaNgV5mMbYopuzWQn1JKYs-xo";
+  var SB_URL = "https://wovdntrjkguewxhhccxy.supabase.co", SB_KEY = "sb_publishable_aplXoU70agTnsyCFhChZXQ_7uoObpSG";
+  function track(p) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: p, title: p, event: true }); } catch (e) {} }
+  function supported() { return location.protocol === "https:" && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window; }
+  function ios() { return /iPhone|iPad|iPod/.test(navigator.userAgent || ""); }
+  function standalone() { return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true; }
+  function key() { var s = VAPID_PUBLIC.replace(/-/g, "+").replace(/_/g, "/"), pad = "=".repeat((4 - s.length % 4) % 4), raw = atob(s + pad), a = new Uint8Array(raw.length); for (var i = 0; i < raw.length; i++) a[i] = raw.charCodeAt(i); return a; }
+  function on() { try { return localStorage.getItem("ujk-push") === "1"; } catch (e) { return false; } }
+  function save(sub, apts) {
+    return fetch(SB_URL + "/rest/v1/rpc/ujk_push_save", { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ sub: sub.toJSON(), apts: apts }) }).then(function (r) { return r.ok; }).catch(function () { return false; });
+  }
+  function reg() { return navigator.serviceWorker.register("/sw.js").then(function () { return navigator.serviceWorker.ready; }); }
+  function apts() { return window.ujkPushApts ? window.ujkPushApts() : []; }
+  function enable() {
+    if (!supported()) return Promise.resolve(ios() && !standalone() ? "ios-home" : "unsupported");
+    if (!apts().length) return Promise.resolve("empty");
+    return Notification.requestPermission().then(function (p) {
+      if (p !== "granted") { track("push-denied"); return "denied"; }
+      return reg().then(function (r) { return r.pushManager.getSubscription().then(function (s) { return s || r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key() }); }); })
+        .then(function (s) { return save(s, apts()).then(function (ok) { if (!ok) return "fail"; try { localStorage.setItem("ujk-push", "1"); } catch (e) {} track("push-on"); return "ok"; }); });
+    }).catch(function () { return "fail"; });
+  }
+  function sync() {   // 찜·우리 집이 바뀔 때 신청 단지 목록을 맞춘다(켜 둔 기기만)
+    if (!on() || !supported()) return;
+    navigator.serviceWorker.getRegistration("/sw.js").then(function (r) { return r && r.pushManager.getSubscription(); }).then(function (s) { if (s) save(s, apts()); }).catch(function () {});
+  }
+  function disable() {
+    try { localStorage.removeItem("ujk-push"); } catch (e) {}
+    track("push-off");
+    if (!supported()) return Promise.resolve();
+    return navigator.serviceWorker.getRegistration("/sw.js").then(function (r) { return r && r.pushManager.getSubscription(); })
+      .then(function (s) { if (!s) return; return save(s, []).then(function () { return s.unsubscribe(); }); }).catch(function () {});
+  }
+  window.ujkPush = { supported: supported, enable: enable, sync: sync, disable: disable, on: on, ios: ios, standalone: standalone };
+  if (on() && supported()) reg().then(sync).catch(function () {});
+  if (/[?&]src=push/.test(location.search)) track("push-open");
+})();
+</script>
+
+<script>
+// 찜 탭 '새 거래 알림' 카드(12-08): 우리 집(이 기기에만) + 찜한 단지 → 매주 월요일 새 거래가 있으면 알림
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function track(p) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: p, title: p, event: true }); } catch (e) {} }
+  function home() { try { return JSON.parse(localStorage.getItem("ujk-home") || "null"); } catch (e) { return null; } }
+  function render(msg) {
+    var el = $("alertCard"); if (!el || !window.ujkPush) return;
+    var P = window.ujkPush, h = home(), n = window.ujkPushApts ? window.ujkPushApts().length : 0, onNow = P.on();
+    var hl = h ? "<p class='alh'><b>우리 집</b> " + String(h.n || "").replace(/[<>&]/g, "") + (h.ar ? " · 전용 " + h.ar + "㎡" : "") + " <button type='button' class='txtbtn' data-al='home-del'>등록 해제</button></p>"
+               : "<p class='alh hint'>우리 집도 받아 보려면 집 찾기에서 단지를 펼쳐 <b>우리 집으로 등록</b>을 누르세요.</p>";
+    var act;
+    if (onNow) act = "<p class='alst'><b>알림 켜짐</b> · 단지 " + n + "곳 · 매주 월요일 새 거래가 있으면 알려 드려요 <button type='button' class='txtbtn' data-al='off'>끄기</button></p>";
+    else if (P.ios() && !P.standalone()) act = "<p class='alst'>아이폰은 <b>홈 화면에 추가</b>한 뒤 그 아이콘으로 열면 알림을 켤 수 있어요.</p><button type='button' class='btn ghost' data-keep='1'>홈 화면에 추가하는 법</button>";
+    else if (!P.supported()) act = "<p class='alst hint'>이 브라우저에서는 알림을 받을 수 없어요. 크롬·엣지·사파리(홈 화면)에서 열어 주세요.</p>";
+    else act = "<button type='button' class='btn' data-al='on'" + (n ? "" : " disabled") + ">새 거래 알림 받기</button>" + (n ? "" : "<p class='hint'>먼저 집을 찜하거나 우리 집을 등록해 주세요.</p>");
+    el.innerHTML = "<div><p class='kct'>🔔 새 거래 알림</p><p class='hint'>우리 집과 찜한 단지에 새 실거래가 올라오면 알려 드려요. 연봉·현금은 보내지 않고, 단지 이름과 면적만 저장해요.</p></div>"
+      + hl + act + (msg ? "<p class='almsg'>" + msg + "</p>" : "");
+  }
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest && ev.target.closest("[data-al]"); if (!b || !window.ujkPush) return;
+    var k = b.getAttribute("data-al");
+    if (k === "on") { b.disabled = true; window.ujkPush.enable().then(function (r) { render({ ok: "알림을 켰어요. 매주 월요일에 확인해 드려요.", denied: "알림이 막혀 있어요. 브라우저 설정에서 이 사이트 알림을 허용해 주세요.", empty: "먼저 집을 찜하거나 우리 집을 등록해 주세요.", "ios-home": "아이폰은 홈 화면에 추가한 뒤 켤 수 있어요.", unsupported: "이 브라우저에서는 알림을 받을 수 없어요.", fail: "잠시 뒤 다시 눌러 주세요." }[r] || ""); }); }
+    if (k === "off") window.ujkPush.disable().then(function () { render("알림을 껐어요."); });
+    if (k === "home-del") { try { localStorage.removeItem("ujk-home"); } catch (e) {} track("home-del"); window.ujkPush.sync(); render(); }
+  });
+  window.ujkAlertRender = render;
+  render();
+  var t = $("tabCand"); if (t) t.addEventListener("click", function () { setTimeout(function () { render(); }, 30); });
 })();
 </script>
 </body>
