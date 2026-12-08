@@ -3,10 +3,9 @@
 <head>
 <meta name="color-scheme" content="light">
 <meta charset="utf-8">
+<link rel="icon" type="image/png" sizes="64x64" href="/icons/favicon-64.png?v=3">
 <meta name="google-site-verification" content="mXhv_scKD5wdjCWAi8QH5hj8-lQRUvxkQl6kPn_nAb8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23155c45%22/%3E%3Cpath d=%22M8 28 22 14.5 36 28v21H8z%22 fill=%22%23e8b85a%22/%3E%3Ccircle cx=%2222%22 cy=%2236%22 r=%224.5%22 fill=%22%23155c45%22/%3E%3Cpath d=%22M36 39h22v6H36zM48 45h6v7h-6z%22 fill=%22%23e8b85a%22/%3E%3C/svg%3E">
-<link rel="icon" type="image/png" sizes="64x64" href="/icons/favicon-64.png">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="theme-color" content="#14284b">
@@ -111,6 +110,7 @@ input[type=number], input[type=text], input[type=search], select {
 }
 #formCard.fpick > :not(h2):not(#tpl) { display: none; }
 .tchip.tmine { border-style: dashed; }
+.tchip.tmorebtn { border-color: transparent; background: transparent; color: var(--accent); font-weight: 700; }
 details > summary { list-style: none; }
 details > summary::-webkit-details-marker { display: none; }
 details:not(.sconds) > summary::after { content: ""; display: inline-block; width: 0.42em; height: 0.42em; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-0.2em) rotate(45deg); margin-left: 0.55em; }
@@ -124,6 +124,7 @@ input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px 
 .answer.ok { background: var(--paper); }
 .answer.short { background: var(--paper); }
 .answer .house { font-size: 16px; color: var(--muted); font-weight: 500; overflow-wrap: anywhere; }
+#aYes::before { content: ""; display: inline-block; width: .78em; height: .78em; margin-right: .22em; vertical-align: -.06em; background: var(--key); -webkit-mask: var(--keymask) center / contain no-repeat; mask: var(--keymask) center / contain no-repeat; }   /* 12-08 점검: 금색 열쇠가 주인공인 한 곳 = 돈 계획 답 */
 .answer .yes { font-family: var(--font-display); font-weight: 800; font-size: clamp(30px, 8vw, 40px); letter-spacing: -0.02em; line-height: 1.3; }
 .answer.ok .yes { color: var(--accent); }
 .answer.short .yes { color: var(--ink); }
@@ -156,7 +157,8 @@ h3 { font-size: 15.5px; color: var(--ink); margin: 6px 0 0; }
 .footd summary { cursor: pointer; font-size: 14.5px; font-weight: 600; color: var(--accent); }
 .footd summary:focus-visible, .footnav a:focus-visible, .sitefoot .fine a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .footd .foot { margin-top: 8px; }
-.footnav { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+.footnav { display: flex; flex-wrap: wrap; gap: 0 16px; font-size: 14px; }
+.footnav a, .sitefoot .fine a { display: inline-block; padding: 11px 0; }   /* 12-08 점검: 손가락으로 누를 높이(44px 안팎) */
 .sitefoot .fine { font-size: 13px; }
 .results, .picked { display: grid; gap: 8px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -394,7 +396,7 @@ header h1 .key { width: 0.82em; height: 0.82em; color: var(--key); vertical-alig
 .mbarwrap { display: flex; align-items: center; gap: 10px; }
 .mbar { flex: 1; height: 8px; border-radius: 2px; background: var(--bg); overflow: hidden; }
 .mbar span { display: block; height: 100%; background: var(--accent); border-radius: 0; transition: width .4s ease; }
-.mbarwrap .key { width: 26px; height: 26px; color: var(--muted); flex: none; }
+.mbarwrap .key { width: 26px; height: 26px; color: var(--key); flex: none; }   /* 12-08 점검: 열쇠(황동)는 늘 길 끝에서 기다린다 — 회색이면 정체성이 사라진다 */
 .mbarwrap.full .key { color: var(--key); }
 .mapgrid { display: grid; gap: 16px; }
 .msteps { background: var(--paper); border: 0; border-radius: 10px; padding: 8px 14px; }
@@ -524,6 +526,7 @@ details.docs ul { margin: 8px 0 0; padding-left: 18px; font-size: 15px; display:
 .scom .note { font-size: 13.5px; color: var(--muted); margin: 6px 0 0; }
 .scom .askrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 /* 돈 계획 탭 군자금: 집 찾기와 같은 숫자라 한 줄로 접고 '바꾸기'로 편다 */
+.numsum .exl { font-size: 13.5px; font-weight: 700; color: var(--warn); background: var(--warn-soft); border-radius: 4px; padding: 1px 6px; vertical-align: 1px; }
 .numsum { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 16px; font-variant-numeric: tabular-nums; }
 .numfold.fold > .row2, .numfold.fold > .check, .numfold.fold > .example { display: none; }
 /* 집 찾기 배치: PC = 왼쪽 조건(고정) + 오른쪽 결과, 휴대폰 = 조건 → 결과(결과가 나오면 조건을 한 줄로 접음) */
@@ -1340,6 +1343,19 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
 .exband b { color: #2155d6; margin-right: 6px; }
 .exband .exmine { font: inherit; font-size: 15px; font-weight: 800; color: #fff; background: #2155d6; border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
 .exband .exmine:focus-visible { outline: 2px solid #14284b; outline-offset: 2px; }
+.exband .exbrand { display: none; }
+.exband em { font-style: normal; }
+@media (max-width: 959px) {   /* 12-08 점검: 휴대폰 전체 지도 = 머리가 가려진다 → 예시 띠가 남색 머리 한 줄을 대신(층 하나 줄임) */
+  .fmbox.full .exband { flex-wrap: nowrap; margin: 0; padding: calc(8px + env(safe-area-inset-top)) 12px 0; background: #14284b; border: 0; border-radius: 0; color: rgba(255, 255, 255, .86); font-size: 14.5px; }
+  .fmbox.full .exband .exbrand { display: inline-flex; align-items: center; gap: 5px; flex: none; font-style: normal; font-size: 16.5px; font-weight: 800; color: #fff; }
+  .fmbox.full .exband .exbrand svg { width: 18px; height: 18px; color: #f0c05a; }
+  .fmbox.full .exband .exwhat { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fmbox.full .exband .exwhat b { color: #f0c05a; margin: 0; }
+  .fmbox.full .exband .exwhat em { display: none; }
+  .fmbox.full .exband .exmine { flex: none; font-size: 14px; padding: 0 12px; min-height: 36px; background: #fff; color: #14284b; }
+  .fmbox.full .exband .exmine:focus-visible { outline-color: #f0c05a; }
+  .fmbox.full .exband + .fmbar { padding-top: 8px; }
+}
 
 /* 초품아(12-08): 점은 금색 테두리, 목록 이름 옆 작은 배지. '초품아만'이면 아닌 점·묶음 숨김 */
 .fmdot.cpa { outline: 2.5px solid #e0b75a; outline-offset: 0; }
@@ -1661,11 +1677,11 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     </label>
     <div class="row2">
       <label class="f" for="hPrice"><span id="lPrice">분양가</span>
-        <span class="inrow"><input type="number" id="hPrice" min="0" step="100" inputmode="numeric"><span class="unit">만원</span></span>
+        <span class="inrow"><input type="number" id="hPrice" min="0" step="100" inputmode="numeric" placeholder="예: 52000"><span class="unit">만원</span></span>
         <span class="echo" id="hPriceEcho"></span>
       </label>
       <label class="f" for="hLoan"><span id="lLoan">잔금 대출(집단대출) 예상 금액</span>
-        <span class="inrow"><input type="number" id="hLoan" min="0" step="100" inputmode="numeric"><span class="unit">만원</span></span>
+        <span class="inrow"><input type="number" id="hLoan" min="0" step="100" inputmode="numeric" placeholder="예: 30000"><span class="unit">만원</span></span>
         <span class="echo" id="hLoanEcho"></span>
       </label>
     </div>
@@ -1686,7 +1702,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         <input type="number" id="hMid" min="0" max="100" step="10" inputmode="numeric">
       </label>
       <label class="f" for="hTax">취득세 등
-        <span class="inrow"><input type="number" id="hTax" min="0" step="10" inputmode="numeric"><span class="unit">만원</span></span>
+        <span class="inrow"><input type="number" id="hTax" min="0" step="10" inputmode="numeric" placeholder="비우면 자동 계산"><span class="unit">만원</span></span>
       </label>
     </div>
     <div class="row3 ps">
@@ -1697,13 +1713,13 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         <input type="number" id="hMidN" min="0" max="10" step="1" inputmode="numeric">
       </label>
       <label class="f" for="hOpt">옵션 잔금
-        <span class="inrow"><input type="number" id="hOpt" min="0" step="10" inputmode="numeric"><span class="unit">만원</span></span>
+        <span class="inrow"><input type="number" id="hOpt" min="0" step="10" inputmode="numeric" placeholder="없으면 비워 두기"><span class="unit">만원</span></span>
       </label>
     </div>
     <div class="row2 ps">
       <label class="check" for="hMidLoan"><input type="checkbox" id="hMidLoan"> <span>중도금은 대출로 내요(잔금일에 대출로 갚음)</span></label>
       <label class="f" for="hMidInt">중도금 대출 이자(후불, 예상)
-        <span class="inrow"><input type="number" id="hMidInt" min="0" step="10" inputmode="numeric"><span class="unit">만원</span></span>
+        <span class="inrow"><input type="number" id="hMidInt" min="0" step="10" inputmode="numeric" placeholder="모르면 비워 두기"><span class="unit">만원</span></span>
       </label>
     </div>
     <div class="row3 sl" hidden>
@@ -2254,6 +2270,10 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var sb0 = JSON.parse(localStorage.getItem("ujk-budget-v1") || "null");
     if (sb0 && isFinite(+sb0.salary) && +sb0.salary >= 0 && isFinite(+sb0.cash) && +sb0.cash >= 0) { savedBud = sb0; $("salary").value = +sb0.salary; $("cash").value = +sb0.cash; $("first").checked = !!sb0.first; }
   } catch (err) { savedBud = null; }
+  // 12-08 점검: 연봉·현금이 '내 숫자'인지 따로 기억한다(집 가격만 바뀌어도 calcTouched가 켜져 예시 숫자가 '내 돈'처럼 보이던 것).
+  //   내 숫자 = 기억한 예산 · 링크로 온 숫자(전자책 예시 제외) · 이어하기 · 사람이 직접 친 연봉·현금 · 한 줄 검색에 쓴 돈
+  window.ujkMoneyMine = !!savedBud || (fromLink && !!(q.salary || q.cash) && q.src !== "ebook");
+  document.addEventListener("input", function (ev) { var t = ev.target; if (ev.isTrusted && t && (/^(salary|cash)$/.test(t.id) || (t.closest && t.closest("#sBudX")))) window.ujkMoneyMine = true; }, true);
   var fromPage = q.src === "apt" || q.src === "presale" || q.src === "ebook";
   var fromSns = "";   // 첫 유입이 쓰레드면(이 주소나 앞서 거친 단지 페이지의 ?src=threads) "계산해 봄"을 쓰레드 출처로 센다
   try { fromSns = q.src === "threads" ? "threads" : (sessionStorage.getItem("ujk-from") || ""); } catch (err) {}
@@ -2278,13 +2298,13 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (o.name != null) $("name").value = String(o.name).slice(0, 40);
     if (LTV_TABLE[o.region]) $("region").value = o.region;
     $("first").checked = !!o.first; $("baby").checked = !!o.baby; pickedPs = /^\d{1,20}$/.test(o.ps) ? o.ps : null; houseExample = false; houseAuto = false;
-    ltvTouched = false; stressTouched = false; syncAuto(); calcTouched = true;
+    ltvTouched = false; stressTouched = false; syncAuto(); calcTouched = true; window.ujkMoneyMine = true;
     $("exampleNote").textContent = "이어하기 링크로 지난번 입력을 불러왔어요.";
     render();
   };
   window.ujkCalcSnapshot = function () {   // 열쇠까지 지도가 읽는 값 (이 화면 안에서만, 저장·전송 없음)
     var p = read();
-    return { touched: calcTouched, salary: p.salary, cash: p.cash, price: p.price, name: p.name, first: p.first, maxReg: maxFor("reg"), maxCap: maxFor("capital"),
+    return { touched: calcTouched && !!window.ujkMoneyMine, example: !window.ujkMoneyMine, salary: p.salary, cash: p.cash, price: p.price, name: p.name, first: p.first, maxReg: maxFor("reg"), maxCap: maxFor("capital"),
       dsr: function (pr, debt) { var e = evaluate(Object.assign({}, p, { price: pr, debt: Math.max(0, +debt || 0) })); return { loan: Math.round(e.loan), bind: e.bind }; },
       debt: p.debt,
       saleNeed: function (pr) { var e = evaluate(Object.assign({}, p, { price: pr })); return { price: pr, need: Math.round(e.need), loan: Math.round(e.loan) }; },
@@ -3165,8 +3185,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   });
   function numSum() {   // 군자금 한 줄: 연봉 · 현금 · 생애 첫 집 + 바꾸기
     var b = read(), card = $("moneyCard");
-    $("numSum").innerHTML = "<span>연봉 <b>" + won(b.salary) + "</b> · 현금 <b>" + won(b.cash) + "</b> · " + (b.first ? "생애 첫 집" : "생애 첫 집 아님") + "</span>"
-      + "<button type='button' class='txtbtn strong' id='numEdit'>" + (card.classList.contains("fold") ? "바꾸기" : "접기") + "</button>";
+    $("numSum").innerHTML = "<span>" + (window.ujkMoneyMine ? "" : "<span class='exl'>예시</span> ") + "연봉 <b>" + won(b.salary) + "</b> · 현금 <b>" + won(b.cash) + "</b> · " + (b.first ? "생애 첫 집" : "생애 첫 집 아님") + "</span>"
+      + "<button type='button' class='txtbtn strong' id='numEdit'>" + (card.classList.contains("fold") ? (window.ujkMoneyMine ? "바꾸기" : "내 숫자 넣기") : "접기") + "</button>";
   }
   $("moneyCard").classList.add("fold");
   $("numSum").addEventListener("click", function (ev) { if (!ev.target.closest("#numEdit")) return; var c = $("moneyCard"); c.classList.toggle("fold"); numSum(); track("num-" + (c.classList.contains("fold") ? "fold" : "edit")); if (!c.classList.contains("fold")) try { $("salary").focus(); } catch (e) {} });
@@ -3791,11 +3811,17 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   function genPayQuiet() { var c = window.confirm; window.confirm = function () { return true; }; try { genPay(); } finally { window.confirm = c; } }
 
   // ---- 시작 ----
+  var TOFT = { "실측": 1, "입주청소": 1, "줄눈": 1, "가전 배송": 1, "이사": 1 };   // 12-08 점검: 칩 13개가 같은 무게로 늘어서 있던 것 → 자주 쓰는 5개 + 더 보기
   TPL.forEach(function (t) {
-    var b = document.createElement("button"); b.type = "button"; b.className = "tchip"; b.textContent = t[0];
+    var b = document.createElement("button"); b.type = "button"; b.className = "tchip" + (TOFT[t[0]] ? "" : " tmore"); b.textContent = t[0]; if (!TOFT[t[0]]) b.hidden = true;
     b.addEventListener("click", function () { $("formCard").classList.remove("fpick"); if (editing) clearForm(); $("fKind").value = "work"; $("fTitle").value = t[0] === "실측" ? "" : t[0]; $("fStage").value = t[1]; kindUI(); (t[0] === "실측" ? $("fTitle") : $("fDate")).focus(); if (t[0] === "실측") $("fTitle").placeholder = "예: 붙박이장 실측"; });
     $("tpl").appendChild(b);
   });
+  (function () {
+    var m = document.createElement("button"), n = TPL.length - Object.keys(TOFT).length; m.type = "button"; m.className = "tchip tmorebtn"; m.textContent = "더 보기 " + n + "개";
+    m.addEventListener("click", function () { Array.prototype.forEach.call($("tpl").querySelectorAll(".tmore"), function (x) { x.hidden = false; }); m.remove(); track("plan-tpl-more"); });
+    $("tpl").appendChild(m);
+  })();
   (function () {   // 칩을 고르기 전엔 입력칸을 접어 둔다. 칩에 없는 일정·납입·할 일은 '직접 넣기'
     var b = document.createElement("button"); b.type = "button"; b.className = "tchip tmine"; b.textContent = "직접 넣기";
     b.addEventListener("click", function () { $("formCard").classList.remove("fpick"); if (editing) clearForm(); $("fTitle").focus(); track("plan-form-open"); });
@@ -5356,6 +5382,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       var money = o.salary != null || o.net != null || o.cash != null || o.has || o.later != null || o.first;
       var conds = ["min", "tr", "area", "hh", "yr"].some(function (k) { return o[k] != null; });
       track("line-" + (money ? "m" : "") + (place ? "p" : "") + (o.guess.length ? "g" : "") + (o.unk.length ? "u" : ""));
+      if (money && !window.__ujkAuto) window.ujkMoneyMine = true;
       if (money || conds) lineApply(o);
       var label = how === "work" ? place + " 출근" : how === "vs" ? place + " 비교" : place;
       gotRender(o, (money || conds || o.work.length > 1) ? (place ? label : lastRes && lastQuery ? lastQuery + (lastKind === "commute" ? " 출근" : "") : "") : "");
@@ -5634,7 +5661,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       var pm = pa && pa.m >= 1 ? "<br><small class='apay'>매달 은행에 약 <b>" + won(pa.m) + "</b>" + (pa.share ? " · " + esc(pa.share) : "") + "</small>" : "";
       return "<div class='arow'><div class='al'>" + esc(o.label) + " <b>" + won(o.price) + "</b><br><small class='hint'>" + esc(o.sub) + "</small><br>" + st + pm + "</div>"
         + "<button type='button' class='btn" + (o.has ? "" : " ghost") + "' data-add='" + esc(o.key) + "' aria-pressed='" + (o.has ? "true" : "false") + "'>" + (o.has ? "♥ 찜함" : "♡ 찜") + "</button></div>";
-    }).join("") + "<div class='pfoot'><button type='button' class='txtbtn strong' data-calc='1'>이 집으로 모자란 돈 메우기 (돈 계획)</button>" + (p.apt ? "<button type='button' class='txtbtn' data-home='1'>🏠 우리 집으로 등록(새 거래 알림)</button>" : "") + extLinks(p) + "</div>";
+    }).join("") + "<div class='pfoot'><button type='button' class='txtbtn strong' data-calc='1'>이 집으로 모자란 돈 메우기 (돈 계획)</button>" + (p.apt ? "<button type='button' class='txtbtn' data-home='1'>우리 집으로 등록(새 거래 알림)</button>" : "") + extLinks(p) + "</div>";
   }
   function extLinks(p) {   // 분양: 자격 진단 + 청약홈 공고(신청하는 공식 창구). 기존 단지: 같은 결과 안의 대안(우리 데이터로 끝낸다)
     if (p.ps) return "<button type='button' class='txtbtn' data-elig='1'>이 분양 넣어 볼 수 있을까? 자격 진단 (열쇠까지 2단계)</button>"
@@ -6056,14 +6083,17 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       };
       grpText();
       box._pts = pts; cpaApply(box);   // 초품아 표시(학교 데이터는 한 번만 받는다)
+      var zcs = [];
       if (res.origin && res.stations && window.kakao.maps.Circle) {   // 출근 권역: 정한 시간 안에 닿는 역 둘레(걸어서 약 10분)를 옅게 — 진할수록 역이 몰린 곳
+        // 12-08 점검: 넓게 볼 때 원 수백 개가 겹쳐 '멍 자국'처럼 보였다 → 단지가 보이는 확대(5단계 이하)에서만, 더 옅게
         res.stations.filter(function (st) { return st.min <= copt.min; }).slice(0, 300).forEach(function (st) {
-          new kakao.maps.Circle({ map: map, center: LL(st.x, st.y), radius: 700, strokeWeight: 0, strokeOpacity: 0, fillColor: "#2155d6", fillOpacity: 0.07 });
+          zcs.push(new kakao.maps.Circle({ map: null, center: LL(st.x, st.y), radius: 700, strokeWeight: 0, strokeOpacity: 0, fillColor: "#2155d6", fillOpacity: 0.05 }));
         });
       }
       if (res.school && res.at && window.kakao.maps.Circle) new kakao.maps.Circle({ map: map, center: LL(res.at[0], res.at[1]), radius: 800, strokeWeight: 2, strokeColor: "#14284b", strokeOpacity: 0.6, strokeStyle: "dash", fillColor: "#f0c05a", fillOpacity: 0.1 });   // 학교 걸어서 10분
       var zoneSet = function () {   // 확대 단계 → 보이는 층. 겹치는 묶음은 예산 안 곳 수가 많은 쪽만
         var lv = map.getLevel(), z = lv >= 8 ? "gu" : lv >= 6 ? "dong" : "pt"; cv.setAttribute("data-z", z);
+        if (zcs.length && zcs._on !== (z === "pt")) { zcs._on = z === "pt"; zcs.forEach(function (c) { try { c.setMap(zcs._on ? map : null); } catch (e) {} }); }
         var proj = map.getProjection && map.getProjection(), placed = [], kr = [];
         if (proj) keys.forEach(function (k) { try {   // 열쇠 말풍선끼리 겹치면 뒤 순위는 열쇠 아이콘만
           var c = proj.containerPointFromCoords(LL(k.x, k.y)), w = (z === "gu" ? k.p.cx.n.length * 15 + 52 : 210) / 2, r = [c.x - w, c.y - (z === "gu" ? 42 : 58), c.x + w, c.y];
@@ -6428,7 +6458,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         if (window.__ujkExample) {   // 예시로 보는 중 — 내 조건으로 바꾸기(한 줄 검색칸으로)
           window.__ujkExample = false;
           var exb = document.createElement("div"); exb.className = "exband";
-          exb.innerHTML = "<span><b>예시로 보는 중</b> 연봉 6천 · 현금 2.5억 · 여의도 출근</span><button type='button' class='exmine'>내 조건으로 바꾸기</button>";
+          exb.innerHTML = "<i class='exbrand' aria-hidden='true'>" + KEYSVG + "우리집 열쇠</i><span class='exwhat'><b>예시로 보는 중</b><em> 연봉 6천 · 현금 2.5억 · 여의도 출근</em></span><button type='button' class='exmine'>내 조건으로 바꾸기</button>";   // 12-08 점검: 휴대폰 전체 지도에선 머리가 가려 서비스 이름이 안 보이던 것 → 남색 한 줄(이름 · 예시 · 단추)
           exb.querySelector(".exmine").addEventListener("click", function () { window.__ujkAuto = false; track("ex-mine"); var w = $("sWork"); w.value = ""; try { scrollUnderTabs($("startHero")); w.focus(); } catch (e) {} exb.remove(); });
           mb.insertBefore(exb, mb.firstChild);
         }
@@ -6473,7 +6503,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (top.length < 2) return box;
     box.innerHTML = "<p class='vsq'><b>동네끼리 비교</b> <small>2~4곳 고르기</small></p><div class='vscl'>"
       + top.map(function (n) { return "<button type='button' class='vchip' data-vsn='" + esc(n) + "' aria-pressed='false'>" + esc(n) + " <small>" + cnt[n] + "곳</small></button>"; }).join("")
-      + "<button type='button' class='btn vsgo' data-vsgo='1' disabled>비교하기</button></div>";
+      + "<button type='button' class='btn vsgo' data-vsgo='1' hidden>비교하기</button></div>";
     box.addEventListener("click", function (ev) {
       var b = ev.target.closest("button"); if (!b) return;
       if (b.hasAttribute("data-vsn")) {
@@ -6482,7 +6512,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         if (on) pick[n] = 1; else delete pick[n];
         b.setAttribute("aria-pressed", on ? "true" : "false");
         var k = Object.keys(pick).length, go = box.querySelector("[data-vsgo]");
-        go.disabled = k < 2; go.textContent = k < 2 ? "비교하기" : k + "곳 비교하기";
+        go.hidden = k < 2; go.textContent = k < 2 ? "비교하기" : k + "곳 비교하기";
       }
       if (b.hasAttribute("data-vsgo")) { track("vs-from-chips"); vsWork = lastRes && lastRes.origin || $("sWork").value.trim(); vsBack = vsWork + " 출근"; runVersus(Object.keys(pick), true); }
     });
@@ -6689,6 +6719,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   (function autoStart() {
     if (location.search && /[?&](work|vs|salary|cash|price|name|to|src)=/.test(location.search)) return;
     if (location.hash && location.hash !== "#find") return;
+    if (window.__ujkNoAuto) return;   // QA 흐름 테스트 전용(자동 예시 화면은 tdesign.py가 따로 본다)
     if (document.documentElement.getAttribute("data-tab") !== "find" || mode !== "work" || $("sWork").value.trim()) return;
     var last = null; try { last = JSON.parse(localStorage.getItem("ujk-last-find") || "null"); } catch (e) {}
     var q = last && last.v && Date.now() - (+last.t || 0) < 60 * 864e5 ? last.v : "", ex = !q;
@@ -6782,8 +6813,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (onNow) act = "<p class='alst'><b>알림 켜짐</b> · 단지 " + n + "곳 · 매주 월요일 새 거래가 있으면 알려 드려요 <button type='button' class='txtbtn' data-al='off'>끄기</button></p>";
     else if (P.ios() && !P.standalone()) act = "<p class='alst'>아이폰은 <b>홈 화면에 추가</b>한 뒤 그 아이콘으로 열면 알림을 켤 수 있어요.</p><button type='button' class='btn ghost' data-keep='1'>홈 화면에 추가하는 법</button>";
     else if (!P.supported()) act = "<p class='alst hint'>이 브라우저에서는 알림을 받을 수 없어요. 크롬·엣지·사파리(홈 화면)에서 열어 주세요.</p>";
-    else act = "<button type='button' class='btn' data-al='on'" + (n ? "" : " disabled") + ">새 거래 알림 받기</button>" + (n ? "" : "<p class='hint'>먼저 집을 찜하거나 우리 집을 등록해 주세요.</p>");
-    el.innerHTML = "<div><p class='kct'>🔔 새 거래 알림</p><p class='hint'>우리 집과 찜한 단지에 새 실거래가 올라오면 알려 드려요. 연봉·현금은 보내지 않고, 단지 이름과 면적만 저장해요.</p></div>"
+    else act = n ? "<button type='button' class='btn' data-al='on'>새 거래 알림 받기</button>" : "<p class='hint'>집을 하나 찜하면 여기서 알림을 켤 수 있어요.</p>";   // 12-08 점검: 못 누르는 흐린 단추는 고장처럼 보인다 → 찜이 생길 때까지 안내만
+    el.innerHTML = "<div><p class='kct'>새 거래 알림</p><p class='hint'>우리 집과 찜한 단지에 새 실거래가 올라오면 알려 드려요. 연봉·현금은 보내지 않고, 단지 이름과 면적만 저장해요.</p></div>"
       + hl + act + (msg ? "<p class='almsg'>" + msg + "</p>" : "");
   }
   document.addEventListener("click", function (ev) {
