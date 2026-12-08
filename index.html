@@ -1326,6 +1326,12 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
 .kpoint { position: fixed; z-index: 60; right: 10px; bottom: calc(4px + env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 2px; pointer-events: none; color: #14284b; animation: kpb 1s ease-in-out infinite; }
 .kpoint.old { right: auto; left: 50%; transform: translateX(-50%); animation-name: kpbc; }
 .kpoint[hidden] { display: none; }
+.outhint { position: fixed; z-index: 70; top: calc(8px + env(safe-area-inset-top)); right: 8px; left: 8px; display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start; padding: 12px 14px; border-radius: 14px; background: #14284b; color: #fff; box-shadow: 0 8px 24px rgba(20, 40, 75, .3); }
+.outhint svg { width: 28px; height: 28px; color: #f0c05a; order: 3; }
+.outhint p { margin: 0; display: grid; gap: 2px; font-size: 14.5px; line-height: 1.45; }
+.outhint b { font-size: 16px; }
+.outhint .txtbtn { color: #f0c05a; order: 2; align-self: center; }
+.outhint[hidden] { display: none; }
 .kpoint span { background: #f0c05a; color: #14284b; font-size: 13px; font-weight: 800; padding: 5px 10px; border-radius: 999px; white-space: nowrap; box-shadow: 0 2px 8px rgba(20,40,75,.3); }
 .kpoint svg { width: 34px; height: 34px; filter: drop-shadow(0 1px 0 #fff) drop-shadow(0 0 3px #fff); }
 @keyframes kpb { 50% { translate: 0 6px; } }
@@ -4768,7 +4774,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   function keepOpen(src) {
     sh = sh || $("keepSheet"); dim = dim || $("keepDim"); if (!sh) return;
     track("keep-open-" + (src || "btn") + (INAPP ? "-inapp" : "") + (IOS ? "-ios" : AND ? "-and" : MOBILE ? "-m" : "-pc"));
-    var canHome = (MOBILE || installEv || MACSAF) && !STANDALONE, homeBtn = installEv ? (MOBILE ? "홈 화면에 바로가기 아이콘 추가" : "바탕화면에 바로가기 추가") : AND && INAPP ? "크롬으로 열기" : IOS && KAKAO ? "사파리로 열기" : "";
+    var canHome = (MOBILE || installEv || MACSAF) && !STANDALONE, homeBtn = installEv ? (MOBILE ? "홈 화면에 바로가기 아이콘 추가" : "바탕화면에 바로가기 추가") : AND && INAPP ? "크롬으로 열기" : IOS && INAPP ? "사파리로 열기" : "";
     var selfHtml = "<button type='button' class='kopt" + (canHome ? "" : " pri") + "' data-k='self'><b>카톡 나에게 저장</b><span>‘나와의 채팅’에 이어보기 링크를 남겨요. 누르면 찜·예산 그대로 열려요.</span></button>";   // 12-08 대표: 강조는 하나만 — 바로가기가 되는 기기면 바로가기가 기본(맨 위)
     sh.innerHTML = "<h2 id='keepT'>" + "다음에 바로 열기" + "</h2>"
       + (canHome ? (homeBtn   // 12-08: 눌러서 바로 되는 기기(안드로이드·PC 크롬·엣지·인앱→브라우저)는 칸 자체가 단추(설명 칸만 따로 있어 '선택이 안 된다')
@@ -4800,7 +4806,24 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     function off() { c.hidden = true; kp.hidden = true; }
     c.querySelector(".kn-x").addEventListener("click", off); clearTimeout(coachShow.t); coachShow.t = setTimeout(off, 60000);
   }
-  (function () { var hb = $("hKeep"); if (!hb) return; hb.hidden = STANDALONE || !(MOBILE || MACSAF); if (MACSAF) { hb.classList.add("pc"); hb.textContent = "바로가기 추가"; } hb.addEventListener("click", function () { keepOpen("header"); }); })();   // 12-08: 찜 전에도 늘 보이는 입구(휴대폰, 홈 화면 앱이 아닐 때)
+  function openOut(src) {   // 12-08 대표: 쓰레드 등 앱 안 화면은 위아래가 잘린다 → 한 번에 기본 브라우저로, 찜·예산은 이어보기 링크로 따라간다
+    track("inapp-out-" + (src || "btn") + (KAKAO ? "-kakao" : IOS ? "-ios" : "-and"));
+    selfQ().then(function (u) {
+      if (KAKAO) { location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(u); return; }
+      if (AND) { location.href = "intent://" + u.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.android.chrome;end"; return; }
+      var t0 = Date.now(); location.href = "x-safari-" + u;   // iOS 17+ 사파리 주소. 앱이 막으면 화면이 그대로 → 메뉴 안내
+      setTimeout(function () { if (document.visibilityState === "visible" && Date.now() - t0 < 4000) { track("inapp-out-fallback"); outHint(); } }, 1600);
+    });
+  }
+  function outHint() {   // 앱 안 화면 오른쪽 위 ··· 를 가리킨다(앱 메뉴는 웹이 대신 못 누른다)
+    var h = $("outHint"); if (!h) { h = document.createElement("div"); h.id = "outHint"; h.className = "outhint"; h.setAttribute("role", "status"); document.body.appendChild(h); }
+    h.innerHTML = "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M7 17 17 7m0 0H9m8 0v8' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg><p><b>오른쪽 위 ··· 를 누르고</b><span>‘외부 브라우저에서 열기’(또는 Safari로 열기)를 골라 주세요. 찜한 집은 그대로 따라가요.</span></p><button type='button' class='txtbtn' data-outhint-x='1'>닫기</button>";
+    h.hidden = false; clearTimeout(outHint.t); outHint.t = setTimeout(function () { h.hidden = true; }, 15000);
+  }
+  document.addEventListener("click", function (ev) { if (ev.target.closest && ev.target.closest("[data-outhint-x]")) { var h = $("outHint"); if (h) h.hidden = true; } });
+  window.ujkOpenOut = openOut;
+  (function () { var hb = $("hKeep"); if (!hb) return; if (INAPP && MOBILE && !STANDALONE) { hb.hidden = false; hb.textContent = IOS ? "사파리로 열기" : "크롬으로 열기"; hb.classList.add("out"); hb.addEventListener("click", function (ev) { ev.stopImmediatePropagation(); openOut("header"); }); return; }
+    hb.hidden = STANDALONE || !(MOBILE || MACSAF); if (MACSAF) { hb.classList.add("pc"); hb.textContent = "바로가기 추가"; } hb.addEventListener("click", function () { keepOpen("header"); }); })();   // 12-08: 찜 전에도 늘 보이는 입구(휴대폰, 홈 화면 앱이 아닐 때)
   document.addEventListener("click", function (ev) {
     var k = ev.target.closest && ev.target.closest("[data-keep]"); if (k) { keepOpen(k.getAttribute("data-keep-src") || "btn"); return; }
     if (ev.target.id === "keepDim") { keepClose(); return; }
@@ -4812,10 +4835,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (w === "family") { track("keep-family"); familyLink().then(function (url) { kakaoSend("우리집 열쇠: 찜한 집 같이 봐요", url, "찜한 집 보기", "keep-family-kakao"); }); return; }
     if (w === "home") {
       if (installEv) { track("keep-install"); var ie = installEv; try { ie.prompt(); ie.userChoice.then(function (r) { track("keep-install-" + (r && r.outcome)); installEv = null; if (r && r.outcome === "dismissed") toast("나중에 다시 ‘바로가기’를 누르면 돼요"); }); } catch (er) { installEv = null; toast(MOBILE ? "브라우저 메뉴 ⋮ → 홈 화면에 추가를 눌러 주세요" : "크롬 메뉴 ⋮ → 전송, 저장 및 공유 → 바로가기 만들기를 눌러 주세요"); } return; }
-      selfQ().then(function (u) {
-        if (AND && INAPP) { track("keep-to-chrome"); location.href = "intent://" + u.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.android.chrome;end"; }
-        else if (IOS && KAKAO) { track("keep-to-safari"); location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(u); }
-      });
+      if (INAPP) { keepClose(); openOut("sheet"); }
     }
   });
   window.ujkKeepNudge = function () {   // 처음 찜했을 때 한 번만: 핸드폰에 두기 제안(홈 화면 앱이면 안 띄운다)
