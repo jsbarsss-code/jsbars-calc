@@ -182,6 +182,22 @@ h3 { font-size: 15.5px; color: var(--ink); margin: 6px 0 0; }
 .nchip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
 .nchip.bad[aria-pressed="true"] { background: var(--warn); border-color: var(--warn); }
 .notecard textarea { font: inherit; font-size: 16px; width: 100%; box-sizing: border-box; min-height: 84px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
+.nseg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 10px; background: var(--line); }
+.nseg button { font: inherit; font-size: 15px; min-height: 42px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
+.nseg button[aria-selected="true"] { background: var(--paper); color: var(--ink); font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.nseg small { font-size: 12.5px; color: var(--muted); font-weight: 400; }
+.notecard .nh { margin: 6px 0 0; font-size: 16px; }
+.nbad { font-size: 13px; color: var(--warn); font-weight: 700; margin-left: 6px; }
+.chkpre { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); cursor: pointer; }
+.chkpre .cbx { flex: none; width: 24px; height: 24px; border: 2px solid var(--line); border-radius: 6px; display: grid; place-items: center; font-weight: 800; color: #fff; }
+.chkpre[aria-pressed="true"] { border-color: var(--accent); }
+.chkpre[aria-pressed="true"] .cbx { background: var(--accent); border-color: var(--accent); }
+.chkpre b, .chkrow b { display: block; font-size: 16px; }
+.chkpre small, .chkrow small { display: block; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+.chkrow { display: grid; gap: 6px; padding: 10px 0; border-top: 1px solid var(--line); }
+.chkrow p { margin: 0; }
+.chkrow .nchip { min-height: 44px; flex: 1; }
+.chkrow .nch { display: flex; gap: 6px; }
 .notegate { display: grid; gap: 8px; padding: 14px; border-radius: 10px; background: var(--accent-soft); }
 .notegate p { margin: 0; }
 .cmpt .nsum { display: block; font-size: 14px; color: var(--muted); }
@@ -3235,8 +3251,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     function row(th, fn) { return "<tr><th scope='row'>" + th + "</th>" + cols.map(function (k) { return "<td>" + fn(k) + "</td>"; }).join("") + "</tr>"; }
     var picked = list[0] && list[0].picked;
     var nN = list.filter(function (c) { return c.note; }).length, signed = window.ujkSignedIn && window.ujkSignedIn(), wide = window.matchMedia && window.matchMedia("(min-width: 960px)").matches;
-    var strip = "<div class='nstrip'><p><b>" + (nN ? "임장 기록 " + nN + "곳" : "임장 노트로 현장 느낌을 남겨요") + "</b><span>"
-      + (nN ? (signed ? "내 계정에 저장돼 있어요. 휴대폰·PC 어디서 열어도 그대로예요." : "지금은 이 기기에만 있어요. 휴대폰을 바꾸거나 기록을 지우면 사라져요.") : "채광·소음·주차·언덕 같은 건 숫자로 안 나와요. 집마다 아래 표의 ‘임장 노트 쓰기’를 눌러요.") + "</span></p>"
+    var strip = "<div class='nstrip'><p><b>" + (nN ? "임장 기록 " + nN + "곳" : "집 보러 갈 땐 임장 체크리스트") + "</b><span>"
+      + (nN ? (signed ? "내 계정에 저장돼 있어요. 휴대폰·PC 어디서 열어도 그대로예요." : "지금은 이 기기에만 있어요. 휴대폰을 바꾸거나 기록을 지우면 사라져요.") : "수돗물·곰팡이·밤 주차처럼 현장에서만 보이는 걸 하나씩 챙겨요. 집마다 아래 표의 ‘임장 체크리스트’를 눌러요.") + "</span></p>"
       + (nN && !signed ? "<button type='button' class='btn small' data-note-login='1'>로그인하고 저장하기</button>" : "")
       + (wide ? "<button type='button' class='btn small ghost' data-keep='1' data-keep-src='note-pc'>현장에선 휴대폰으로 이어 쓰기</button>" : "") + "</div>";
     box.innerHTML = strip + "<h2 class='step'>찜했집 비교 <small style='font-weight:500;color:var(--muted)'>" + list.length + "곳</small></h2>"
@@ -3251,9 +3267,9 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       + row("세대수", function (k) { return k.cx && k.cx.h ? Number(k.cx.h).toLocaleString("ko-KR") + "세대" : "<small>정보 없음 (소규모일 수 있음)</small>"; })
       + row("최근 거래", function (k) { return k.a ? "30일 " + (k.a[7] || 0) + "건<small>12개월 " + k.a[4] + "건</small>" : "-"; })
       + row("가격 흐름", function (k) { return k.a ? (flowTxt(k.a) || "-") : "-"; })
-      + row("내 임장", function (k) { var n = k.c.note, i = list.indexOf(k.c);
-          return (n ? "<b>" + (n.s ? n.s + "점" : "점수 없음") + "</b><span class='nsum'>" + [n.v ? "가 봤어요" : "", noteBad(n) ? "아쉬움 " + noteBad(n) : "", n.m ? "메모 있음" : ""].filter(Boolean).join(" · ") + "</span>" : "")
-            + "<button type='button' class='txtbtn strong' data-note='" + i + "'>" + (n ? "노트 보기" : "임장 노트 쓰기") + "</button>" + (n && !(window.ujkSignedIn && window.ujkSignedIn()) ? "<small class='nlocal'>이 기기에만 저장</small>" : ""); })
+      + row("내 임장", function (k) { var n = k.c.note, i = list.indexOf(k.c), cq = n ? chkCount(n, k.c) : null;
+          return (n ? "<b>" + (n.s ? n.s + "점" : cq.done ? "체크 " + cq.done + "/" + cq.all : "점수 없음") + "</b><span class='nsum'>" + [n.v ? "가 봤어요" : "", n.s && cq.done ? "체크 " + cq.done + "/" + cq.all : "", cq.bad ? "문제 " + cq.bad : "", noteBad(n) ? "아쉬움 " + noteBad(n) : "", n.m ? "메모 있음" : ""].filter(Boolean).join(" · ") + "</span>" : "")
+            + "<button type='button' class='txtbtn strong' data-note='" + i + "'>" + (n ? "노트 보기" : "임장 체크리스트") + "</button>" + (n && !(window.ujkSignedIn && window.ujkSignedIn()) ? "<small class='nlocal'>이 기기에만 저장</small>" : ""); })
       + row("확인할 것", function (k) { return k.flags.length ? "<span class='warnf'>" + k.flags.map(esc).join("<br>") + "</span>" : "<small>눈에 띄는 것 없음</small>"; })
       + "<tr class='cpkr'><th scope='row'></th>" + cols.map(function (k, i) { return "<td>" + (picked && i === 0 ? "<button type='button' class='btn' data-cmp-pick='0'>이 집 돈 계획 보기</button>" : "<button type='button' class='btn" + (picked ? " ghost" : "") + "' data-cmp-pick='" + i + "'>이 집으로 정하기</button>") + "</td>"; }).join("") + "</tr>"
       + "</tbody></table></div>"
@@ -3262,16 +3278,46 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   }
   window.ujkCmpRender = cmpRender;
   // ---- 12-08 사이버 임장: 찜한 집마다 나만 보는 현장 기록. 로그인 없이 이 기기에 저장, 두 번째 집부터 '내 임장 기록 지키기'(막지 않음) ----
-  var NOTE_K = [["sun", "채광"], ["noise", "소음"], ["park", "주차"], ["slope", "경사·언덕"], ["shop", "상권"], ["school", "학교 가는 길"]], noteAt = -1;
+  var NOTE_K = [["sun", "채광"], ["noise", "소음"], ["park", "주차"], ["slope", "경사·언덕"], ["shop", "상권"], ["school", "학교 가는 길"]], noteAt = -1, noteMode = "";
+  // 12-08 임장 체크리스트: 집 잘 아는 사람이 옆에서 챙겨 주듯 — 가기 전 3개 + 현장 11개. ps = 분양(아직 안 지은 집)에도 맞는 것. old = 오래된 집이면 앞으로
+  var CHK_PRE = [["rv", "로드뷰로 주변 먼저 보기", "언덕·큰길·공사장이 있는지 지도에서 미리 봐요", 1], ["night", "낮·밤 한 번씩 가기", "주차·소음·밤길은 저녁에 가야 보여요", 1], ["reg", "등기부등본 떼 보기", "근저당·압류가 있는지 — 인터넷등기소에서 누구나 볼 수 있어요", 0]];
+  var CHK_SITE = [["water", "수돗물", "주방·욕실 물을 같이 틀어 수압, 처음 나오는 물 색(녹물)", 0, 1], ["drain", "물 빠짐·냄새", "세면대·싱크대 물 빠지는 속도, 하수구 냄새", 0, 1], ["mold", "곰팡이·결로", "베란다·창틀 모서리, 붙박이장 뒤, 북쪽 방 벽", 0, 1], ["leak", "누수 자국", "천장·욕실 천장 얼룩, 벽지 들뜸", 0, 1], ["window", "창문", "닫았을 때 틈 바람, 잘 열리는지, 이중창인지", 0, 0], ["boiler", "보일러", "옆면 스티커의 제조 연도(10년 넘으면 교체 비용 생각)", 0, 1], ["light", "해 드는 방향", "거실 창 방향, 앞 동에 가리는지", 1, 0], ["noise", "소음", "창문 열고 1분: 도로·놀이터·윗집", 1, 0], ["elev", "엘리베이터·복도", "고장 안내문, 복도·현관 관리 상태", 0, 0], ["park", "주차", "밤 9시 넘어 빈자리(낮엔 비어 보여요)", 1, 0], ["fee", "관리비", "겨울 달 고지서 금액을 집주인·중개사에게 물어보기", 0, 0]];
+  function noteCx(c) { var r = (c && c.ref) || {}; return r.k === "apt" ? (sggCache[r.sgg] || {})[r.id] : null; }
+  function chkItems(c) {   // 이 집에 맞춘 순서: 분양이면 현장 항목만, 오래된 집이면 물·누수·보일러 먼저
+    var ps = !!(c && c.ps), cx = noteCx(c), age = cx && cx.y ? new Date().getFullYear() - (+cx.y) : 0;
+    var pre = CHK_PRE.filter(function (x) { return !ps || x[3]; }), site = CHK_SITE.filter(function (x) { return !ps || x[3]; });
+    if (age >= 15) site = site.filter(function (x) { return x[4]; }).concat(site.filter(function (x) { return !x[4]; }));
+    return { pre: pre, site: site, age: age, ps: ps };
+  }
+  function chkCount(n, c) { var it = chkItems(c), all = it.pre.concat(it.site), ch = (n && n.c) || {}; return { done: all.filter(function (x) { return ch[x[0]] != null; }).length, all: all.length, bad: it.site.filter(function (x) { return ch[x[0]] === -1; }).length }; }
   function noteBad(n) { return n && n.k ? Object.keys(n.k).filter(function (k) { return n.k[k] === -1; }).length : 0; }
-  function noteDraft(i) { var c = candList()[i]; return JSON.parse(JSON.stringify((c && c.note) || { s: 0, k: {}, m: "", v: false })); }
+  function noteDraft(i) { var c = candList()[i], d = JSON.parse(JSON.stringify((c && c.note) || { s: 0, k: {}, m: "", v: false })); d.c = d.c || {}; return d; }
   var draft = null;
   function noteOpen(i, keepDraft) {
     var c = candList()[i], el = $("noteCard"); if (!c || !el) return;
-    noteAt = i; if (!keepDraft) draft = noteDraft(i);
+    if (!keepDraft) { draft = noteDraft(i); if (noteAt !== i || !noteMode) noteMode = draft.v || draft.s ? "rec" : "chk"; }
+    noteAt = i;
     var map = "https://map.kakao.com/link/search/" + encodeURIComponent((c.name || "").replace(/\s*\d+[A-Z]?평형.*$/, "").replace(/\(.*$/, "").trim());
     el.hidden = false;
-    el.innerHTML = "<h2>임장 노트 · " + esc(c.name || NONAME) + "</h2>"
+    var cc = chkCount(draft, c);
+    var head = "<h2>임장 노트 · " + esc(c.name || NONAME) + "</h2>"
+      + "<div class='nseg' role='tablist'><button type='button' role='tab' data-nmode='chk' aria-selected='" + (noteMode === "chk") + "'>가기 전·현장 체크 <small>" + cc.done + "/" + cc.all + "</small></button><button type='button' role='tab' data-nmode='rec' aria-selected='" + (noteMode === "rec") + "'>다녀와서 남기기</button></div>";
+    if (noteMode === "chk") {
+      var it = chkItems(c), ch = draft.c;
+      el.innerHTML = head
+        + "<p class='hint' style='margin:0'>집 잘 아는 사람이 옆에서 챙겨 주듯, 현장에서 하나씩 눌러요. 누르는 대로 저장돼요." + (it.age >= 15 ? " <b>지은 지 " + it.age + "년</b>이라 물·누수·보일러를 먼저 봐요." : "") + (it.ps ? " 아직 안 지은 분양 집이라 주변 위주로 봐요." : "") + "</p>"
+        + "<h3 class='nh'>가기 전</h3>"
+        + it.pre.map(function (x) { var on = ch[x[0]] === 1; return "<button type='button' class='chkpre' data-nc='" + x[0] + "' data-ncv='1' aria-pressed='" + on + "'><span class='cbx' aria-hidden='true'>" + (on ? "✓" : "") + "</span><span><b>" + x[1] + "</b><small>" + x[2] + "</small></span></button>"; }).join("")
+        + "<p class='hint' style='margin:0'><a href='" + map + "' target='_blank' rel='noopener'>카카오맵·로드뷰 열기</a></p>"
+        + "<h3 class='nh'>현장에서" + (cc.bad ? " <span class='nbad'>문제 " + cc.bad + "</span>" : "") + "</h3>"
+        + it.site.map(function (x) { var v = ch[x[0]]; return "<div class='chkrow'><p><b>" + x[1] + "</b><small>" + x[2] + "</small></p><div class='nch'>"
+            + [[1, "괜찮아요"], [0, "애매해요"], [-1, "문제"]].map(function (o) { return "<button type='button' class='nchip" + (o[0] < 0 ? " bad" : "") + "' data-nc='" + x[0] + "' data-ncv='" + o[0] + "' aria-pressed='" + (v === o[0]) + "'>" + o[1] + "</button>"; }).join("") + "</div></div>"; }).join("")
+        + "<div class='btns'><button type='button' class='btn' data-note-share='1'>같이 볼 사람에게 보내기</button><button type='button' class='btn ghost' data-nmode='rec'>다녀와서 남기기</button><button type='button' class='btn ghost' data-note-x='1'>닫기</button></div>"
+        + "<p class='hint' style='margin:0'>부모님·배우자에게 체크 결과만 보내요(돈 숫자는 안 들어가요).</p>"
+        + "<div id='noteGate'></div>";
+      return;
+    }
+    el.innerHTML = head
       + "<p class='hint' style='margin:0'>나만 보는 기록이에요. 숫자(가격·출근·거래)는 위 표에 있고, 여기엔 현장에서 느낀 걸 남겨요. <a href='" + map + "' target='_blank' rel='noopener'>카카오맵·로드뷰로 둘러보기</a></p>"
       + "<div class='nrow'><span>내 점수</span><div class='nch'>" + [1, 2, 3, 4, 5].map(function (v) { return "<button type='button' class='nchip' data-ns='" + v + "' aria-pressed='" + (draft.s === v) + "'>" + v + "점</button>"; }).join("") + "</div></div>"
       + NOTE_K.map(function (k) { var v = draft.k[k[0]]; return "<div class='nrow'><span>" + k[1] + "</span><div class='nch'>"
@@ -3289,23 +3335,42 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     g.innerHTML = "<div class='notegate'><p><b>임장 노트 " + n + "곳, 내 계정에 저장해 둘까요?</b></p><p class='hint' style='margin:0'>지금은 이 기기에만 있어요. 로그인하면 휴대폰을 바꾸거나 PC에서 열어도 그대로예요. 카카오·구글로 3초.</p>"
       + "<div class='btns'><button type='button' class='btn' data-note-login='1'>로그인하고 저장하기</button><button type='button' class='btn ghost' data-note-later='1'>나중에</button></div></div>";
   }
+  function noteCommit() {   // 지금 노트(점수·느낌·체크)를 찜 목록에 저장
+    var list = candList().slice(), c = list[noteAt]; if (!c || !draft) return false;
+    var cc = {}; Object.keys(draft.c || {}).forEach(function (k) { cc[k] = draft.c[k]; });
+    list[noteAt] = Object.assign({}, c, { note: { s: draft.s, k: draft.k, c: cc, m: (draft.m || "").slice(0, 500), v: !!draft.v, at: Date.now() } });
+    candSave(list); cmpRender(); return true;
+  }
+  function noteShare() {   // 부모님·배우자에게: 집 이름 + 체크 결과 + 메모. 돈 숫자는 넣지 않는다
+    var c = candList()[noteAt]; if (!c || !draft) return;
+    var it = chkItems(c), ch = draft.c || {}, nm = (c.name || NONAME).replace(/\s*\d+[A-Z]?평형.*$/, "");
+    var lines = it.pre.concat(it.site).filter(function (x) { return ch[x[0]] != null; }).map(function (x) { var v = ch[x[0]]; return (v === 1 ? "○ " : v === 0 ? "△ " : "✕ ") + x[1]; });
+    var txt = "[" + nm + "] 임장 체크\n" + (lines.length ? lines.join("\n") : "아직 체크 전이에요") + (draft.m ? "\n메모: " + draft.m : "") + "\n\n어떻게 보여요? 같이 봐 주세요.\nhttps://woorizipkey.com/?src=note";
+    track("note-share");
+    var done = function (msg) { var tt = $("toast"); if (tt) { tt.textContent = msg; tt.hidden = false; clearTimeout(noteOpen.h); noteOpen.h = setTimeout(function () { tt.hidden = true; }, 2200); } };
+    if (navigator.share) { navigator.share({ title: nm + " 임장 체크", text: txt }).catch(function () {}); return; }
+    try { navigator.clipboard.writeText(txt).then(function () { done("체크 결과를 복사했어요. 카톡에 붙여 넣어 보내요"); }, function () { done("복사가 안 됐어요"); }); } catch (e) { done("복사가 안 됐어요"); }
+  }
   window.ujkNoteGo = function (i) { var tb = $("tabCand"); if (tb && tb.offsetParent) tb.click(); else if (window.ujkShowTab) window.ujkShowTab("cand", true); setTimeout(function () { cmpRender(); noteOpen(i); try { $("noteCard").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }, 120); };
   window.ujkCandIndexOf = function (p, key) { var c = candFrom(p, key); return c ? candIdx(candList(), c) : -1; };
   document.addEventListener("click", function (ev) {
-    var t = ev.target.closest && ev.target.closest("[data-note],[data-ns],[data-nk],[data-note-save],[data-note-x],[data-note-login],[data-note-later]"); if (!t) return;
+    var t = ev.target.closest && ev.target.closest("[data-note],[data-ns],[data-nk],[data-nc],[data-nmode],[data-note-share],[data-note-save],[data-note-x],[data-note-login],[data-note-later]"); if (!t) return;
     if (t.hasAttribute("data-note")) { track("note-open"); noteOpen(+t.getAttribute("data-note")); try { $("noteCard").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} return; }
     if (!draft) return;
     var keepM = $("noteM") ? $("noteM").value : draft.m, keepV = $("noteV") ? $("noteV").checked : draft.v;
     draft.m = keepM; draft.v = keepV;
+    if (t.hasAttribute("data-nmode")) { noteMode = t.getAttribute("data-nmode"); track("note-mode-" + noteMode); noteOpen(noteAt, true); return; }
+    if (t.hasAttribute("data-nc")) {   // 체크는 누르는 대로 저장(현장에서 저장 단추를 잊는다)
+      var ck = t.getAttribute("data-nc"), cv = +t.getAttribute("data-ncv"); if (draft.c[ck] === cv) delete draft.c[ck]; else draft.c[ck] = cv;
+      noteCommit(); if (!noteCommit.once) { noteCommit.once = 1; track("note-check"); } noteOpen(noteAt, true); return; }
+    if (t.hasAttribute("data-note-share")) { noteShare(); return; }
     if (t.hasAttribute("data-ns")) { var sv = +t.getAttribute("data-ns"); draft.s = draft.s === sv ? 0 : sv; noteOpen(noteAt, true); return; }
     if (t.hasAttribute("data-nk")) { var k = t.getAttribute("data-nk"), v = +t.getAttribute("data-nv"); if (draft.k[k] === v) delete draft.k[k]; else draft.k[k] = v; noteOpen(noteAt, true); return; }
     if (t.hasAttribute("data-note-x")) { $("noteCard").hidden = true; draft = null; noteAt = -1; return; }
     if (t.hasAttribute("data-note-later")) { track("note-gate-later"); $("noteGate").innerHTML = ""; return; }
     if (t.hasAttribute("data-note-login")) { track("note-gate-login"); if (window.ujkGoAccount) window.ujkGoAccount("note"); return; }
     if (t.hasAttribute("data-note-save")) {
-      var list = candList().slice(), c = list[noteAt]; if (!c) return;
-      list[noteAt] = Object.assign({}, c, { note: { s: draft.s, k: draft.k, m: (draft.m || "").slice(0, 500), v: !!draft.v, at: Date.now() } });
-      candSave(list); track("note-save"); cmpRender();
+      if (!noteCommit()) return; track("note-save");
       var tt = $("toast"); if (tt) { tt.textContent = "임장 노트를 저장했어요"; tt.hidden = false; clearTimeout(noteOpen.h); noteOpen.h = setTimeout(function () { tt.hidden = true; }, 2200); }
       noteOpen(noteAt, true); noteGate();
     }
@@ -4080,7 +4145,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       var st = t ? { name: cstr(t.name, 20), walk: cnum(t.walk), min: cnum(t.min), tr: cnum(t.tr), work: cstr(t.work, 20) } : null;
       var n0 = x.note && typeof x.note === "object" ? x.note : null, note = null;   // 12-08 사이버 임장 노트: 점수 1~5 · 현장 체크(좋아요 1 / 보통 0 / 아쉬워요 -1) · 메모 · 가 봤어요
       if (n0) { var nk = {}; ["sun", "noise", "park", "slope", "shop", "school"].forEach(function (k) { var v = n0.k && n0.k[k]; if (v === 1 || v === 0 || v === -1) nk[k] = v; });
-        note = { s: Math.max(0, Math.min(5, Math.round(cnum(n0.s)))), k: nk, m: cstr(n0.m, 500), v: !!n0.v, at: cnum(n0.at) }; }
+        var nc = {}; ["rv", "night", "reg", "water", "drain", "mold", "leak", "window", "boiler", "light", "noise", "elev", "park", "fee"].forEach(function (k) { var v = n0.c && n0.c[k]; if (v === 1 || v === 0 || v === -1) nc[k] = v; });   // 임장 체크리스트(12-08)
+        note = { s: Math.max(0, Math.min(5, Math.round(cnum(n0.s)))), k: nk, c: nc, m: cstr(n0.m, 500), v: !!n0.v, at: cnum(n0.at) }; }
       return { name: cstr(x.name, 40), price: cnum(x.price), region: { reg: 1, capital: 1, local: 1 }[x.region] ? x.region : "capital", ps: /^\d{1,20}$/.test(x.ps) ? x.ps : null, ref: ref, at: cnum(x.at), st: st, picked: cnum(x.picked) || undefined, note: note || undefined };   // picked = 찜 탭에서 '이 집으로 정하기'(12-08)
     }).filter(function (x) { return x.price > 0; });
     return c;
