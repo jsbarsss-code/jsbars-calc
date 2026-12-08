@@ -1329,6 +1329,23 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   html[data-tab="find"] .fwr { position: relative; top: 0; height: 100% !important; min-height: 0; border: 0; border-radius: 0; }
   html[data-tab="find"] .htop .tabs { flex: 1; }
 }
+
+/* 12-08 지도 켜고 끄는 칩·학교 표시·예시 띠 (MAP_PLAN 6절: 남의 세로 도구 줄 대신 결과 머리 가로 칩, 우리 말 이름) */
+.fmchip.tog::after { display: none; }
+.fmchip.tog[aria-pressed="true"] { background: #2155d6; border-color: #2155d6; color: #fff; }
+.fmmw.onlyin .fmdot.out, .fmmw.onlyin .fmdot.near, .fmmw.onlyin .fmgrp.zero { display: none !important; }
+.fmsch { font: inherit; font-size: 12.5px; font-weight: 700; color: #7a5410; background: #fff8e6; border: 1.5px solid #e0b75a; border-radius: 6px; padding: 2px 7px; cursor: pointer; white-space: nowrap; line-height: 1.5; }
+.fmsch::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 4px; border-radius: 2px; background: #b8861e; vertical-align: 0; }
+.exband { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 10px 14px; margin-bottom: 8px; background: #eaf0fb; border: 1px solid #c9d6f4; border-radius: 10px; font-size: 15px; color: #141a26; }
+.exband b { color: #2155d6; margin-right: 6px; }
+.exband .exmine { font: inherit; font-size: 15px; font-weight: 800; color: #fff; background: #2155d6; border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+.exband .exmine:focus-visible { outline: 2px solid #14284b; outline-offset: 2px; }
+
+/* 초품아(12-08): 점은 금색 테두리, 목록 이름 옆 작은 배지. '초품아만'이면 아닌 점·묶음 숨김 */
+.fmdot.cpa { outline: 2.5px solid #e0b75a; outline-offset: 0; }
+.fmmw.cponly .fmdot:not(.cpa) { display: none !important; }
+.fmkey.cpa small::after { content: " · 초품아"; color: #b8861e; font-weight: 800; }
+.cpab { display: inline-block; font-size: 12px; font-weight: 800; color: #7a5410; background: #fff3d6; border: 1px solid #e0b75a; border-radius: 5px; padding: 0 5px; margin-left: 4px; vertical-align: 2px; line-height: 1.5; }
 </style>
 <script>
   // 방문 통계(GoatCounter, 쿠키 없음). 주소의 ?salary=&cash= 같은 입력값은 보내지 않고 경로만 보낸다.
@@ -5001,7 +5018,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   var $ = function (id) { return document.getElementById(id); };
   var fresh = document.documentElement.classList.contains("fresh");
   var hero = $("startHero");
-  function track(p) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: p, title: p, event: true }); } catch (e) {} }
+  function track(p) { if (window.__ujkAuto && !/^auto-/.test(p)) return; try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: p, title: p, event: true }); } catch (e) {} }   // 12-08: 첫 화면 자동 결과(__ujkAuto) 동안은 사람 행동이 아니라 세지 않는다
   function won(man) {
     man = Math.round(+man || 0); var neg = man < 0; man = Math.abs(man); var eok = Math.floor(man / 10000), rest = man % 10000;
     return (neg ? "-" : "") + (eok && rest ? eok + "억 " + rest.toLocaleString("ko-KR") + "만원" : eok ? eok + "억원" : rest.toLocaleString("ko-KR") + "만원");
@@ -5158,6 +5175,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     });
   }
   function runAny(scroll) {
+    if (!window.__ujkAuto && mode === "work") try { var v0 = $("sWork").value.trim(); if (v0.length >= 2) localStorage.setItem("ujk-last-find", JSON.stringify({ v: v0.slice(0, 80), t: Date.now() })); } catch (e) {}   // 12-08: 다시 오면 마지막 검색 그대로
     if (mode === "work" && /[,，]/.test($("sWork").value) && vsNamesOf($("sWork").value).parts.length >= 2) { track("work-comma-vs"); setMode("name"); return; }   // 출근역 칸에 여러 곳 = 동네 비교
     if (mode === "school") { runSchool(scroll); return; }
     if (mode !== "name") { runCommute(scroll); return; }
@@ -5842,11 +5860,72 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     });
     var sn = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null, cap = sn ? Math.floor(sn.maxCap / 100) * 100 : 0;
     if (cap > 0) h += "<button type='button' class='fmchip bud' data-chip='bud'>예산 " + esc(shortMan(cap)) + "</button>";
+    h += "<button type='button' class='fmchip tog' data-chip='only' aria-pressed='" + (tgOn("only") ? "true" : "false") + "'>내 돈으로 되는 곳만</button>";
+    h += "<button type='button' class='fmchip tog' data-chip='cpa' aria-pressed='" + (tgOn("cpa") ? "true" : "false") + "' title='초등학교가 단지에서 걸어서 약 5분(직선 300m) 안'>초품아만</button>";
+    if (!res.near) h += "<button type='button' class='fmchip tog' data-chip='sch' aria-pressed='" + (tgOn("sch") ? "true" : "false") + "'>초등학교</button>";
     return h;
+  }
+  // 12-08 지도 켜고 끄는 칩(MAP_PLAN 6절 — 남의 '숨김·주변' 도구를 우리 말·우리 자리로): 같은 탭 동안 기억
+  function tgOn(k) { try { return sessionStorage.getItem("ujk-tg-" + k) === "1"; } catch (e) { return false; } }
+  function tgSet(k, on) { try { sessionStorage.setItem("ujk-tg-" + k, on ? "1" : "0"); } catch (e) {} }
+  var schList = null;
+  function schoolsLoad() { if (!schList) schList = fetch("schools.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { return d && d.s || []; }).catch(function () { return []; }); return schList; }
+  function schPaint(box) {   // 지금 보이는 지도 안 초등학교만(최대 60곳) — 이름 짧게, 누르면 그 학교로 '학교로 찾기'
+    var map = box && box._map; if (!map || !window.kakao) return;
+    (box._sch || []).forEach(function (o) { o.setMap(null); }); box._sch = [];
+    if (!tgOn("sch")) return;
+    schoolsLoad().then(function (list) {
+      if (!tgOn("sch") || !box._map) return;
+      var bd = map.getBounds(), sw = bd.getSouthWest(), ne = bd.getNorthEast(), n = 0;
+      (box._sch || []).forEach(function (o) { o.setMap(null); }); box._sch = [];
+      if (map.getLevel() > 7) return;   // 너무 멀리서는 학교가 겹쳐 지도를 덮는다
+      list.forEach(function (sc) {
+        if (n >= 60 || sc[1] < sw.getLng() || sc[1] > ne.getLng() || sc[2] < sw.getLat() || sc[2] > ne.getLat()) return;
+        var el = document.createElement("button"); el.type = "button"; el.className = "fmsch"; el.textContent = String(sc[0]).replace(/^서울(?=..)/, "") + "초";
+        el.setAttribute("aria-label", sc[0] + "초등학교 — 누르면 걸어서 10분 안 단지");
+        el.addEventListener("click", function (ev) { ev.stopPropagation(); track("map-sch-pick"); clearTimeout(autoT); setMode("school"); $("sWork").value = el.textContent; toMap = true; runAny(true); });
+        box._sch.push(new kakao.maps.CustomOverlay({ map: map, position: new kakao.maps.LatLng(sc[2], sc[1]), content: el, xAnchor: 0.5, yAnchor: 0.5, zIndex: 2, clickable: true })); n++;
+      });
+    });
+  }
+  // 12-08 초품아(초등학교 품은 아파트): 단지에서 가장 가까운 초등학교가 직선 300m(걸어서 약 5분) 안이면 표시. 학교 위치 = schools.json(OSM)
+  var CPA_M = 300;
+  function cpaMark(pts) {   // pts[i].p._cpa = "OO초 4분" — 0.01° 격자로 가까운 학교만 비교
+    return schoolsLoad().then(function (list) {
+      var grid = {};
+      list.forEach(function (sc) { var k = Math.floor(sc[1] * 100) + "," + Math.floor(sc[2] * 100); (grid[k] = grid[k] || []).push(sc); });
+      pts.forEach(function (x) {
+        if (x.p._cpa !== undefined) return;
+        var gx = Math.floor(x.x * 100), gy = Math.floor(x.y * 100), best = null;
+        for (var dx = -1; dx <= 1; dx++) for (var dy = -1; dy <= 1; dy++) (grid[(gx + dx) + "," + (gy + dy)] || []).forEach(function (sc) {
+          var ddx = (sc[1] - x.x) * 88800, ddy = (sc[2] - x.y) * 111000, d = Math.sqrt(ddx * ddx + ddy * ddy);
+          if (!best || d < best.d) best = { d: d, n: String(sc[0]).replace(/^서울(?=..)/, "") + "초" };
+        });
+        x.p._cpa = best && best.d <= CPA_M ? best.n + " " + Math.max(1, Math.round(best.d * 1.3 / 67)) + "분" : "";
+      });
+      return pts;
+    });
+  }
+  function cpaApply(box) {   // 표시(점 테두리·목록 배지)는 늘, '초품아만'이 켜지면 아닌 곳 숨김
+    if (!box || !box._pts) return;
+    var mw = box.querySelector(".fmmw"); if (mw) mw.classList.toggle("cponly", tgOn("cpa"));
+    cpaMark(box._pts).then(function (pts) {
+      pts.forEach(function (x) {
+        var el = x.p._dot; if (el) el.classList.toggle("cpa", !!x.p._cpa);
+        var w = x.p._w, cn = w && w.querySelector(".cn");
+        if (cn && x.p._cpa && !cn.querySelector(".cpab")) cn.insertAdjacentHTML("beforeend", " <span class='cpab' title='" + esc(x.p._cpa) + "'>초품아</span>");
+      });
+      if (box._cpaN) box._cpaN(pts.filter(function (x) { return x.p._cpa; }).length);
+    });
   }
   function chipPop(mw, btn) {   // 칩을 누르면 그 조건의 고르기 칸(같은 자리 아래)
     var old = mw.querySelector(".fmpop"); if (old) { var same = old._k === btn.getAttribute("data-chip"); old.remove(); if (same) return; }
     var k = btn.getAttribute("data-chip");
+    if (k === "only" || k === "sch" || k === "cpa") {
+      var on = !tgOn(k); tgSet(k, on); btn.setAttribute("aria-pressed", on ? "true" : "false"); track("map-tg-" + k + (on ? "-on" : "-off"));
+      if (k === "only") mw.classList.toggle("onlyin", on); else if (k === "cpa") cpaApply(mw.closest(".fmbox")); else schPaint(mw.closest(".fmbox"));
+      return;
+    }
     if (k === "near") { window.ujkRunNear(); return; }
     if (k === "bud") {   // 예산은 입력칸에서 바꾼다(연봉·현금 칸으로)
       track("map-chip-bud");
@@ -5894,6 +5973,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       var LL = function (x, y) { return new kakao.maps.LatLng(y, x); };
       var map = new kakao.maps.Map(cv, { center: LL(pts[0].x, pts[0].y), level: 6 });
       box._map = map;
+      var mw0 = box.querySelector(".fmmw"); if (mw0) mw0.classList.toggle("onlyin", tgOn("only"));
+      kakao.maps.event.addListener(map, "idle", function () { if (tgOn("sch")) schPaint(box); });
       var big = !narrow.matches || box.classList.contains("full");   // 휴대폰 미리보기 지도는 움직이지 않는다(손가락이 페이지를 내리게) — 크게 보기에서만 움직임
       map.setDraggable(big); map.setZoomable(big);
       if (!narrow.matches) { map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT); box._zc = 1; }   // 휴대폰은 두 손가락 확대(버튼이 지도 숫자 전환을 가리던 것)
@@ -5955,6 +6036,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         });
       };
       grpText();
+      box._pts = pts; cpaApply(box);   // 초품아 표시(학교 데이터는 한 번만 받는다)
       if (res.origin && res.stations && window.kakao.maps.Circle) {   // 출근 권역: 정한 시간 안에 닿는 역 둘레(걸어서 약 10분)를 옅게 — 진할수록 역이 몰린 곳
         res.stations.filter(function (st) { return st.min <= copt.min; }).slice(0, 300).forEach(function (st) {
           new kakao.maps.Circle({ map: map, center: LL(st.x, st.y), radius: 700, strokeWeight: 0, strokeOpacity: 0, fillColor: "#2155d6", fillOpacity: 0.07 });
@@ -6324,6 +6406,13 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
           + "<div class='fmkeys' hidden></div>"
           + "<div class='fmsh' data-snap='peek'><div class='fmgrab' role='button' tabindex='0' aria-label='목록 펼치기'><i></i><p><b>" + (res.near ? "주변 아파트 " + rows.length + "곳" : useStrong ? "유력 후보 " + strong.length + "곳" : "예산 안 " + ok.length.toLocaleString("ko-KR") + "곳") + "</b><span>" + "<em class='fd in'></em>예산 안 <em class='fd near'></em>조금 넘침 <em class='fd out'></em>예산 밖" + "</span></p></div><div class='fmshb'></div></div>"
           + "</div>" + mapLegend() + "<p class='fmsub'></p>";
+        if (window.__ujkExample) {   // 예시로 보는 중 — 내 조건으로 바꾸기(한 줄 검색칸으로)
+          window.__ujkExample = false;
+          var exb = document.createElement("div"); exb.className = "exband";
+          exb.innerHTML = "<span><b>예시로 보는 중</b> 연봉 6천 · 현금 2.5억 · 여의도 출근</span><button type='button' class='exmine'>내 조건으로 바꾸기</button>";
+          exb.querySelector(".exmine").addEventListener("click", function () { window.__ujkAuto = false; track("ex-mine"); var w = $("sWork"); w.value = ""; try { scrollUnderTabs($("startHero")); w.focus(); } catch (e) {} exb.remove(); });
+          mb.insertBefore(exb, mb.firstChild);
+        }
         mb._strong = useStrong; out._fmbox = mb; mb._left = left; mb._lay = lay; mb._shBody = mb.querySelector(".fmshb");
         fwPut(mb);
         go.addEventListener("click", function () { track("map-go"); openFull(mb); if (mb._snap) mb._snap("half"); });
@@ -6576,6 +6665,21 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   answer();
   if (window.ujkCmpRender) window.ujkCmpRender();
   track("hero-view");
+  // 12-08 첫 화면 밀도(MAP_PLAN 6절): 텅 빈 수도권 지도 대신 열자마자 결과 — 처음 온 사람은 예시(여의도 출근), 다시 온 사람은 마지막 검색.
+  // 주소에 값·화면 지정이 있거나 집 찾기 탭이 아니면 하지 않는다. 자동 실행 동안 이벤트는 세지 않고(__ujkAuto), 사람이 손대는 순간 다시 센다.
+  (function autoStart() {
+    if (location.search && /[?&](work|vs|salary|cash|price|name|to|src)=/.test(location.search)) return;
+    if (location.hash && location.hash !== "#find") return;
+    if (document.documentElement.getAttribute("data-tab") !== "find" || mode !== "work" || $("sWork").value.trim()) return;
+    var last = null; try { last = JSON.parse(localStorage.getItem("ujk-last-find") || "null"); } catch (e) {}
+    var q = last && last.v && Date.now() - (+last.t || 0) < 60 * 864e5 ? last.v : "", ex = !q;
+    if (ex) q = "여의도";
+    window.__ujkAuto = true; window.__ujkExample = ex;
+    var stop = function () { window.__ujkAuto = false; document.removeEventListener("pointerdown", stop, true); document.removeEventListener("keydown", stop, true); };
+    document.addEventListener("pointerdown", stop, true); document.addEventListener("keydown", stop, true);
+    track("auto-" + (ex ? "example" : "last"));
+    setTimeout(function () { if ($("sWork").value.trim()) { stop(); return; } $("sWork").value = q; toMap = true; runAny(false); }, 250);
+  })();
   // 재방문 측정(12-07): 쿠키 없이, 이 기기에 '마지막 방문일'만 남겨 하루 한 번 새 방문/다시 온 방문을 센다. 개인정보·기기 식별자는 보내지 않는다.
   //   visit-new = 처음 온 기기 · visit-return-1d = 지난 방문 1~6일 뒤 · visit-return-7d = 7일 이상 뒤. 재방문율 ≈ return ÷ (new + return)
   (function visitMark() {
