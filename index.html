@@ -888,7 +888,7 @@ details.ask[open] > summary::after { content: " ⌃"; }
 .fmat span { font-size: 13px; font-weight: 800; color: #14284b; background: #fff; border-radius: 4px; padding: 1px 5px; white-space: nowrap; }
 .fmsheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; max-height: 72vh; overflow: auto; overscroll-behavior: contain; background: var(--paper); border-top: 1px solid var(--line); border-radius: 10px 10px 0 0; padding: 6px 16px calc(16px + env(safe-area-inset-bottom)); }
 .fmsheet[hidden] { display: none; }
-html.fmlock, html.fmlock body { overflow: hidden; }
+html.fmlock[data-tab="find"], html.fmlock[data-tab="find"] body { overflow: hidden; }   /* 12-08: 전체 지도 잠금은 집 찾기 탭에서만 — 다른 탭으로 가면 스크롤이 풀려야 한다(첫 화면 예시 지도 뒤 다른 탭이 안 움직이던 버그) */
 .fmbar { display: none; align-items: center; gap: 12px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; background: #14284b; color: rgba(255, 255, 255, 0.86); font-size: 15px; }
 .fmbar b { color: #fff; font-size: 18px; font-weight: 800; }
 .fmclose { font: inherit; font-size: 15.5px; font-weight: 800; color: #14284b; background: #fff; border: 0; border-radius: 8px; padding: 8px 12px; cursor: pointer; }
