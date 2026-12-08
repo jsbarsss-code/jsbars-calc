@@ -1543,7 +1543,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       </div></div></details>
       <div class="acctcta" id="acctCta">
         <p class="hint" style="margin:0">매번 보내지 않아도, 로그인하면 내 계정에 자동으로 저장돼요.</p>
-        <div class="btns"><button type="button" class="btn small ghost" data-acct="save">로그인하고 내 기록 지키기</button></div>
+        <div class="btns"><button type="button" class="btn small ghost" data-acct="save">로그인하고 내 기록 저장하기</button></div>
       </div>
     </section>
     <details class="more" id="mapReset"><summary>처음부터 다시 하기</summary><div class="inner">
@@ -1853,7 +1853,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   </div>
 
   <div class="view" id="viewAcct" hidden>
-  <div class="vhead"><h2>내 기록·계정 정보</h2><p id="acctLead">가입하지 않아도 모든 기능을 쓸 수 있어요. 로그인하면 내 기록을 계정에 자동으로 저장해 지켜요.</p></div>
+  <div class="vhead"><h2>내 기록·계정 정보</h2><p id="acctLead">가입하지 않아도 모든 기능을 쓸 수 있어요. 로그인하면 내 기록을 계정에 자동으로 저장돼요.</p></div>
   <section class="card" id="acct">
     <div id="acctOut" class="acctb">
       <h2 class="step">로그인하면 이렇게 달라져요</h2>
@@ -3237,7 +3237,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var nN = list.filter(function (c) { return c.note; }).length, signed = window.ujkSignedIn && window.ujkSignedIn(), wide = window.matchMedia && window.matchMedia("(min-width: 960px)").matches;
     var strip = "<div class='nstrip'><p><b>" + (nN ? "임장 기록 " + nN + "곳" : "임장 노트로 현장 느낌을 남겨요") + "</b><span>"
       + (nN ? (signed ? "내 계정에 저장돼 있어요. 휴대폰·PC 어디서 열어도 그대로예요." : "지금은 이 기기에만 있어요. 휴대폰을 바꾸거나 기록을 지우면 사라져요.") : "채광·소음·주차·언덕 같은 건 숫자로 안 나와요. 집마다 아래 표의 ‘임장 노트 쓰기’를 눌러요.") + "</span></p>"
-      + (nN && !signed ? "<button type='button' class='btn small' data-note-login='1'>내 계정에 지키기</button>" : "")
+      + (nN && !signed ? "<button type='button' class='btn small' data-note-login='1'>로그인하고 저장하기</button>" : "")
       + (wide ? "<button type='button' class='btn small ghost' data-keep='1' data-keep-src='note-pc'>현장에선 휴대폰으로 이어 쓰기</button>" : "") + "</div>";
     box.innerHTML = strip + "<h2 class='step'>찜했집 비교 <small style='font-weight:500;color:var(--muted)'>" + list.length + "곳</small></h2>"
       + "<p class='hint'>숫자는 공공데이터, 출근은 어림이에요. ‘여기 오른다’ 같은 추천 대신 판단할 거리만 나란히 놓아요.</p>"
@@ -3286,8 +3286,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var n = candList().filter(function (c) { return c.note; }).length;
     try { if (n < 2 || sessionStorage.getItem("ujk-note-gate")) return; sessionStorage.setItem("ujk-note-gate", "1"); } catch (e) { return; }
     track("note-gate-view");
-    g.innerHTML = "<div class='notegate'><p><b>임장 노트 " + n + "곳, 내 계정에 지켜 둘까요?</b></p><p class='hint' style='margin:0'>지금은 이 기기에만 있어요. 로그인하면 휴대폰을 바꾸거나 PC에서 열어도 그대로예요. 카카오·구글로 3초.</p>"
-      + "<div class='btns'><button type='button' class='btn' data-note-login='1'>로그인하고 지키기</button><button type='button' class='btn ghost' data-note-later='1'>나중에</button></div></div>";
+    g.innerHTML = "<div class='notegate'><p><b>임장 노트 " + n + "곳, 내 계정에 저장해 둘까요?</b></p><p class='hint' style='margin:0'>지금은 이 기기에만 있어요. 로그인하면 휴대폰을 바꾸거나 PC에서 열어도 그대로예요. 카카오·구글로 3초.</p>"
+      + "<div class='btns'><button type='button' class='btn' data-note-login='1'>로그인하고 저장하기</button><button type='button' class='btn ghost' data-note-later='1'>나중에</button></div></div>";
   }
   window.ujkNoteGo = function (i) { var tb = $("tabCand"); if (tb && tb.offsetParent) tb.click(); else if (window.ujkShowTab) window.ujkShowTab("cand", true); setTimeout(function () { cmpRender(); noteOpen(i); try { $("noteCard").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }, 120); };
   window.ujkCandIndexOf = function (p, key) { var c = candFrom(p, key); return c ? candIdx(candList(), c) : -1; };
@@ -5015,7 +5015,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     $("acctOut").hidden = !!user; $("acctIn").hidden = !user;
     ["acctRec", "acctAlert", "acctManage"].forEach(function (id) { $(id).hidden = !user; });
     $("acctCta").hidden = !!user;
-    $("acctLead").textContent = user ? "내 기록이 계정에 자동으로 저장되고 있어요. 다른 기기에서 같은 계정으로 로그인하면 그대로 이어져요." : "가입하지 않아도 모든 기능을 쓸 수 있어요. 로그인하면 내 기록을 계정에 자동으로 저장해 지켜요.";
+    $("acctLead").textContent = user ? "내 기록이 계정에 자동으로 저장되고 있어요. 다른 기기에서 같은 계정으로 로그인하면 그대로 이어져요." : "가입하지 않아도 모든 기능을 쓸 수 있어요. 로그인하면 내 기록을 계정에 자동으로 저장돼요.";
     var nm = user ? ((user.user_metadata || {}).name || (user.user_metadata || {}).full_name || (user.user_metadata || {}).nickname || (user.user_metadata || {}).preferred_username || (user.email || "").split("@")[0] || "회원") : "";
     $("hLogin").textContent = user ? nm + "님" : "로그인";
     $("hLogin").setAttribute("aria-haspopup", user ? "menu" : "false");
@@ -5187,7 +5187,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   function show(id, box, text) {
     if (blocked()) return false;
     var el = $(box); if (!el) return false;
-    el.innerHTML = "<p>" + text + "</p><div class='btns'><button type='button' class='btn small' data-nudge='go'>로그인하고 내 기록 지키기</button><button type='button' class='txtbtn' data-nudge='later'>나중에</button></div>";
+    el.innerHTML = "<p>" + text + "</p><div class='btns'><button type='button' class='btn small' data-nudge='go'>로그인하고 내 기록 저장하기</button><button type='button' class='txtbtn' data-nudge='later'>나중에</button></div>";
     el.hidden = false; ss(SHOWN, id); track("nudge-view-" + id);
     el.querySelector("[data-nudge='go']").addEventListener("click", function () { track("nudge-click-" + id); el.hidden = true; if (window.ujkGoAccount) window.ujkGoAccount("nudge-" + id); });
     el.querySelector("[data-nudge='later']").addEventListener("click", function () { track("nudge-later-" + id); ls(SNOOZE, String(Date.now() + 7 * 864e5)); el.hidden = true; });
