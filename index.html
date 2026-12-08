@@ -1273,10 +1273,10 @@ html { touch-action: manipulation; }
 .fmapc, .fmapc * { touch-action: none; }
 
 /* 12-08 머리 로고 아이콘: 남색 위 얇은 금색 선이 안 보임 → 금색 앱 배지 + 남색 굵은 문 */
-header h1 .key { box-sizing: border-box; width: 1.12em; height: 1.12em; padding: 0.15em; margin-left: 8px; border-radius: 0.28em; background: var(--key-on-brand); color: var(--brand); vertical-align: -0.16em; box-shadow: 0 1px 0 rgba(0,0,0,.25); }
+header h1 .key { box-sizing: border-box; width: 1.12em; height: 1.12em; padding: 0.15em; margin-left: 8px; border-radius: 0.28em; background: linear-gradient(#3a6cf0, #1c43b5); color: #fff; vertical-align: -0.16em; box-shadow: 0 1px 0 rgba(0,0,0,.25); }
 header h1 .key path:first-child { stroke-width: 2.4; }
 header h1 .key rect:first-of-type { stroke-width: 2.1; }
-header h1 .key path:last-child { stroke: #fff; stroke-width: 1.6; transform: translateX(.7px); }
+header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: translateX(.7px); }
 
 /* 12-08 홈 화면 추가 화살표(아이폰 사파리): 시트 위에 떠서 화면 아래 ··· 단추를 가리킨다 */
 .kpoint { position: fixed; z-index: 60; right: 10px; bottom: calc(4px + env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 2px; pointer-events: none; color: #14284b; animation: kpb 1s ease-in-out infinite; }
@@ -1289,6 +1289,46 @@ header h1 .key path:last-child { stroke: #fff; stroke-width: 1.6; transform: tra
 @media (prefers-reduced-motion: reduce) { .kpoint { animation: none; } }
 
 @media (min-width: 960px) { .htop .hkeep.pc { order: 9; margin-left: auto; } .htop .hacct { order: 10; } }
+
+/* 12-08 검색창 밑 두 칸: 가로로 밀던 줄(오른쪽 잘림) → 반반 칸, 위 작은 이름 + 아래 값, 예시 예산이면 '내 예산 넣기'를 파란색으로 */
+.squick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; overflow: visible; }
+.sqb { position: relative; min-width: 0; display: grid; gap: 1px; justify-items: start; text-align: left; border-radius: 12px; padding: 8px 28px 8px 12px; }
+.sqb span { font-size: 13px; }
+.sqb b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+.sqb::after { position: absolute; right: 12px; top: 50%; margin: 0; transform: translateY(-70%) rotate(45deg); }
+.sqb.ex { border: 1.5px solid var(--accent); background: var(--accent-soft); }
+.sqb.ex span { color: var(--accent); font-weight: 800; }
+.sqb.ex b { font-weight: 600; color: var(--muted); font-size: 14px; }
+.start.done .sqb { padding: 6px 26px 6px 10px; }
+@media (max-width: 959px) {
+  /* 전체 지도 위: 조건 칩 한 줄(꽉 차게, 오른쪽 흐림 = 더 있음) + 그 아래 라벨 전환 — 한 줄에 몰아 칩이 가려지던 것 */
+  .fmbox.full .fmtop { flex-direction: column; align-items: stretch; gap: 6px; }
+  .fmbox.full .fmchips { flex: none; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 24px; }
+  .fmbox.full .fmmode { order: 2; align-self: flex-start; }
+}
+
+.keepsh .kopt.kinfo { cursor: default; background: var(--bg); border-color: transparent; }
+
+/* 12-08 아이폰 바로가기 안내 띠: 시트를 닫고 화면 아래에 세 단계 + 화살표(사파리 ··· 를 직접 누르게) */
+.kcoach { position: fixed; z-index: 59; left: 10px; right: 10px; bottom: calc(var(--tabh, 64px) + 58px); background: #14284b; color: #fff; border-radius: 14px; padding: 12px 40px 12px 14px; box-shadow: 0 8px 24px rgba(20,40,75,.35); }
+.kcoach[hidden] { display: none; }
+.kcoach ol { margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.65; }
+.kcoach b { color: #f3c867; }
+.kcoach .kn-x { position: absolute; top: 6px; right: 6px; width: 34px; height: 34px; border: 0; background: transparent; color: #fff; font-size: 16px; cursor: pointer; }
+
+/* ---- 12-08 PC 지도 앱 화면: 왼쪽 판(내 돈·검색·결과)은 화면 왼쪽에 붙고, 지도는 나머지 전부(양옆 빈칸·아래 빈칸 없앰). 페이지는 스크롤하지 않고 왼쪽 판만 스크롤 ---- */
+@media (min-width: 960px) {
+  html[data-tab="find"], html[data-tab="find"] body { overflow: hidden; }
+  html[data-tab="find"] header { position: fixed; top: 0; left: 0; right: 0; width: auto; margin: 0; box-sizing: border-box; padding-left: 24px; padding-right: 24px; }
+  html[data-tab="find"] .fws { position: fixed; left: 0; right: 0; bottom: 0; top: var(--hdrb, 65px); width: auto; margin: 0; grid-template-columns: 420px minmax(0, 1fr); gap: 0; align-items: stretch; z-index: 1; }
+  html[data-tab="find"] .fwl { height: 100%; overflow-y: auto; overscroll-behavior: contain; background: var(--paper); border-right: 1px solid var(--line); position: relative; z-index: 2; box-shadow: 4px 0 16px rgba(20, 40, 75, .07); display: flex; flex-direction: column; scrollbar-width: thin; }
+  html[data-tab="find"] .fwl > .start { border-radius: 0; box-shadow: none; border: 0; background: transparent; padding: 24px 24px 8px; }
+  html[data-tab="find"] .fwl > .sitefoot { width: auto; margin: auto 0 0; padding: 18px 24px 22px; border-top: 1px solid var(--line); font-size: 12.5px; }
+  html[data-tab="find"] .fwl > .sitefoot .foot { font-size: 12.5px; }
+  html[data-tab="find"] .fwl > .sitefoot .footnav { flex-wrap: wrap; gap: 6px 14px; }
+  html[data-tab="find"] .fwr { position: relative; top: 0; height: 100% !important; min-height: 0; border: 0; border-radius: 0; }
+  html[data-tab="find"] .htop .tabs { flex: 1; }
+}
 </style>
 <script>
   // 방문 통계(GoatCounter, 쿠키 없음). 주소의 ?salary=&cash= 같은 입력값은 보내지 않고 경로만 보낸다.
@@ -1316,7 +1356,7 @@ header h1 .key path:last-child { stroke: #fff; stroke-width: 1.6; transform: tra
 
 <div class="wrap">
   <header>
-    <div class="htop"><h1><a class="hhome" href="/#find" aria-label="우리집 열쇠 처음 화면으로">우리집 열쇠<svg class="key" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21H2.8V10.2L12 3l9.2 7.2V21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="7" y="11" width="8.6" height="10" rx=".8" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="11.9" y="12.9" width="2.6" height="4.9" rx=".7" fill="currentColor"/><path d="M16.6 11.4v9.2" stroke="#f0c05a" stroke-width="1.4" stroke-linecap="round"/></svg></a></h1><button type="button" class="hkeep" id="hKeep" hidden>앱처럼 두기</button><div class="hacct"><button type="button" class="hlogin" id="hLogin" aria-haspopup="false">로그인</button><div class="hmenu" id="hMenu" role="menu" hidden><button type="button" role="menuitem" data-hm="cands">우리집 후보 보기<small id="hmCandN"></small></button><button type="button" role="menuitem" data-hm="acct">내 기록·계정 정보</button><button type="button" role="menuitem" data-hm="logout">로그아웃</button></div></div></div>
+    <div class="htop"><h1><a class="hhome" href="/#find" aria-label="우리집 열쇠 처음 화면으로">우리집 열쇠<svg class="key" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21H2.8V10.2L12 3l9.2 7.2V21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="7" y="11" width="8.6" height="10" rx=".8" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="11.9" y="12.9" width="2.6" height="4.9" rx=".7" fill="currentColor"/><path d="M16.6 11.4v9.2" stroke="#f0c05a" stroke-width="1.4" stroke-linecap="round"/></svg></a></h1><button type="button" class="hkeep" id="hKeep" hidden>바로가기</button><div class="hacct"><button type="button" class="hlogin" id="hLogin" aria-haspopup="false">로그인</button><div class="hmenu" id="hMenu" role="menu" hidden><button type="button" role="menuitem" data-hm="cands">우리집 후보 보기<small id="hmCandN"></small></button><button type="button" role="menuitem" data-hm="acct">내 기록·계정 정보</button><button type="button" role="menuitem" data-hm="logout">로그아웃</button></div></div></div>
     <div class="htag">찾고, 계산하고, 열쇠 받는 날까지</div>
     <p class="what"><span>내 월급·현금으로 갈 수 있는 집,</span> <span>출근 거리까지 한 번에</span></p>
     <p>내 집 찜은 먼저, 열쇠는 내 손에</p>
@@ -1410,7 +1450,7 @@ header h1 .key path:last-child { stroke: #fff; stroke-width: 1.6; transform: tra
     <div class="vhead"><h2>찜한 집</h2><p>찜한 집을 나란히 놓고 비교한 뒤, 한 곳을 정하면 그 집 기준으로 돈 계획과 열쇠까지 일정을 이어서 보여 드려요.</p></div>
     <section class="card candempty" id="candEmpty"><p class="cet">아직 찜한 집이 없어요</p><p class="hint">집 찾기 지도에서 단지를 누르고 <b>♡ 찜</b>을 눌러 보세요.</p><button type="button" class="btn" id="candToFind">집 찾기로 가기</button></section>
     <section class="card" id="cmpHome"></section>
-    <section class="card keepcard" id="keepCard"><div><p class="kct">핸드폰에 두고 다음에 바로 이어 보기</p><p class="hint">찜한 집·예산을 그대로 다시 열 수 있어요.</p></div><button type="button" class="btn ghost" data-keep="1">핸드폰에 두기</button></section>
+    <section class="card keepcard" id="keepCard"><div><p class="kct">다음에 바로 이어 보기</p><p class="hint">찜한 집·예산을 그대로 다시 열 수 있어요.</p></div><button type="button" class="btn ghost" data-keep="1">바로가기·저장</button></section>
   </div>
   <div class="view" id="viewMap" role="tabpanel" aria-labelledby="tabMap">
     <section class="card maphero" id="mapHead"></section>
@@ -4403,9 +4443,9 @@ header h1 .key path:last-child { stroke: #fff; stroke-width: 1.6; transform: tra
   var MOBILE = IOS || AND || /Mobi/i.test(UA);
   var STANDALONE = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
   var installEv = null;
-  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); installEv = e; var hb = $("hKeep"); if (hb && !MOBILE && !STANDALONE) { hb.hidden = false; hb.classList.add("pc"); hb.textContent = "PC에 앱으로 설치"; } });   // 12-08: PC 크롬·엣지는 한 번에 설치
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); installEv = e; var hb = $("hKeep"); if (hb && !MOBILE && !STANDALONE) { hb.hidden = false; hb.classList.add("pc"); hb.textContent = "바로가기 추가"; } });   // 12-08: PC 크롬·엣지는 한 번에 설치
   var MACSAF = !MOBILE && /Macintosh/.test(UA) && /Safari/.test(UA) && !/Chrome|CriOS|Edg|Firefox|FxiOS/.test(UA), IOSSAF = IOS && !INAPP && !/CriOS|FxiOS|EdgiOS|NAVER|Whale/i.test(UA);
-  window.addEventListener("appinstalled", function () { track("pwa-installed"); installEv = null; var hb = $("hKeep"); if (hb && hb.classList.contains("pc")) hb.hidden = true; toast("홈 화면에 ‘우리집 열쇠’를 두었어요"); });
+  window.addEventListener("appinstalled", function () { track("pwa-installed"); installEv = null; var hb = $("hKeep"); if (hb && hb.classList.contains("pc")) hb.hidden = true; toast("바로가기를 추가했어요"); });
   if (STANDALONE) track("pwa-open");   // 앱 판단 숫자: 홈 화면 아이콘으로 연 횟수
   function familyLink() {   // 다른 사람에게 보내는 링크: 연봉·현금·일정 없이 찜한 집만
     var j = window.ujkJourney ? window.ujkJourney() : null;
@@ -4422,8 +4462,8 @@ header h1 .key path:last-child { stroke: #fff; stroke-width: 1.6; transform: tra
     if (installEv) return "";
     if (MACSAF) return steps(["화면 맨 위 메뉴 <b>파일</b>", "<b>Dock에 추가</b>", "<b>추가</b>"]);
     if (!MOBILE) return "";
-    if (AND && INAPP) return "<p class='hint'>이 앱 안 화면에서는 홈 화면에 둘 수 없어요. 아래 단추를 누르면 크롬으로 열려요(찜·예산도 같이). 크롬에서 <b>⋮ → 홈 화면에 추가</b>를 눌러 주세요.</p>";
-    if (IOS && KAKAO) return "<p class='hint'>아래 단추를 누르면 사파리로 열려요(찜·예산도 같이). 사파리에서:</p>" + steps(["아래 오른쪽 <b>··· 단추</b> → <b>공유</b> (아래에 공유 단추가 바로 보이면 그걸 눌러요)", "목록을 아래로 내려 <b>홈 화면에 추가</b>", "오른쪽 위 <b>추가</b>"]);
+    if (AND && INAPP) return "<p class='hint'>이 앱 안 화면에서는 홈 화면에 둘 수 없어요. 아래 칸을 누르면 크롬으로 열려요(찜·예산도 같이). 크롬에서 <b>⋮ → 홈 화면에 추가</b>를 눌러 주세요.</p>";
+    if (IOS && KAKAO) return "<p class='hint'>아래 칸을 누르면 사파리로 열려요(찜·예산도 같이). 사파리에서:</p>" + steps(["아래 오른쪽 <b>··· 단추</b> → <b>공유</b> (아래에 공유 단추가 바로 보이면 그걸 눌러요)", "목록을 아래로 내려 <b>홈 화면에 추가</b>", "오른쪽 위 <b>추가</b>"]);
     if (IOS && INAPP) return "<p class='hint'>이 앱 안 화면에서는 홈 화면에 둘 수 없어요. 먼저 사파리로 옮겨 주세요.</p>" + steps(["오른쪽 위(또는 아래) <b>··· 단추</b>", "<b>외부 브라우저로 열기</b> 또는 <b>Safari로 열기</b>", "사파리에서 <b>공유 단추 → 홈 화면에 추가</b>"]) + "<p class='hint'>어렵다면 위의 ‘카톡 나에게 저장’이 가장 쉬워요.</p>";
     if (IOS) return steps(["아래 오른쪽 <b>··· 단추</b> → <b>공유</b> (아래에 공유 단추가 바로 보이면 그걸 눌러요)", "목록을 아래로 내려 <b>홈 화면에 추가</b>", "오른쪽 위 <b>추가</b>"]);
     if (SAMSUNG) return steps(["아래쪽 <b>≡</b> 단추", "<b>현재 페이지 추가</b> → <b>홈 화면</b>"]);
@@ -4432,10 +4472,13 @@ header h1 .key path:last-child { stroke: #fff; stroke-width: 1.6; transform: tra
   function keepOpen(src) {
     sh = sh || $("keepSheet"); dim = dim || $("keepDim"); if (!sh) return;
     track("keep-open-" + (src || "btn") + (INAPP ? "-inapp" : "") + (IOS ? "-ios" : AND ? "-and" : MOBILE ? "-m" : "-pc"));
-    var canHome = (MOBILE || installEv || MACSAF) && !STANDALONE, homeBtn = installEv ? (MOBILE ? "앱처럼 설치하기" : "PC에 앱으로 설치") : AND && INAPP ? "크롬으로 열기" : IOS && KAKAO ? "사파리로 열기" : "";
-    sh.innerHTML = "<h2 id='keepT'>" + (MOBILE ? "핸드폰에 두기" : "PC·휴대폰에 두기") + "</h2>"
+    var canHome = (MOBILE || installEv || MACSAF) && !STANDALONE, homeBtn = installEv ? (MOBILE ? "홈 화면에 바로가기 추가" : "바탕화면에 바로가기 추가") : AND && INAPP ? "크롬으로 열기" : IOS && KAKAO ? "사파리로 열기" : "";
+    sh.innerHTML = "<h2 id='keepT'>" + "다음에 바로 열기" + "</h2>"
       + "<button type='button' class='kopt pri' data-k='self'><b>카톡 나에게 저장</b><span>‘나와의 채팅’에 이어보기 링크를 남겨요. 누르면 찜·예산 그대로 열려요.</span></button>"
-      + (canHome ? "<div class='kopt' style='cursor:default'><b>" + (MOBILE ? "홈 화면에 앱처럼 두기" : "PC에 앱으로 두기") + "</b><span>" + (MOBILE ? "아이콘을 누르면 주소창 없이 바로 열려요." : "바탕화면·작업 표시줄 아이콘으로 창 하나에 바로 열려요.") + "</span></div>" + homeHow() + (homeBtn ? "<button type='button' class='btn' data-k='home'>" + homeBtn + "</button>" : "") : "")
+      + (canHome ? (homeBtn   // 12-08: 눌러서 바로 되는 기기(안드로이드·PC 크롬·엣지·인앱→브라우저)는 칸 자체가 단추(설명 칸만 따로 있어 '선택이 안 된다')
+          ? homeHow() + "<button type='button' class='kopt pri' data-k='home'><b>" + homeBtn + "</b><span>" + (MOBILE ? "아이콘을 누르면 주소창 없이 바로 열려요." : "바탕화면·작업 표시줄 아이콘으로 창 하나에 바로 열려요.") + "</span></button>"
+          : IOSSAF ? "<button type='button' class='kopt pri' data-k='coach'><b>홈 화면에 바로가기 추가</b><span>누르면 사파리에서 누를 곳을 화살표로 알려 드려요.</span></button>" + homeHow()   // 12-08: 아이폰은 웹이 대신 못 누른다 → 칸을 누르면 시트를 닫고 화면 위에 순서+화살표
+          : "<div class='kopt kinfo'><b>" + (MOBILE ? "홈 화면에 바로가기 추가" : "Dock에 바로가기 추가") + "</b><span>" + (MOBILE ? "아래 순서대로 눌러 주세요. 아이콘을 누르면 주소창 없이 바로 열려요." : "아래 순서대로 눌러 주세요.") + "</span></div>" + homeHow()) : "")
       + (!MOBILE ? "<div class='kqr' id='keepQr'><p class='hint' style='margin:0'>휴대폰 카메라로 찍으면 찜·예산 그대로 열려요</p></div>" : "")
       + "<button type='button' class='kopt' data-k='family'><b>가족에게 보내기</b><span>찜한 집만 보내요. 연봉·현금은 빠져요.</span></button>"
       + "<button type='button' class='btn ghost kx' data-k='x'>닫기</button>";
@@ -4450,17 +4493,28 @@ header h1 .key path:last-child { stroke: #fff; stroke-width: 1.6; transform: tra
     if (!MOBILE) selfQ().then(function (u) { var q = $("keepQr"); if (!q || !window.ujkQR) return; var cv = window.ujkQR(u); if (cv) q.insertBefore(cv, q.firstChild); else q.innerHTML = "<p class='hint'>기록이 많아 QR로 담기 어려워요. 위의 ‘카톡 나에게 저장’을 써 주세요(PC 카톡에서 보내면 휴대폰에서 열려요).</p>"; });
   }
   window.ujkKeepOpen = keepOpen;
-  (function () { var hb = $("hKeep"); if (!hb) return; hb.hidden = STANDALONE || !(MOBILE || MACSAF); if (MACSAF) { hb.classList.add("pc"); hb.textContent = "Mac에 앱으로 두기"; } hb.addEventListener("click", function () { keepOpen("header"); }); })();   // 12-08: 찜 전에도 늘 보이는 입구(휴대폰, 홈 화면 앱이 아닐 때)
+  function coachShow() {   // 아이폰 사파리: 화면 아래 ··· 를 가리키는 화살표 + 세 단계 띠(닫기 전까지, 최대 60초)
+    var v = +((UA.match(/Version\/(\d+)/) || [])[1] || 0), old = v > 0 && v < 26;
+    var c = $("kCoach"); if (!c) { c = document.createElement("div"); c.id = "kCoach"; c.className = "kcoach"; c.setAttribute("role", "status"); document.body.appendChild(c); }
+    c.innerHTML = "<ol><li>" + (old ? "아래 가운데 <b>공유 단추</b>" : "아래 오른쪽 <b>···</b> → <b>공유</b>") + "</li><li>목록을 내려 <b>홈 화면에 추가</b></li><li>오른쪽 위 <b>추가</b></li></ol><button type='button' class='kn-x' aria-label='닫기'>✕</button>";
+    c.hidden = false;
+    var kp = $("kPoint"); if (!kp) { kp = document.createElement("div"); kp.id = "kPoint"; kp.className = "kpoint"; kp.setAttribute("aria-hidden", "true"); document.body.appendChild(kp); }
+    kp.classList.toggle("old", old); kp.innerHTML = "<span>" + (old ? "공유 단추" : "여기 ···") + "</span><svg viewBox='0 0 24 24'><path d='M12 3v16m0 0-6-6m6 6 6-6' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>"; kp.hidden = false;
+    function off() { c.hidden = true; kp.hidden = true; }
+    c.querySelector(".kn-x").addEventListener("click", off); clearTimeout(coachShow.t); coachShow.t = setTimeout(off, 60000);
+  }
+  (function () { var hb = $("hKeep"); if (!hb) return; hb.hidden = STANDALONE || !(MOBILE || MACSAF); if (MACSAF) { hb.classList.add("pc"); hb.textContent = "바로가기 추가"; } hb.addEventListener("click", function () { keepOpen("header"); }); })();   // 12-08: 찜 전에도 늘 보이는 입구(휴대폰, 홈 화면 앱이 아닐 때)
   document.addEventListener("click", function (ev) {
     var k = ev.target.closest && ev.target.closest("[data-keep]"); if (k) { keepOpen(k.getAttribute("data-keep-src") || "btn"); return; }
     if (ev.target.id === "keepDim") { keepClose(); return; }
     var b = ev.target.closest && ev.target.closest("#keepSheet [data-k]"); if (!b) return;
     var w = b.getAttribute("data-k");
     if (w === "x") { keepClose(); return; }
+    if (w === "coach") { track("keep-coach"); keepClose(); coachShow(); return; }
     if (w === "self") { track("keep-self"); selfLink().then(function (url) { kakaoSend("우리집 열쇠: 내가 찾던 집 이어서 보기 (나만 보세요: 연봉·현금이 들어 있어요)", url, "이어서 보기", "keep-kakao"); }); return; }
     if (w === "family") { track("keep-family"); familyLink().then(function (url) { kakaoSend("우리집 열쇠: 찜한 집 같이 봐요", url, "찜한 집 보기", "keep-family-kakao"); }); return; }
     if (w === "home") {
-      if (installEv) { track("keep-install"); installEv.prompt(); installEv.userChoice.then(function (r) { track("keep-install-" + (r && r.outcome)); installEv = null; }); return; }
+      if (installEv) { track("keep-install"); var ie = installEv; try { ie.prompt(); ie.userChoice.then(function (r) { track("keep-install-" + (r && r.outcome)); installEv = null; if (r && r.outcome === "dismissed") toast("나중에 다시 ‘바로가기’를 누르면 돼요"); }); } catch (er) { installEv = null; toast(MOBILE ? "브라우저 메뉴 ⋮ → 홈 화면에 추가를 눌러 주세요" : "크롬 메뉴 ⋮ → 전송, 저장 및 공유 → 바로가기 만들기를 눌러 주세요"); } return; }
       selfQ().then(function (u) {
         if (AND && INAPP) { track("keep-to-chrome"); location.href = "intent://" + u.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.android.chrome;end"; }
         else if (IOS && KAKAO) { track("keep-to-safari"); location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(u); }
@@ -4478,7 +4532,7 @@ header h1 .key path:last-child { stroke: #fff; stroke-width: 1.6; transform: tra
     if (tb === "cand" || document.querySelector(".keepnudge") || document.documentElement.classList.contains("fmlock") || !$("keepSheet").hidden) return;   // 찜 탭엔 '핸드폰에 두기' 카드가 이미 있다
     try { localStorage.setItem("ujk-keep-nudge", "1"); } catch (e) { return; }
     var n = document.createElement("div"); n.className = "keepnudge"; n.setAttribute("role", "status");
-    n.innerHTML = "<p>다음에 바로 이어 보게 핸드폰에 둘까요?</p><button type='button' class='btn small' data-keep='1' data-keep-src='nudge'>핸드폰에 두기</button><button type='button' class='kn-x' aria-label='닫기'>✕</button>";
+    n.innerHTML = "<p>다음에 바로 이어 보게 바로가기를 만들까요?</p><button type='button' class='btn small' data-keep='1' data-keep-src='nudge'>바로가기 만들기</button><button type='button' class='kn-x' aria-label='닫기'>✕</button>";
     document.body.appendChild(n); track("keep-nudge");
     n.addEventListener("click", function (ev) { if (ev.target.closest("[data-keep]") || ev.target.closest(".kn-x")) n.remove(); });
     setTimeout(function () { if (n.parentNode) n.remove(); }, 12000);
@@ -5294,7 +5348,8 @@ header h1 .key path:last-child { stroke: #fff; stroke-width: 1.6; transform: tra
     var m = $("fwMap"); if (!m || $("viewFind").hidden) return;
     if (!narrow.matches) {
       var r = $("fwR"), st0 = $("fwStart"), on = st0 && !st0.hidden && !lastRes;
-      if (r) { var hh = on ? Math.max(460, $("startHero").offsetHeight) + "px" : ""; if (r.style.height !== hh) { r.style.height = hh; if (st0 && st0._map) setTimeout(function () { try { st0._map.relayout(); if (st0._fitS) st0._fitS(); } catch (e) {} }, 30); } }
+      var hd = document.querySelector("header"); if (hd && hd.offsetHeight > 30) document.documentElement.style.setProperty("--hdrb", hd.offsetHeight + "px");   // 12-08 PC 앱 화면: 머리 밑부터 화면 끝까지
+      if (r) { var hh = ""; if (r.style.height !== hh) { r.style.height = hh; if (st0 && st0._map) setTimeout(function () { try { st0._map.relayout(); if (st0._fitS) st0._fitS(); } catch (e) {} }, 30); } }
       return;
     }
     var t = Math.round(m.getBoundingClientRect().top + window.pageYOffset);
@@ -5302,6 +5357,13 @@ header h1 .key path:last-child { stroke: #fff; stroke-width: 1.6; transform: tra
   }
   window.addEventListener("resize", function () { clearTimeout(fwTop.t); fwTop.t = setTimeout(fwTop, 150); });
   if (window.ResizeObserver) new ResizeObserver(function () { clearTimeout(fwTop.t); fwTop.t = setTimeout(fwTop, 60); }).observe($("startHero"));   // 12-08: 위 칸(출근역 칩·예시·알아들은 칩)이 바뀌면 지도 높이를 다시 잡는다
+  (function () {   // 12-08 PC 앱 화면: 아래 안내(참고용·출처·링크)를 왼쪽 판 맨 아래로 옮긴다(지도 화면은 페이지가 스크롤되지 않음)
+    var ft = document.querySelector(".sitefoot"), home = ft && ft.parentNode, nx = ft && ft.nextSibling;
+    function place() { var fl = document.querySelector(".fwl"); if (!ft || !fl) return; var inFind = !narrow.matches && document.documentElement.getAttribute("data-tab") === "find";
+      if (inFind && ft.parentNode !== fl) fl.appendChild(ft); else if (!inFind && ft.parentNode !== home) home.insertBefore(ft, nx); }
+    new MutationObserver(place).observe(document.documentElement, { attributes: true, attributeFilter: ["data-tab"] });
+    if (narrow.addEventListener) narrow.addEventListener("change", place); place();
+  })();
   function fwPlace() {   // 지도 자리: PC = 오른쪽 칸, 휴대폰 = 검색창 밑
     setTimeout(fwTop, 0);
     var m = $("fwMap"), r = $("fwR"); if (!m || !r) return;
@@ -5439,8 +5501,8 @@ header h1 .key path:last-child { stroke: #fff; stroke-width: 1.6; transform: tra
     var s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null, c = s ? Math.floor(s.maxCap / 100) * 100 : 0;
     var cs = (mode === "school" ? ["걸어서 10분"] : ["출근 " + copt.min + "분", copt.tr === 0 ? "환승 없이" : copt.tr === 1 ? "환승 1번" : "환승 무관"])
       .concat(copt.area !== "all" ? [copt.area === "m" ? "34평형" : "24평형 이하"] : [], copt.hh ? [copt.hh.toLocaleString("ko-KR") + "세대+"] : [], copt.yr ? [copt.yr + "년 이내"] : []);
-    el.innerHTML = "<button type='button' class='sqb' data-q='bud' aria-expanded='" + !$("sBudX").hidden + "'><span>" + (used ? "내 예산" : "예시 예산") + "</span><b>" + (c > 0 ? "최고 " + shortMan(c) : "넣기") + "</b></button>"
-      + "<button type='button' class='sqb' data-q='cond' aria-expanded='" + !!$("sConds").open + "'><span>조건</span><b>" + esc(cs.join(" · ")) + "</b></button>";
+    el.innerHTML = "<button type='button' class='sqb" + (used ? "" : " ex") + "' data-q='bud' aria-expanded='" + !$("sBudX").hidden + "'><span>" + (used ? "내 예산" : "내 예산 넣기") + "</span><b>" + (c > 0 ? (used ? "최고 " : "지금은 예시 ") + shortMan(c) : "넣기") + "</b></button>"
+      + "<button type='button' class='sqb' data-q='cond' aria-expanded='" + !!$("sConds").open + "'><span>" + (mode === "school" ? "조건" : "출근 조건") + "</span><b>" + esc(cs.join(" · ").replace(/^출근 /, "")) + "</b></button>";   // 12-08: 두 칸이 한 화면에(오른쪽 잘림) · 처음 온 사람도 '눌러서 바꾸는 것'으로 보이게
   }
   $("sQuick").addEventListener("click", function (ev) {
     var b = ev.target.closest && ev.target.closest("[data-q]"); if (!b) return;
@@ -6460,7 +6522,7 @@ header h1 .key path:last-child { stroke: #fff; stroke-width: 1.6; transform: tra
     $("fSum").innerHTML = "<span>" + what + " · 연봉 <b>" + won($("sSalary").value) + "</b> · 현금 <b>" + won($("cash").value) + "</b>" + (c > 0 ? " · 최고가 <b>" + won(c) + "</b>" : "") + "</span>"
       + "<button type='button' class='txtbtn strong' id='fEdit'>조건 바꾸기</button>";
   }
-  function capTxt() { var s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null, c = s ? Math.floor(s.maxCap / 100) * 100 : 0; return c > 0 ? " · 최고 " + shortMan(c) : ""; }   // 지도 머리: 내 돈 최고가(서비스 본질을 결과마다 한 번)
+  function capTxt() { var s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null, c = s ? Math.floor(s.maxCap / 100) * 100 : 0; return c > 0 ? " · " + (used ? "최고 " : "예시 ") + shortMan(c) : ""; }   // 지도 머리: 내 돈 최고가(서비스 본질을 결과마다 한 번)
   var toMap = false;   // 찾기·Enter·출근역 칩으로 찾았을 때만(입력 중 자동 찾기는 화면을 움직이지 않는다)
   function showResult(move) {   // 결과는 입력칸 바로 아래. 머리가 화면 아래쪽에 있으면 입력칸이 화면 위에 오도록 올린다
     var hr = $("sComOut").querySelector(".fmhead");
