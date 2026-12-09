@@ -16,7 +16,7 @@ from urllib.parse import quote, urlencode
 BASE = "https://woorizipkey.com/"
 MIN_TRADES = 5          # 최근 12개월 거래가 이만큼 있는 단지만 페이지를 만든다(얇은 페이지 방지)
 RATE, YEARS = 4.2, 30   # 계산기 기본값과 같게
-LTV = {"reg": (40, 70), "capital": (70, 80), "local": (70, 80)}   # (일반 무주택, 생애최초)
+LTV = {"reg": (40, 70), "capital": (70, 70), "local": (70, 80)}   # (일반 무주택, 생애최초) — 수도권·규제지역 생애최초 70%(금융위 2025-06-27), 지방 80%
 STRESS = {"reg": 3.0, "capital": 3.0, "local": 0.75}
 REG_SGG = {"41290", "41210", "41131", "41133", "41135", "41111", "41115", "41117", "41173", "41465", "41430", "41450", "41597", "41463", "41310"}
 REGION_NAME = {"reg": "규제지역", "capital": "수도권", "local": "지방"}
@@ -39,7 +39,11 @@ def acq_tax(price, first):
     r = 1 if eok <= 6 else (eok * 2 / 3 - 3 if eok <= 9 else 3)
     tax = price * r / 100
     relief = min(tax, 200) if first and eok <= 12 else 0
-    return tax + tax * 0.1 - relief
+    return (tax - relief) * 1.1   # 지방교육세 = 감면 뒤 취득세의 10% (index.html acqTax와 같게)
+
+
+def reg_cost(price):   # 등기비 어림(만원) — index.html regCost와 같게: 집값 0.2%, 50만~300만
+    return round(min(300, max(50, price * 0.002))) if price > 0 else 0
 
 
 def broker_fee(price):
@@ -55,7 +59,7 @@ def plan_for(price, region, first, fee=True):
     """대출을 최대로 받을 때: 대출액 · 필요한 현금 · 그 대출을 다 받는 데 필요한 연봉"""
     ltv = LTV[region][1 if first else 0]
     loan = min(price * ltv / 100, cap_limit(region, price), price)
-    cash = price - loan + acq_tax(price, first) + (broker_fee(price) if fee else 0)
+    cash = price - loan + acq_tax(price, first) + (broker_fee(price) + reg_cost(price) if fee else 0)
     salary = loan * annuity(RATE + STRESS[region], YEARS) / 0.4
     monthly = loan * annuity(RATE, YEARS) / 12
     return {"loan": loan, "cash": cash, "salary": -(-salary // 100) * 100, "monthly": monthly, "ltv": ltv}
@@ -243,7 +247,7 @@ def write_complex(out, sgg, rname, region, it, by_dong, items, built, urls):
 <section class="card">
 <p style="margin:0">가장 많이 거래된 <b>{e(pyeong(m[0]))}(전용 {m[0]}㎡)</b>, 중간값 {won(mp)} 기준</p>
 <p class="big" style="margin:0">현금 {won(p0['cash'])} + 연봉 {won(p0['salary'])}</p>
-<p class="muted" style="margin:0">생애최초로 대출 {won(p0['loan'])}(LTV {p0['ltv']}%)을 다 받을 때예요. 월 상환 약 {won(p0['monthly'])}. 취득세·중개보수 포함.</p>
+<p class="muted" style="margin:0">생애최초로 대출 {won(p0['loan'])}(LTV {p0['ltv']}%)을 다 받을 때예요. 월 상환 약 {won(p0['monthly'])}. 취득세·중개보수·등기비 포함.</p>
 <a class="cta" href="{e(calc_link(root, f"{name} {pyeong(m[0]).replace('약 ', '')}({m[0]}㎡)", mp, region, 'apt'))}">내 연봉·현금으로 다시 계산하기</a>
 </section>
 {''.join(cards)}

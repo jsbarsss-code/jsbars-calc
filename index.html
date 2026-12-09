@@ -1688,7 +1688,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
             <span class="inrow"><input type="number" id="ltv" min="0" max="100" step="5"><span class="unit">%</span></span>
           </label>
         </div>
-        <span class="hint">스트레스 금리와 LTV는 지역·생애최초에 맞춰 자동으로 들어갑니다. 수도권·규제지역 스트레스 금리 하한 3%p(금융위). 생애최초 LTV는 출처마다 달라 은행 확인이 필요해요.</span>
+        <span class="hint">스트레스 금리와 LTV는 지역·생애최초에 맞춰 자동으로 들어갑니다. 수도권·규제지역 스트레스 금리 하한 3%p(금융위). 생애최초 LTV는 수도권·규제지역 70%, 지방 80%예요(금융위 2025-06).</span>
       </div>
     </details>
 
@@ -1788,7 +1788,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     </div>
     <label class="check sl" for="hFirst" hidden><input type="checkbox" id="hFirst"> <span>생애 첫 집이에요 (취득세 최대 200만원 감면 반영)</span></label>
     <label class="check sl" for="hLand" hidden><input type="checkbox" id="hLand"> <span>토지거래허가구역 안의 집이에요 (계약 전에 구청 허가가 필요해요)</span></label>
-    <p class="hint sl" hidden>2025년 10·15 대책 기준 서울 전역과 경기 12곳(분당·과천·광명 등)이 2026년 말까지 지정돼 있어요. 지정은 바뀔 수 있으니 계약 전에 구청에 한 번 더 물어보세요.</p>
+    <p class="hint sl" hidden>서울 전역과 경기 15곳(분당·과천·광명·동탄 등)이 지정돼 있어요. 기한은 2026년 말(동탄·기흥·구리는 2027년 말)이에요. 지정은 바뀔 수 있으니 계약 전에 구청에 한 번 더 물어보세요.</p>
     <p class="hint sl" hidden>취득세·중개보수·등기비는 자금 계획과 같은 기준(1주택 기본세율+지방교육세, 법정 상한, 등기비 어림)으로 자동으로 채워져요. 직접 고치면 그 값을 써요.</p>
     <p class="hint" id="splitLine"></p>
     </div></details>
@@ -1944,7 +1944,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var DEFAULTS = { salary: 6000, cash: 25000, price: 52000, region: "reg", first: true, rate: 4.2, years: 30, debt: 0 };
-  var LTV_TABLE = { reg: [40, 70], capital: [70, 80], local: [70, 80] };   // [일반 무주택, 생애최초]
+  var LTV_TABLE = { reg: [40, 70], capital: [70, 70], local: [70, 80] };   // [일반 무주택, 생애최초] — 2025-06-27 금융위 가계부채 대책: 수도권·규제지역 생애최초 80→70%, 지방 80% 유지
   var STRESS = { reg: 3.0, capital: 3.0, local: 0.75 };
 
   function won(man) {
@@ -4269,7 +4269,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       checks: [["c7g", "잔금 보내기 전 등기부등본 다시 확인", R_SL, "pd:등기부등본"], ["c7a", "잔금 내고 대출 실행 확인", R_ALL, "pp:잔금"], ["c7b", "열쇠 수령 (분양은 입주증 먼저)", R_ALL], ["c7c", "취득세 신고·납부 (60일 안)", R_ALL, "pp:취득세"], ["c7d", "등기 완료 확인", R_ALL, "pd:등기"], ["c7e", "전입신고 (14일 안)", R_ALL, "pd:전입신고"]] }
   ];
   // 12-08 대표 "7단계 복잡" → 5단계로 묶는다. src = 옛 단계 번호(내 숫자 칸은 옛 번호로 그린다)
-  function landLine() {   // 12-09 대표: 토지이음·청약홈 자격 링크로 내보내지 않고, 찜한 집으로 허가구역인지 바로 답한다(10·15 대책: 서울 전역·경기 12곳 = 규제지역 = 토지거래허가구역)
+  function landLine() {   // 12-09 대표: 토지이음·청약홈 자격 링크로 내보내지 않고, 찜한 집으로 허가구역인지 바로 답한다(서울 전역·경기 15곳 = 규제지역 = 토지거래허가구역 — 10·15 대책 12곳 + 2026-07-01 동탄·기흥·구리)
     if (J.route === "presale") return "";
     var c0 = (J.cands || [])[0];
     if (!c0 || !c0.region) return J.route === "sale" ? "<div class='mfact'>집을 찜하면 토지거래허가구역인지 여기서 바로 알려 드려요.</div>" : "";
