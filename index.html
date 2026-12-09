@@ -1927,7 +1927,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   <footer class="sitefoot">
     <p class="foot"><b>참고용 추정치예요.</b> 실제 대출 한도와 금리는 은행 심사로 정해져요. <span id="sData">국토교통부 실거래가로 매주 갱신해요.</span> 광고받고 올리는 단지는 없어요.</p>
     <details class="footd"><summary>계산 기준과 데이터 출처</summary>
-      <p class="foot">계산 기준: 수도권·규제지역 주담대 한도(시가 15억 이하 6억 · 15억~25억 4억 · 25억 초과 2억), DSR 40%, 취득세 1주택 기본세율+지방교육세(감면 뒤 세액의 10%, 생애최초 12억 이하 최대 200만원 감면)·85㎡ 초과 농어촌특별세 0.2%, 중개보수 법정 상한, 등기비 어림(집값 0.2%, 50만~300만원 — 국민주택채권 할인분·법무사 보수·인지세, 법무사 견적마다 달라요).</p>
+      <p class="foot"><span id="policyAsOf"></span>계산 기준: 수도권·규제지역 주담대 한도(시가 15억 이하 6억 · 15억~25억 4억 · 25억 초과 2억), DSR 40%, 취득세 1주택 기본세율+지방교육세(감면 뒤 세액의 10%, 생애최초 12억 이하 최대 200만원 감면)·85㎡ 초과 농어촌특별세 0.2%, 중개보수 법정 상한, 등기비 어림(집값 0.2%, 50만~300만원 — 국민주택채권 할인분·법무사 보수·인지세, 법무사 견적마다 달라요).</p>
       <p class="foot">데이터 출처: 국토교통부 아파트 매매 실거래가(공공데이터포털), 한국부동산원 청약홈 분양정보. 매주 자동 갱신하며 신고가 늦은 거래는 빠질 수 있어요. 분양가는 주택형별 최고가입니다.</p>
     </details>
     <nav class="footnav" aria-label="더 보기">
@@ -1946,6 +1946,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   var DEFAULTS = { salary: 6000, cash: 25000, price: 52000, region: "reg", first: true, rate: 4.2, years: 30, debt: 0 };
   var LTV_TABLE = { reg: [40, 70], capital: [70, 70], local: [70, 80] };   // [일반 무주택, 생애최초] — 2025-06-27 금융위 가계부채 대책: 수도권·규제지역 생애최초 80→70%, 지방 80% 유지
   var STRESS = { reg: 3.0, capital: 3.0, local: 0.75 };
+  var POLICY = { asOf: "2026-12-09", label: "10·15 대책과 7월 규제지역 추가(동탄·기흥·구리) 반영" };   // 12-10 대표 승인: 기준일 한 줄. 정책 바뀌면 LTV_TABLE·STRESS·REG_SGG와 이 값만 고친다(주 1회 정책 점검)
+  (function () { var el = $("policyAsOf"), d = POLICY.asOf.split("-"); if (el) el.textContent = "대출·세금 규칙 " + (+d[1]) + "월 " + (+d[2]) + "일 확인 · " + POLICY.label + ". "; })();
 
   function won(man) {
     man = Math.round(man);
