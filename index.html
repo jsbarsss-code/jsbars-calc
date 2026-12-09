@@ -1428,7 +1428,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
 <script>
   // 방문 통계(GoatCounter, 쿠키 없음). 주소의 ?salary=&cash= 같은 입력값은 보내지 않고 경로만 보낸다.
   window.goatcounter = { path: function () {
-    var linked = /[?&](salary|cash|price)=/.test(location.search), src = (location.search.match(/[?&]src=(apt|presale|ebook|threads|blog|insta|cafe|disquiet|geeknews|kakao|qr|ad|push)\b/) || [])[1];
+    var linked = /[?&](salary|cash|price)=/.test(location.search), src = (location.search.match(/[?&]src=(apt|presale|ebook|threads|blog|insta|cafe|disquiet|geeknews|kakao|qr|ad|push|note|gb)\b/) || [])[1];
     if (src === "threads") { try { sessionStorage.setItem("ujk-from", "threads"); } catch (e) {} }   // 쓰레드 → 단지 페이지 → 계산기로 와도 출처를 잃지 않게(같은 탭 동안)
     return location.pathname + (src ? "#from-" + src + "-page" : linked ? "#from-blog-link" : "");
   } };
