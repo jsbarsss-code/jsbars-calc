@@ -892,20 +892,23 @@ details.ask[open] > summary::after { content: " ⌃"; }
 .fd.out { background: #7d8799; }
 .fmleg .fk svg { width: 19px; height: 19px; color: var(--key); }
 .fmsub { margin: 4px 0 0; font-size: 14.5px; color: var(--muted); }
-.fmdot { width: 24px; height: 24px; padding: 0; border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; }
-.fmdot::after { content: ""; width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; transition: transform .12s; }
-.fmdot.in::after { background: #2155d6; border: 1.5px solid #fff; }
+.fmdot { width: 30px; height: 30px; padding: 0; border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; }
+.fmdot::after { content: ""; width: 14px; height: 14px; border-radius: 50%; box-sizing: border-box; transition: transform .12s; box-shadow: 0 1px 3px rgba(20, 40, 75, .45); }   /* 12-09: 지도 바탕(카카오 아파트·가게 아이콘) 위에서 튀게 */
+.fmdot.in::after { background: #2155d6; border: 2px solid #fff; }
 .fmdot.near::after { background: #fff; border: 2.5px solid #2155d6; }
-.fmdot.out::after { width: 11px; height: 11px; background: #7d8799; border: 1.5px solid #fff; }
+.fmdot.out::after { width: 11px; height: 11px; background: #7d8799; border: 1.5px solid #fff; box-shadow: none; }
 .fmdot.hi::after { transform: scale(1.8); }
 .fmdot span { display: none; }
 .fmapc.lbl .fmdot { width: auto; height: auto; padding: 0; }
 .fmapc.lbl .fmdot:not(.nl)::after { display: none; }
-.fmapc.lbl .fmdot.nl { width: 24px; height: 24px; }
+.fmapc.lbl .fmdot.nl { width: 30px; height: 30px; }
 .fmapc.lbl .fmdot.nl span { display: none !important; }
-.fmapc.lbl .fmdot span { display: block; padding: 2px 6px; border-radius: 4px; font-size: 12.5px; font-weight: 800; line-height: 1.35; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fmapc.lbl .fmdot:not(.nl) { transform: translateY(calc(-50% - 5px)); }   /* 꼬리 끝이 집 자리에 오게 위로 */
+.fmapc.lbl .fmdot span { position: relative; display: block; padding: 3px 7px; border-radius: 7px; box-shadow: 0 0 0 1.5px #fff, 0 1px 4px rgba(20, 40, 75, .4); font-size: 12.5px; font-weight: 800; line-height: 1.35; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .fmapc.lbl .fmdot.in span { background: #2155d6; color: #fff; }
-.fmapc.lbl .fmdot.near span { background: #fff; color: #2155d6; box-shadow: inset 0 0 0 1.5px #2155d6; }
+.fmapc.lbl .fmdot span::after { content: ""; position: absolute; left: 50%; bottom: -6px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top: 6px solid #2155d6; }
+.fmapc.lbl .fmdot.out span::after { border-top-color: #7d8799; }
+.fmapc.lbl .fmdot.near span { background: #fff; color: #2155d6; box-shadow: inset 0 0 0 1.5px #2155d6, 0 1px 4px rgba(20, 40, 75, .4); }
 .fmapc.lbl .fmdot.out span { background: #7d8799; color: #fff; font-weight: 700; }
 .fmapc.lbl .fmdot.sel span, .fmapc.lbl .fmdot.hi span { outline: 2px solid #141a26; outline-offset: 1px; }
 .fmdot.sel { z-index: 9; }
@@ -1405,7 +1408,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
 }
 
 /* 초품아(12-08): 점은 금색 테두리, 목록 이름 옆 작은 배지. '초품아만'이면 아닌 점·묶음 숨김 */
-.fmdot.cpa { outline: 2.5px solid #e0b75a; outline-offset: 0; }
+.fmdot.cpa::after { box-shadow: 0 0 0 2.5px #e0b75a, 0 1px 3px rgba(20, 40, 75, .45); }   /* 12-09: 단추 상자에 두르던 네모 테두리가 지도 위 노란 네모로 보였다 */
+.fmapc.lbl .fmdot.cpa span { box-shadow: 0 0 0 2px #e0b75a, 0 1px 4px rgba(20, 40, 75, .4); }
 .fmmw.cponly .fmdot:not(.cpa) { display: none !important; }
 .fmkey.cpa small::after { content: " · 초품아"; color: #b8861e; font-weight: 800; }
 .cpab { display: inline-block; font-size: 12px; font-weight: 800; color: #7a5410; background: #fff3d6; border: 1px solid #e0b75a; border-radius: 5px; padding: 0 5px; margin-left: 4px; vertical-align: 2px; line-height: 1.5; }
@@ -6292,7 +6296,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         el.title = x.p.cx.n;
         el.addEventListener("click", function (ev) { ev.stopPropagation(); onPick(x.p, "dot"); });
         x.p._dot = el; x.el = el;
-        new kakao.maps.CustomOverlay({ map: map, position: LL(x.x, x.y), content: el, xAnchor: 0.5, yAnchor: 0.5, zIndex: rank[x.j] === 2 ? 1 : rank[x.j] === 1 ? 2 : 3, clickable: true });
+        x.z0 = rank[x.j] === 2 ? 1 : rank[x.j] === 1 ? 2 : 3;
+        x.ov = new kakao.maps.CustomOverlay({ map: map, position: LL(x.x, x.y), content: el, xAnchor: 0.5, yAnchor: 0.5, zIndex: x.z0, clickable: true });
       });
       keys.forEach(function (x, i) {
         var el = document.createElement("button"); el.type = "button"; el.className = "fmkey";
@@ -6350,10 +6355,15 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         });
       }
       if (res.school && res.at && window.kakao.maps.Circle) new kakao.maps.Circle({ map: map, center: LL(res.at[0], res.at[1]), radius: 800, strokeWeight: 2, strokeColor: "#14284b", strokeOpacity: 0.6, strokeStyle: "dash", fillColor: "#f0c05a", fillOpacity: 0.1 });   // 학교 걸어서 10분
+      var blockers = function () {   // 12-09 대표: 칩 뒤로 묶음 말풍선이 반쯤 숨어 보였다 → 덮는 칸 자리를 먼저 '찬 자리'로
+        var cr = cv.getBoundingClientRect(), o = [];
+        box.querySelectorAll(".fmtop > *, .fmsh, .exband").forEach(function (e) { var r = e.getBoundingClientRect(); if (!r.width || !r.height || getComputedStyle(e).display === "none") return; var q = [r.left - cr.left, r.top - cr.top, r.right - cr.left, r.bottom - cr.top]; if (q[2] > 0 && q[0] < cr.width && q[3] > 0 && q[1] < cr.height) o.push(q); });
+        return o;
+      };
       var zoneSet = function () {   // 확대 단계 → 보이는 층. 겹치는 묶음은 예산 안 곳 수가 많은 쪽만
         var lv = map.getLevel(), z = lv >= 8 ? "gu" : lv >= 6 ? "dong" : "pt"; cv.setAttribute("data-z", z);
         if (zcs.length && zcs._on !== (z === "pt")) { zcs._on = z === "pt"; zcs.forEach(function (c) { try { c.setMap(zcs._on ? map : null); } catch (e) {} }); }
-        var proj = map.getProjection && map.getProjection(), placed = [], kr = [];
+        var proj = map.getProjection && map.getProjection(), bl = blockers(), placed = bl.slice(), kr = bl.slice();
         if (proj) keys.forEach(function (k) { try {   // 열쇠 말풍선끼리 겹치면 뒤 순위는 열쇠 아이콘만
           var c = proj.containerPointFromCoords(LL(k.x, k.y)), w = (z === "gu" ? k.p.cx.n.length * 15 + 52 : 210) / 2, r = [c.x - w, c.y - (z === "gu" ? 42 : 58), c.x + w, c.y];
           var ov = kr.some(function (q) { return r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3]; }); if (k.p._dot) k.p._dot.classList.toggle("kc", ov); if (!ov) kr.push(r);
@@ -6382,8 +6392,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       };
       box._relabel = function () { pts.forEach(function (x) { if (x.el) x.el.firstChild.textContent = lblText(x.p, res); }); grpText(); lblSet(); };
       var lblSet = function () {   // 가까이(4단계 이하) = 숫자 라벨. 겹치면 우선순위(예산 안 → 출근 짧은 순) 높은 단지만 숫자, 나머지는 점
-        var on = map.getLevel() <= 4; cv.classList.toggle("lbl", on); if (!on) return;
-        var proj = map.getProjection && map.getProjection(), placed = [], keyEls = keys.map(function (k) { return k.p; });
+        var on = map.getLevel() <= 5; cv.classList.toggle("lbl", on); if (!on) { pts.forEach(function (x) { if (x.ov && x.ov.setZIndex && x.el && !x.el.classList.contains("nl")) { x.el.classList.add("nl"); x.ov.setZIndex(x.z0); } }); return; }   // 12-09: 5단계부터 숫자(점만 수십 개 깔리던 단계)
+        var proj = map.getProjection && map.getProjection(), placed = blockers(), keyEls = keys.map(function (k) { return k.p; });
         if (proj) keys.forEach(function (k) { try {   // '먼저 볼' 말풍선 자리(점 위 약 52px·폭 180px)는 비워 둔다
           var c = proj.containerPointFromCoords(LL(k.x, k.y)); placed.push([c.x - 92, c.y - 60, c.x + 92, c.y + 4]);
         } catch (e) {} });
@@ -6391,11 +6401,12 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
           if (!x.el || keyEls.indexOf(x.p) >= 0) return;
           var hide = !x.el.textContent;
           if (!hide && proj) { try {   // 라벨 상자(글자 수로 폭 어림)끼리 겹치면 뒤 순위는 점으로
-            var c = proj.containerPointFromCoords(LL(x.x, x.y)), w = (x.el.textContent.length * 7.6 + 14) / 2 + 2, r = [c.x - w, c.y - 12, c.x + w, c.y + 12];
+            var c = proj.containerPointFromCoords(LL(x.x, x.y)), w = (x.el.textContent.length * 7.6 + 14) / 2 + 2, r = [c.x - w, c.y - 29, c.x + w, c.y - 1];   // 라벨은 꼬리만큼 위로 떠 있다
             hide = placed.some(function (q) { return r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3]; });
             if (!hide) placed.push(r);
           } catch (e) {} }
           x.el.classList.toggle("nl", hide);
+          if (x.ov && x.ov.setZIndex) x.ov.setZIndex(hide ? x.z0 : 4);   // 12-09: 숫자 라벨 위에 옆 단지 점이 얹혀 숫자를 가리던 것
         });
       };
       if (kakao.maps.event && kakao.maps.event.addListener) { kakao.maps.event.addListener(map, "idle", lblSet); kakao.maps.event.addListener(map, "idle", zoneSet); }
