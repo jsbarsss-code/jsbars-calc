@@ -101,6 +101,12 @@ label.f { display: grid; gap: 6px; font-size: 15.5px; font-weight: 500; color: v
 .inrow { display: flex; align-items: center; gap: 8px; }
 .inrow input { flex: 1; min-width: 0; }
 .unit { color: var(--muted); font-size: 15px; white-space: nowrap; }
+.mhint { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; min-height: 32px; margin-top: -2px; }   /* 12-10 대표: 만원 칸 아래 한글 액수 + 올리기·내리기 */
+.mhint .mko { font-size: 14px; font-weight: 600; color: var(--accent); white-space: nowrap; }
+.mhint .mstep { margin-left: auto; }
+.mhint .mstep { display: flex; gap: 6px; flex: none; }
+.mhint .mstep button { width: 40px; height: 32px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); line-height: 0; cursor: pointer; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.mhint .mstep button:active { background: var(--accent-soft); }
 .echo { font-size: 14.5px; color: var(--accent); font-weight: 500; min-height: 1.2em; font-variant-numeric: tabular-nums; }
 .hint { color: var(--muted); font-size: 14.5px; font-weight: 400; }
 input[type=number], input[type=text], input[type=search], select {
@@ -7126,6 +7132,58 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   window.ujkAlertRender = render;
   render();
   var t = $("tabCand"); if (t) t.addEventListener("click", function () { setTimeout(function () { render(); }, 30); });
+})();
+</script>
+<script>
+(function () {   // 12-10 대표: 금액(만원) 칸마다 아래에 한글 액수(예: 4억원)와 ▼▲(칸의 step만큼 내리기·올리기). 만원 단위가 헷갈리지 않게
+  "use strict";
+  function won(m) {
+    m = Math.round(m); var e = Math.floor(m / 10000), r = m % 10000;
+    return e && r ? e + "억 " + r.toLocaleString("ko-KR") + "만원" : e ? e + "억원" : r.toLocaleString("ko-KR") + "만원";
+  }
+  function num(inp) { var v = String(inp.value).replace(/[^\d.]/g, ""); return v === "" ? NaN : +v; }
+  function unitOf(inp) { var u = inp.parentNode && inp.parentNode.querySelector(".unit"); return u ? u.textContent.trim() : ""; }
+  function fields(root) {
+    return Array.prototype.filter.call((root || document).querySelectorAll(".inrow > input"), function (i) { return !i.hidden && unitOf(i) === "만원"; });
+  }
+  function refresh(inp) {
+    var h = inp.__mh; if (!h) return;
+    var v = num(inp), t = isFinite(v) && v > 0 ? won(v) : "";
+    if (h.firstChild.textContent !== t) h.firstChild.textContent = t;
+  }
+  function stepOf(inp) {
+    if (inp.id === "priceV") return 500;
+    var s = parseFloat(inp.getAttribute("step")); return isFinite(s) && s > 0 ? s : 100;
+  }
+  function bump(inp, dir) {
+    var st = stepOf(inp), v = num(inp); if (!isFinite(v)) v = 0;
+    v = Math.max(0, Math.round((v + dir * st) / st) * st);
+    var mx = parseFloat(inp.getAttribute("max")); if (isFinite(mx)) v = Math.min(v, mx);
+    inp.value = inp.id === "priceV" ? String(v) : v;
+    if (/^(salary|cash)$/.test(inp.id) || (inp.closest && inp.closest("#sBudX"))) window.ujkMoneyMine = true;   // 사람이 누른 것 = 내 숫자(2367줄과 같은 규칙)
+    inp.dispatchEvent(new Event("input", { bubbles: true }));
+    inp.dispatchEvent(new Event("change", { bubbles: true }));
+    refresh(inp);
+  }
+  function attach(inp) {
+    if (inp.__mh) return;
+    var row = inp.parentNode, h = document.createElement("span"), st = stepOf(inp);
+    h.className = "mhint";
+    h.innerHTML = "<span class='mko' aria-live='polite'></span><span class='mstep'><button type='button' data-md='-1'><svg width='14' height='9' viewBox='0 0 14 9' aria-hidden='true'><path d='M1.5 1.5 7 7l5.5-5.5' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg></button><button type='button' data-md='1'><svg width='14' height='9' viewBox='0 0 14 9' aria-hidden='true'><path d='M1.5 7.5 7 2l5.5 5.5' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg></button></span>";
+    h.querySelector("[data-md='-1']").setAttribute("aria-label", won(st) + " 내리기");
+    h.querySelector("[data-md='1']").setAttribute("aria-label", won(st) + " 올리기");
+    h.addEventListener("click", function (ev) { var b = ev.target.closest("[data-md]"); if (!b) return; ev.preventDefault(); bump(inp, +b.getAttribute("data-md")); });
+    row.parentNode.insertBefore(h, row.nextSibling);
+    inp.__mh = h; refresh(inp);
+  }
+  function scan() { fields().forEach(attach); }
+  function refreshAll() { fields().forEach(refresh); }
+  scan();
+  document.addEventListener("input", function (ev) { if (ev.target && ev.target.__mh) refresh(ev.target); }, true);
+  // 코드가 값을 바꾸는 경우(예산 기억·링크·다른 칸 따라 바뀜)와 나중에 그려지는 칸(찜·저축·부채 칸)까지
+  var pend = false;
+  new MutationObserver(function () { if (pend) return; pend = true; requestAnimationFrame(function () { pend = false; scan(); }); }).observe(document.body, { childList: true, subtree: true });
+  setInterval(refreshAll, 800);
 })();
 </script>
 </body>
