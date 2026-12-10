@@ -101,12 +101,13 @@ label.f { display: grid; gap: 6px; font-size: 15.5px; font-weight: 500; color: v
 .inrow { display: flex; align-items: center; gap: 8px; }
 .inrow input { flex: 1; min-width: 0; }
 .unit { color: var(--muted); font-size: 15px; white-space: nowrap; }
-.mhint { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; min-height: 32px; margin-top: -2px; }   /* 12-10 대표: 만원 칸 아래 한글 액수 + 올리기·내리기 */
-.mhint .mko { font-size: 14px; font-weight: 600; color: var(--accent); white-space: nowrap; }
-.mhint .mstep { margin-left: auto; }
-.mhint .mstep { display: flex; gap: 6px; flex: none; }
-.mhint .mstep button { width: 40px; height: 32px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); line-height: 0; cursor: pointer; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
-.mhint .mstep button:active { background: var(--accent-soft); }
+.mhint { display: block; min-height: 20px; margin-top: -2px; font-size: 14px; font-weight: 600; color: var(--accent); white-space: nowrap; }   /* 12-10 대표: 만원 칸 아래 한글 액수 */
+.inrow .mspin { flex: none; align-self: stretch; display: flex; flex-direction: column; gap: 2px; }   /* 12-10 대표: 만원 옆 올리기(위)·내리기(아래) */
+.inrow .mspin button { flex: 1; width: 34px; min-height: 24px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); line-height: 0; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.inrow .mspin button:active { background: var(--accent-soft); }
+.inrow.hasspin { gap: 6px; }
+.inrow.hasspin input { padding-left: 10px; padding-right: 6px; }
+@media (max-width: 360px) { .inrow.hasspin { gap: 4px; } .inrow.hasspin .unit { font-size: 13px; } .inrow .mspin button { width: 28px; } .inrow.hasspin input { font-size: 16px; padding-left: 8px; padding-right: 4px; } }
 .echo { font-size: 14.5px; color: var(--accent); font-weight: 500; min-height: 1.2em; font-variant-numeric: tabular-nums; }
 .hint { color: var(--muted); font-size: 14.5px; font-weight: 400; }
 input[type=number], input[type=text], input[type=search], select {
@@ -7149,7 +7150,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   function refresh(inp) {
     var h = inp.__mh; if (!h) return;
     var v = num(inp), t = isFinite(v) && v > 0 ? won(v) : "";
-    if (h.firstChild.textContent !== t) h.firstChild.textContent = t;
+    if (h.textContent !== t) h.textContent = t;
   }
   function stepOf(inp) {
     if (inp.id === "priceV") return 500;
@@ -7167,12 +7168,14 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   }
   function attach(inp) {
     if (inp.__mh) return;
-    var row = inp.parentNode, h = document.createElement("span"), st = stepOf(inp);
-    h.className = "mhint";
-    h.innerHTML = "<span class='mko' aria-live='polite'></span><span class='mstep'><button type='button' data-md='-1'><svg width='14' height='9' viewBox='0 0 14 9' aria-hidden='true'><path d='M1.5 1.5 7 7l5.5-5.5' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg></button><button type='button' data-md='1'><svg width='14' height='9' viewBox='0 0 14 9' aria-hidden='true'><path d='M1.5 7.5 7 2l5.5 5.5' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg></button></span>";
-    h.querySelector("[data-md='-1']").setAttribute("aria-label", won(st) + " 내리기");
-    h.querySelector("[data-md='1']").setAttribute("aria-label", won(st) + " 올리기");
-    h.addEventListener("click", function (ev) { var b = ev.target.closest("[data-md]"); if (!b) return; ev.preventDefault(); bump(inp, +b.getAttribute("data-md")); });
+    var row = inp.parentNode, h = document.createElement("span"), sp = document.createElement("span"), st = stepOf(inp);
+    h.className = "mhint"; h.setAttribute("aria-live", "polite");
+    sp.className = "mspin";
+    sp.innerHTML = "<button type='button' data-md='1'><svg width='12' height='8' viewBox='0 0 14 9' aria-hidden='true'><path d='M1.5 7.5 7 2l5.5 5.5' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/></svg></button><button type='button' data-md='-1'><svg width='12' height='8' viewBox='0 0 14 9' aria-hidden='true'><path d='M1.5 1.5 7 7l5.5-5.5' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/></svg></button>";
+    sp.querySelector("[data-md='1']").setAttribute("aria-label", won(st) + " 올리기");
+    sp.querySelector("[data-md='-1']").setAttribute("aria-label", won(st) + " 내리기");
+    sp.addEventListener("click", function (ev) { var b = ev.target.closest("[data-md]"); if (!b) return; ev.preventDefault(); bump(inp, +b.getAttribute("data-md")); });
+    row.appendChild(sp); row.classList.add("hasspin");
     row.parentNode.insertBefore(h, row.nextSibling);
     inp.__mh = h; refresh(inp);
   }
