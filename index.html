@@ -101,6 +101,15 @@ label.f { display: grid; gap: 6px; font-size: 15.5px; font-weight: 500; color: v
 .inrow { display: flex; align-items: center; gap: 8px; }
 .inrow input { flex: 1; min-width: 0; }
 .unit { color: var(--muted); font-size: 15px; white-space: nowrap; }
+.mhint { display: block; min-height: 20px; margin-top: -2px; font-size: 14px; font-weight: 600; color: var(--accent); white-space: nowrap; }   /* 12-10 대표: 만원 칸 아래 한글 액수 */
+.inrow .mspin { flex: none; align-self: stretch; display: flex; flex-direction: column; gap: 2px; }   /* 12-10 대표: 만원 옆 올리기(위)·내리기(아래) */
+.inrow .mspin button { flex: 1; width: 34px; min-height: 24px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); line-height: 0; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.inrow .mspin button:active { background: var(--accent-soft); }
+.inrow.hasspin { gap: 6px; }
+.inrow.hasspin .unit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* 12-10 대표: 칸 옆 '만원'은 화면에서 빼고 아래 한글 액수로(읽기 프로그램에는 남김) */
+.mhint.mempty { color: var(--muted); font-weight: 500; }
+.inrow.hasspin input { padding-left: 10px; padding-right: 6px; }
+@media (max-width: 360px) { .inrow .mspin button { width: 30px; } }
 .echo { font-size: 14.5px; color: var(--accent); font-weight: 500; min-height: 1.2em; font-variant-numeric: tabular-nums; }
 .hint { color: var(--muted); font-size: 14.5px; font-weight: 400; }
 input[type=number], input[type=text], input[type=search], select {
@@ -1927,7 +1936,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   <footer class="sitefoot">
     <p class="foot"><b>참고용 추정치예요.</b> 실제 대출 한도와 금리는 은행 심사로 정해져요. <span id="sData">국토교통부 실거래가로 매주 갱신해요.</span> 광고받고 올리는 단지는 없어요.</p>
     <details class="footd"><summary>계산 기준과 데이터 출처</summary>
-      <p class="foot">계산 기준: 수도권·규제지역 주담대 한도(시가 15억 이하 6억 · 15억~25억 4억 · 25억 초과 2억), DSR 40%, 취득세 1주택 기본세율+지방교육세(감면 뒤 세액의 10%, 생애최초 12억 이하 최대 200만원 감면)·85㎡ 초과 농어촌특별세 0.2%, 중개보수 법정 상한, 등기비 어림(집값 0.2%, 50만~300만원 — 국민주택채권 할인분·법무사 보수·인지세, 법무사 견적마다 달라요).</p>
+      <p class="foot"><span id="policyAsOf"></span>계산 기준: 수도권·규제지역 주담대 한도(시가 15억 이하 6억 · 15억~25억 4억 · 25억 초과 2억), DSR 40%, 취득세 1주택 기본세율+지방교육세(감면 뒤 세액의 10%, 생애최초 12억 이하 최대 200만원 감면)·85㎡ 초과 농어촌특별세 0.2%, 중개보수 법정 상한, 등기비 어림(집값 0.2%, 50만~300만원 — 국민주택채권 할인분·법무사 보수·인지세, 법무사 견적마다 달라요).</p>
       <p class="foot">데이터 출처: 국토교통부 아파트 매매 실거래가(공공데이터포털), 한국부동산원 청약홈 분양정보. 매주 자동 갱신하며 신고가 늦은 거래는 빠질 수 있어요. 분양가는 주택형별 최고가입니다.</p>
     </details>
     <nav class="footnav" aria-label="더 보기">
@@ -1946,6 +1955,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   var DEFAULTS = { salary: 6000, cash: 25000, price: 52000, region: "reg", first: true, rate: 4.2, years: 30, debt: 0 };
   var LTV_TABLE = { reg: [40, 70], capital: [70, 70], local: [70, 80] };   // [일반 무주택, 생애최초] — 2025-06-27 금융위 가계부채 대책: 수도권·규제지역 생애최초 80→70%, 지방 80% 유지
   var STRESS = { reg: 3.0, capital: 3.0, local: 0.75 };
+  var POLICY = { asOf: "2026-12-09", label: "10·15 대책과 7월 규제지역 추가(동탄·기흥·구리) 반영" };   // 12-10 대표 승인: 기준일 한 줄. 정책 바뀌면 LTV_TABLE·STRESS·REG_SGG와 이 값만 고친다(주 1회 정책 점검)
+  (function () { var el = $("policyAsOf"), d = POLICY.asOf.split("-"); if (el) el.textContent = "대출·세금 규칙 " + (+d[1]) + "월 " + (+d[2]) + "일 확인 · " + POLICY.label + ". "; })();
 
   function won(man) {
     man = Math.round(man);
@@ -7126,6 +7137,61 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   window.ujkAlertRender = render;
   render();
   var t = $("tabCand"); if (t) t.addEventListener("click", function () { setTimeout(function () { render(); }, 30); });
+})();
+</script>
+<script>
+(function () {   // 12-10 대표: 금액(만원) 칸마다 아래에 한글 액수(예: 4억원)와 ▼▲(칸의 step만큼 내리기·올리기). 만원 단위가 헷갈리지 않게
+  "use strict";
+  function won(m) {
+    m = Math.round(m); var e = Math.floor(m / 10000), r = m % 10000;
+    return e && r ? e + "억 " + r.toLocaleString("ko-KR") + "만원" : e ? e + "억원" : r.toLocaleString("ko-KR") + "만원";
+  }
+  function num(inp) { var v = String(inp.value).replace(/[^\d.]/g, ""); return v === "" ? NaN : +v; }
+  function unitOf(inp) { var u = inp.parentNode && inp.parentNode.querySelector(".unit"); return u ? u.textContent.trim() : ""; }
+  function fields(root) {
+    return Array.prototype.filter.call((root || document).querySelectorAll(".inrow > input"), function (i) { return !i.hidden && unitOf(i) === "만원"; });
+  }
+  function refresh(inp) {
+    var h = inp.__mh; if (!h) return;
+    var v = num(inp), ok = isFinite(v) && v > 0, t = ok ? won(v) : "만원 단위로 넣어요";
+    if (h.textContent !== t) h.textContent = t;
+    h.classList.toggle("mempty", !ok);
+  }
+  function stepOf(inp) {
+    if (inp.id === "priceV") return 500;
+    var s = parseFloat(inp.getAttribute("step")); return isFinite(s) && s > 0 ? s : 100;
+  }
+  function bump(inp, dir) {
+    var st = stepOf(inp), v = num(inp); if (!isFinite(v)) v = 0;
+    v = Math.max(0, Math.round((v + dir * st) / st) * st);
+    var mx = parseFloat(inp.getAttribute("max")); if (isFinite(mx)) v = Math.min(v, mx);
+    inp.value = inp.id === "priceV" ? String(v) : v;
+    if (/^(salary|cash)$/.test(inp.id) || (inp.closest && inp.closest("#sBudX"))) window.ujkMoneyMine = true;   // 사람이 누른 것 = 내 숫자(2367줄과 같은 규칙)
+    inp.dispatchEvent(new Event("input", { bubbles: true }));
+    inp.dispatchEvent(new Event("change", { bubbles: true }));
+    refresh(inp);
+  }
+  function attach(inp) {
+    if (inp.__mh) return;
+    var row = inp.parentNode, h = document.createElement("span"), sp = document.createElement("span"), st = stepOf(inp);
+    h.className = "mhint"; h.setAttribute("aria-live", "polite");
+    sp.className = "mspin";
+    sp.innerHTML = "<button type='button' data-md='1'><svg width='12' height='8' viewBox='0 0 14 9' aria-hidden='true'><path d='M1.5 7.5 7 2l5.5 5.5' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/></svg></button><button type='button' data-md='-1'><svg width='12' height='8' viewBox='0 0 14 9' aria-hidden='true'><path d='M1.5 1.5 7 7l5.5-5.5' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/></svg></button>";
+    sp.querySelector("[data-md='1']").setAttribute("aria-label", won(st) + " 올리기");
+    sp.querySelector("[data-md='-1']").setAttribute("aria-label", won(st) + " 내리기");
+    sp.addEventListener("click", function (ev) { var b = ev.target.closest("[data-md]"); if (!b) return; ev.preventDefault(); bump(inp, +b.getAttribute("data-md")); });
+    row.appendChild(sp); row.classList.add("hasspin");
+    row.parentNode.insertBefore(h, row.nextSibling);
+    inp.__mh = h; refresh(inp);
+  }
+  function scan() { fields().forEach(attach); }
+  function refreshAll() { fields().forEach(refresh); }
+  scan();
+  document.addEventListener("input", function (ev) { if (ev.target && ev.target.__mh) refresh(ev.target); }, true);
+  // 코드가 값을 바꾸는 경우(예산 기억·링크·다른 칸 따라 바뀜)와 나중에 그려지는 칸(찜·저축·부채 칸)까지
+  var pend = false;
+  new MutationObserver(function () { if (pend) return; pend = true; requestAnimationFrame(function () { pend = false; scan(); }); }).observe(document.body, { childList: true, subtree: true });
+  setInterval(refreshAll, 800);
 })();
 </script>
 </body>
