@@ -6413,10 +6413,14 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         use.forEach(function (x) { b.extend(LL(x.x, x.y)); });
         if (res.at) b.extend(LL(res.at[0], res.at[1]));
         if (res.at2) b.extend(LL(res.at2[0], res.at2[1]));
-        var side = Math.min(105, Math.round(cv.clientWidth * 0.3));   // 말풍선(위로 약 60px, 좌우 약 100px)이 잘리지 않게. 확대 단계가 띄엄띄엄이라 여백을 줄여도 휴대폰 축척은 그대로였다(12-07 실측)
         var fullM = narrow.matches && box.classList.contains("full");
+        var side = Math.min(fullM ? 40 : 105, Math.round(cv.clientWidth * 0.3));   // 말풍선(위로 약 60px, 좌우 약 100px)이 잘리지 않게. 확대 단계가 띄엄띄엄이라 여백을 줄여도 휴대폰 축척은 그대로였다(12-07 실측). 휴대폰 전체 지도는 40(12-11: 105면 390px 중 180px만 썼다)
         map.setBounds(b, fullM ? 130 : narrow.matches ? 70 : 150, side, fullM ? 100 : narrow.matches ? 20 : 50, side);   // 휴대폰 전체 지도: 위 칩 줄·아래 시트(먼저 볼 3곳) 만큼 비운다
         if (map.getLevel() < 4) map.setLevel(4);
+        // 12-11 실사이트(신림역 9단계·강남역 7단계): 휴대폰 전체 지도가 6단계 이상이면 가격 점이 하나도 안 보여 '열쇠 3개 + 출근 핀만' 남았다 → 5단계로 당겨 첫 열쇠 둘레 가격을 보인다.
+        //   화면 밖으로 나간 다른 열쇠는 아래 '먼저 볼 3곳' 카드 띠에 그대로 있어 한 번 누르면 간다(지도에서 열쇠를 다 보는 것보다 첫 화면에 가격이 보이는 게 답)
+        if (fullM && map.getLevel() > 5) { var c0 = use[0]; map.setLevel(5); map.setCenter(LL(c0.x, c0.y)); }
+        if (fullM) { clearTimeout(box._zt); box._zt = setTimeout(function () { lblSet(); zoneSet(); }, 400); }   // 시트가 올라오는 중(.28s)엔 시트가 지도 전체를 덮은 값으로 겹침을 판정해 묶음·숫자가 전부 숨었다 → 다 올라온 뒤 한 번만 다시(반복 없음)
       };
       box._relabel = function () { pts.forEach(function (x) { if (x.el) x.el.firstChild.textContent = lblText(x.p, res); }); grpText(); lblSet(); };
       var lblSet = function () {   // 가까이(4단계 이하) = 숫자 라벨. 겹치면 우선순위(예산 안 → 출근 짧은 순) 높은 단지만 숫자, 나머지는 점
