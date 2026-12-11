@@ -6592,17 +6592,26 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         });
       };
       box._fit = function () {   // 손가락을 움직이기 전에 답이 보이게: 기준점 + 열쇠 3개(없으면 예산 안 가까운 10곳, 그것도 없으면 가까운 10곳)
-        if (res.near && res.at) { map.setLevel(4); map.setCenter(LL(res.at[0], res.at[1])); return; }   // 여기 얼마: 내 위치 중심, 가격 숫자가 바로 보이는 확대
+        var fullM = narrow.matches && box.classList.contains("full");
+        var botM = fullM && box._snapAt === "half" ? Math.max(100, Math.min(cv.clientHeight - 230, Math.round(cv.clientHeight * 0.55) + 20)) : 100;   // 12-11 P4: 0곳이면 시트가 반쯤(55%) 올라와 있다 → 그만큼 비우고 맞춘다(점이 시트 밑에 숨지 않게). 접힘은 예전 그대로 100
+        var side = Math.min(fullM ? 40 : 105, Math.round(cv.clientWidth * 0.3));   // 말풍선(위로 약 60px, 좌우 약 100px)이 잘리지 않게. 확대 단계가 띄엄띄엄이라 여백을 줄여도 휴대폰 축척은 그대로였다(12-07 실측). 휴대폰 전체 지도는 40(12-11: 105면 390px 중 180px만 썼다)
+        var mT = fullM ? 130 : narrow.matches ? 70 : 150, mB = fullM ? botM : narrow.matches ? 20 : 50;   // 휴대폰 전체 지도: 위 칩 줄·아래 시트(먼저 볼 3곳) 만큼 비운다
+        if ((res.near || res.school) && res.at) {   // 여기 얼마·학교/장소·초등학교 근처: 기준점 + 가까운 예산 안 3곳(없으면 가까운 3곳). 12-11 X: 4단계 고정이면 1.5km 안 결과(서울대)가 화면 밖 → 기준점 핀만, 가격 점 0
+          var byD = pts.slice().sort(function (a, c) { return (a.p.d || 0) - (c.p.d || 0); }), nu = byD.filter(function (x) { return x.j === "in"; });
+          if (!nu.length) nu = byD;
+          var nf = function (k) { var nb = new kakao.maps.LatLngBounds(); nb.extend(LL(res.at[0], res.at[1])); nu.slice(0, k).forEach(function (x) { nb.extend(LL(x.x, x.y)); }); map.setBounds(nb, mT, side, mB, side); };
+          nf(3); if (map.getLevel() > 5) nf(1);   // 셋이 흩어져 멀면 가장 가까운 한 곳만(가격 숫자가 보이는 5단계 안쪽으로)
+          if (map.getLevel() < 4) { map.setLevel(4); map.setCenter(LL(res.at[0], res.at[1])); }   // 바로 옆이면 예전처럼 기준점 중심 4단계
+          if (fullM) box._settle();
+          return;
+        }
         var few = pts.length <= 12, use = few ? pts : keys.length ? keys : pts.filter(function (x) { return x.j === "in"; }).slice(0, 10);   // 12-11 P9: 단지가 몇 곳뿐이면(이름 찾기 등) 모두 보이게 — 흩어져 있으면 동네 묶음으로 보인다
         if (!use.length) use = pts.slice(0, 10);
         var b = new kakao.maps.LatLngBounds();
         use.forEach(function (x) { b.extend(LL(x.x, x.y)); });
         if (res.at) b.extend(LL(res.at[0], res.at[1]));
         if (res.at2) b.extend(LL(res.at2[0], res.at2[1]));
-        var fullM = narrow.matches && box.classList.contains("full");
-        var botM = fullM && box._snapAt === "half" ? Math.max(100, Math.min(cv.clientHeight - 230, Math.round(cv.clientHeight * 0.55) + 20)) : 100;   // 12-11 P4: 0곳이면 시트가 반쯤(55%) 올라와 있다 → 그만큼 비우고 맞춘다(점이 시트 밑에 숨지 않게). 접힘은 예전 그대로 100
-        var side = Math.min(fullM ? 40 : 105, Math.round(cv.clientWidth * 0.3));   // 말풍선(위로 약 60px, 좌우 약 100px)이 잘리지 않게. 확대 단계가 띄엄띄엄이라 여백을 줄여도 휴대폰 축척은 그대로였다(12-07 실측). 휴대폰 전체 지도는 40(12-11: 105면 390px 중 180px만 썼다)
-        map.setBounds(b, fullM ? 130 : narrow.matches ? 70 : 150, side, fullM ? botM : narrow.matches ? 20 : 50, side);   // 휴대폰 전체 지도: 위 칩 줄·아래 시트(먼저 볼 3곳) 만큼 비운다
+        map.setBounds(b, mT, side, mB, side);
         if (map.getLevel() < 4) map.setLevel(4);
         // 12-11 실사이트(신림역 9단계·강남역 7단계): 휴대폰 전체 지도가 6단계 이상이면 가격 점이 하나도 안 보여 '열쇠 3개 + 출근 핀만' 남았다 → 5단계로 당겨 첫 열쇠 둘레 가격을 보인다.
         //   화면 밖으로 나간 다른 열쇠는 아래 '먼저 볼 3곳' 카드 띠에 그대로 있어 한 번 누르면 간다(지도에서 열쇠를 다 보는 것보다 첫 화면에 가격이 보이는 게 답)
