@@ -1936,7 +1936,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   <footer class="sitefoot">
     <p class="foot"><b>참고용 추정치예요.</b> 실제 대출 한도와 금리는 은행 심사로 정해져요. <span id="sData">국토교통부 실거래가로 매주 갱신해요.</span> 광고받고 올리는 단지는 없어요.</p>
     <details class="footd"><summary>계산 기준과 데이터 출처</summary>
-      <p class="foot"><span id="policyAsOf"></span>계산 기준: 수도권·규제지역 주담대 한도(시가 15억 이하 6억 · 15억~25억 4억 · 25억 초과 2억), DSR 40%, 취득세 1주택 기본세율+지방교육세(감면 뒤 세액의 10%, 생애최초 12억 이하 최대 200만원 감면)·85㎡ 초과 농어촌특별세 0.2%, 중개보수 법정 상한, 등기비 어림(집값 0.2%, 50만~300만원 — 국민주택채권 할인분·법무사 보수·인지세, 법무사 견적마다 달라요).</p>
+      <p class="foot"><span id="policyAsOf"></span>계산 기준: 기본 금리 4.98%(한국은행 신규 주담대 평균, 2026-09), 수도권·규제지역 주담대 한도(시가 15억 이하 6억 · 15억~25억 4억 · 25억 초과 2억), DSR 40%, 취득세 1주택 기본세율+지방교육세(감면 뒤 세액의 10%, 생애최초 12억 이하 최대 200만원 감면)·85㎡ 초과 농어촌특별세 0.2%, 중개보수 법정 상한, 등기비 어림(집값 0.2%, 50만~300만원 — 국민주택채권 할인분·법무사 보수·인지세, 법무사 견적마다 달라요).</p>
       <p class="foot">데이터 출처: 국토교통부 아파트 매매 실거래가(공공데이터포털), 한국부동산원 청약홈 분양정보. 매주 자동 갱신하며 신고가 늦은 거래는 빠질 수 있어요. 분양가는 주택형별 최고가입니다.</p>
     </details>
     <nav class="footnav" aria-label="더 보기">
@@ -1952,7 +1952,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
-  var DEFAULTS = { salary: 6000, cash: 25000, price: 52000, region: "reg", first: true, rate: 4.2, years: 30, debt: 0 };
+  var DEFAULTS = { salary: 6000, cash: 25000, price: 52000, region: "reg", first: true, rate: 4.98, years: 30, debt: 0 };
   var LTV_TABLE = { reg: [40, 70], capital: [70, 70], local: [70, 80] };   // [일반 무주택, 생애최초] — 2025-06-27 금융위 가계부채 대책: 수도권·규제지역 생애최초 80→70%, 지방 80% 유지
   var STRESS = { reg: 3.0, capital: 3.0, local: 0.75 };
   var POLICY = { asOf: "2026-12-09", label: "10·15 대책과 7월 규제지역 추가(동탄·기흥·구리) 반영" };   // 12-10 대표 승인: 기준일 한 줄. 정책 바뀌면 LTV_TABLE·STRESS·REG_SGG와 이 값만 고친다(주 1회 정책 점검)
@@ -2344,7 +2344,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
 
     var f = [], didLimit = p.first ? 7000 : 6000;
     if (p.salary <= didLimit && p.price <= 60000) f.push("<b>디딤돌대출</b> 대상일 수 있어요 (연소득 " + won(didLimit) + " 이하, 주택가격 상한 확인 필요). 시중 주담대보다 금리가 낮아요.");
-    if (p.baby && p.salary <= 13000 && p.price <= 90000) f.push("<b>신생아 특례 디딤돌</b> 대상일 수 있어요 (부부 합산 연소득 1.3억 이하 · 9억 이하 · 85㎡ 이하). 특례 기간 5년 고정금리예요.");
+    if (p.baby && p.salary <= 20000 && p.price <= 90000) f.push("<b>신생아 특례 디딤돌</b> 대상일 수 있어요 (부부 합산 연소득 1.3억 이하, 둘 다 벌면 2억 이하 · 9억 이하 · 85㎡ 이하)" + (p.salary > 13000 ? ". 합산 1.3억이 넘으면 두 사람 모두 소득이 있고 각자 1.3억 이하일 때만 돼요" : "") + ". 특례 기간 5년 고정금리예요.");   // 12-11 주택도시기금 원문: 맞벌이(둘 다 소득, 각자 1.3억 이하)는 합산 2억 이하
     if (!f.length) f.push("입력한 조건은 디딤돌·신생아 특례 기본 요건(소득·주택가격) 밖이라 시중 주담대로 계산했어요.");
     f.push("정책대출 한도·금리는 자주 바뀝니다. 신청 전에 주택도시기금(기금e든든, 1566-9009)에서 확인하세요.");
     $("flags").innerHTML = f.map(function (t) { return '<div class="flag">' + t + "</div>"; }).join("");
