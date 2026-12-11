@@ -2923,7 +2923,14 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var lim = maxTr == null ? 9 : maxTr, seen = {}, best = {}, heap = [];   // seen[역:노선] = 이미 확정한 길의 가장 적은 환승 수
     function push(t, tr, s, li) { heap.push([t, tr, s, li]); var i = heap.length - 1; while (i > 0) { var p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; var x = heap[p]; heap[p] = heap[i]; heap[i] = x; i = p; } }
     function pop() { var top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; var i = 0; for (;;) { var l = 2 * i + 1, r = l + 1, m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; var x = heap[m]; heap[m] = heap[i]; heap[i] = x; i = m; } } return top; }
-    src.forEach(function (s) { Object.keys(g.linesAt[s] || {}).forEach(function (li) { push(WAIT0, 0, s, +li); }); });
+    function start(i, t) { Object.keys(g.linesAt[i] || {}).forEach(function (li) { push(t, 0, i, +li); }); }
+    src.forEach(function (s) {
+      start(s, WAIT0);
+      g.s.forEach(function (t, i) {   // 출근역에서 걸어갈 수 있는 옆 역에서 내려 걸어도 도착(광화문 ← 시청·종각)
+        var d = haversine({ x: g.s[s][1], y: g.s[s][2] }, { x: t[1], y: t[2] });
+        if (t[0] !== q && d <= WALK_MAX_M) start(i, WAIT0 + walkMin(d));
+      });
+    });
     var guard = 0;
     while (heap.length && guard++ < 200000) {
       var c = pop(), key = c[2] + ":" + c[3];
@@ -7037,7 +7044,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       }
     }
     out.insertAdjacentHTML("beforeend", '<p class="note">가격은 최근 실거래(신고 최대 30일 늦음, 매물 가격과 다를 수 있음). '
-      + (res.school ? (res.spot ? "학교까지 걸음은 직선거리 어림. " : "학교까지 걸음은 직선거리 어림, 배정 학교는 학구도 안내서비스에서 확인. ") : "출근 시간은 지하철 기준 어림(버스 제외). ")
+      + (res.school ? (res.spot ? "학교까지 걸음은 직선거리 어림. " : "학교까지 걸음은 직선거리 어림, 배정 학교는 학구도 안내서비스에서 확인. ") : "출근 시간은 지하철 기준 어림(버스 제외, 출근역 옆 역에서 걷는 길 포함). ")
       + (rows.some(function (p) { return p.reg; }) ? "서울 등 규제지역은 사면 2년 실거주. " : "") + '역·노선 © OpenStreetMap</p>');
   }
   function pmaxRows(rows) {   // 12-11 P5: '3억 집' 같은 집값 상한 — 가장 싼 면적(분양은 가장 싼 주택형)도 넘는 단지는 뺀다
