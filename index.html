@@ -2916,24 +2916,24 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     return aptGeo;
   }
   function stClean(s) { return String(s || "").replace(/\(.*?\)/g, "").replace(/\s+/g, "").replace(/역$/, ""); }
-  function commuteFrom(g, name) {   // 출근역 → {역 번호: [분, 환승 수, 노선]} (다익스트라, 상태 = 역·노선)
+  function commuteFrom(g, name, maxTr) {   // 출근역 → {역 번호: [분, 환승 수, 노선]} = 환승 maxTr번까지 중 가장 빠른 길(비우면 상관없음). 다익스트라, 상태 = 역·노선·환승 수
     var q = stClean(name), src = [];
     g.s.forEach(function (s, i) { if (s[0] === q) src.push(i); });
     if (!src.length) return null;
-    var dist = {}, best = {}, heap = [];
+    var lim = maxTr == null ? 9 : maxTr, seen = {}, best = {}, heap = [];   // seen[역:노선] = 이미 확정한 길의 가장 적은 환승 수
     function push(t, tr, s, li) { heap.push([t, tr, s, li]); var i = heap.length - 1; while (i > 0) { var p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; var x = heap[p]; heap[p] = heap[i]; heap[i] = x; i = p; } }
     function pop() { var top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; var i = 0; for (;;) { var l = 2 * i + 1, r = l + 1, m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; var x = heap[m]; heap[m] = heap[i]; heap[i] = x; i = m; } } return top; }
     src.forEach(function (s) { Object.keys(g.linesAt[s] || {}).forEach(function (li) { push(WAIT0, 0, s, +li); }); });
     var guard = 0;
     while (heap.length && guard++ < 200000) {
       var c = pop(), key = c[2] + ":" + c[3];
-      if (dist[key] != null) continue;
-      dist[key] = c[0];
+      if (seen[key] <= c[1]) continue;   // 더 빠르면서 환승도 같거나 적은 길이 이미 있다(느려도 환승이 적으면 계속 본다)
+      seen[key] = c[1];
       var b = best[c[2]];
       if (!b || c[0] < b[0]) best[c[2]] = [c[0], c[1], g.l[c[3]]];
       if (c[0] > 90) continue;
-      (g.adj[key] || []).forEach(function (n) { var p = n[0].split(":"); if (dist[n[0]] == null) push(c[0] + n[1], c[1], +p[0], +p[1]); });
-      Object.keys(g.linesAt[c[2]] || {}).forEach(function (li) { if (+li !== c[3] && dist[c[2] + ":" + li] == null) push(c[0] + TRANSFER, c[1] + 1, c[2], +li); });
+      (g.adj[key] || []).forEach(function (n) { var p = n[0].split(":"); if (!(seen[n[0]] <= c[1])) push(c[0] + n[1], c[1], +p[0], +p[1]); });
+      if (c[1] < lim) Object.keys(g.linesAt[c[2]] || {}).forEach(function (li) { if (+li !== c[3] && !(seen[c[2] + ":" + li] <= c[1] + 1)) push(c[0] + TRANSFER, c[1] + 1, c[2], +li); });
     }
     return { best: best, origin: g.s[src[0]][0] };
   }
@@ -2953,8 +2953,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     return Promise.all([loadData(), loadStations(), loadGeo()]).then(function (a) {
       var g = a[1], geo = a[2];
       if (!g) return { error: "역 정보를 불러오지 못했어요. 잠시 뒤 다시 해 주세요." };
-      var r = commuteFrom(g, opt.work), r2 = opt.work2 ? commuteFrom(g, opt.work2) : null;   // r2 = 맞벌이 두 번째 출근역(12-08): 두 사람 모두 opt.min 안인 단지만
-      if (r) { lastBest = r.best; lastOrigin = r.origin; }
+      var r = commuteFrom(g, opt.work, opt.tr), r2 = opt.work2 ? commuteFrom(g, opt.work2, opt.tr) : null;   // r2 = 맞벌이 두 번째 출근역(12-08): 두 사람 모두 opt.min 안인 단지만
+      if (r) { lastBest = opt.tr < 9 ? Object.assign(commuteFrom(g, opt.work).best, r.best) : r.best; lastOrigin = r.origin; }   // 이름·동네 찾기·찜: 한도 안 길 우선, 한도로 못 가는 역만 환승 상관없는 길
       if (!r) return { error: "‘" + opt.work + "’ 역을 찾지 못했어요. 역 이름만 넣어 주세요 (예: 여의도, 강남, 판교)." };
       if (opt.work2 && !r2) return { error: "‘" + opt.work2 + "’ 역을 찾지 못했어요. 두 번째 출근역 이름을 다시 넣어 주세요." };
       if (r2 && r2.origin === r.origin) r2 = null;
@@ -3286,6 +3286,10 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       var r = opt.work ? commuteFrom(g, opt.work) : null;
       if (r) { lastBest = r.best; lastOrigin = r.origin; }
       var best = r ? r.best : null;
+      if (r) {   // 맞대결은 환승 VS_MAX_TR번부터 빼므로, 그보다 적게 갈아타고도 시간 안에 닿는 길이 있으면 그 길로 본다
+        var few = commuteFrom(g, opt.work, VS_MAX_TR - 1).best;
+        Object.keys(few).forEach(function (i) { if (few[i][0] <= VS_MAX_MIN) best[i] = few[i]; });
+      }
       var places = names.map(function (nm) { var pl = vsPlace(g, geo, nm); pl.name = nm; return pl; });
       places.forEach(function (pl) { var sx = 0, sy = 0, n = 0; pl.rows.forEach(function (p) { var c = geo[p.apt[4] + "|" + p.apt[2] + "|" + p.apt[6]]; if (c) { sx += c[0]; sy += c[1]; n++; } }); pl.xy = n ? [sx / n, sy / n] : null; });   // 지도 핀 자리(12-08)
       var all = []; places.forEach(function (pl) { all = all.concat(pl.rows); });
