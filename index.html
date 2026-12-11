@@ -1679,7 +1679,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       <div class="inner">
         <div class="row2">
           <label class="f" for="rate">주담대 금리
-            <span class="inrow"><input type="number" id="rate" min="0" max="15" step="0.05"><span class="unit">%</span></span>
+            <span class="inrow"><input type="number" id="rate" min="0" max="15" step="0.01"><span class="unit">%</span></span>
           </label>
           <label class="f" for="years">만기
             <span class="inrow"><input type="number" id="years" min="5" max="50" step="5"><span class="unit">년</span></span>
@@ -2344,7 +2344,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
 
     var f = [], didLimit = p.first ? 7000 : 6000;
     if (p.salary <= didLimit && p.price <= 60000) f.push("<b>디딤돌대출</b> 대상일 수 있어요 (연소득 " + won(didLimit) + " 이하, 주택가격 상한 확인 필요). 시중 주담대보다 금리가 낮아요.");
-    if (p.baby && p.salary <= 20000 && p.price <= 90000) f.push("<b>신생아 특례 디딤돌</b> 대상일 수 있어요 (부부 합산 연소득 1.3억 이하, 둘 다 벌면 2억 이하 · 9억 이하 · 85㎡ 이하)" + (p.salary > 13000 ? ". 합산 1.3억이 넘으면 두 사람 모두 소득이 있고 각자 1.3억 이하일 때만 돼요" : "") + ". 특례 기간 5년 고정금리예요.");   // 12-11 주택도시기금 원문: 맞벌이(둘 다 소득, 각자 1.3억 이하)는 합산 2억 이하
+    if (p.baby && p.salary <= 20000 && p.price <= 90000) f.push("<b>신생아 특례 디딤돌</b> " + (p.salary > 13000 ? "맞벌이면 " : "") + "대상일 수 있어요 (부부 합산 연소득 1.3억 이하, 둘 다 벌면 2억 이하 · 9억 이하 · 85㎡ 이하). 특례 기간 5년 고정금리예요.");   // 12-11 주택도시기금 원문: 부부합산 1.3억 이하(맞벌이 2억 이하) — 맞벌이 조건은 '둘 다 소득'뿐, 배우자 소득 칸이 없어 1.3억 초과는 "맞벌이면"으로만 안내
     if (!f.length) f.push("입력한 조건은 디딤돌·신생아 특례 기본 요건(소득·주택가격) 밖이라 시중 주담대로 계산했어요.");
     f.push("정책대출 한도·금리는 자주 바뀝니다. 신청 전에 주택도시기금(기금e든든, 1566-9009)에서 확인하세요.");
     $("flags").innerHTML = f.map(function (t) { return '<div class="flag">' + t + "</div>"; }).join("");

@@ -15,7 +15,7 @@ from urllib.parse import quote, urlencode
 
 BASE = "https://woorizipkey.com/"
 MIN_TRADES = 5          # 최근 12개월 거래가 이만큼 있는 단지만 페이지를 만든다(얇은 페이지 방지)
-RATE, YEARS = 4.2, 30   # 계산기 기본값과 같게
+RATE, YEARS = 4.98, 30   # 계산기 기본값(index.html DEFAULTS.rate·years)과 같게 — QA tparity가 대조
 LTV = {"reg": (40, 70), "capital": (70, 70), "local": (70, 80)}   # (일반 무주택, 생애최초) — 수도권·규제지역 생애최초 70%(금융위 2025-06-27), 지방 80%
 STRESS = {"reg": 3.0, "capital": 3.0, "local": 0.75}
 REG_SGG = {"41290", "41210", "41131", "41133", "41135", "41111", "41115", "41117", "41173", "41465", "41430", "41450", "41597", "41463", "41310"}
