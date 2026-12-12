@@ -6945,6 +6945,20 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
           x.el.classList.toggle("nl", hide);
           if (x.ov && x.ov.setZIndex) x.ov.setZIndex(hide ? x.z0 : 4);   // 12-09: 숫자 라벨 위에 옆 단지 점이 얹혀 숫자를 가리던 것
         });
+        //   12-12 업무판 20261212-09 ②: 예산 안 0~2곳이면 보이는 칸(칩 줄·시트 밑 제외) 안에 '가장 덜 모자란 곳' 숫자가 실제로 하나는 보이게.
+        //   맞춤 때 더해 둔 곳이 칸 밖(저장값 2곳 8단계 맞춤은 예산 안만 넣음)이거나 출근역 핀·열쇠 자리와 겹쳐 점이 되면, 칸 안의 덜 모자란 곳을 목록 순서로(labMore) 겹치지 않는 첫 곳 하나 더한다
+        if (fewIn && proj && pts.filter(function (x) { return x.j === "in"; }).length <= 2) {
+          var W3 = cv.clientWidth, H3 = cv.clientHeight, q3 = padM(), box3 = function (x) { var c = proj.containerPointFromCoords(LL(x.x, x.y)), w = (x.el.textContent.length * 7.6 + 14) / 2 + 2; return [c.x - w, c.y - 29, c.x + w, c.y - 1]; };
+          var inV3 = function (x) { try { var r = box3(x); return r[0] > 2 && r[2] < W3 - 2 && r[1] > q3[0] + 2 && r[3] + 5 < H3 - q3[1]; } catch (e) { return false; } };
+          if (!lab.some(function (x) { return x.j !== "in" && x.el && !x.el.classList.contains("nl") && inV3(x); })) {
+            var cand3 = labMore(pts.filter(function (x) { return x.el && x.el.textContent && keyEls.indexOf(x.p) < 0 && inV3(x); }));
+            for (var c3 = 0; c3 < cand3.length && c3 < 12; c3++) {
+              var x3 = cand3[c3], r3 = box3(x3);
+              if (placed.some(function (q) { return r3[0] < q[2] && q[0] < r3[2] && r3[1] < q[3] && q[1] < r3[3]; })) continue;
+              lab.push(x3); placed.push(r3); x3.el.classList.remove("nl"); if (x3.ov && x3.ov.setZIndex) x3.ov.setZIndex(4); break;
+            }
+          }
+        }
       };
       if (kakao.maps.event && kakao.maps.event.addListener) { kakao.maps.event.addListener(map, "idle", dotFill); kakao.maps.event.addListener(map, "idle", lblSet); kakao.maps.event.addListener(map, "idle", zoneSet); }
       if (kakao.maps.event && kakao.maps.event.addListener) kakao.maps.event.addListener(map, "dragend", function () {   // 12-12: 동 목록을 보다가 지도를 끌어 그 동이 칸 밖으로 다 나가면 원래 목록으로
