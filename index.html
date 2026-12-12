@@ -6732,7 +6732,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
             } catch (e) {} });
             return o;
           };
-          if (!must.length) { map.setLevel(5); atC(); }   // 예산 안 0곳: 출근역 중심(가까운 곳 가격이 보이는 5단계)
+          if (!must.length) { cf([], [0, 0, 0, 0]); map.setLevel(5); atC(); }   // 예산 안 0곳: 출근역 중심(가장 덜 모자란 곳 숫자가 보이는 5단계). 먼저 출근역 하나로 맞춰 위 칩·아래 시트를 뺀 칸 기준을 잡는다
           else {
             var fitOn = function (list) {   // 가장자리 말풍선이 잘리면 잘린 만큼 그쪽 여백을 늘려 다시 맞춘다(카카오는 단계가 띄엄띄엄이라 보통 한 단계 넓어진다)
               cf(list, [0, 0, 0, 0]);
@@ -6782,13 +6782,13 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       box._relabel = function () { pts.forEach(function (x) { if (x.el) x.el.firstChild.textContent = lblText(x.p, res); }); grpText(); lblSet(); };
       var lblSet = function () {   // 가까이(4단계 이하) = 숫자 라벨. 겹치면 우선순위(예산 안 → 출근 짧은 순) 높은 단지만 숫자, 나머지는 점
         var on = map.getLevel() <= 5; cv.classList.toggle("lbl", on); if (!on) { pts.forEach(function (x) { if (x.ov && x.ov.setZIndex && x.el && !x.el.classList.contains("nl")) { x.el.classList.add("nl"); x.ov.setZIndex(x.z0); } }); return; }   // 12-09: 5단계부터 숫자(점만 수십 개 깔리던 단계)
-        var proj = map.getProjection && map.getProjection(), placed = blockers(), keyEls = keys.map(function (k) { return k.p; });
+        var proj = map.getProjection && map.getProjection(), placed = blockers(), keyEls = keys.map(function (k) { return k.p; }), anyIn = pts.some(function (x) { return x.j !== "out"; });
         if (proj) keys.forEach(function (k) { try {   // '먼저 볼' 말풍선 자리(점 위 약 52px·폭 180px)는 비워 둔다
           var c = proj.containerPointFromCoords(LL(k.x, k.y)); placed.push([c.x - 92, c.y - 60, c.x + 92, c.y + 4]);
         } catch (e) {} });
         pts.slice(0, MAP_DOTS).forEach(function (x) {
           if (!x.el || keyEls.indexOf(x.p) >= 0) return;
-          var hide = !x.el.textContent || (x.j === "out" && !res.near);   // 12-12 map-fit: 예산 크게 넘는 곳(부족 > 가격 10%)은 숫자 말풍선 대신 작은 점 — 예산 안 숫자가 눈에 띄게(뚝섬 60분: 회색 '−10억~−141억'만 보였다). '여기 얼마'는 가격이 답이라 그대로
+          var hide = !x.el.textContent || (x.j === "out" && !res.near && anyIn);   // 12-12 map-fit: 예산 크게 넘는 곳(부족 > 가격 10%)은 숫자 말풍선 대신 작은 점 — 예산 안 숫자가 눈에 띄게(뚝섬 60분: 회색 '−10억~−141억'만 보였다). '여기 얼마'는 가격이 답, 예산 안·조금 넘침이 한 곳도 없으면(0곳) 가장 덜 모자란 곳 숫자가 답이라 그대로
           if (!hide && proj) { try {   // 라벨 상자(글자 수로 폭 어림)끼리 겹치면 뒤 순위는 점으로
             var c = proj.containerPointFromCoords(LL(x.x, x.y)), w = (x.el.textContent.length * 7.6 + 14) / 2 + 2, r = [c.x - w, c.y - 29, c.x + w, c.y - 1];   // 라벨은 꼬리만큼 위로 떠 있다
             hide = placed.some(function (q) { return r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3]; });
