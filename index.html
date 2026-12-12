@@ -7139,7 +7139,12 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   function sheetBind(box) {   // 휴대폰 전체 지도의 아래 시트: 접힘(먼저 볼 3곳) · 반(목록 일부) · 펼침(목록 전체). 손잡이를 끌거나 눌러서 바꾼다
     var sh = box.querySelector(".fmsh"), grab = sh.querySelector(".fmgrab"), body = sh.querySelector(".fmshb");
     var H = function () { return sh.parentNode.clientHeight; };
-    var vis = function (at) { var h = H(); return at === "full" ? h - 8 : at === "half" ? Math.round(h * 0.55) : at === "hide" ? 0 : Math.min(84, Math.round(h * 0.16)); };   // 접힘 = 손잡이 + '유력 후보 N곳' 한 줄(12-08 밤: 지도가 메인)
+    var peekH = function (h) {   // 12-12 map-fit-fix(업무판 20261212-09 ①): 접힘 = 손잡이 + 첫 줄(먼저 볼 집 카드 또는 목록 1위)의 글자 한 줄 — 옛 84px는 아래 탭 줄에 가려 첫 줄이 20px(저장값 0px)만 보였다
+      var g = grab.offsetHeight || 57, tb = document.querySelector(".wrap > .tabs"), ov = 0;
+      if (tb && box.classList.contains("full") && getComputedStyle(tb).position === "fixed") { var tr = tb.getBoundingClientRect(), br = sh.parentNode.getBoundingClientRect(); if (tr.height && tr.top < br.bottom) ov = Math.round(br.bottom - tr.top); }   // 아래 탭 줄이 지도 칸 끝을 덮는 만큼
+      return Math.min(Math.round(h * 0.3), g + 48 + ov);
+    };
+    var vis = function (at) { var h = H(); return at === "full" ? h - 8 : at === "half" ? Math.round(h * 0.55) : at === "hide" ? 0 : peekH(h); };   // 접힘 = 손잡이 + 첫 줄 한 줄(12-08 밤: 지도가 메인)
     box._snap = function (at, quiet) {
       if (at !== "hide" && box._card && !box._card.hidden) { box._card.hidden = true; box.classList.remove("carded"); layerDone("card"); }
       box._snapAt = at; sh.setAttribute("data-snap", at); sh.style.transition = ""; sh.style.transform = "translateY(" + (H() - vis(at)) + "px)";
