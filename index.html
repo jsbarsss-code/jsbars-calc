@@ -1480,6 +1480,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
 .fmsch::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 4px; border-radius: 2px; background: #b8861e; vertical-align: 0; }
 .exband { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 10px 14px; margin-bottom: 8px; background: #eaf0fb; border: 1px solid #c9d6f4; border-radius: 10px; font-size: 15px; color: #141a26; }
 .exband b { color: #2155d6; margin-right: 6px; }
+.cnband .exwhat b { margin-right: 0; }
 .exband .exmine { font: inherit; font-size: 15px; font-weight: 800; color: #fff; background: #2155d6; border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
 .exband .exmine:focus-visible { outline: 2px solid #14284b; outline-offset: 2px; }
 .exband .exbrand { display: none; }
@@ -1496,7 +1497,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   .fmbox.full .exband + .fmbar { padding-top: 8px; }
   .fmbox.full .cnband { padding-bottom: 0; }
   .fmbox.full .cnband .exwhat { white-space: normal; line-height: 1.4; }
-  .fmbox.full .cnband .exwhat b { margin-right: 4px; }
+  .fmbox.full .cnband .exwhat b { margin-right: 0; }
 }
 
 /* 초품아(12-08): 점은 금색 테두리, 목록 이름 옆 작은 배지. '초품아만'이면 아닌 점·묶음 숨김 */
@@ -7755,7 +7756,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var mine = !!window.ujkMoneyMine, hit = rows.filter(function (p) { if (!p.apt || !p.cx || (mine && !okOf(p))) return false; var a = cnArea(p); return !!(a && /^\d{4}-\d{2}-\d{2}$/.test(String(a[2])) && String(a[2]) > CN.b); });
     if (!hit.length) return;
     var band = document.createElement("div"); band.className = "exband cnband"; band.setAttribute("data-cn", "band");
-    band.innerHTML = "<span class='exwhat'><b>지난 방문 뒤</b>" + (mine ? "내 조건 안" : esc(res.o1) + " 출근 " + copt.min + "분 안") + " 새 거래 <span data-cn='n'>" + hit.length.toLocaleString("ko-KR") + "</span>곳<span data-cn='low'></span></span><button type='button' class='exmine' data-cn='go'>보기</button>";
+    band.innerHTML = "<span class='exwhat'><b>지난 방문 뒤</b> " + (mine ? "내 조건 안" : esc(res.o1) + " 출근 " + copt.min + "분 안") + " 새 거래 <span data-cn='n'>" + hit.length.toLocaleString("ko-KR") + "</span>곳<span data-cn='low'></span></span><button type='button' class='exmine' data-cn='go'>보기</button>";
     band.querySelector("[data-cn='go']").addEventListener("click", function () {
       window.__ujkAuto = false; track("candnews-click"); band.remove();
       if (mb._dongList) mb._dongList(hit, "지난 방문 뒤 새 거래", mine ? hit.length : 0);
