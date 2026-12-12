@@ -1492,6 +1492,9 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   .fmbox.full .exband .exmine { flex: none; font-size: 14px; padding: 0 12px; min-height: 36px; background: #fff; color: #14284b; }
   .fmbox.full .exband .exmine:focus-visible { outline-color: #f0c05a; }
   .fmbox.full .exband + .fmbar { padding-top: 8px; }
+  .fmbox.full .cnband { padding-bottom: 0; }
+  .fmbox.full .cnband .exwhat { white-space: normal; line-height: 1.4; }
+  .fmbox.full .cnband .exwhat b { margin-right: 4px; }
 }
 
 /* 초품아(12-08): 점은 금색 테두리, 목록 이름 옆 작은 배지. '초품아만'이면 아닌 점·묶음 숨김 */
@@ -7405,7 +7408,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
           exb.innerHTML = "<i class='exbrand' aria-hidden='true'>" + KEYSVG + "우리집 열쇠</i><span class='exwhat'><b>예시로 보는 중</b><em> 연봉 6천 · 현금 2.5억 · 여의도 출근</em></span><button type='button' class='exmine'>내 조건으로 바꾸기</button>";   // 12-08 점검: 휴대폰 전체 지도에선 머리가 가려 서비스 이름이 안 보이던 것 → 남색 한 줄(이름 · 예시 · 단추)
           exb.querySelector(".exmine").addEventListener("click", function () { window.__ujkAuto = false; track("ex-mine"); var w = $("sWork"); w.value = ""; try { scrollUnderTabs($("startHero")); w.focus(); } catch (e) {} exb.remove(); });
           mb.insertBefore(exb, mb.firstChild);
-        }
+        } else if (p9Fit(res, target)) cnBand(mb, rows, res);   // 20261212-h19 ②: 다시 온 사람 — 지난 방문 뒤 내 조건 안 새 거래(데이터에 거래일이 있을 때만)
+        if (p9Fit(res, target)) cnMark();
         mb._strong = useStrong; out._fmbox = mb; mb._left = left; mb._lay = lay; mb._shBody = mb.querySelector(".fmshb");
         fwPut(mb);
         go.addEventListener("click", function () { track("map-go"); openFull(mb); if (mb._snap) mb._snap("half"); });
@@ -7731,6 +7735,42 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       var p = (mb._p9.picks || [])[+pk]; if (!p) return;
       p9Close(mb); openFromMap(mb, p, mb._p9.res); focusOnMap(mb, p);
     }
+  }
+  // ---- 20261212-h19 ② 내 조건 이번 주(대표 승인 전·미배포): 마지막 출근역 검색(ujk-last-find, 이미 있는 저장값)에 그때 데이터 반영일(b)을 붙여 두고,
+  //      다시 온 첫 출근 결과에서 '지난 방문 뒤 새로 반영된 거래' = 거래일이 지난 반영일보다 뒤인 거래만 센다(그 전 데이터엔 있을 수 없는 거래 — 숫자를 지어내지 않는다).
+  //      예산을 기억한 사람(ujkMoneyMine)은 예산 안만 '내 조건 안', 아니면 출근 조건 안 전체. 0곳·거래일 없음·반영일 같음이면 띄우지 않는다. 새 최저가 = 그 면적 지난 거래(직거래 빼고 3건 이상) 최저가보다 낮은 새 거래 ----
+  var CN = (function () { var o = null; try { o = JSON.parse(localStorage.getItem("ujk-last-find") || "null"); } catch (e) {} return o && typeof o.v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(String(o.b || "")) ? { v: o.v, b: o.b, done: false } : null; })();   // 이 페이지를 열 때의 값(이번 검색이 덮기 전)
+  function cnMark() {   // 이번 결과의 데이터 반영일을 마지막 검색에 붙여 둔다(다음 방문의 '지난 방문' 기준) — 자동 첫 결과도 같은 검색이면 붙인다
+    var b = window.ujkMetaBuilt; if (!b) return;
+    try { var o = JSON.parse(localStorage.getItem("ujk-last-find") || "null"); if (o && o.v === lastQuery && o.b !== b) { o.b = b; localStorage.setItem("ujk-last-find", JSON.stringify(o)); } } catch (e) {}
+  }
+  function cnArea(p) { var o = fOf(p) && fOf(p).o; return o && p.cx && p.cx.a ? p.cx.a.filter(function (z) { return z[0] === o.area; })[0] : null; }
+  function cnBand(mb, rows, res) {
+    if (!CN || CN.done || lastQuery !== CN.v) return;
+    var b = window.ujkMetaBuilt; if (!b || !(b > CN.b)) return;
+    CN.done = true;   // 방문당 한 번
+    var mine = !!window.ujkMoneyMine, hit = rows.filter(function (p) { if (!p.apt || !p.cx || (mine && !okOf(p))) return false; var a = cnArea(p); return !!(a && /^\d{4}-\d{2}-\d{2}$/.test(String(a[2])) && String(a[2]) > CN.b); });
+    if (!hit.length) return;
+    var band = document.createElement("div"); band.className = "exband cnband"; band.setAttribute("data-cn", "band");
+    band.innerHTML = "<span class='exwhat'><b>지난 방문 뒤</b>" + (mine ? "내 조건 안" : esc(res.o1) + " 출근 " + copt.min + "분 안") + " 새 거래 <span data-cn='n'>" + hit.length.toLocaleString("ko-KR") + "</span>곳<span data-cn='low'></span></span><button type='button' class='exmine' data-cn='go'>보기</button>";
+    band.querySelector("[data-cn='go']").addEventListener("click", function () {
+      window.__ujkAuto = false; track("candnews-click"); band.remove();
+      if (mb._dongList) mb._dongList(hit, "지난 방문 뒤 새 거래", mine ? hit.length : 0);
+      if (mb._snap && mb.classList.contains("full")) mb._snap("half", true);
+    });
+    mb.insertBefore(band, mb.firstChild); trackSeen("candnews-view");
+    var codes = {}; hit.forEach(function (p) { codes[p.apt[4]] = 1; });
+    if (Object.keys(codes).length > 6 || !window.ujkTrades) return;   // 새 최저가는 거래 점 파일이 필요 — 시군구 6곳까지만 받는다(많으면 곳 수만)
+    var prev = +CN.b.replace(/-/g, "").slice(2);
+    Promise.all(hit.map(function (p) {
+      return window.ujkTrades(p.apt).then(function (pts) {
+        var ar = fOf(p).o.area, mine2 = (pts || []).filter(function (t) { return t[0] === ar && t[4] !== 1; }), nw = mine2.filter(function (t) { return t[1] > prev; }), od = mine2.filter(function (t) { return t[1] <= prev; });
+        return od.length >= 3 && nw.length && Math.min.apply(null, nw.map(function (t) { return t[2]; })) < Math.min.apply(null, od.map(function (t) { return t[2]; }));
+      }, function () { return false; });
+    })).then(function (lows) {
+      var m = lows.filter(Boolean).length, el = band.querySelector("[data-cn='low']");
+      if (m && el && band.isConnected) { el.innerHTML = " · 새 최저가 <span data-cn='m'>" + m + "</span>곳"; band.setAttribute("data-low", m); }
+    });
   }
   function pmaxRows(rows) {   // 12-11 P5: '3억 집' 같은 집값 상한 — 가장 싼 면적(분양은 가장 싼 주택형)도 넘는 단지는 뺀다
     if (!copt.pmax) return rows;
