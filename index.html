@@ -7538,9 +7538,14 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     h.innerHTML = "<button type='button' class='txtbtn fmx' data-p9='close'>← 목록으로</button>" + html; h.hidden = false;
     if (!l.classList.contains("gmode")) { h._back = p9Scroller(mb).scrollTop; l.classList.add("gmode"); layerOpen("guide", function () { p9Close(mb, true); }); }
     if (narrow.matches) { if (!mb.classList.contains("full")) openFull(mb); if (mb._snap) mb._snap("full", true); }
-    else scrollUnderTabs($("sComOut").querySelector(".fmhead") || l);
-    p9Scroller(mb).scrollTop = 0;
+    p9Top(h);
     return h;
+  }
+  function p9Top(h) {   // 가이드 머리가 보이게: 가장 가까운 스크롤 칸(휴대폰 시트·PC 왼쪽 판)에서 맨 위로, 없으면 페이지를 탭 줄 밑으로
+    var sc = h.parentNode;
+    while (sc && sc !== document.body && sc.nodeType === 1) { var oy = getComputedStyle(sc).overflowY; if ((oy === "auto" || oy === "scroll") && sc.scrollHeight > sc.clientHeight + 1) break; sc = sc.parentNode; }
+    if (sc && sc !== document.body && sc.nodeType === 1) { sc.scrollTop += h.getBoundingClientRect().top - sc.getBoundingClientRect().top - 4; return; }
+    var r = h.getBoundingClientRect(); if (r.top < 60 || r.top > innerHeight * 0.5) scrollUnderTabs(h);
   }
   function p9Close(mb, fromBack) {
     var l = mb._left, h = l && l.querySelector(".p9g"); if (!h || h.hidden) return;
@@ -7594,7 +7599,54 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (Date.now() - pd.t > 120000) return;
     mb._p9.ans = pd.ans; setTimeout(function () { if (mb.isConnected) p9Guide(mb, pd.ans, pd.filt); }, 60);
   }
-  function p9Gate(mb, h, fn) { fn(); }   // 아래 990원 단계에서 바뀐다
+  function p9Once(k) { p9.sent = p9.sent || {}; if (p9.sent[k]) return; p9.sent[k] = 1; track(k); }   // 의향 이벤트는 방문당 한 번(같은 사람이 여러 번 눌러도 1)
+  function p9Gate(mb, h, fn) {   // 두 번째 가이드부터 990원 30일 — 실결제 없음: 단추를 누르면 '출시 기념 무료'로 이 기기에 30일 열림만 기록. 선착순·남은 자리 같은 확인 못 하는 말은 쓰지 않는다
+    if (!p9Locked()) { fn(); return; }
+    var old = h.querySelector(".p9pay"); if (old) old.remove();
+    var box = document.createElement("div"); box.className = "p9pay"; box.setAttribute("data-p990", "pay");
+    box.innerHTML = "<p><b>두 번째 가이드부터는 990원이에요</b></p><p class='hint'>한 번 열면 30일 동안 출근역·예산·학교 조건을 바꿔 가며 몇 번이든 볼 수 있어요. 실거래·단지 정보·취득세는 지금처럼 무료예요.</p>"
+      + "<button type='button' class='btn' data-p9='pay'>990원으로 30일 열기</button>";
+    box._fn = fn; h.appendChild(box);
+    try { box.scrollIntoView({ block: "nearest" }); } catch (e) {}
+  }
+  function p9Pay(mb, h, box) {
+    p9Once("plan990-pay-click");
+    var s = p9St(); s.u = Date.now() + 30 * 864e5; p9Put(s); p9Once("plan990-unlock");
+    p9.free = true; var fn = box._fn;
+    box.innerHTML = "<p class='p9free' data-p990='free'>출시 기념으로 지금은 무료로 열어 드려요</p><p class='p9open'>" + p9day(s.u) + "까지 30일 동안 열려 있어요. 결제·카드·연락처는 받지 않았어요.</p>";
+    if (fn) fn();
+  }
+  function p9More(mb, h, m) {   // 다른 조건으로 다시 보기 = 두 번째 가이드
+    var d = mb._p9, a = d.ans || {};
+    if (m === "cpa" || m === "all") { p9Guide(mb, a, m === "cpa" ? "cpa" : ""); return; }
+    var mo = h.querySelector(".p9more"), old = h.querySelector(".p9edit"); if (old) old.remove();
+    var ed = document.createElement("div"); ed.className = "p9edit p9q";
+    if (m === "work") ed.innerHTML = "<label class='p9two'><span>새 출근역</span><input type='search' maxlength='20' data-p9in='work' placeholder='예: 강남' autocomplete='off' enterkeyhint='go'></label><button type='button' class='btn' data-p9='work-go'>이 역으로 가이드 보기</button>";
+    else {
+      var sn = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : {};
+      ed.innerHTML = "<label class='p9two'><span>연봉 (세전, 만원)</span><input type='number' min='0' step='100' inputmode='numeric' data-p9in='sal' value='" + (Math.round(+sn.salary) || "") + "'></label>"
+        + "<label class='p9two'><span>꺼낼 수 있는 현금 (만원)</span><input type='number' min='0' step='500' inputmode='numeric' data-p9in='cash' value='" + (Math.round(+sn.cash) || "") + "'></label>"
+        + "<button type='button' class='btn' data-p9='work-go' data-bud='1'>이 예산으로 가이드 보기</button>";
+    }
+    (mo || h).appendChild(ed);
+    try { ed.querySelector("input").focus(); } catch (e) {}
+  }
+  function p9Edit(mb, h, t) {
+    var d = mb._p9, a = d.ans || {};
+    if (t.getAttribute("data-bud")) {   // 입력칸은 집 찾기 예산칸과 같은 칸에 넣어 같은 계산으로 다시 찾는다(사람이 직접 넣은 값 = 내 숫자)
+      var sv = Math.round(+String((h.querySelector("[data-p9in='sal']") || {}).value || "").replace(/[^\d.]/g, "")), cv = Math.round(+String((h.querySelector("[data-p9in='cash']") || {}).value || "").replace(/[^\d.]/g, ""));
+      if (!(sv > 0) || !(cv >= 0) || sv > 1000000 || cv > 10000000) { p9Msg(h, "연봉과 현금을 만원 단위 숫자로 넣어 주세요"); return; }
+      var keep = lastRes; lastRes = null;
+      if (payMode === "net") setPay("gross");
+      $("sSalary").value = sv; fire("sSalary"); $("sCash").value = cv; fire("sCash"); window.ujkMoneyMine = true;
+      clearTimeout(schedule.t); lastRes = keep;
+      p9.pend = { ans: Object.assign({}, a), filt: "", t: Date.now() }; keepFull = !!document.querySelector(".fmbox.full"); rerun();
+      return;
+    }
+    var v = String((h.querySelector("[data-p9in='work']") || {}).value || "").trim().replace(/역$/, "");
+    if (v.length < 2) { p9Msg(h, "출근하는 역 이름을 넣어 주세요 (예: 강남)"); return; }
+    p9Search(mb, h, v, v, a);
+  }
   function p9Pick(rows, a, filt) {   // 유력 후보 고르기(isStrong·strongScore) 그대로 + 걱정 하나만 순서에 반영, 한 동에서 하나, 3곳
     var ok = rows.filter(function (p) { return okOf(p) && p.apt && p.cx && fOf(p) && fOf(p).o && fOf(p).o.gap >= 0 && (filt !== "cpa" || p._cpa); });
     var mo = function (p) { return window.ujkPayAt ? window.ujkPayAt(fOf(p).o.price, p.reg ? "reg" : "capital").m : 0; };
@@ -7637,6 +7689,10 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     else h += "<p class='p9tip'>" + (P9WORRY[a.worry] || "출근 시간·남는 돈·거래 수를 함께 보고 골랐어요.") + (filt === "cpa" ? " 초등학교가 걸어서 약 5분(직선 300m) 안인 곳만 봤어요." : "") + "</p>"
       + "<ol class='p9pl' data-p990='picks'>" + picks.map(function (p, i) { return p9Row(p, i, d); }).join("") + "</ol>"
       + (P9WHEN[a.when] ? "<p class='p9tip' data-p990='when'>" + P9WHEN[a.when] + "</p>" : "");
+    h += "<div class='p9more' data-p990='more'><p>다른 조건으로 다시 보기</p><div class='p9qb'>"
+      + "<button type='button' data-p9m='work'>출근역 바꾸기</button><button type='button' data-p9m='bud'>예산 바꾸기</button>"
+      + (filt === "cpa" ? "<button type='button' data-p9m='all'>학교 조건 빼기</button>" : "<button type='button' data-p9m='cpa'>초등학교 가까운 곳</button>") + "</div>"
+      + (p9IsOpen() ? "<p class='p9open' data-p990='open'>30일 열림 · " + p9day(p9St().u) + "까지</p>" : "") + "</div>";
     h += "<p class='p9asof' data-p990='asof'>실거래 " + esc(d.b || "반영일 확인 중") + " 반영 · 대출·세금 규칙 " + esc(d.a) + " 확인. 추천이 아니라 고른 기준으로 줄 세운 참고용 추정이에요.</p>";
     return h;
   }
@@ -7661,6 +7717,10 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (k === "close") { p9Close(mb); return; }
     if (k === "bud") { p9Close(mb); budOpen("sSalary"); return; }
     if (k === "go") { p9Go(mb, h); return; }
+    if (k === "pay") { p9Pay(mb, h, t.closest(".p9pay")); return; }
+    if (k === "work-go") { p9Edit(mb, h, t); return; }
+    var mm = t.getAttribute("data-p9m");
+    if (mm) { p9Once("plan990-more"); p9Gate(mb, h, function () { p9More(mb, h, mm); }); return; }
     if (ans) {
       var q = ans.split(":"), d = mb._p9; d.ans = d.ans || {}; d.ans[q[0]] = d.ans[q[0]] === q[1] ? "" : q[1];
       Array.prototype.forEach.call(t.parentNode.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-p9a") === q[0] + ":" + d.ans[q[0]] ? "true" : "false"); });
