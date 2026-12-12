@@ -6563,6 +6563,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         if (cn && x.p._cpa && !cn.querySelector(".cpab")) cn.insertAdjacentHTML("beforeend", " <span class='cpab' title='" + esc(x.p._cpa) + "'>초품아</span>");
       });
       if (box._cpaN) box._cpaN(pts.filter(function (x) { return x.p._cpa; }).length);
+      if (box._cpaList) box._cpaList(tgOn("cpa"));   // 12-12 업무판 20261212-14 ②: 목록·곳 수도 같은 기준
     });
   }
   function chipPop(mw, btn) {   // 칩을 누르면 그 조건의 고르기 칸(같은 자리 아래)
@@ -7311,6 +7312,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         var wrap = document.createElement("div"); wrap.className = "crow2";
         wrap.innerHTML = '<button type="button" class="crowc">' + rowHTML(p) + '</button><div class="cpanel" hidden></div>';
         p._w = wrap;
+        if (p._cpa) { var cn0 = wrap.querySelector(".cn"); if (cn0) cn0.insertAdjacentHTML("beforeend", " <span class='cpab' title='" + esc(p._cpa) + "'>초품아</span>"); }   // 12-12 업무판 20261212-14 ②: 초품아 목록·동 목록에서 새로 만든 행에도 배지
         if (canMap) wrap.querySelector(".crowc").addEventListener("click", function () { track("list-row-card"); openFromMap(mb, p, res); if (out.classList.contains("mapon")) focusOnMap(mb, p); });   // 12-08: 목록 속에서 길게 펼치지 않고 카드로(목록은 짧게 남는다)
         else bindPanel(wrap, p);
         wrap.addEventListener("mouseenter", function () { hiDot(p, true); });
@@ -7365,25 +7367,57 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
             sw.forEach(function (s) { s[0]._w = s[1]; }); sw = [];
             list.hidden = false; if (more && more.isConnected) more.hidden = false;
             if (gp) gp.innerHTML = gp0;
+            if (cpaOn || cl) mb._cpaList(cpaOn);   // 동 목록을 닫아도 '초품아만'이면 원래 목록도 거른 채로(그사이 껐으면 원래대로)
           };
           mb._dongList = function (ps, name, nIn) {
             var g0 = mb._dongG; mb._dongOff(); mb._dongG = g0;   // 다른 동을 누르면 바로 바꿔 보임(누른 동 = buildMap이 정한 _dongG)
             var pick = rows.filter(function (p) { return ps.indexOf(p) >= 0 && (!nIn || okOf(p)); });   // 목록과 같은 순서(예산 안 먼저·출근 짧은 순)
+            var cpa = tgOn("cpa"); mb._dongArgs = [ps, name, nIn];
+            if (cpa) { pick = pick.filter(function (p) { return !!p._cpa; }); if (nIn) nIn = pick.length; }   // 12-12 업무판 20261212-14 ②: '초품아만'이면 동 목록도 같은 기준(지도 점과 같게)
             if (!nIn) pick.sort(function (a, b) { return ((b.f && b.f.o && b.f.o.gap) || -1e9) - ((a.f && a.f.o && a.f.o.gap) || -1e9); });   // 0곳 동: 덜 모자란 순
-            var ht = esc(name) + (nIn ? " 예산 안 " + nIn.toLocaleString("ko-KR") + "곳" : " " + pick.length.toLocaleString("ko-KR") + "곳, 덜 모자란 순");
+            var ht = esc(name) + (cpa ? " 초품아" : "") + (nIn ? " 예산 안 " + nIn.toLocaleString("ko-KR") + "곳" : " " + pick.length.toLocaleString("ko-KR") + "곳" + (pick.length ? ", 덜 모자란 순" : ""));
             db = document.createElement("div"); db.className = "fmdong"; db.innerHTML = "<b>" + ht + "</b>"; db.appendChild(allBtn());   // PC 왼쪽 목록 머리(휴대폰은 시트 손잡이 줄이 머리)
-            dl = document.createElement("div"); dl.className = "clist";
+            dl = document.createElement("div"); dl.className = "clist"; dl._cpa = cpa;
             pick.forEach(function (p, i) { sw.push([p, p._w]); var w = mkRow(p); if (mb._keyP && mb._keyP.indexOf(p) >= 0) w.classList.add("iskey"); if (i >= 12) w.hidden = true; dl.appendChild(w); });
             if (pick.length > 12) {
               var mo = document.createElement("button"); mo.type = "button"; mo.className = "linkbtn"; mo.textContent = "더 보기 (" + (pick.length - 12) + "곳)";
               mo.addEventListener("click", function () { Array.prototype.forEach.call(dl.querySelectorAll(".crow2[hidden]"), function (c) { c.hidden = false; }); mo.remove(); track("com-more"); });
               dl.appendChild(mo);
             }
-            list.hidden = true; if (more && more.isConnected) more.hidden = true;
+            list.hidden = true; if (more && more.isConnected) more.hidden = true; if (cl) cl.hidden = true; if (cz) cz.hidden = true;
             left.insertBefore(db, list); left.insertBefore(dl, list);
             if (gp) { gp.innerHTML = "<b>" + ht + "</b>"; gp.appendChild(allBtn()); }
             if (mb._shBody) mb._shBody.scrollTop = 0;
             cpaApply(mb); track("map-dong-list");
+          };
+          // 12-12 업무판 20261212-14 ②: '초품아만'이 지도 점만 거르고 목록(휴대폰 시트·PC 왼쪽)·곳 수는 그대로이던 것 → 같은 기준으로 목록도 거른다(끄면 원래대로). cpaApply가 학교 거리를 다 센 뒤 부른다
+          var head0 = head.innerHTML, cpaOn = false, cl = null, cz = null, csw = [];
+          var cpaOff = function () { if (cl) { cl.remove(); cl = null; } if (cz) { cz.remove(); cz = null; } csw.forEach(function (x) { x[0]._w = x[1]; }); csw = []; };
+          mb._cpaList = function (on) {   // 켜면 결과 전체에서 초품아인 곳만으로 목록을 새로(동 목록처럼 원래 목록은 숨김), 끄면 원래 목록·머리
+            if (dl) { cpaOn = on; if (!!dl._cpa !== on && mb._dongArgs) mb._dongList.apply(null, mb._dongArgs); return; }
+            if (!on && !cl && !cpaOn) return;   // 꺼진 채 지도만 다시 그릴 때는 목록·머리를 건드리지 않는다
+            cpaOff(); cpaOn = on;
+            if (!on) { list.hidden = false; if (more && more.isConnected) more.hidden = false; head.innerHTML = head0; if (gp) gp.innerHTML = gp0; return; }
+            var pick = rows.filter(function (p) { return !!p._cpa; }), nIn = pick.filter(okOf).length;   // 목록과 같은 순서(예산 안 먼저·출근 짧은 순)
+            cl = document.createElement("div"); cl.className = "clist cpal"; cl.setAttribute("data-n", pick.length); cl.setAttribute("data-in", nIn);
+            pick.slice(0, 60).forEach(function (p, i) { csw.push([p, p._w]); var w = mkRow(p); if (mb._keyP && mb._keyP.indexOf(p) >= 0) w.classList.add("iskey"); if (i >= 12) w.hidden = true; cl.appendChild(w); });   // 원래 목록처럼 60곳까지 행으로(곳 수는 전체)
+            if (pick.length > 12) {
+              var mo = document.createElement("button"); mo.type = "button"; mo.className = "linkbtn"; mo.textContent = "더 보기 (" + (Math.min(pick.length, 60) - 12) + "곳)";
+              mo.addEventListener("click", function () { Array.prototype.forEach.call(cl.querySelectorAll(".crow2[hidden]"), function (c) { c.hidden = false; }); mo.remove(); track("com-more"); });
+              cl.appendChild(mo);
+            }
+            list.hidden = true; if (more && more.isConnected) more.hidden = true;
+            left.insertBefore(cl, list);
+            var ht = "초품아 예산 안 " + nIn.toLocaleString("ko-KR") + "곳";
+            head.innerHTML = "초품아 예산 안 <b>" + nIn.toLocaleString("ko-KR") + "곳</b><span class='split'>초품아만 켜짐 · 초품아 전체 " + pick.length.toLocaleString("ko-KR") + "곳 · " + headHTML + "</span>";
+            if (gp) { gp.innerHTML = gp0; var gb = gp.querySelector("b"); if (gb) gb.textContent = ht; }
+            if (!pick.length) {   // 0곳: 문장으로 끝내지 않고 끄는 단추
+              cz = document.createElement("div"); cz.className = "zerohint";
+              cz.innerHTML = "<b>이 결과엔 초품아가 0곳이에요</b><span>초등학교가 걸어서 약 5분(직선 300m) 안인 단지만 거르는 중이에요.</span><button type='button'>초품아만 끄기</button>";
+              cz.querySelector("button").addEventListener("click", function () { track("cpa-zero-off"); tgSet("cpa", false); var c = mb.querySelector(".fmchip[data-chip='cpa']"); if (c) c.setAttribute("aria-pressed", "false"); cpaApply(mb); });
+              left.insertBefore(cz, cl);
+            }
+            if (mb._shBody) mb._shBody.scrollTop = 0;
           };
         })();
         if (!res.near && ok.length <= 3 && hidOn().length) relaxPrep(mb, ok.length);
