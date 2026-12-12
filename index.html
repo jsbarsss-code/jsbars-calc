@@ -916,6 +916,7 @@ details.ask[open] > summary::after { content: " ⌃"; }
 .fmapc.lbl .fmdot:not(.nl)::after { display: none; }
 .fmapc.lbl .fmdot.nl { width: 30px; height: 30px; }
 .fmapc.lbl .fmdot.nl span { display: none !important; }
+.fmapc.fewz .fmdot.nl { display: none; }   /* 12-12 map-fit-fix: 예산 안 ≤10곳을 6~7단계에서 숫자로 볼 때 나머지 점 수백 개는 숨김 */
 .fmapc.lbl .fmdot:not(.nl) { transform: translateY(calc(-50% - 5px)); }   /* 꼬리 끝이 집 자리에 오게 위로 */
 .fmapc.lbl .fmdot span { position: relative; display: block; padding: 3px 7px; border-radius: 7px; box-shadow: 0 0 0 1.5px #fff, 0 1px 4px rgba(20, 40, 75, .4); font-size: 12.5px; font-weight: 800; line-height: 1.35; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .fmapc.lbl .fmdot.in span { background: #2155d6; color: #fff; }
@@ -6607,12 +6608,21 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         var dd = function (x) { var dx = (x.x - anc.x) * 0.8, dy = x.y - anc.y; return dx * dx + dy * dy; };
         pts = pts.filter(function (x) { return x.j === "in"; }).concat(pts.filter(function (x) { return x.j !== "in"; }).sort(function (a, b) { return dd(a) - dd(b); }));
       }
+      // 12-12 map-fit-fix: 출근 검색에서 예산 안이 적으면(≤10곳 — 저장한 세대·연식 조건 등) 6~7단계에서도 동 묶음 대신 그 곳들의 가격 숫자를 그대로 보인다.
+      //   검증실 실사이트: 저장값(300세대+·20년 이내)으로 '뚝섬' 예산 안 2곳인데 6단계 지도에 후보 0개(같은 동 묶음이 열쇠 말풍선 자리에 숨음), 광화문은 7단계 빈 지도.
+      //   0~2곳이면 가장 덜 모자란 곳(부족액 작은 순)을 더해 3곳까지 — 숫자가 하나도 안 보이는 지도를 만들지 않는다
+      var fewIn = !!res.o1 && !res.near && !res.school && pts.filter(function (x) { return x.j === "in"; }).length <= 10, lab = [];
+      var lackOf = function (x) { var o = fOf(x.p).o; return o && o.gap != null ? -o.gap : Infinity; };
+      var labMore = function (pool) { return pool.filter(function (x) { return x.j !== "in" && lab.indexOf(x) < 0 && lackOf(x) < Infinity; }).sort(function (a, c) { return lackOf(a) - lackOf(c); }); };
+      if (fewIn) { lab = pts.filter(function (x) { return x.j === "in"; }); if (lab.length < 3) lab = lab.concat(labMore(pts.slice(0, MAP_DOTS)).slice(0, 3 - lab.length)); }
+      box._lab = function () { return lab; };   // 검사(tmapfit Z)가 숫자로 볼 곳을 확인
       cv.innerHTML = "";
       var LL = function (x, y) { return new kakao.maps.LatLng(y, x); };
       var map = new kakao.maps.Map(cv, { center: LL(pts[0].x, pts[0].y), level: 6 });
       box._map = map;
       var mw0 = box.querySelector(".fmmw"); if (mw0) mw0.classList.toggle("onlyin", tgOn("only"));
       kakao.maps.event.addListener(map, "idle", function () { if (tgOn("sch")) schPaint(box); });
+      kakao.maps.event.addListener(map, "dragstart", function () { box._moved = 1; });   // 12-12 map-fit-fix: 사람이 지도를 움직였으면 늦게 나타난 칸 때문에 다시 맞추지 않는다
       var big = !narrow.matches || box.classList.contains("full");   // 휴대폰 미리보기 지도는 움직이지 않는다(손가락이 페이지를 내리게) — 크게 보기에서만 움직임
       map.setDraggable(big); map.setZoomable(big);
       if (!narrow.matches) { map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT); box._zc = 1; }   // 휴대폰은 두 손가락 확대(버튼이 지도 숫자 전환을 가리던 것)
@@ -6690,22 +6700,37 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         box.querySelectorAll(".fmtop > *, .fmsh, .exband").forEach(function (e) { var r = e.getBoundingClientRect(); if (!r.width || !r.height || getComputedStyle(e).display === "none") return; var q = [r.left - cr.left, r.top - cr.top, r.right - cr.left, r.bottom - cr.top]; if (q[2] > 0 && q[0] < cr.width && q[3] > 0 && q[1] < cr.height) o.push(q); });
         return o;
       };
+      var padM = function () {   // 12-12 map-fit-fix: 지도 칸 위·아래를 덮는 것의 실제 높이(위 = 검색 막대·칩 줄·조건 단추·예시 띠, 아래 = 시트·고른 곳 카드·열쇠 띠) → [위 px, 아래 px]
+        var cr = cv.getBoundingClientRect(), H = cv.clientHeight, t = 0, bt = H;
+        if (!H) return [0, 0];
+        box.querySelectorAll(".fmbar, .fmtop > *, .exband, .fmsh, .fmcard:not([hidden]), .fmkeys:not([hidden])").forEach(function (e) {
+          var r = e.getBoundingClientRect(); if (!r.width || !r.height || getComputedStyle(e).display === "none") return;
+          var y0 = r.top - cr.top, y1 = r.bottom - cr.top; if (y1 <= 0 || y0 >= H) return;
+          if (y1 < H / 2) t = Math.max(t, y1); else if (y0 > H / 2) bt = Math.min(bt, y0);
+        });
+        return [Math.round(t), Math.round(H - bt)];
+      };
       var atLbl = function () {   // 12-12 map-fit: 출근역 이름표('광화문 출근')가 열쇠 말풍선에 덮이면 이름표를 위 → 오른쪽 → 왼쪽으로 옮긴다(핀 동그라미는 그 자리, 말풍선은 위 층 그대로)
-        var kb = [].map.call(cv.querySelectorAll(".fmkey"), function (e) { return e.getBoundingClientRect(); }).filter(function (r) { return r.width && r.height; });
+        //   12-12 map-fit-fix: 피할 것에 보이는 동 묶음 말풍선도 넣는다. 네 자리 모두 겹치면 덜 겹치는 자리에 두고, 그래도 겹치는 동 묶음은 숨긴다(이름표가 먼저 — 출근역이 어디인지가 지도의 기준)
+        var ge = [].filter.call(cv.querySelectorAll(".fmgrp"), function (e) { var r = e.getBoundingClientRect(); return r.width && r.height; });
+        var kb = [].map.call(cv.querySelectorAll(".fmkey"), function (e) { return e.getBoundingClientRect(); }).concat(ge.map(function (e) { return e.getBoundingClientRect(); })).filter(function (r) { return r.width && r.height; });
         atEls.forEach(function (an) {
-          var sp = an.querySelector("span"), pick = "";
+          var sp = an.querySelector("span"), pick = "", best = Infinity;
           ["", "up", "rt", "lf"].some(function (c) {
             an.classList.remove("up", "rt", "lf"); if (c) an.classList.add(c);
-            var r = sp.getBoundingClientRect(), hit = kb.some(function (q) { return r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom; });
-            if (!hit) { pick = c; return true; } return false;
+            var r = sp.getBoundingClientRect(), hit = 0;
+            kb.forEach(function (q) { var w = Math.min(r.right, q.right) - Math.max(r.left, q.left), h = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top); if (w > 0 && h > 0) hit += w * h; });
+            if (hit < best) { best = hit; pick = c; } return !hit;
           });
           an.classList.remove("up", "rt", "lf"); if (pick) an.classList.add(pick);
+          if (best) { var r = sp.getBoundingClientRect(); ge.forEach(function (e) { var q = e.getBoundingClientRect(); if (r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom) e.classList.add("nl"); }); }
         });
       };
       var zoneSet = function () {   // 확대 단계 → 보이는 층. 겹치는 묶음은 예산 안 곳 수가 많은 쪽만
-        var lv = map.getLevel(), z = lv >= 8 ? "gu" : lv >= 6 ? "dong" : "pt"; cv.setAttribute("data-z", z);
-        if (zcs.length && zcs._on !== (z === "pt")) { zcs._on = z === "pt"; zcs.forEach(function (c) { try { c.setMap(zcs._on ? map : null); } catch (e) {} }); }
+        var lv = map.getLevel(), z = lv >= 8 ? "gu" : lv >= 6 && !fewIn ? "dong" : "pt"; cv.setAttribute("data-z", z); cv.classList.toggle("fewz", fewIn && lv >= 6);   // 12-12 map-fit-fix: 예산 안 ≤10곳이면 7단계까지 단지 숫자(동 묶음 안 씀)
+        if (zcs.length && zcs._on !== (z === "pt" && lv <= 5)) { zcs._on = z === "pt" && lv <= 5; zcs.forEach(function (c) { try { c.setMap(zcs._on ? map : null); } catch (e) {} }); }
         var proj = map.getProjection && map.getProjection(), bl = blockers(), placed = bl.slice(), kr = bl.slice();
+        if (proj) [res.at, res.at2].forEach(function (a) { if (!a) return; try { var c = proj.containerPointFromCoords(LL(a[0], a[1])); kr.push([c.x - 19, c.y - 19, c.x + 19, c.y + 19]); } catch (e) {} });   // 12-12 map-fit-fix: 출근역 핀을 덮는 열쇠 말풍선은 아이콘만(강남: 바로 옆 단지 말풍선이 핀을 덮어 출근역이 안 보였다)
         if (proj) keys.forEach(function (k) { try {   // 열쇠 말풍선끼리 겹치면 뒤 순위는 열쇠 아이콘만
           var c = proj.containerPointFromCoords(LL(k.x, k.y)), w = (z === "gu" ? k.p.cx.n.length * 15 + 52 : 210) / 2, r = [c.x - w, c.y - (z === "gu" ? 42 : 58), c.x + w, c.y];
           var ov = kr.some(function (q) { return r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3]; }); if (k.p._dot) k.p._dot.classList.toggle("kc", ov); if (!ov) kr.push(r);
@@ -6719,8 +6744,10 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
             hide = placed.some(function (q) { return r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3]; }); if (!hide) placed.push(r); } catch (e) {} }
           o.el.classList.toggle("nl", hide);
         });
+        atLbl();   // 12-12 map-fit-fix: 묶음 말풍선이 자리 잡은 뒤 한 번 더 — 출근역 이름표를 동 묶음('행촌동 1곳')이 덮던 것(휴대폰 광화문)
       };
       box._fit = function () {   // 손가락을 움직이기 전에 답이 보이게: 기준점 + 열쇠 3개(없으면 예산 안 가까운 10곳, 그것도 없으면 가까운 10곳)
+        box._moved = 0; box._shifted = null;
         var fullM = narrow.matches && box.classList.contains("full");
         var botM = fullM && box._snapAt === "half" ? Math.max(100, Math.min(cv.clientHeight - 230, Math.round(cv.clientHeight * 0.55) + 20)) : 100;   // 12-11 P4: 0곳이면 시트가 반쯤(55%) 올라와 있다 → 그만큼 비우고 맞춘다(점이 시트 밑에 숨지 않게). 접힘은 예전 그대로 100
         var side = Math.min(fullM ? 40 : 105, Math.round(cv.clientWidth * 0.3));   // 말풍선(위로 약 60px, 좌우 약 100px)이 잘리지 않게. 확대 단계가 띄엄띄엄이라 여백을 줄여도 휴대폰 축척은 그대로였다(12-07 실측). 휴대폰 전체 지도는 40(12-11: 105면 390px 중 180px만 썼다)
@@ -6734,35 +6761,68 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
           if (fullM) box._settle();
           return;
         }
-        if (res.o1 && res.at) {   // 12-12 map-fit: 출근역 + 유력 후보 10곳 + 열쇠 말풍선(먼저 볼 3곳)이 모두 들어오게, 4~7단계. 7보다 넓어야 하면 출근역 + 열쇠만, 그래도 넓으면 출근역 중심 7단계.
+        if (res.o1 && res.at) {   // 12-12 map-fit: 출근역 + 유력 후보 10곳 + 열쇠 말풍선(먼저 볼 3곳)이 모두 들어오게, 4~7단계. 7보다 넓어야 하면 출근역 + 열쇠만, 그래도 넓으면 7단계.
           //   옛 c25 맞춤(출근역 + 가까운 예산 안 3곳, 4~5단계)은 여의도 열쇠 3/3·마곡 2/3이 첫 화면 밖, 뚝섬 60분은 예산 밖 회색 숫자만 보였다
+          //   12-12 map-fit-fix: ① 위·아래 여백 = 실제로 덮는 칸 높이(칩 줄·조건 단추·시트·카드 — 고정 130은 조건 단추가 붙은 세 줄 칩에 열쇠를 숨겼다)
+          //   ② 예산 안 ≤10곳이면 그 곳들(+가장 덜 모자란 곳)을 맞춤에 넣고 7단계까지 숫자로 ③ 출근역 이름표까지 칸 안 ④ 7단계로 다 안 들어가면 출근역이 칸 안에 남는 한에서 예산 안이 가장 많이 보이게 옮긴다
+          var pd = padM(); mT = Math.max(mT, pd[0] + 8); mB = Math.max(mB, pd[1] + 8);
           var ats = [res.at].concat(res.at2 ? [res.at2] : []), dd = function (x) { return Math.min.apply(null, ats.map(function (a) { var dx = (x.x - a[0]) * 88, dy = (x.y - a[1]) * 111; return dx * dx + dy * dy; })); };
           var must = keys.concat(pts.filter(function (x) { return strongP.indexOf(x.p) >= 0 && keys.indexOf(x) < 0; }));
+          if (fewIn) lab.forEach(function (x) { if (must.indexOf(x) < 0) must.push(x); });
           if (!must.length) must = pts.filter(function (x) { return x.j === "in"; }).sort(function (a, c) { return dd(a) - dd(c); }).slice(0, 3);   // 유력 후보가 없으면 가까운 예산 안 3곳
           var atC = function () { map.setCenter(LL(res.at[0], res.at[1])); if (map.panBy && mB !== mT) map.panBy(0, Math.round((mB - mT) / 2)); };   // 가운데 = 위 칩 줄·아래 시트를 뺀 보이는 칸 가운데(시트가 반쯤 올라와도 역이 시트 밑에 숨지 않게)
-          var kT = keys.length ? 45 : 0;   // 열쇠 말풍선은 점 위로 약 60px 떠 있다 → 위 여백을 그만큼 더
-          var cf = function (list, e) { var nb = new kakao.maps.LatLngBounds(); ats.forEach(function (a) { nb.extend(LL(a[0], a[1])); }); list.forEach(function (x) { nb.extend(LL(x.x, x.y)); }); map.setBounds(nb, mT + kT + e[0], side + e[1], mB + e[2], side + e[3]); };
-          var over = function () {   // 열쇠 말풍선(점 위 약 60px·좌우 약 100px)이 지도 칸 밖이거나 위 검색·칩 줄·아래 시트에 덮이는 만큼(위·오른쪽·아래·왼쪽 px)
-            var proj = map.getProjection && map.getProjection(), W = cv.clientWidth, H = cv.clientHeight, t = 2, bt = H - 2, cr = cv.getBoundingClientRect(), o = [0, 0, 0, 0]; if (!proj) return o;
-            blockers().concat([].map.call(box.querySelectorAll(".fmbar"), function (e) { var r = e.getBoundingClientRect(); return [0, r.top - cr.top, W, r.bottom - cr.top]; })).forEach(function (q) { if (q[3] <= q[1]) return; if (q[3] < H / 2) t = Math.max(t, q[3] + 2); else if (q[1] > H / 2) bt = Math.min(bt, q[1] - 2); });
+          var kSz = function (k) { var e = k.p._dot; if (!e) return [100, 60]; var kc = e.classList.contains("kc"); if (kc) e.classList.remove("kc"); var w = e.offsetWidth || 200, h = e.offsetHeight || 50; if (kc) e.classList.add("kc"); return [w / 2 + 4, h + 10]; };   // 열쇠 말풍선 실제 크기(반폭, 점 위로 뜬 높이)
+          var kT = keys.length ? Math.min(75, Math.max.apply(null, keys.map(function (k) { return kSz(k)[1]; })) - 8) : 0;   // 열쇠 말풍선은 점 위로 떠 있다 → 위 여백을 그만큼 더
+          var cf = function (list, e) { var nb = new kakao.maps.LatLngBounds(); ats.forEach(function (a) { nb.extend(LL(a[0], a[1])); }); list.forEach(function (x) { nb.extend(LL(x.x, x.y)); }); map.setBounds(nb, mT + kT + e[0], side + e[1], mB + 30 + e[2], side + e[3]); };   // 아래 +30 = 출근역 이름표
+          var over = function () {   // 열쇠 말풍선·출근역 이름표가 지도 칸 밖이거나 위 검색·칩 줄·아래 시트에 덮이는 만큼(위·오른쪽·아래·왼쪽 px)
+            var proj = map.getProjection && map.getProjection(), W = cv.clientWidth, H = cv.clientHeight, q = padM(), t = q[0] + 2, bt = H - q[1] - 2, o = [0, 0, 0, 0]; if (!proj) return o;
             keys.forEach(function (k) { try {
-              var c = proj.containerPointFromCoords(LL(k.x, k.y)), hw = Math.min(100, W / 2 - 6);
-              o[0] = Math.max(o[0], t - (c.y - 60)); o[1] = Math.max(o[1], c.x + hw - (W - 2)); o[2] = Math.max(o[2], c.y + 4 - bt); o[3] = Math.max(o[3], 2 - (c.x - hw));
+              var c = proj.containerPointFromCoords(LL(k.x, k.y)), sz = kSz(k), hw = Math.min(sz[0], W / 2 - 6);
+              o[0] = Math.max(o[0], t - (c.y - sz[1])); o[1] = Math.max(o[1], c.x + hw - (W - 2)); o[2] = Math.max(o[2], c.y + 4 - bt); o[3] = Math.max(o[3], 2 - (c.x - hw));
+            } catch (e) {} });
+            atEls.forEach(function (an, i) { try {   // 핀(반지름 17) + 아래 이름표(약 22px), 이름표 반폭
+              var a = ats[i], c = proj.containerPointFromCoords(LL(a[0], a[1])), sp = an.querySelector("span"), hw = Math.max(17, (sp && sp.offsetWidth || 70) / 2 + 2);
+              o[0] = Math.max(o[0], t - (c.y - 19)); o[1] = Math.max(o[1], c.x + hw - (W - 2)); o[2] = Math.max(o[2], c.y + 44 - bt); o[3] = Math.max(o[3], 2 - (c.x - hw));
             } catch (e) {} });
             return o;
           };
-          if (!must.length) { cf([], [0, 0, 0, 0]); map.setLevel(5); atC(); }   // 예산 안 0곳: 출근역 중심(가장 덜 모자란 곳 숫자가 보이는 5단계). 먼저 출근역 하나로 맞춰 위 칩·아래 시트를 뺀 칸 기준을 잡는다
+          var shift = function () {   // 7단계 출근역 중심에서 보이는 예산 안 곳이 너무 적을 때만(기준: 예산 안의 3%, 최대 5곳 — 7단계 한 화면 ≈ 45분 권역 넓이의 몇 % / ≤10곳이면 숫자로 볼 곳 1곳) 출근역이 칸 안(가장자리 60px 안쪽)에 남는 한에서 가장 많이 들어오는 자리로 옮긴다(같으면 덜 옮기는 쪽)
+            //   검증실 실사이트 신림역: 예산 안 120곳인데 출근역 중심 7단계 첫 화면에 '신림동 2곳' 묶음 하나뿐(비싼 동네 한가운데 역). 옮길 수 없으면(카카오 panBy 없음) 그대로
+            box._shifted = null;
+            var proj = map.getProjection && map.getProjection(), W = cv.clientWidth, H = cv.clientHeight; if (!proj || !map.panBy || res.at2) return;
+            var q = padM(), t = Math.max(mT - 8, q[0]), bt = H - Math.max(mB - 8, q[1]), ins = (fewIn ? lab : pts.filter(function (x) { return x.j === "in"; })).map(function (x) { return proj.containerPointFromCoords(LL(x.x, x.y)); }), a = proj.containerPointFromCoords(LL(res.at[0], res.at[1])), best = [-1, 0, 0];
+            for (var i = -3; i <= 3; i++) for (var j = -3; j <= 3; j++) {
+              var dx = Math.round(i * W / 7), dy = Math.round(j * (bt - t) / 7), ax = a.x - dx, ay = a.y - dy;
+              if (ax < 60 || ax > W - 60 || ay < t + 40 || ay > bt - 60) continue;
+              var n = ins.filter(function (c) { var x = c.x - dx, y = c.y - dy; return x > side && x < W - side && y > t + 30 && y < bt - 6; }).length;
+              if (n > best[0] || (n === best[0] && Math.abs(dx) + Math.abs(dy) < Math.abs(best[1]) + Math.abs(best[2]))) best = [n, dx, dy];
+            }
+            var allIn = pts.filter(function (x) { return x.j === "in"; }).length, th = fewIn ? 1 : Math.min(5, Math.ceil(allIn * 0.03)), n0 = ins.filter(function (c) { return c.x > side && c.x < W - side && c.y > t + 30 && c.y < bt - 6; }).length;
+            if (n0 < th && best[0] > n0 && (best[1] || best[2])) { map.panBy(best[1], best[2]); box._shifted = { n0: n0, n: best[0], th: th }; }
+          };
+          if (!must.length) { cf([], [0, 0, 0, 0]); map.setLevel(5); atC(); }   // 예산 안 0곳(조금 넘침·가장 덜 모자란 곳도 없음): 출근역 중심 5단계
           else {
-            var fitOn = function (list) {   // 가장자리 말풍선이 잘리면 잘린 만큼 그쪽 여백을 늘려 다시 맞춘다(카카오는 단계가 띄엄띄엄이라 보통 한 단계 넓어진다)
+            var fitOn = function (list) {   // 가장자리 말풍선·이름표가 잘리면 잘린 만큼 그쪽 여백을 늘려 다시 맞춘다(카카오는 단계가 띄엄띄엄이라 보통 한 단계 넓어진다)
               cf(list, [0, 0, 0, 0]);
               var o = over(), W = cv.clientWidth, H = cv.clientHeight;
               if (o.some(function (v) { return v > 0; })) cf(list, [Math.min(o[0], H * 0.3), Math.min(o[1], W * 0.3), Math.min(o[2], H * 0.3), Math.min(o[3], W * 0.3)].map(function (v) { return Math.max(0, Math.round(v)) + (v > 0 ? 6 : 0); }));
             };
             fitOn(must);
-            if (map.getLevel() > 7 && keys.length && must.length > keys.length) fitOn(keys);   // 유력 후보까지는 7단계에 안 들어가면 출근역 + 열쇠만
-            if (map.getLevel() > 7) { map.setLevel(7); if (!res.at2) atC(); }   // 그래도 넓으면 출근역 중심 7단계(동 묶음 곳 수가 보이는 끝) — 화면 밖 열쇠는 아래 '먼저 볼 3곳'·목록에 있다
+            if (map.getLevel() > 7 && keys.length && must.length > keys.length && !fewIn) fitOn(keys);   // 유력 후보까지는 7단계에 안 들어가면 출근역 + 열쇠만
+            if (map.getLevel() > 7 && fewIn) {   // 예산 안이 적으면 들어가는 만큼: 예산 안(출근역에서 가까운 순) → 가장 덜 모자란 곳(부족액 작은 순)
+              var byD = must.slice().sort(function (a, c) { var ia = a.j === "in" ? 0 : 1, ic = c.j === "in" ? 0 : 1; return ia - ic || (ia ? lackOf(a) - lackOf(c) : dd(a) - dd(c)); });
+              for (var k = byD.length - 1; k >= 1 && map.getLevel() > 7; k--) fitOn(byD.slice(0, k));
+            }
+            if (map.getLevel() > 7) {   // 그래도 넓으면 7단계(동 묶음 곳 수가 보이는 끝) — 화면 밖 열쇠는 아래 '먼저 볼 집'·목록에 있다
+              map.setLevel(7); if (!res.at2) atC(); shift();
+              if (fewIn && map.getProjection) {   // 맞춘 칸 안에 숫자로 볼 곳이 하나도 없으면 칸 안의 가장 덜 모자란 곳 3곳을 숫자로
+                var pj = map.getProjection(), W2 = cv.clientWidth, H2 = cv.clientHeight, inV = function (x) { var c = pj.containerPointFromCoords(LL(x.x, x.y)); return c.x > side && c.x < W2 - side && c.y > mT && c.y < H2 - mB; };
+                if (!lab.some(inV)) lab = lab.concat(labMore(pts.slice(0, MAP_DOTS).filter(function (x) { return x.el && inV(x); })).slice(0, 3));
+              }
+            }
           }
           if (map.getLevel() < 4) map.setLevel(4);
+          box._fitAt = Date.now();
           if (fullM) box._settle();
           return;
         }
@@ -6800,14 +6860,14 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       };
       box._relabel = function () { pts.forEach(function (x) { if (x.el) x.el.firstChild.textContent = lblText(x.p, res); }); grpText(); lblSet(); };
       var lblSet = function () {   // 가까이(4단계 이하) = 숫자 라벨. 겹치면 우선순위(예산 안 → 출근 짧은 순) 높은 단지만 숫자, 나머지는 점
-        var on = map.getLevel() <= 5; cv.classList.toggle("lbl", on); if (!on) { pts.forEach(function (x) { if (x.ov && x.ov.setZIndex && x.el && !x.el.classList.contains("nl")) { x.el.classList.add("nl"); x.ov.setZIndex(x.z0); } }); return; }   // 12-09: 5단계부터 숫자(점만 수십 개 깔리던 단계)
+        var wide = map.getLevel() > 5, on = !wide || (fewIn && map.getLevel() <= 7); cv.classList.toggle("lbl", on);   // 12-12 map-fit-fix: 예산 안 ≤10곳이면 6~7단계도 숫자(그 곳들 + 가장 덜 모자란 곳만) if (!on) { pts.forEach(function (x) { if (x.ov && x.ov.setZIndex && x.el && !x.el.classList.contains("nl")) { x.el.classList.add("nl"); x.ov.setZIndex(x.z0); } }); return; }   // 12-09: 5단계부터 숫자(점만 수십 개 깔리던 단계)
         var proj = map.getProjection && map.getProjection(), placed = blockers(), keyEls = keys.map(function (k) { return k.p; }), anyIn = pts.some(function (x) { return x.j !== "out"; });
         if (proj) keys.forEach(function (k) { try {   // '먼저 볼' 말풍선 자리(점 위 약 52px·폭 180px)는 비워 둔다
           var c = proj.containerPointFromCoords(LL(k.x, k.y)); placed.push([c.x - 92, c.y - 60, c.x + 92, c.y + 4]);
         } catch (e) {} });
         pts.slice(0, MAP_DOTS).forEach(function (x) {
           if (!x.el || keyEls.indexOf(x.p) >= 0) return;
-          var hide = !x.el.textContent || (x.j === "out" && !res.near && anyIn);   // 12-12 map-fit: 예산 크게 넘는 곳(부족 > 가격 10%)은 숫자 말풍선 대신 작은 점 — 예산 안 숫자가 눈에 띄게(뚝섬 60분: 회색 '−10억~−141억'만 보였다). '여기 얼마'는 가격이 답, 예산 안·조금 넘침이 한 곳도 없으면(0곳) 가장 덜 모자란 곳 숫자가 답이라 그대로
+          var hide = !x.el.textContent || (wide ? lab.indexOf(x) < 0 : x.j === "out" && !res.near && anyIn && lab.indexOf(x) < 0);   // 12-12 map-fit: 예산 크게 넘는 곳(부족 > 가격 10%)은 숫자 말풍선 대신 작은 점 — 예산 안 숫자가 눈에 띄게(뚝섬 60분: 회색 '−10억~−141억'만 보였다). '여기 얼마'는 가격이 답, 예산 안·조금 넘침이 한 곳도 없으면(0곳) 가장 덜 모자란 곳 숫자가 답이라 그대로
           if (!hide && proj) { try {   // 라벨 상자(글자 수로 폭 어림)끼리 겹치면 뒤 순위는 점으로
             var c = proj.containerPointFromCoords(LL(x.x, x.y)), w = (x.el.textContent.length * 7.6 + 14) / 2 + 2, r = [c.x - w, c.y - 29, c.x + w, c.y - 1];   // 라벨은 꼬리만큼 위로 떠 있다
             hide = placed.some(function (q) { return r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3]; });
@@ -7218,6 +7278,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       var m = okCount(r), b = mb.querySelector("[data-relax]"); if (!b || m <= n || !mb.isConnected) return;
       b.textContent = on.map(function (x) { return x[2]; }).join("·") + " 조건 때문에 " + n.toLocaleString("ko-KR") + "곳 — 끄면 " + m.toLocaleString("ko-KR") + "곳";
       b.hidden = false; var c = mb.querySelector(".fmcnt"); if (c) c.hidden = true;   // 같은 말 두 번 하지 않게 '조건 N개 켜짐'은 단추가 대신한다
+      if (mb._fit && mb._fitAt && Date.now() - mb._fitAt < 8000 && !mb._moved) mb._fit();   // 12-12 map-fit-fix: 단추가 맞춤 뒤에 나타나 칩 줄이 한 줄 늘면(휴대폰) 열쇠 말풍선이 그 뒤로 숨었다 → 손대기 전이면 다시 맞춘다
     });
   }
   function relaxGo() {   // 그 조건들 끄고 다시 찾기 + 기억(optSave)에도 반영
