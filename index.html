@@ -1207,6 +1207,14 @@ header { padding: 20px 0 8px; }
 .fmcp .ok { font-size: 16px; font-weight: 800; color: var(--accent); }
 .fmcp .no { font-size: 16px; font-weight: 800; color: var(--bad); }
 .fmcm { font-size: 15px; color: var(--ink); }
+.fmcm:empty { display: none; }
+/* 12-12 map-fit: 가는 길(노선 표시 + 호선·환승) · 출근역까지 직선 거리 + 카카오맵 길찾기 */
+.fmcr { display: flex; align-items: center; gap: 6px; font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.fmcr .ln { flex: none; }
+.fmcd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 10px; font-size: 14.5px; color: var(--muted); }
+.fmway { display: inline-flex; align-items: center; min-height: 36px; font-weight: 700; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.fmroute { display: grid; gap: 2px; padding: 4px 0 6px; border-bottom: 1px solid var(--line); }
+.fmroute p { margin: 0; }
 .fmcb { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 .fmcb .btn { width: 100%; }
 .fmcx { position: absolute; top: 6px; right: 6px; width: 40px; height: 40px; font: inherit; font-size: 18px; color: var(--muted); background: transparent; border: 0; border-radius: 8px; cursor: pointer; }
@@ -2920,10 +2928,10 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var q = stClean(name), src = [];
     g.s.forEach(function (s, i) { if (s[0] === q) src.push(i); });
     if (!src.length) return null;
-    var lim = maxTr == null ? 9 : maxTr, seen = {}, best = {}, heap = [];   // seen[역:노선] = 이미 확정한 길의 가장 적은 환승 수
-    function push(t, tr, s, li) { heap.push([t, tr, s, li]); var i = heap.length - 1; while (i > 0) { var p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; var x = heap[p]; heap[p] = heap[i]; heap[i] = x; i = p; } }
+    var lim = maxTr == null ? 9 : maxTr, seen = {}, best = {}, heap = [], nodes = [];   // seen[역:노선] = 이미 확정한 길의 가장 적은 환승 수. nodes = 확정한 길 [역, 노선, 앞 마디] — 가는 길 되짚기(12-12 map-fit, 분 계산엔 안 쓴다)
+    function push(t, tr, s, li, par) { heap.push([t, tr, s, li, par == null ? -1 : par]); var i = heap.length - 1; while (i > 0) { var p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; var x = heap[p]; heap[p] = heap[i]; heap[i] = x; i = p; } }
     function pop() { var top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; var i = 0; for (;;) { var l = 2 * i + 1, r = l + 1, m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; var x = heap[m]; heap[m] = heap[i]; heap[i] = x; i = m; } } return top; }
-    function start(i, t) { Object.keys(g.linesAt[i] || {}).forEach(function (li) { push(t, 0, i, +li); }); }
+    function start(i, t) { Object.keys(g.linesAt[i] || {}).forEach(function (li) { push(t, 0, i, +li, -1); }); }
     src.forEach(function (s) {
       start(s, WAIT0);
       g.s.forEach(function (t, i) {   // 출근역에서 걸어갈 수 있는 옆 역에서 내려 걸어도 도착(광화문 ← 시청·종각)
@@ -2936,15 +2944,31 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       var c = pop(), key = c[2] + ":" + c[3];
       if (seen[key] <= c[1]) continue;   // 더 빠르면서 환승도 같거나 적은 길이 이미 있다(느려도 환승이 적으면 계속 본다)
       seen[key] = c[1];
+      var id = nodes.length; nodes.push([c[2], c[3], c[4]]);
       var b = best[c[2]];
-      if (!b || c[0] < b[0]) best[c[2]] = [c[0], c[1], g.l[c[3]]];
+      if (!b || c[0] < b[0]) best[c[2]] = [c[0], c[1], g.l[c[3]], id];
       if (c[0] > 90) continue;
-      (g.adj[key] || []).forEach(function (n) { var p = n[0].split(":"); if (!(seen[n[0]] <= c[1])) push(c[0] + n[1], c[1], +p[0], +p[1]); });
-      if (c[1] < lim) Object.keys(g.linesAt[c[2]] || {}).forEach(function (li) { if (+li !== c[3] && !(seen[c[2] + ":" + li] <= c[1] + 1)) push(c[0] + TRANSFER, c[1] + 1, c[2], +li); });
+      (g.adj[key] || []).forEach(function (n) { var p = n[0].split(":"); if (!(seen[n[0]] <= c[1])) push(c[0] + n[1], c[1], +p[0], +p[1], id); });
+      if (c[1] < lim) Object.keys(g.linesAt[c[2]] || {}).forEach(function (li) { if (+li !== c[3] && !(seen[c[2] + ":" + li] <= c[1] + 1)) push(c[0] + TRANSFER, c[1] + 1, c[2], +li, id); });
     }
-    return { best: best, origin: g.s[src[0]][0] };
+    return { best: best, origin: g.s[src[0]][0], nodes: nodes };
   }
   function walkMin(m) { return Math.max(1, Math.round(m * 1.3 / 67)); }
+  // 12-12 map-fit 4: 집 근처 역 → 출근역 가는 길을 commuteFrom이 확정한 마디(앞 마디 연결)로 되짚는다. 분은 다시 계산하지 않고 그 역의 출근 분을 그대로 쓴다.
+  //   → {segs: [{ln: 노선 이름, pts: [[경도, 위도]…]}], xfer: [환승역 이름…], end: 내리는 역(출근역 옆 역에서 걸으면 그 역), walkEnd: 출근역 옆 역에서 걷는가}
+  function routeOf(g, r, st) {
+    if (!r || !r.nodes || !st || st.nd == null) return null;
+    var segs = [], xfer = [], cur = null, n = r.nodes[st.nd], guard = 0, last = null;
+    while (n && guard++ < 400) {
+      var ln = g.l[n[1]] || "", xy = [g.s[n[0]][1], g.s[n[0]][2]];
+      if (!cur || cur.ln !== ln) { if (cur && last === n[0]) xfer.push(g.s[n[0]][0]); cur = { ln: ln, pts: [] }; segs.push(cur); }
+      if (!cur.pts.length || cur.pts[cur.pts.length - 1][0] !== xy[0] || cur.pts[cur.pts.length - 1][1] !== xy[1]) cur.pts.push(xy);
+      last = n[0]; n = n[2] >= 0 ? r.nodes[n[2]] : null;
+    }
+    segs = segs.filter(function (sg) { return sg.pts.length > 1; });
+    var endNm = g.s[last] ? g.s[last][0] : "";
+    return { segs: segs, xfer: xfer, end: endNm, walkEnd: endNm !== r.origin, min: st.min };
+  }
   var NOW_Y = new Date().getFullYear();
   function yrOk(cx, opt) { if (!opt || !opt.yr) return true; var y = parseInt(cx.y, 10); return y > 0 && y >= NOW_Y - opt.yr; }   // 연식: N년 이내 준공(준공 연도 모르는 단지는 뺀다)
   function areaOk(area, mode) { if (area < 30) return false; return mode === "s" ? area <= 60 : mode === "m" ? area >= 74 && area <= 90 : true; }   // 30㎡ 미만(원룸형)은 빼고 본다
@@ -2966,7 +2990,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       if (opt.work2 && !r2) return { error: "‘" + opt.work2 + "’ 역을 찾지 못했어요. 두 번째 출근역 이름을 다시 넣어 주세요." };
       if (r2 && r2.origin === r.origin) r2 = null;
       function stList(rr) {
-        return Object.keys(rr.best).map(function (i) { var b = rr.best[i]; return { i: +i, name: g.s[i][0], x: g.s[i][1], y: g.s[i][2], min: Math.round(b[0]), tr: b[1], line: b[2], ln: typeof b[2] === "number" ? g.l[b[2]] || "" : String(b[2] || "") }; })
+        return Object.keys(rr.best).map(function (i) { var b = rr.best[i]; return { i: +i, name: g.s[i][0], x: g.s[i][1], y: g.s[i][2], min: Math.round(b[0]), tr: b[1], line: b[2], ln: typeof b[2] === "number" ? g.l[b[2]] || "" : String(b[2] || ""), nd: b[3] }; })
           .filter(function (s) { return s.min <= opt.min && s.tr <= opt.tr; }).sort(function (a, b) { return a.min - b.min; });
       }
       var stations = stList(r), stations2 = r2 ? stList(r2) : null;
@@ -3008,7 +3032,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
           p.f = f; p.cx = cx; p.reg = regionForSgg(p.apt[4]) === "reg"; p.fL = opt.later ? fitWith(cx, p.apt[4], opt.area, opt.later) : null; rows.push(p);
         });
         rows.sort(function (a, b) { return (b.f.ok - a.f.ok) || Math.max(a.tot, a.tot2 || 0) - Math.max(b.tot, b.tot2 || 0); });
-        return { origin: r.origin + (r2 ? "·" + r2.origin : ""), o1: r.origin, o2: r2 ? r2.origin : "", mode: "apt", stations: stations, rows: rows, at: at, atName: r.origin + " 출근", at2: at2, atName2: r2 ? r2.origin + " 출근" : "" };
+        return { origin: r.origin + (r2 ? "·" + r2.origin : ""), o1: r.origin, o2: r2 ? r2.origin : "", mode: "apt", stations: stations, rows: rows, at: at, atName: r.origin + " 출근", at2: at2, atName2: r2 ? r2.origin + " 출근" : "", route: function (st) { return routeOf(g, r, st); } };
       });
     });
   };
@@ -6372,6 +6396,32 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var m = minsOf(p);
     return res.school ? (m < 99 ? "학교 걸어서 " + m + "분" : "") : p.tot != null && res.origin ? "출근 " + (p.tot2 != null ? p.tot + "·" + p.tot2 : p.tot) + "분" : m < 99 ? "역 걸어서 " + m + "분" : "";
   }
+  // 12-12 map-fit 3·4: 고른 단지의 출근역 쪽 정보 — 직선 거리 · 카카오맵 길찾기(새 창) · 가는 길(호선·환승) · 지도 선
+  function comOk(p, res) { return !!(res && res.o1 && res.at && p && p._xy && p.tot != null && p.st); }
+  function crowKm(p, res) { var dx = (p._xy[0] - res.at[0]) * 88.8, dy = (p._xy[1] - res.at[1]) * 111, km = Math.sqrt(dx * dx + dy * dy); return km < 1 ? Math.max(100, Math.round(km * 10) * 100) + "m" : (Math.round(km * 10) / 10) + "km"; }
+  function kakaoWay(p, res) {   // 카카오맵 대중교통 길찾기: 단지 → 출근역(이름에 쉼표·빗금이 있으면 주소가 깨져 뺀다)
+    var nm = function (t) { return encodeURIComponent(String(t || "").replace(/[,/]/g, " ").trim()); }, f6 = function (v) { return (+v).toFixed(6); };
+    return "https://map.kakao.com/link/by/traffic/" + nm(p.cx ? p.cx.n : "") + "," + f6(p._xy[1]) + "," + f6(p._xy[0]) + "/" + nm(res.o1 + "역") + "," + f6(res.at[1]) + "," + f6(res.at[0]);
+  }
+  function routeTxt(p, res) {   // '2호선 → 시청 환승 1호선 · 약 45분'(출근역 옆 역에서 내려 걸으면 '· 종각에서 걷기'). 길을 못 되짚으면 '출근 약 N분'
+    var rt = res.route ? res.route(p.st) : null; p._rt = rt;
+    if (!rt || !rt.segs.length) return { chip: "", txt: "출근 약 " + p.tot + "분" };
+    var t = rt.segs[0].ln; rt.xfer.forEach(function (x, i) { if (rt.segs[i + 1]) t += " → " + x + " 환승 " + rt.segs[i + 1].ln; });
+    return { chip: lineChip(rt.segs[0].ln), txt: t + (rt.walkEnd ? " · " + rt.end + "에서 걷기" : "") + " · 약 " + p.tot + "분" };
+  }
+  function comLines(p, res) {   // 카드·단지 정보 공통 2줄: 가는 길 / 출근역까지 직선 거리 + 길찾기
+    if (!comOk(p, res)) return "";
+    var r = routeTxt(p, res);
+    return "<p class='fmcr'>" + r.chip + "<span>" + esc(r.txt) + "</span></p>"
+      + "<p class='fmcd'><span>" + esc(res.o1) + "역까지 직선 " + crowKm(p, res) + "</span><a class='fmway' href='" + esc(kakaoWay(p, res)) + "' target='_blank' rel='noopener'>카카오맵 길찾기</a></p>";
+  }
+  function routeDraw(box, p, res) {   // 지도: 고른 단지 ↔ 출근역 점선 + 가는 길 노선 색 선(전체 노선도는 그리지 않는다)
+    var map = box && box._map; (box && box._rtl || []).forEach(function (l) { try { l.setMap(null); } catch (e) {} }); if (box) box._rtl = [];
+    if (!map || !window.kakao || !kakao.maps.Polyline || !comOk(p, res)) return;
+    var LLx = function (a) { return new kakao.maps.LatLng(a[1], a[0]); }, rt = p._rt !== undefined ? p._rt : (res.route ? res.route(p.st) : null);
+    (rt && rt.segs || []).forEach(function (sg) { box._rtl.push(new kakao.maps.Polyline({ map: map, path: sg.pts.map(LLx), strokeWeight: 5, strokeColor: LINE_C[sg.ln] || "#4b5466", strokeOpacity: 0.85, strokeStyle: "solid", zIndex: 1 })); });
+    box._rtl.push(new kakao.maps.Polyline({ map: map, path: [LLx(p._xy), LLx(res.at)], strokeWeight: 2, strokeColor: "#14284b", strokeOpacity: 0.75, strokeStyle: "shortdash", zIndex: 2 }));
+  }
   function keyLine(p, res) {
     var gap = fOf(p).o.gap;
     return "+" + shortMan(gap) + " 남음" + (howOf(p, res) ? " · " + howOf(p, res) : "");
@@ -6817,7 +6867,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       + "<p class='fmcs'>" + (p.ps ? window.ujkPsTag(p.ps) : "") + esc(gu) + (p.cx && p.cx.y ? " · " + esc(p.cx.y) + "년" : "") + " · " + esc(shortUnit(pk.label)) + "</p>"
       + (p.ps && window.ujkPsComp(p.ps) ? "<p class='fmcs'>" + esc(window.ujkPsComp(p.ps)) + "</p>" : "")
       + "<p class='fmcp'><b>" + won(pk.price) + "</b>" + (pk.gap >= 0 ? "<span class='ok'>남는 돈 " + won(pk.gap) + "</span>" : "<span class='no'>" + won(-pk.gap) + " 부족</span>") + "</p>"
-      + "<p class='fmcm'>" + [pa && pa.m >= 1 ? "매달 은행에 약 " + won(pa.m) : "", how].filter(Boolean).map(esc).join(" · ") + "</p>"
+      + "<p class='fmcm'>" + [pa && pa.m >= 1 ? "매달 은행에 약 " + won(pa.m) : "", comOk(p, res) ? "" : how].filter(Boolean).map(esc).join(" · ") + "</p>"   // 12-12 map-fit: 출근역 결과면 '출근 N분'은 아래 가는 길 줄로 옮김
+      + comLines(p, res)
       + "<div class='fmcb'><button type='button' class='btn" + (pk.has ? "" : " ghost") + "' data-cadd='1' aria-pressed='" + !!pk.has + "'>" + (pk.has ? "♥ 찜함" : "♡ 찜") + "</button><button type='button' class='btn ghost' data-cnote='1'>임장 노트</button><button type='button' class='btn ghost' data-cmore='1'>자세히</button></div>";
     c.hidden = false; box.classList.add("carded");
     if (box._snap) box._snap("hide", true);
@@ -6831,6 +6882,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   function openFromMap(box, p, res, detail) {
     if (box._sel && box._sel._dot) box._sel._dot.classList.remove("sel");   // 누른 점 표시(카드를 닫아도 남는다)
     box._sel = p; if (p._dot) p._dot.classList.add("sel");
+    routeDraw(box, p, res);   // 12-12 map-fit: 고른 단지 ↔ 출근역 점선 + 가는 길 노선 색 선
     if (!detail && narrow.matches && box.classList.contains("full") && box._left) { cardShow(box, p, res); focusOnMap(box, p); return; }
     var inSheet = narrow.matches && box.classList.contains("full") && box._left, side = (!narrow.matches || inSheet) && box._left, host;
     if (side) host = box._left.querySelector(".fmdetail");   // PC: 왼쪽 목록 자리에 단지 정보(← 목록으로) — 지도를 가리지 않는다
@@ -6848,6 +6900,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var wrap = document.createElement("div"); wrap.className = "crow2";
     wrap.innerHTML = '<button type="button" class="crowc">' + rowHTML(p) + '</button><div class="cpanel" hidden></div>';
     bindPanel(wrap, p); host.appendChild(wrap); host.hidden = false;
+    var cl = comLines(p, res); if (cl) wrap.querySelector(".crowc").insertAdjacentHTML("afterend", "<div class='fmroute'>" + cl + "</div>");   // 12-12 map-fit: 가는 길 · 출근역까지 직선 거리 · 길찾기
     if (narrow.matches) layerOpen("detail", function () { hostClose(host, true); if (box._snap && box.classList.contains("full")) box._snap("peek", true); });
     if (side) {
       var l = box._left, sc = inSheet ? box._shBody : l;
