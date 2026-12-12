@@ -2988,7 +2988,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       var g = a[1], geo = a[2];
       if (!g) return { error: "역 정보를 불러오지 못했어요. 잠시 뒤 다시 해 주세요." };
       var r = commuteFrom(g, opt.work, opt.tr), r2 = opt.work2 ? commuteFrom(g, opt.work2, opt.tr) : null;   // r2 = 맞벌이 두 번째 출근역(12-08): 두 사람 모두 opt.min 안인 단지만
-      if (r) { lastBest = opt.tr < 9 ? Object.assign(commuteFrom(g, opt.work).best, r.best) : r.best; lastOrigin = r.origin; }   // 이름·동네 찾기·찜: 한도 안 길 우선, 한도로 못 가는 역만 환승 상관없는 길
+      if (r && !opt.quiet) { lastBest = opt.tr < 9 ? Object.assign(commuteFrom(g, opt.work).best, r.best) : r.best; lastOrigin = r.origin; }   // quiet = 화면 밖 미리 세기(많이 찾는 출근역 곳 수) — 이름 찾기·찜이 쓰는 마지막 출근역을 바꾸지 않는다   // 이름·동네 찾기·찜: 한도 안 길 우선, 한도로 못 가는 역만 환승 상관없는 길
       if (!r) return { error: "‘" + opt.work + "’ 역을 찾지 못했어요. 역 이름만 넣어 주세요 (예: 여의도, 강남, 판교)." };
       if (opt.work2 && !r2) return { error: "‘" + opt.work2 + "’ 역을 찾지 못했어요. 두 번째 출근역 이름을 다시 넣어 주세요." };
       if (r2 && r2.origin === r.origin) r2 = null;
@@ -5923,7 +5923,27 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   if (window.matchMedia && window.matchMedia("(min-width: 960px)").matches && !/[?&](work|vs)=/.test(location.search)) exShow(true);   // PC 첫 화면: 무엇을 쓰는 곳인지 예시를 처음부터
   // 많이 찾는 출근역: 누르면 바로 결과. 숫자 = 예시 예산(연봉 6,000·현금 2.5억 → 5.36억)·45분·환승 1번까지 예산 안 단지 수(2026-12-07 실측).
   // 내 숫자를 넣으면 숫자는 맞지 않으니 이름만 보인다.
-  var POP = [["여의도", 483], ["강남", 107], ["광화문", 103], ["판교", 58], ["마곡", 335], ["가산디지털단지", 974, "가산"]];
+  // 12-12 map-fit 6: 곳 수는 코드에 박지 않고 이 화면에서 센다(예시 예산 · 출근 45분 · 환승 1번까지 · 면적·세대·연식 전체 = 결과 머리 '예산 안 N곳'과 같은 판정).
+  //   옛 숫자(광화문 103 등)는 12-07 실측이라 출근 계산 수정(환승 한도·옆 역 걷기) 뒤 결과와 달랐다. 세기 전·내 숫자를 넣은 뒤엔 이름만
+  var POP = [["여의도", null], ["강남", null], ["광화문", null], ["판교", null], ["마곡", null], ["가산디지털단지", null, "가산"]];
+  var POPK = "ujk-pop-v1";
+  function popN(x) { return x[1] != null && !used ? " <small>" + x[1].toLocaleString("ko-KR") + "곳</small>" : ""; }
+  function popCount() {   // 예시 예산일 때만, 결과를 다 그린 뒤 한가할 때 하나씩. 같은 데이터 반영일·같은 예시 최고가면 이 기기에 기억한 수를 쓴다
+    if (used || popCount._on || !window.ujkCommute || !window.ujkCalcSnapshot) return;
+    var sig = String(window.ujkMetaWhen || "") + "|" + Math.round(window.ujkCalcSnapshot().maxCap || 0) + "|45|1";
+    try { var c = JSON.parse(localStorage.getItem(POPK) || "null"); if (c && c.k === sig && c.n) { POP.forEach(function (x) { if (c.n[x[0]] != null) x[1] = c.n[x[0]]; }); popRender(); return; } } catch (e) {}
+    popCount._on = 1; var got = {}, i = 0;
+    var next = function () {
+      if (used) { popCount._on = 0; return; }
+      if (i >= POP.length) { try { localStorage.setItem(POPK, JSON.stringify({ k: sig, n: got })); } catch (e) {} popCount._on = 0; return; }
+      var x = POP[i++];
+      window.ujkCommute({ work: x[0], min: 45, tr: 1, area: "all", hh: 0, yr: 0, quiet: true }).then(function (r) {
+        if (r && !r.error && r.mode === "apt") { x[1] = got[x[0]] = (r.rows || []).filter(function (p) { return p.f && p.f.ok; }).length; popRender(); }
+        (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(next);
+      }, function () { popCount._on = 0; });
+    };
+    (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(next);
+  }
   // ---- 12-08 배치 개편: 집 찾기 = 지도 화면. PC는 왼쪽 검색·결과 + 오른쪽 지도(늘 보임), 휴대폰은 검색창 바로 밑 지도 ----
   var narrow = window.matchMedia ? window.matchMedia("(max-width: 959px)") : { matches: true };
   var POPXY = { "여의도": [126.92411, 37.52171], "강남": [127.02761, 37.4979], "광화문": [126.97691, 37.57163], "판교": [127.11119, 37.39436], "마곡": [126.82474, 37.56027], "가산디지털단지": [126.88216, 37.48238] };
@@ -6014,7 +6034,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   function popPaint() {   // 시작 지도 말풍선 글자(내 숫자를 넣으면 곳 수는 예시 예산 기준이라 뺀다) · 출근역 모드가 아니면 말풍선 대신 안내
     var st = $("fwStart"); if (!st) return;
     var work = mode === "work"; st.classList.toggle("nopop", !work); var h = st.querySelector(".fwsth"); if (h) { h.hidden = work || !st._map || lastKind === "nf"; if (h._t == null) h._t = h.innerHTML; h.innerHTML = lastKind === "versus" ? "동네 핀을 누르면 그 동네 단지가 나와요" : h._t; }
-    (st._pops || []).forEach(function (o) { o.el.innerHTML = "<b>" + esc(o.x[2] || o.x[0]) + "</b>" + (used || narrow.matches ? "" : "<small>" + o.x[1].toLocaleString("ko-KR") + "곳</small>"); });
+    (st._pops || []).forEach(function (o) { o.el.innerHTML = "<b>" + esc(o.x[2] || o.x[0]) + "</b>" + (used || narrow.matches || o.x[1] == null ? "" : "<small>" + o.x[1].toLocaleString("ko-KR") + "곳</small>"); });
   }
   var sheetOn = false;
   function fwDimSync(fromBack) {   // 휴대폰: 예산·조건 고르기는 아래에서 올라오는 시트(페이지가 길어지지 않게)
@@ -6034,13 +6054,14 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   $("sBud").addEventListener("click", function () { setTimeout(fwDimSync, 0); });
   if (narrow.addEventListener) narrow.addEventListener("change", function () { fwPlace(); fwDimSync(); }); else if (narrow.addListener) narrow.addListener(fwPlace);
   fwPlace(); fwStartMap();
+  (function popWait(n) { if (window.ujkMetaWhen) { setTimeout(popCount, 2500); return; } if (n < 30) setTimeout(function () { popWait(n + 1); }, 500); })(0);   // 12-12 map-fit 6: 데이터 반영일을 안 뒤(기억한 곳 수가 같은 데이터인지 보려고) 첫 결과가 끝날 즈음 센다
   if (window.MutationObserver) new MutationObserver(function () { if (!$("viewFind").hidden) fwPlace(); }).observe($("viewFind"), { attributes: true, attributeFilter: ["hidden"] });
   function popRender() {
     var el = $("sPop"); if (!el) return;
     popPaint();
     el.hidden = mode !== "work";
     el.innerHTML = "<span class='spl'>" + "많이 찾는 출근역" + "</span>"
-      + POP.map(function (x) { return "<button type='button' class='sp' data-pop='" + esc(x[0]) + "'>" + esc(x[2] || x[0]) + (used ? "" : " <small>" + x[1].toLocaleString("ko-KR") + "곳</small>") + "</button>"; }).join("");
+      + POP.map(function (x) { return "<button type='button' class='sp' data-pop='" + esc(x[0]) + "'>" + esc(x[2] || x[0]) + popN(x) + "</button>"; }).join("");
   }
   $("sPop").addEventListener("click", function (ev) {
     var b = ev.target.closest("[data-pop]"); if (!b) return;
