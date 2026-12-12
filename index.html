@@ -6761,7 +6761,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         var proj = map.getProjection && map.getProjection(), bl = blockers(), placed = bl.slice(), kr = bl.slice();
         if (proj) [res.at, res.at2].forEach(function (a) { if (!a) return; try { var c = proj.containerPointFromCoords(LL(a[0], a[1])); kr.push([c.x - 19, c.y - 19, c.x + 19, c.y + 19]); placed.push([c.x - 19, c.y - 19, c.x + 19, c.y + 19]); } catch (e) {} });   // 2차: 동 묶음도 핀을 덮지 않게(실제 카카오 광화문 '행촌동 1곳'이 핀 위)
         var cW = cv.clientWidth, cH = cv.clientHeight; kr.push([-9999, -9999, 1, 9999], [cW - 1, -9999, 9999, 9999], [-9999, -9999, 9999, 1]);   // 2차: 말풍선이 지도 칸 왼쪽·오른쪽·위 끝에 걸려 잘리면 아이콘만(실제 카카오 연속 검색에서 반쯤 잘린 말풍선)   // 12-12 map-fit-fix: 출근역 핀을 덮는 열쇠 말풍선은 아이콘만(강남: 바로 옆 단지 말풍선이 핀을 덮어 출근역이 안 보였다)
-        if (proj) keys.forEach(function (k) { try {   // 열쇠 말풍선끼리 겹치면 뒤 순위는 열쇠 아이콘만
+        if (proj) keys.slice().sort(function (a, c) { return (c.p === box._sel) - (a.p === box._sel); }).forEach(function (k) { try {   // 열쇠 말풍선끼리 겹치면 뒤 순위는 열쇠 아이콘만 — 고른 후보는 맨 먼저 자리를 잡는다(업무판 20261212-09 ④: 고른 열쇠가 앞 순위 말풍선에 밀려 아이콘만 남았다)
           var ke = k.p._dot, kc0 = ke && ke.classList.contains("kc"); if (kc0) ke.classList.remove("kc"); var ow = ke && ke.offsetWidth, oh = ke && ke.offsetHeight; if (kc0) ke.classList.add("kc");   // 2차: 말풍선 실제 크기(없으면 옛 어림)
           var c = proj.containerPointFromCoords(LL(k.x, k.y)), w = ow ? ow / 2 + 2 : (z === "gu" ? k.p.cx.n.length * 15 + 52 : 210) / 2, r = [c.x - w, c.y - (oh ? oh + 9 : z === "gu" ? 42 : 58), c.x + w, c.y];
           var ov = kr.some(function (q) { return r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3]; }); if (k.p._dot) k.p._dot.classList.toggle("kc", ov); if (!ov) kr.push(r);
@@ -7223,6 +7223,22 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     for (var pi = 0; pi < pads.length; pi++) { m.setBounds(b, t + pads[pi][0], side, H - bt + pads[pi][1], side); if (m.getLevel() <= 7) break; }   // 12-12 업무판 20261212-09 ③: 375×667은 칩 줄과 카드 사이가 약 130px뿐이라 +62·+24 여백으로는 늘 7단계를 넘어 후보 중심 4단계(출근역 칸 밖)로 빠졌다 → 여백을 줄여 가며 다시(점·선은 그래도 칸 안)
     if (m.getLevel() > 7) return false;
     if (m.getLevel() < 4) m.setLevel(4);
+    //   12-12 업무판 20261212-09 ④: 고른 후보 말풍선(열쇠는 이름·남는 돈 말풍선, 그 밖은 숫자)이 칸 옆으로 잘리지 않게 — 390폭에서 점이 옆 여백(47px) 끝이면 220px 말풍선 오른쪽이 화면 밖이었다.
+    //   잘리면 그만큼 지도를 옆으로 옮기되, 출근역 핀(반지름 17 + 여유)이 칸 밖으로 나가지 않는 만큼까지만
+    var de = p._dot, we = de && (de.classList.contains("fmkey") ? de : de.querySelector("span") || de), kc = de && de.classList.contains("kc"); if (kc) de.classList.remove("kc");
+    var hw = we && we.offsetWidth ? we.offsetWidth / 2 + 4 : 0; if (kc) de.classList.add("kc");
+    var pj = hw && m.getProjection && m.getProjection(), clip = function () { var c = m.getProjection().containerPointFromCoords(LLx(p._xy)).x; return Math.max(0, c + hw - (W - 4)) - Math.max(0, 4 - (c - hw)); };
+    if (pj && clip() && hw > side) {   // 먼저 옆 여백을 말풍선 반폭으로 넓혀 다시 맞춘다(7단계 안이면 출근역·가는 길도 그대로 칸 안), 7을 넘으면 원래 맞춤으로 돌리고 옆으로 옮긴다
+      m.setBounds(b, t + pads[pi][0], hw, H - bt + pads[pi][1], hw);
+      if (m.getLevel() > 7) m.setBounds(b, t + pads[pi][0], side, H - bt + pads[pi][1], side);
+      if (m.getLevel() < 4) m.setLevel(4);
+      pj = m.getProjection();
+    }
+    if (pj && pj.coordsFromContainerPoint && kakao.maps.Point) {
+      var cx = pj.containerPointFromCoords(LLx(p._xy)).x, ax = pj.containerPointFromCoords(LLx(res.at)).x, ox = clip();
+      if (ox > 0) ox = Math.min(ox, Math.max(0, ax - 36)); else if (ox < 0) ox = -Math.min(-ox, Math.max(0, W - 36 - ax));   // 옮기면 출근역도 같이 움직인다
+      if (ox) m.setCenter(pj.coordsFromContainerPoint(new kakao.maps.Point(W / 2 + ox, H / 2)));
+    }
     return true;
   }
   function renderList(res, headHTML, target) {
