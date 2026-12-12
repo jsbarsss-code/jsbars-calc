@@ -7541,6 +7541,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   }
   function p9Show(mb, html) {
     var h = p9Host(mb); if (!h) return null; var l = mb._left;
+    var det = l.querySelector(".fmdetail"); if (det && !det.hidden) hostClose(det);   // 단지 정보를 보던 중이면 닫고(목록 자리) 가이드
     h.innerHTML = "<button type='button' class='txtbtn fmx' data-p9='close'>← 목록으로</button>" + html; h.hidden = false;
     if (!l.classList.contains("gmode")) { h._back = p9Scroller(mb).scrollTop; l.classList.add("gmode"); layerOpen("guide", function () { p9Close(mb, true); }); }
     if (narrow.matches) { if (!mb.classList.contains("full")) openFull(mb); if (mb._snap) mb._snap("full", true); }
@@ -7704,7 +7705,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   }
   function p9Row(p, i, d) {
     var o = fOf(p).o, mo = window.ujkPayAt ? window.ujkPayAt(o.price, p.reg ? "reg" : "capital").m : 0, tot = p.tot != null ? (p.tot2 != null ? Math.max(p.tot, p.tot2) : p.tot) : null;
-    return "<li data-p9i='" + i + "'><div class='p9nm'><button type='button' data-p9pick='" + i + "'>" + esc(p.cx.n) + "</button><span class='p9pr'><b data-p9v='price' data-v='" + o.price + "'>" + won(o.price) + "</b>" + p9Tag("px", "실거래 " + (d.bs || "")) + "</span></div>"
+    return "<li data-p9i='" + i + "' data-reg='" + (p.reg ? "reg" : "capital") + "'><div class='p9nm'><button type='button' data-p9pick='" + i + "'>" + esc(p.cx.n) + "</button><span class='p9pr'><b data-p9v='price' data-v='" + o.price + "'>" + won(o.price) + "</b>" + p9Tag("px", "실거래 " + (d.bs || "")) + "</span></div>"
       + "<p class='p9why1'>" + (tot != null ? "<span>출근 약 <i data-p9v='com' data-v='" + tot + "'>" + tot + "분</i>" + p9Tag("com", "가정") + "</span> · " : "")
       + "<span>매달 은행 약 <i data-p9v='pay' data-v='" + Math.round(mo) + "'>" + won(Math.round(mo)) + "</i>" + p9Tag("pay", "가정") + "</span>"
       + " · <span>남는 돈 <i data-p9v='gap' data-v='" + Math.round(o.gap) + "'>" + won(Math.round(o.gap)) + "</i>" + p9Tag("law", "지금 법 " + (d.as || ""), "law") + "</span></p>"
