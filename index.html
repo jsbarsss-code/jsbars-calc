@@ -1231,7 +1231,10 @@ header { padding: 20px 0 8px; }
 .keepsh .kopt span { font-size: 14.5px; color: var(--muted); }
 .keepsh .ksteps { margin: 0; padding: 12px 14px 12px 32px; background: var(--bg); border-radius: 10px; font-size: 15.5px; line-height: 1.6; }
 .keepsh .kqr { justify-self: center; display: grid; justify-items: center; gap: 8px; }
-.keepsh .kqr canvas { width: 220px; height: 220px; image-rendering: pixelated; border: 8px solid #fff; border-radius: 6px; }
+.keepsh .kqr canvas { display: block; image-rendering: pixelated; }   /* 크기는 칸 수에 맞춰 JS가 정한다(칸 하나 4px 이상) */
+.keepsh .kcol { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.keepsh .kqrh { margin: 0; }
+@media (min-width: 700px) { .keepsh.qrw { grid-template-columns: 300px auto; column-gap: 24px; align-items: start; } }
 .keepsh .kx { justify-self: stretch; }
 .keepnudge { position: fixed; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 41; display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 16px; background: #14284b; color: #fff; border-radius: 12px; font-size: 15.5px; }
 .keepnudge[hidden] { display: none; }
@@ -4821,7 +4824,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   }
   window.ujkKakaoSend = kakaoSend; window.ujkPack = pack; window.ujkUnpack = unpack;
   // ---- QR 코드(PC → 휴대폰 이어보기, 12-08 밤): 외부 서비스로 링크를 보내지 않으려고 이 화면에서 직접 그린다. 바이트 모드 · 오류 정정 L · 1~40판 (Nayuki qrcodegen 방식) ----
-  window.ujkQR = function (text) {
+  window.ujkQR = function (text, scale) {   // scale = 칸 하나의 캔버스 픽셀(비우면 약 440px 그림). 돌려주는 캔버스의 _mods = 조용한 테두리 포함 칸 수
     var ECC = [-1, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30];
     var BLK = [-1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25];
     function rawMods(v) { var r = (16 * v + 128) * v + 64; if (v >= 2) { var na = Math.floor(v / 7) + 2; r -= (25 * na - 10) * na - 55; if (v >= 7) r -= 36; } return r; }
@@ -4881,8 +4884,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var best = 0, bestP = Infinity;
     for (var m = 0; m < 8; m++) { applyMask(m); fmt(m); var pp = penalty(); if (pp < bestP) { bestP = pp; best = m; } applyMask(m); }
     applyMask(best); fmt(best);
-    var q = 4, sc = Math.max(2, Math.floor(440 / (size + q * 2))), cv = document.createElement("canvas"), n = (size + q * 2) * sc;
-    cv.width = n; cv.height = n; cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "휴대폰으로 이어 보는 QR 코드");
+    var q = 4, sc = scale > 0 ? Math.round(scale) : Math.max(2, Math.floor(440 / (size + q * 2))), cv = document.createElement("canvas"), n = (size + q * 2) * sc;
+    cv.width = n; cv.height = n; cv._mods = size + q * 2; cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "휴대폰으로 이어 보는 QR 코드");
     var ctx = cv.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, n, n); ctx.fillStyle = "#14284b";
     for (var yy = 0; yy < size; yy++) for (var xx = 0; xx < size; xx++) if (M[yy][xx]) ctx.fillRect((xx + q) * sc, (yy + q) * sc, sc, sc);
     return cv;
@@ -4931,9 +4934,11 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
           : IOSSAF ? "<button type='button' class='kopt pri' data-k='coach'><b>홈 화면에 바로가기 아이콘 추가</b><span>누르면 사파리에서 누를 곳을 화살표로 알려 드려요.</span></button>" + homeHow()   // 12-08: 아이폰은 웹이 대신 못 누른다 → 칸을 누르면 시트를 닫고 화면 위에 순서+화살표
           : "<div class='kopt kinfo'><b>" + (MOBILE ? "홈 화면에 바로가기 아이콘 추가" : "Dock에 바로가기 추가") + "</b><span>" + (MOBILE ? "아래 순서대로 눌러 주세요. 아이콘을 누르면 주소창 없이 바로 열려요." : "아래 순서대로 눌러 주세요.") + "</span></div>" + homeHow()) : "")
       + selfHtml
-      + (!MOBILE ? "<div class='kqr' id='keepQr'><p class='hint' style='margin:0'>휴대폰 카메라로 찍으면 찜·예산 그대로 열려요</p></div>" : "")
+      + (!MOBILE ? "<p class='hint kqrh'>휴대폰 카메라로 QR을 찍으면 찜·예산 그대로 열려요</p>" : "")
       + "<button type='button' class='kopt' data-k='family'><b>가족에게 보내기</b><span>찜한 집만 보내요. 연봉·현금은 빠져요.</span></button>"
       + "<button type='button' class='btn ghost kx' data-k='x'>닫기</button>";
+    sh.classList.remove("qrw"); sh.style.width = "";
+    if (!MOBILE) sh.innerHTML = "<div class='kcol'>" + sh.innerHTML + "</div><div class='kqr' id='keepQr'></div>";   // 12-12 map-fit 5: PC는 왼쪽 단추 · 오른쪽 큰 QR(찜이 많으면 QR 칸이 촘촘해져 220px로는 휴대폰이 못 읽었다)
     sh.hidden = false; dim.hidden = false; document.documentElement.classList.add("fwsheet");
     if (window.ujkLayerOpen) window.ujkLayerOpen("keep", function () { keepClose(true); });
     if (canHome && IOSSAF) {   // 12-08: 아이폰 사파리 — 화면 아래 ··· (새 사파리) / 공유 단추(옛 사파리)를 가리키는 화살표
@@ -4942,7 +4947,16 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       kp.innerHTML = "<span>" + (v > 0 && v < 26 ? "공유 단추" : "여기 ··· 누르고 공유") + "</span><svg viewBox='0 0 24 24'><path d='M12 3v16m0 0-6-6m6 6 6-6' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>";
       kp.hidden = false;
     }
-    if (!MOBILE) selfQ().then(function (u) { var q = $("keepQr"); if (!q || !window.ujkQR) return; var cv = window.ujkQR(u); if (cv) q.insertBefore(cv, q.firstChild); else q.innerHTML = "<p class='hint'>기록이 많아 QR로 담기 어려워요. 위의 ‘카톡 나에게 저장’을 써 주세요(PC 카톡에서 보내면 휴대폰에서 열려요).</p>"; });
+    if (!MOBILE) selfQ().then(function (u) {
+      var q = $("keepQr"); if (!q || !window.ujkQR) return; var c0 = window.ujkQR(u);
+      if (!c0) { q.innerHTML = "<p class='hint'>기록이 많아 QR로 담기 어려워요. 왼쪽의 ‘카톡 나에게 저장’을 써 주세요(PC 카톡에서 보내면 휴대폰에서 열려요).</p>"; return; }
+      // 12-12 map-fit 5: 칸 하나 = 화면 4px 이상(일반 모니터 배율 1에서 휴대폰 카메라가 읽는 크기 — 220px 고정이면 찜 3곳도 칸 2px라 못 읽었다). 화면 높이·폭에 맞춰 2~6px, 정수 px로 그려 칸 폭이 고르게
+      var m = c0._mods, dpr = Math.max(1, Math.round(window.devicePixelRatio || 1)), wide = innerWidth >= 700, colW = 300;
+      var px = Math.max(2, Math.min(6, Math.floor(Math.min(Math.round(innerHeight * 0.86) - 40, innerWidth - 64 - (wide ? colW + 24 : 0)) / m)));
+      var cv = window.ujkQR(u, px * dpr) || c0; cv.style.width = cv.style.height = (m * px) + "px";
+      q.innerHTML = ""; q.appendChild(cv);
+      if (wide) { sh.classList.add("qrw"); sh.style.width = Math.min(innerWidth - 32, colW + 24 + m * px + 32) + "px"; }
+    });
   }
   window.ujkKeepOpen = keepOpen;
   function coachShow() {   // 아이폰 사파리: 화면 아래 ··· 를 가리키는 화살표 + 세 단계 띠(닫기 전까지, 최대 60초)
