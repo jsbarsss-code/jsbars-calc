@@ -1368,6 +1368,8 @@ header { padding: 20px 0 8px; }
 .fmq svg { flex: none; width: 20px; height: 20px; color: #5b6476; }
 .fmbar .fmq .fmwhere { color: #14284b; font-size: 15.5px; }
 .fmq:focus-visible { outline: 3px solid #f0c05a; outline-offset: 2px; }
+.fwweek { position: absolute; left: 8px; bottom: 30px; z-index: 3; margin: 0; max-width: calc(100% - 16px); padding: 4px 8px; border-radius: 6px; background: rgba(255, 255, 255, .92); color: var(--ink); font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; pointer-events: none; }   /* 20261212-h19 ③: 첫 화면 지도 위 한 줄(페이지 줄은 늘리지 않음) — 반영일은 data/meta.json에서 읽는다 */
+.fwweek[hidden] { display: none; }
 .fwnear { position: absolute; top: 12px; right: 12px; z-index: 3; display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 16px 0 12px; border: 0; border-radius: 999px; background: #14284b; color: #fff; font: inherit; font-size: 15px; font-weight: 800; box-shadow: 0 4px 14px rgba(20, 40, 75, .3); cursor: pointer; }
 .fwnear svg { width: 20px; height: 20px; color: #f0c05a; }
 .fwnear:focus-visible { outline: 3px solid #f0c05a; outline-offset: 2px; }
@@ -1579,7 +1581,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       <div class="squick" id="sQuick" role="group" aria-label="예산·조건"></div>
       <p class="strust" id="sTrust" hidden></p>
       <div class="spop" id="sPop" role="group" aria-label="많이 찾는 출근역"></div>
-      <div class="fwmap" id="fwMap"><div class="fwst" id="fwStart"><div class="fwstc"></div><button type="button" class="fwnear" id="fwNear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="5.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg>지금 여기 얼마?</button><p class="fwsth" hidden>학교·동네 이름을 넣으면 이 지도에 보여 드려요</p></div></div>
+      <div class="fwmap" id="fwMap"><div class="fwst" id="fwStart"><div class="fwstc"></div><button type="button" class="fwnear" id="fwNear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="5.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg>지금 여기 얼마?</button><p class="fwsth" hidden>학교·동네 이름을 넣으면 이 지도에 보여 드려요</p><p class="fwweek" id="sWeek" hidden></p></div></div>
       <input type="hidden" id="sQ"><button type="button" id="sFind" hidden></button>
       <div class="sbud" id="sBud"></div>
       <div class="sbudx" id="sBudX" hidden>
@@ -8093,6 +8095,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   condSum();
   fetch("data/meta.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
     if (m && m.complexes) { $("sTrust").textContent = "국토교통부 실거래가 · " + (+String(m.built || "").slice(5, 7)) + "월 " + (+String(m.built || "").slice(8, 10)) + "일 갱신 · 수도권 아파트 " + (+m.complexes).toLocaleString("ko-KR") + "단지 · 광고·중개 없음"; $("sTrust").hidden = false; setTimeout(fwTop, 0); }
+    var wd = m && String(m.built || "").match(/^(\d{4}-\d{2}-\d{2})/); if (wd && $("sWeek")) { $("sWeek").textContent = "매주 월요일 새 실거래 반영 · 데이터 기준 " + wd[1]; $("sWeek").hidden = false; }   // 20261212-h19 ③: 반영일은 박아 넣지 않고 meta.json에서
     if (m && m.complexes) $("sData").textContent = "국토교통부 실거래가 기준(" + (+String(m.built || "").slice(5, 7)) + "월 " + (+String(m.built || "").slice(8, 10)) + "일 갱신, 단지 " + (+m.complexes).toLocaleString("ko-KR") + "곳).";
   }).catch(function () {});
   answer();
