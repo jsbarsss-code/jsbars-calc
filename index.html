@@ -6718,7 +6718,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       var atLbl = function () {   // 12-12 map-fit: 출근역 이름표('광화문 출근')가 열쇠 말풍선에 덮이면 이름표를 위 → 오른쪽 → 왼쪽으로 옮긴다(핀 동그라미는 그 자리, 말풍선은 위 층 그대로)
         //   12-12 map-fit-fix: 피할 것에 보이는 동 묶음 말풍선도 넣는다. 네 자리 모두 겹치면 덜 겹치는 자리에 두고, 그래도 겹치는 동 묶음은 숨긴다(이름표가 먼저 — 출근역이 어디인지가 지도의 기준)
         var ge = [].filter.call(cv.querySelectorAll(".fmgrp"), function (e) { var r = e.getBoundingClientRect(); return r.width && r.height; });
-        var kb = [].map.call(cv.querySelectorAll(".fmkey:not(.kc)"), function (e) { return e.getBoundingClientRect(); }).concat(ge.map(function (e) { return e.getBoundingClientRect(); })).filter(function (r) { return r.width && r.height; });
+        var nb = cv.classList.contains("lbl") ? [].map.call(cv.querySelectorAll(".fmdot:not(.nl) > span"), function (e) { return e.getBoundingClientRect(); }) : [];   // 4차: 보이는 숫자 말풍선도 피한다
+        var kb = [].map.call(cv.querySelectorAll(".fmkey:not(.kc)"), function (e) { return e.getBoundingClientRect(); }).concat(ge.map(function (e) { return e.getBoundingClientRect(); })).concat(nb).filter(function (r) { return r.width && r.height; });
         atEls.forEach(function (an) {
           var sp = an.querySelector("span"), pick = "", best = Infinity;
           ["", "up", "rt", "lf"].some(function (c) {
@@ -6907,6 +6908,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         var wide = map.getLevel() > 5, on = !wide || (fewIn && map.getLevel() <= 8); cv.classList.toggle("lbl", on);   // 12-12 map-fit-fix: 예산 안 ≤10곳이면 6~7단계도 숫자(그 곳들 + 가장 덜 모자란 곳만)
         if (!on) { pts.forEach(function (x) { if (x.ov && x.ov.setZIndex && x.el && !x.el.classList.contains("nl")) { x.el.classList.add("nl"); x.ov.setZIndex(x.z0); } }); return; }   // 12-09: 5단계부터 숫자(점만 수십 개 깔리던 단계)
         var proj = map.getProjection && map.getProjection(), placed = blockers(), keyEls = keys.map(function (k) { return k.p; }), anyIn = pts.some(function (x) { return x.j !== "out"; });
+        var cr0 = cv.getBoundingClientRect(); atEls.forEach(function (an) { [an.querySelector("i")].forEach(function (e) { var r = e && e.getBoundingClientRect(); if (r && r.width) placed.push([r.left - cr0.left - 2, r.top - cr0.top - 2, r.right - cr0.left + 2, r.bottom - cr0.top + 2]); }); });   // 4차: 출근역 핀 자리는 숫자 말풍선이 쓰지 않는다(실제 카카오 8단계 광화문 '−14.1억'이 핀 위). 이름표는 atLbl이 숫자를 피해 옮긴다(저장값 독산 — 이름표 자리까지 막으면 하나뿐인 숫자가 숨었다)
         if (proj) keys.forEach(function (k) { try {   // '먼저 볼' 말풍선 자리(점 위 약 52px·폭 180px)는 비워 둔다
           var c = proj.containerPointFromCoords(LL(k.x, k.y)); placed.push([c.x - 92, c.y - 60, c.x + 92, c.y + 4]);
         } catch (e) {} });
