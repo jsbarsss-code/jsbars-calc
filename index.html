@@ -902,6 +902,47 @@ details.ask[open] > summary::after { content: " ⌃"; }
 .fmapc .hint { padding: 18px; margin: 0; }
 .fmasm { display: none; }   /* 12-12 업무판 20261212-14 ③: 휴대폰 전체 지도 시트를 올렸을 때 맨 위에만 — 대출 가정(접힌 시트는 '먼저 볼 집' 첫 줄 자리라 숨김) */
 @media (max-width: 959px) { .fmbox.full .fmsh:not([data-snap='peek']) .fmshb .fmasm { display: block; margin: 0 0 6px; font-size: 13.5px; color: var(--muted); } }
+/* 20261212-h19 990원 새 설계(대표 승인 전·미배포): 출근 결과 목록 맨 위 상담카드 한 줄 → 같은 자리(왼쪽 판·휴대폰 시트)에서 질문·가이드. 접힌 시트는 '먼저 볼 집' 첫 줄 자리라 숨김 */
+.p9card { display: grid; gap: 2px; justify-items: start; width: 100%; margin: 0 0 8px; padding: 10px 12px; border: 0; border-radius: 6px; background: var(--bg); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.p9card b { font-size: 16px; font-weight: 800; color: var(--accent); }
+.p9card span { font-size: 14.5px; color: var(--muted); }
+.p9card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 959px) { .fmbox.full .fmsh[data-snap='peek'] .p9card { display: none; } }
+.fmleft.gmode > :not(.p9g) { display: none !important; }
+.p9g .fmx { display: block; margin: 4px 0 4px; padding: 8px 0; font-size: 15.5px; font-weight: 700; color: var(--accent); text-decoration: none; }
+.p9g h3 { margin: 4px 0 6px; font-size: 18px; font-weight: 800; }
+.p9g p { margin: 0; }
+.p9g .p9have { font-size: 14.5px; color: var(--muted); }
+.p9g .p9q { margin-top: 14px; display: grid; gap: 6px; }
+.p9g .p9q > p { font-size: 15.5px; font-weight: 700; }
+.p9g .p9qb { display: flex; flex-wrap: wrap; gap: 6px; }
+.p9g .p9qb button { font: inherit; font-size: 15px; min-height: 38px; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; }
+.p9g .p9qb button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 800; }
+.p9g .p9two { display: grid; gap: 4px; font-size: 14.5px; color: var(--muted); }
+.p9g .p9two[hidden] { display: none; }
+.p9g input { font: inherit; font-size: 17px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); }
+.p9g .p9go { width: 100%; margin-top: 16px; }
+.p9g .p9fine { margin-top: 6px; font-size: 14.5px; color: var(--muted); }
+.p9g .p9msg { margin-top: 8px; font-size: 15px; color: var(--bad); }
+.p9g .p9pl { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.p9g .p9pl > li { padding: 10px 0; border-bottom: 1px solid var(--line); display: grid; gap: 4px; }
+.p9g .p9nm { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.p9g .p9nm button { font: inherit; font-size: 17px; font-weight: 800; color: var(--ink); background: none; border: 0; padding: 4px 0; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; min-width: 0; }
+.p9g .p9nm b { font-size: 17px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.p9g .p9why1 { font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.7; }
+.p9g .p9t { font: inherit; font-size: 12.5px; font-weight: 700; margin-left: 3px; padding: 1px 5px; min-height: 24px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); color: var(--muted); cursor: pointer; vertical-align: 1px; }
+.p9g .p9t.law { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+.p9g .p9t[aria-expanded="true"] { background: var(--bg); }
+.p9g .p9wy { padding: 8px 10px; border-radius: 6px; background: var(--bg); font-size: 14.5px; color: var(--ink); }
+.p9g .p9wy[hidden] { display: none; }
+.p9g .p9tip { margin-top: 12px; font-size: 15px; }
+.p9g .p9asof { margin-top: 8px; font-size: 14.5px; color: var(--muted); }
+.p9g .p9more { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.p9g .p9more > p { font-size: 15.5px; font-weight: 700; }
+.p9g .p9pay { margin-top: 12px; padding: 12px; border-radius: 6px; background: var(--bg); display: grid; gap: 8px; }
+.p9g .p9pay .hint { margin: 0; }
+.p9g .p9free { margin: 0 0 8px; padding: 10px 12px; border-radius: 6px; background: var(--accent-soft); font-size: 15.5px; font-weight: 700; }
+.p9g .p9open { font-size: 14.5px; color: var(--muted); }
 .fmleg { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0; font-size: 14.5px; color: var(--muted); }
 .fmleg span { display: inline-flex; align-items: center; gap: 5px; }
 .fmleg .fd { display: inline-block; width: 11px; height: 11px; border-radius: 50%; box-sizing: border-box; }
@@ -1991,6 +2032,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   var LTV_TABLE = { reg: [40, 70], capital: [70, 70], local: [70, 80] };   // [일반 무주택, 생애최초] — 2025-06-27 금융위 가계부채 대책: 수도권·규제지역 생애최초 80→70%, 지방 80% 유지
   var STRESS = { reg: 3.0, capital: 3.0, local: 0.75 };
   var POLICY = { asOf: "2026-12-09", label: "10·15 대책과 7월 규제지역 추가(동탄·기흥·구리) 반영" };   // 12-10 대표 승인: 기준일 한 줄. 정책 바뀌면 LTV_TABLE·STRESS·REG_SGG와 이 값만 고친다(주 1회 정책 점검)
+  window.ujkPolicy = { asOf: POLICY.asOf, label: POLICY.label };   // 20261212-h19: 990원 가이드의 숫자 옆 '지금 법' 근거가 같은 기준일을 읽는다(사본 — 계산은 여기 값만 쓴다)
   (function () { var el = $("policyAsOf"), d = POLICY.asOf.split("-"); if (el) el.textContent = "대출·세금 규칙 " + (+d[1]) + "월 " + (+d[2]) + "일 확인 · " + POLICY.label + ". "; })();
 
   function won(man) {
@@ -2441,7 +2483,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var p = read();
     return { touched: calcTouched && !!window.ujkMoneyMine, example: !window.ujkMoneyMine, salary: p.salary, cash: p.cash, price: p.price, name: p.name, first: p.first, ltvMine: ltvTouched, maxReg: maxFor("reg"), maxCap: maxFor("capital"),
       dsr: function (pr, debt) { var e = evaluate(Object.assign({}, p, { price: pr, debt: Math.max(0, +debt || 0) })); return { loan: Math.round(e.loan), bind: e.bind }; },
-      debt: p.debt,
+      debt: p.debt, rate: p.rate, years: p.years,   // 20261212-h19: 990원 가이드 '매달 은행' 가정(금리·기간) 근거 글
       saleNeed: function (pr) { var e = evaluate(Object.assign({}, p, { price: pr })); return { price: pr, need: Math.round(e.need), loan: Math.round(e.loan) }; },
       pay: function (pr) { var e = evaluate(Object.assign({}, p, { price: pr })); return { monthly: Math.round(e.monthly), share: payShare(p.salary, e.monthly).replace(/<[^>]*>/g, "") }; } };   // 열쇠 수령증: 찜한 집의 매달 은행에 낼 돈
   };
@@ -2534,6 +2576,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   function showMeta(m) {   // 신뢰 표시: 규모와 마지막 갱신일 (data/meta.json — 주간 자동 빌드가 쓴다)
     var d = String(m.built || "").match(/(\d{4})-(\d{2})-(\d{2})/), when = d ? (+d[2]) + "월 " + (+d[3]) + "일" : (m.built || "");
     window.ujkMetaWhen = when;   // 실거래 그래프 아래 신뢰 한 줄이 같은 반영일을 쓴다
+    if (d) window.ujkMetaBuilt = d[1] + "-" + d[2] + "-" + d[3];   // 20261212-h19: 데이터 반영일(YYYY-MM-DD) — 990원 가이드 기준일·'내 조건 이번 주' 배너·첫 화면 한 줄이 읽는다
     $("dataMeta").innerHTML = "<b>매주 자동 반영</b>, 마지막 갱신 <b>" + esc(when) + "</b><br>실거래 " + (+m.complexes || 0).toLocaleString("ko-KR") + "개 단지(최근 " + (+m.months || 12) + "개월 " + (+m.trades || 0).toLocaleString("ko-KR") + "건), 분양 공고 " + (+m.presale || 0).toLocaleString("ko-KR") + "건";
   }
   function getJSON(url) { return fetch(url).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
@@ -7336,6 +7379,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         list.appendChild(wrap);
       });
       left.appendChild(list); lay.appendChild(left); out.appendChild(lay);
+      if (canMap && p9Fit(res, target)) { mb._p9 = { res: res, rows: rows }; if (ok.length) left.insertBefore(p9Card(mb), left.querySelector(".fmdetail")); }   // 20261212-h19 상담카드: 예산 안이 있을 때만(0곳은 아래 0곳 단추가 다음 행동)
       var hidden = list.querySelectorAll(".crow2[hidden]").length;
       if (hidden) {
         var more = document.createElement("button"); more.type = "button"; more.className = "linkbtn"; more.textContent = useStrong ? "다른 곳도 보기 (" + hidden + "곳)" : "더 보기 (" + hidden + "곳)";
@@ -7449,12 +7493,156 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         seg.addEventListener("click", function (ev) { var b = ev.target.closest("button"); if (b) setView(b.getAttribute("data-view"), true); });
         fabBind(out, hr, setView);
         mb._build(); if (narrow.matches && (keepFull || wasFull)) { keepFull = false; openFull(mb); }
+        if (mb._p9) p9After(mb);   // 20261212-h19: 가이드 안에서 조건을 바꿔 다시 찾았으면 새 결과로 가이드를 이어서 연다
         if (!renderList._mapSeen) { renderList._mapSeen = 1; track("map-default-" + viewPref()); }   // 방문당 한 번: 기본 지도로 본 사람 수(목록으로 바꾼 비율 = map-close ÷ 이것)
       }
     }
     out.insertAdjacentHTML("beforeend", '<p class="note">가격은 최근 실거래(신고 최대 30일 늦음, 매물 가격과 다를 수 있음). '
       + (res.school ? (res.spot ? "학교까지 걸음은 직선거리 어림. " : "학교까지 걸음은 직선거리 어림, 배정 학교는 학구도 안내서비스에서 확인. ") : "출근 시간은 지하철 기준 어림(버스 제외, 출근역 옆 역에서 걷는 길 포함). ")
       + (rows.some(function (p) { return p.reg; }) ? "서울 등 규제지역은 사면 2년 실거주. " : "") + '역·노선 © OpenStreetMap</p>');
+  }
+  // ---- 20261212-h19 990원 새 설계(대표 승인 전·미배포): 출근 결과 상담카드 → 질문 3개 이내(이미 넣은 연봉·현금·출근역·예산은 다시 묻지 않음) → 첫 가이드 무료.
+  //      가이드 = 이 기기 안 계산(유력 후보 고르기 isStrong·strongScore·ujkPayAt·남는 돈 그대로, 새 공식 없음). 답(언제·걱정·두 곳)은 이 화면 안에서만 쓰고 저장·전송하지 않는다.
+  //      기기에 남는 것 = 가이드를 본 횟수·열린 기한(ujk-p990-v1)뿐. 실결제·카드·연락처·이름 수집 없음 ----
+  var P9K = "ujk-p990-v1", p9 = { pend: null, seen: false, free: false };
+  function p9St() { var o = null; try { o = JSON.parse(localStorage.getItem(P9K) || "null"); } catch (e) {} o = o && typeof o === "object" ? o : {}; return { n: Math.max(0, Math.min(999, parseInt(o.n, 10) || 0)), u: Math.max(0, Math.min(Date.now() + 31 * 864e5, +o.u || 0)) }; }
+  function p9Put(s) { try { localStorage.setItem(P9K, JSON.stringify({ n: s.n, u: s.u })); } catch (e) {} }
+  function p9IsOpen() { return p9St().u > Date.now(); }
+  function p9Locked() { var s = p9St(); return s.n >= 1 && !(s.u > Date.now()); }
+  function trackSeen(pth) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: pth, title: pth, event: true }); } catch (e) {} }   // 보인 것(view)은 첫 화면 자동 결과 중에도 센다 — 사람이 실제로 보는 화면이라서
+  function p9Fit(res, target) { return !target && res && res.mode === "apt" && !!res.o1 && !res.near && !res.school && !res.spot; }   // 출근역 결과만
+  var P9Y = new Date().getFullYear();
+  function p9md(iso) { var d = String(iso || "").split("-"); return d.length === 3 ? (+d[1]) + "월 " + (+d[2]) + "일" : ""; }
+  function p9day(t) { var d = new Date(t); return (d.getMonth() + 1) + "월 " + d.getDate() + "일"; }
+  function p9Card(mb) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "p9card"; b.setAttribute("data-p990", "card");
+    b.innerHTML = "<b>내 조건으로 좁힌 가이드 받기</b><span>" + (p9IsOpen() ? "30일 열림 · " + p9day(p9St().u) + "까지" : p9Locked() ? "질문 3개 이내 · 두 번째부터 990원" : "질문 3개 이내 · 첫 가이드 무료") + "</span>";
+    b.addEventListener("click", function () { track("plan990-card-open"); p9Ask(mb); });
+    if (window.IntersectionObserver && !p9.seen) { var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting && !p9.seen) { p9.seen = true; trackSeen("plan990-card-view"); io.disconnect(); } }); }, { threshold: 0.6 }); io.observe(b); }
+    return b;
+  }
+  function p9Scroller(mb) { return mb.classList.contains("full") && mb._shBody ? mb._shBody : mb._left; }
+  function p9Host(mb) {
+    var l = mb._left; if (!l) return null;
+    var h = l.querySelector(".p9g"); if (h) return h;
+    h = document.createElement("div"); h.className = "p9g"; h.hidden = true; h.setAttribute("data-p990", "guide"); h.setAttribute("aria-live", "polite"); l.insertBefore(h, l.firstChild);
+    h.addEventListener("click", function (ev) { p9Click(mb, h, ev); });
+    h.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && ev.target.matches && ev.target.matches("input[data-p9in]")) { ev.preventDefault(); var g = h.querySelector("[data-p9='go'], [data-p9='work-go']"); if (g) g.click(); } });
+    return h;
+  }
+  function p9Show(mb, html) {
+    var h = p9Host(mb); if (!h) return null; var l = mb._left;
+    h.innerHTML = "<button type='button' class='txtbtn fmx' data-p9='close'>← 목록으로</button>" + html; h.hidden = false;
+    if (!l.classList.contains("gmode")) { h._back = p9Scroller(mb).scrollTop; l.classList.add("gmode"); layerOpen("guide", function () { p9Close(mb, true); }); }
+    if (narrow.matches) { if (!mb.classList.contains("full")) openFull(mb); if (mb._snap) mb._snap("full", true); }
+    else scrollUnderTabs($("sComOut").querySelector(".fmhead") || l);
+    p9Scroller(mb).scrollTop = 0;
+    return h;
+  }
+  function p9Close(mb, fromBack) {
+    var l = mb._left, h = l && l.querySelector(".p9g"); if (!h || h.hidden) return;
+    if (!fromBack) layerDone("guide");
+    h.hidden = true; h.innerHTML = ""; l.classList.remove("gmode");
+    try { p9Scroller(mb).scrollTop = h._back || 0; } catch (e) {}
+    if (narrow.matches && mb._snap && mb.classList.contains("full")) mb._snap("half", true);
+  }
+  var P9Q = [["when", "언제 살 계획인가요?", [["6m", "6개월 안"], ["1y", "1년 안"], ["later", "2년 넘게·아직 몰라요"]]],
+    ["worry", "가장 걱정되는 것 하나만 골라 주세요", [["pay", "매달 갚을 돈"], ["com", "출근 시간"], ["old", "집 상태·연식"]]],
+    ["two", "같이 사는 사람도 다른 곳으로 출근하나요?", [["no", "아니요"], ["yes", "네"]]]];
+  function p9Have(res) {   // 이미 넣은 조건 한 줄(다시 묻지 않는다). 예시 예산이면 예시라고 말한다
+    var s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null, ex = !s || s.example;
+    return "<p class='p9have'>" + (ex ? "예시 예산으로 계산해요: " : "이미 넣은 조건으로 계산해요: ") + (s ? "연봉 " + won(s.salary) + " · 현금 " + won(s.cash) + " · " : "")
+      + esc(res.o2 ? res.o1 + "·" + res.o2 : res.o1) + " 출근 " + copt.min + "분" + (copt.tr < 9 ? " · 환승 " + (copt.tr ? copt.tr + "번까지" : "없이") : "")
+      + (ex ? " <button type='button' class='txtbtn strong' data-p9='bud'>내 예산 넣기</button>" : "") + "</p>";
+  }
+  function p9Ask(mb) {
+    var d = mb._p9; if (!d) return;
+    var res = d.res, a = d.ans = d.ans || {}, qs = P9Q.filter(function (q) { return q[0] !== "two" || !res.o2; });
+    var h = "<h3>내 조건으로 좁힌 가이드</h3>" + p9Have(res)
+      + qs.map(function (q) {
+        return "<div class='p9q' data-q='" + q[0] + "'><p>" + q[1] + "</p><div class='p9qb' role='group' aria-label='" + q[1] + "'>"
+          + q[2].map(function (o) { return "<button type='button' data-p9a='" + q[0] + ":" + o[0] + "' aria-pressed='" + (a[q[0]] === o[0]) + "'>" + o[1] + "</button>"; }).join("") + "</div>"
+          + (q[0] === "two" ? "<label class='p9two'" + (a.two === "yes" ? "" : " hidden") + "><span>그 사람이 출근하는 역</span><input type='search' maxlength='20' data-p9in='two' placeholder='예: 판교' autocomplete='off' enterkeyhint='go'></label>" : "") + "</div>";
+      }).join("")
+      + "<button type='button' class='btn p9go' data-p9='go'>가이드 보기</button>"
+      + "<p class='p9fine'>" + (p9IsOpen() ? "30일 열림 · " + p9day(p9St().u) + "까지 몇 번이든 볼 수 있어요." : p9Locked() ? "첫 가이드는 이미 보셨어요. 두 번째부터 990원으로 30일 동안 열려요." : "첫 가이드는 무료예요. 고르지 않은 질문은 상관없다고 보고 계산해요.") + "</p>";
+    p9Show(mb, h);
+  }
+  function p9Msg(h, t) { var m = h.querySelector(".p9msg"); if (!m) { m = document.createElement("p"); m.className = "p9msg"; m.setAttribute("role", "alert"); var g = h.querySelector("[data-p9='go'], [data-p9='work-go']"); if (g) g.insertAdjacentElement("beforebegin", m); else h.appendChild(m); } m.textContent = t; }
+  function p9Go(mb, h) {
+    var d = mb._p9, a = d.ans || {}, res = d.res;
+    if (a.two === "yes" && !res.o2) {
+      var v = String((h.querySelector("[data-p9in='two']") || {}).value || "").trim().replace(/역$/, "");
+      if (v.length < 2) { p9Msg(h, "그 사람이 출근하는 역 이름을 넣어 주세요 (예: 판교)"); try { h.querySelector("[data-p9in='two']").focus(); } catch (e) {} return; }
+      p9Gate(mb, h, function () { p9Search(mb, h, res.o1 + "·" + v, v, a); });
+      return;
+    }
+    p9Gate(mb, h, function () { p9Guide(mb, a, ""); });
+  }
+  function p9Search(mb, h, q, check, a, filt) {   // 출근역이 바뀌는 가이드는 화면의 찾기를 그 조건으로 다시 돌리고(같은 계산·같은 지도), 새 결과가 그려지면 가이드를 이어서 연다
+    (window.ujkIsStation ? window.ujkIsStation(check) : Promise.resolve(1)).then(function (k) {
+      if (!k) { p9Msg(h, "‘" + check + "’ 역을 찾지 못했어요. 역 이름만 넣어 주세요 (예: 판교)"); return; }
+      p9.pend = { ans: Object.assign({}, a), filt: filt || "", t: Date.now() };
+      $("sWork").value = q; keepFull = !!document.querySelector(".fmbox.full"); runCommute(false);
+    });
+  }
+  function p9After(mb) {
+    var pd = p9.pend; if (!pd) return; p9.pend = null;
+    if (Date.now() - pd.t > 120000) return;
+    mb._p9.ans = pd.ans; setTimeout(function () { if (mb.isConnected) p9Guide(mb, pd.ans, pd.filt); }, 60);
+  }
+  function p9Gate(mb, h, fn) { fn(); }   // 아래 990원 단계에서 바뀐다
+  function p9Pick(rows, a, filt) {   // 유력 후보 고르기(isStrong·strongScore) 그대로 + 걱정 하나만 순서에 반영, 한 동에서 하나, 3곳
+    var ok = rows.filter(function (p) { return okOf(p) && p.apt && p.cx && fOf(p) && fOf(p).o && fOf(p).o.gap >= 0 && (filt !== "cpa" || p._cpa); });
+    var mo = function (p) { return window.ujkPayAt ? window.ujkPayAt(fOf(p).o.price, p.reg ? "reg" : "capital").m : 0; };
+    var few = function (p) { return trades12(p) < 6 ? (a.when === "6m" ? 16 : 8) : 0; };   // 6개월 안에 살 사람은 거래가 활발한 곳 먼저
+    var sc = a.worry === "pay" ? function (p) { return mo(p) / 5 + few(p); }
+      : a.worry === "com" ? function (p) { return minsOf(p) * 2 + few(p) - Math.min(fOf(p).o.gap, 5000) / 1000; }
+      : a.worry === "old" ? function (p) { return (P9Y - (parseInt(p.cx.y, 10) || P9Y - 40)) + minsOf(p) / 3 + few(p); }
+      : function (p) { return minsOf(p) + few(p) - Math.min(fOf(p).o.gap, 5000) / 1000; };
+    var by = function (x, y) { return sc(x) - sc(y); }, st = ok.filter(isStrong).sort(by), rest = ok.filter(function (p) { return !isStrong(p); }).sort(by);
+    var per = {}, out = [];
+    st.concat(rest).forEach(function (p) { var k = p.apt[4] + p.apt[2]; if (out.length >= 3 || per[k]) return; per[k] = 1; out.push(p); });
+    return out;
+  }
+  function p9Guide(mb, a, filt) {
+    var d = mb._p9; if (!d) return; a = a || {};
+    if (filt === "cpa" && mb._pts && !d.cpaDone) { cpaMark(mb._pts).then(function () { d.cpaDone = true; p9Guide(mb, a, filt); }); return; }
+    var picks = p9Pick(d.rows, a, filt), s = p9St(), first = s.n === 0;
+    s.n = Math.min(999, s.n + 1); p9Put(s);
+    if (first) track("plan990-guide1");
+    p9Show(mb, p9GuideHTML(mb, d.res, picks, a, filt));
+    mb._p9.picks = picks;
+  }
+  function p9GuideHTML(mb, res, picks, a, filt) {
+    var h = (p9.free ? "<p class='p9free' data-p990='free'>출시 기념으로 지금은 무료로 열어 드려요</p>" : "");
+    p9.free = false;
+    h += "<h3>" + (filt === "cpa" ? "초등학교 가까운 곳으로 좁힌 " : "내 조건으로 좁힌 ") + picks.length + "곳</h3>" + p9Have(res);
+    if (!picks.length) h += "<p class='p9tip' data-p990='zero'>이 조건에선 지금 예산 안 곳이 0곳이에요. 아래에서 조건을 바꿔 다시 볼 수 있어요.</p>";
+    else h += "<ol class='p9pl' data-p990='picks'>" + picks.map(function (p, i) { return p9Row(p, i); }).join("") + "</ol>";
+    return h;
+  }
+  function p9Row(p, i) {
+    var o = fOf(p).o, mo = window.ujkPayAt ? window.ujkPayAt(o.price, p.reg ? "reg" : "capital").m : 0, tot = p.tot != null ? (p.tot2 != null ? Math.max(p.tot, p.tot2) : p.tot) : null;
+    return "<li data-p9i='" + i + "'><div class='p9nm'><button type='button' data-p9pick='" + i + "'>" + esc(p.cx.n) + "</button><b data-p9v='price' data-v='" + o.price + "'>" + won(o.price) + "</b></div>"
+      + "<p class='p9why1'>" + (tot != null ? "출근 약 " + tot + "분" : "") + " · 매달 은행 약 <span data-p9v='pay' data-v='" + Math.round(mo) + "'>" + won(Math.round(mo)) + "</span> · 남는 돈 <span data-p9v='gap' data-v='" + Math.round(o.gap) + "'>" + won(Math.round(o.gap)) + "</span></p></li>";
+  }
+  function p9Click(mb, h, ev) {
+    var t = ev.target.closest ? ev.target.closest("button") : null; if (!t || !h.contains(t)) return;
+    var k = t.getAttribute("data-p9"), ans = t.getAttribute("data-p9a"), pk = t.getAttribute("data-p9pick");
+    if (k === "close") { p9Close(mb); return; }
+    if (k === "bud") { p9Close(mb); budOpen("sSalary"); return; }
+    if (k === "go") { p9Go(mb, h); return; }
+    if (ans) {
+      var q = ans.split(":"), d = mb._p9; d.ans = d.ans || {}; d.ans[q[0]] = d.ans[q[0]] === q[1] ? "" : q[1];
+      Array.prototype.forEach.call(t.parentNode.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-p9a") === q[0] + ":" + d.ans[q[0]] ? "true" : "false"); });
+      if (q[0] === "two") { var lb = h.querySelector(".p9two"); if (lb) { lb.hidden = d.ans.two !== "yes"; if (!lb.hidden) try { lb.querySelector("input").focus(); } catch (e) {} } }
+      return;
+    }
+    if (pk != null) {   // 단지 이름 = 집 찾기와 같은 단지 카드(실거래·단지 정보·취득세는 무료 그대로)
+      var p = (mb._p9.picks || [])[+pk]; if (!p) return;
+      p9Close(mb); openFromMap(mb, p, mb._p9.res); focusOnMap(mb, p);
+    }
   }
   function pmaxRows(rows) {   // 12-11 P5: '3억 집' 같은 집값 상한 — 가장 싼 면적(분양은 가장 싼 주택형)도 넘는 단지는 뺀다
     if (!copt.pmax) return rows;
