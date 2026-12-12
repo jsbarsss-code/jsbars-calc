@@ -6732,7 +6732,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         });
       };
       var zoneSet = function () {   // 확대 단계 → 보이는 층. 겹치는 묶음은 예산 안 곳 수가 많은 쪽만
-        var lv = map.getLevel(), z = lv >= 8 ? "gu" : lv >= 6 && !fewIn ? "dong" : "pt"; cv.setAttribute("data-z", z); cv.classList.toggle("fewz", fewIn && lv >= 6);   // 12-12 map-fit-fix: 예산 안 ≤10곳이면 7단계까지 단지 숫자(동 묶음 안 씀)
+        var lv = map.getLevel(), z = lv >= 9 || (lv >= 8 && !fewIn) ? "gu" : lv >= 6 && !fewIn ? "dong" : "pt"; cv.setAttribute("data-z", z); cv.classList.toggle("fewz", fewIn && lv >= 6);   // 12-12 map-fit-fix: 예산 안 ≤10곳이면 7단계까지 단지 숫자(동 묶음 안 씀)
         if (zcs.length && zcs._on !== (z === "pt" && lv <= 5)) { zcs._on = z === "pt" && lv <= 5; zcs.forEach(function (c) { try { c.setMap(zcs._on ? map : null); } catch (e) {} }); }
         var proj = map.getProjection && map.getProjection(), bl = blockers(), placed = bl.slice(), kr = bl.slice();
         if (proj) [res.at, res.at2].forEach(function (a) { if (!a) return; try { var c = proj.containerPointFromCoords(LL(a[0], a[1])); kr.push([c.x - 19, c.y - 19, c.x + 19, c.y + 19]); placed.push([c.x - 19, c.y - 19, c.x + 19, c.y + 19]); } catch (e) {} });   // 2차: 동 묶음도 핀을 덮지 않게(실제 카카오 광화문 '행촌동 1곳'이 핀 위)
@@ -6755,7 +6755,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         atLbl();   // 12-12 map-fit-fix: 묶음 말풍선이 자리 잡은 뒤 한 번 더 — 출근역 이름표를 동 묶음('행촌동 1곳')이 덮던 것(휴대폰 광화문)
       };
       box._fit = function () {   // 손가락을 움직이기 전에 답이 보이게: 기준점 + 열쇠 3개(없으면 예산 안 가까운 10곳, 그것도 없으면 가까운 10곳)
-        box._moved = 0; box._shifted = null; box._shiftTry = null;
+        box._moved = 0; box._shifted = null; box._shiftTry = null; box._lv8 = null;
         var fullM = narrow.matches && box.classList.contains("full");
         var botM = fullM && box._snapAt === "half" ? Math.max(100, Math.min(cv.clientHeight - 230, Math.round(cv.clientHeight * 0.55) + 20)) : 100;   // 12-11 P4: 0곳이면 시트가 반쯤(55%) 올라와 있다 → 그만큼 비우고 맞춘다(점이 시트 밑에 숨지 않게). 접힘은 예전 그대로 100
         var side = Math.min(fullM ? 40 : 105, Math.round(cv.clientWidth * 0.3));   // 말풍선(위로 약 60px, 좌우 약 100px)이 잘리지 않게. 확대 단계가 띄엄띄엄이라 여백을 줄여도 휴대폰 축척은 그대로였다(12-07 실측). 휴대폰 전체 지도는 40(12-11: 105면 390px 중 180px만 썼다)
@@ -6825,11 +6825,18 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
             }
             var allIn = ins.length, th = fewIn ? 1 : Math.min(5, Math.ceil(allIn * 0.03)), n0 = cnt(0, dy0);   // 0곳이면 ins = 목록 1위 한 곳
             box._shiftTry = { n0: n0, best: best[0], th: th };   // 검사용: best 0 = 7단계·출근역 칸 안으로는 어디에 두어도 다 읽히는 예산 안이 없음(그때는 시트·목록의 '먼저 볼 집')
-            if (n0 < th && best[0] > n0 && (best[1] || best[2] !== dy0) && pxC(best[1], best[2])) box._shifted = { n0: n0, n: best[0], th: th };            if (tg.length === 1 && tg[0].j !== "in" && best[0] === 0 && proj.coordsFromContainerPoint && kakao.maps.Point) {   // 3차 ④: 예산 안 0곳인데 목록 1위가 출근역과 한 화면(7단계)에 안 들어가면 지도를 목록 1위 쪽으로 — 출근역은 칸 밖으로 나가도 된다(가는 길 글·핀 칩으로 다시 간다)
-              var z1 = lblHW(tg[0]); map.setCenter(LL(tg[0].x, tg[0].y));
-              var pj1 = map.getProjection(); map.setCenter(pj1.coordsFromContainerPoint(new kakao.maps.Point(W / 2, H / 2 - (Math.round((t + bt + z1[1]) / 2) - H / 2))));
-              box._shifted = { n0: 0, n: 1, th: th, top1: 1 };
-            }
+            if (n0 < th && best[0] > n0 && (best[1] || best[2] !== dy0) && pxC(best[1], best[2])) box._shifted = { n0: n0, n: best[0], th: th };
+            //   4차(검증실 FAIL 9473452): 3차의 '0곳이면 지도를 목록 1위 쪽으로(출근역 칸 밖 허용)'는 뺐다 — 광화문으로 바꿔도 뚝섬 때와 같은 자리(둘 다 목록 1위 용두동)라 운영규칙 2-1 ⑦ 위반.
+            //   출근역은 늘 보이는 칸 안. 7·8단계로도 목록 1위가 같이 안 들어가면 목록 1위는 시트 첫 줄로만
+          };
+          var visA = function () { var q = padM(); return [Math.max(mT - 8, q[0]), cv.clientHeight - Math.max(mB - 8, q[1])]; };   // 4차: 보이는 칸 [위, 아래](칩 줄·조건 단추·시트 밑 제외)
+          var atSeen = function () {   // 4차: 출근역 핀이 보이는 칸 안(칩·시트 밑 아님)인가
+            var pj = map.getProjection && map.getProjection(), W = cv.clientWidth, v = visA(); if (!pj) return true;
+            return ats.every(function (a) { var c = pj.containerPointFromCoords(LL(a[0], a[1])); return c.x > 19 && c.x < W - 19 && c.y - 19 > v[0] && c.y + 19 < v[1]; });
+          };
+          var lbSeen = function (x) {   // 4차: 숫자 말풍선 전체가 보이는 칸 안인가
+            var pj = map.getProjection && map.getProjection(), W = cv.clientWidth, v = visA(); if (!pj || !x) return false;
+            var c = pj.containerPointFromCoords(LL(x.x, x.y)), z = lblHW(x); return c.x - z[0] > 2 && c.x + z[0] < W - 2 && c.y - z[1] > v[0] + 2 && c.y + 4 < v[1];
           };
           if (!must.length) { cf([], [0, 0, 0, 0]); map.setLevel(5); atC(); }   // 예산 안 0곳(조금 넘침·가장 덜 모자란 곳도 없음): 출근역 중심 5단계
           else {
@@ -6841,10 +6848,15 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
             fitOn(must);
             if (map.getLevel() > 7 && keys.length && must.length > keys.length && !fewIn) fitOn(keys);   // 유력 후보까지는 7단계에 안 들어가면 출근역 + 열쇠만
             if (map.getLevel() > 7 && fewIn) {   // 예산 안이 적으면 들어가는 만큼: 예산 안(출근역에서 가까운 순) → 가장 덜 모자란 곳(부족액 작은 순)
-              var byD = must.slice().sort(function (a, c) { var ia = a.j === "in" ? 0 : 1, ic = c.j === "in" ? 0 : 1; return ia - ic || (ia ? rOf(a) - rOf(c) : dd(a) - dd(c)); });
+              var byD = must.slice().sort(function (a, c) { var ia = a.j === "in" ? 0 : 1, ic = c.j === "in" ? 0 : 1; return ia - ic || rOf(a) - rOf(c) || dd(a) - dd(c); });   // 4차: 예산 안도 목록 순서(목록 1위가 맨 앞 — 저장값 광화문 2곳에서 목록 1위가 지도에 없었다)
               for (var k = byD.length - 1; k >= 1 && map.getLevel() > 7; k--) fitOn(byD.slice(0, k));
+              if (map.getLevel() > 7 && pts.filter(function (x) { return x.j === "in"; }).length <= 2) {   // 4차 총괄 결정(예산 안 0~2곳): 예산 안 곳(0곳이면 목록 1위) + 출근역이 7로 안 되면 그 경우에만 8단계까지(8에서도 숫자 — zoneSet·lblSet). 출근역 핀 보이는 칸 안이 먼저
+                var nCore = Math.max(1, byD.filter(function (x) { return x.j === "in"; }).length);
+                for (var k8 = Math.min(nCore, byD.length); k8 >= 1; k8--) { fitOn(byD.slice(0, k8)); if (map.getLevel() <= 8 && atSeen() && lbSeen(byD[0])) { box._lv8 = { n: k8 }; break; } }
+                if (!box._lv8) map.setLevel(9);   // 8로도 안 되면 아래 7단계 출근역 중심(목록 1위는 시트 첫 줄)
+              }
             }
-            if (map.getLevel() > 7) {   // 그래도 넓으면 7단계(동 묶음 곳 수가 보이는 끝) — 화면 밖 열쇠는 아래 '먼저 볼 집'·목록에 있다
+            if (map.getLevel() > (box._lv8 ? 8 : 7)) {   // 그래도 넓으면 7단계(동 묶음 곳 수가 보이는 끝) — 화면 밖 열쇠는 아래 '먼저 볼 집'·목록에 있다
               map.setLevel(7); if (!res.at2) atC(); shift();
               if (fewIn && map.getProjection) {   // 맞춘 칸 안에 숫자로 볼 곳이 하나도 없으면 칸 안의 가장 덜 모자란 곳 3곳을 숫자로
                 var pj = map.getProjection(), W2 = cv.clientWidth, H2 = cv.clientHeight, inV = function (x) { var c = pj.containerPointFromCoords(LL(x.x, x.y)), z = lblHW(x); return c.x - z[0] > 2 && c.x + z[0] < W2 - 2 && c.y - z[1] > mT - 6 && c.y < H2 - mB; };   // 말풍선 전체가 칸 안
@@ -6853,6 +6865,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
             }
           }
           if (map.getLevel() < 4) map.setLevel(4);
+          if (!res.at2 && !atSeen()) atC();   // 4차: 어떤 맞춤 뒤에도 출근역 핀은 보이는 칸 안(운영규칙 2-1 ⑦ — 검색어를 바꾸면 지도가 새 출근역을 보여야 한다)
           box._fitAt = Date.now();
           if (fullM) box._settle();
           return;
@@ -6891,7 +6904,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       };
       box._relabel = function () { pts.forEach(function (x) { if (x.el) x.el.firstChild.textContent = lblText(x.p, res); }); grpText(); lblSet(); };
       var lblSet = function () {   // 가까이(4단계 이하) = 숫자 라벨. 겹치면 우선순위(예산 안 → 출근 짧은 순) 높은 단지만 숫자, 나머지는 점
-        var wide = map.getLevel() > 5, on = !wide || (fewIn && map.getLevel() <= 7); cv.classList.toggle("lbl", on);   // 12-12 map-fit-fix: 예산 안 ≤10곳이면 6~7단계도 숫자(그 곳들 + 가장 덜 모자란 곳만)
+        var wide = map.getLevel() > 5, on = !wide || (fewIn && map.getLevel() <= 8); cv.classList.toggle("lbl", on);   // 12-12 map-fit-fix: 예산 안 ≤10곳이면 6~7단계도 숫자(그 곳들 + 가장 덜 모자란 곳만)
         if (!on) { pts.forEach(function (x) { if (x.ov && x.ov.setZIndex && x.el && !x.el.classList.contains("nl")) { x.el.classList.add("nl"); x.ov.setZIndex(x.z0); } }); return; }   // 12-09: 5단계부터 숫자(점만 수십 개 깔리던 단계)
         var proj = map.getProjection && map.getProjection(), placed = blockers(), keyEls = keys.map(function (k) { return k.p; }), anyIn = pts.some(function (x) { return x.j !== "out"; });
         if (proj) keys.forEach(function (k) { try {   // '먼저 볼' 말풍선 자리(점 위 약 52px·폭 180px)는 비워 둔다
