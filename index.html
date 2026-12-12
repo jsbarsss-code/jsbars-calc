@@ -6733,7 +6733,10 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         if (!H) return [0, 0];
         box.querySelectorAll(".fmbar, .fmtop > *, .exband, .fmsh, .fmcard:not([hidden]), .fmkeys:not([hidden])").forEach(function (e) {
           var r = e.getBoundingClientRect(); if (!r.width || !r.height || getComputedStyle(e).display === "none") return;
-          var y0 = r.top - cr.top, y1 = r.bottom - cr.top; if (y1 <= 0 || y0 >= H) return;
+          var y0 = r.top - cr.top, y1 = r.bottom - cr.top;
+          var ty = e.classList.contains("fmsh") && /translateY\((-?[\d.]+)px\)/.exec(e.style.transform || "");   // 12-12 업무판 20261212-09 ①: 시트는 움직이는 중(0.28초)이면 지금 자리가 아니라 갈 자리로 — 펼침에서 내려오는 도중이면 위·아래 어느 쪽에도 안 세어져 아래 여백이 0이 됐다(출근역 이름표가 시트 밑)
+          if (ty && e.parentNode) { y0 = e.parentNode.getBoundingClientRect().top + parseFloat(ty[1]) - cr.top; y1 = y0 + r.height; }
+          if (y1 <= 0 || y0 >= H) return;
           if (y1 < H / 2) t = Math.max(t, y1); else if (y0 > H / 2) bt = Math.min(bt, y0);
         });
         return [Math.round(t), Math.round(H - bt)];
