@@ -929,14 +929,14 @@ details.ask[open] > summary::after { content: " ⌃"; }
 .fmdot.sel::after { transform: scale(2); outline: 2px solid #141a26; outline-offset: 1px; }
 .fmkey.sel { outline: 3px solid #f0c05a; outline-offset: 1px; }
 .fmdot:focus-visible { outline: 2px solid #141a26; border-radius: 50%; }
-.fmkey { position: relative; display: flex; align-items: center; gap: 7px; max-width: 220px; padding: 6px 10px 7px 8px; margin-bottom: 9px; border: 0; border-radius: 8px; background: #14284b; color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.fmkey { --kt: 7px; transform: translate(-50%, calc(-100% - var(--kt)));   /* 3차: 꼬리 끝(--kt = ::after 꼬리 길이)이 집 자리 */ position: relative; display: flex; align-items: center; gap: 7px; max-width: 220px; padding: 6px 10px 7px 8px; margin-bottom: 9px; border: 0; border-radius: 8px; background: #14284b; color: #fff; font: inherit; text-align: left; cursor: pointer; }
 .fmkey::after { content: ""; position: absolute; left: 50%; bottom: -7px; margin-left: -7px; border: 7px solid transparent; border-bottom: 0; border-top-color: #14284b; }
 .fmkey svg { flex: none; width: 24px; height: 24px; color: #f0c05a; }
 .fmkey span { min-width: 0; display: grid; line-height: 1.25; }
 .fmkey b { font-size: 15px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fmkey small { font-size: 13.5px; font-weight: 600; color: rgba(255, 255, 255, 0.86); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .fmkey.hi, .fmkey:focus-visible { outline: 3px solid #f0c05a; outline-offset: 1px; }
-.fmat { position: relative; display: grid; justify-items: center; pointer-events: none; }   /* 12-12 map-fit: 핀 동그라미가 출근역 자리, 이름표는 따로 떠서 말풍선에 덮이면 위·오른쪽·왼쪽으로 옮긴다 */
+.fmat { transform: translate(-50%, -50%); position: relative; display: grid; justify-items: center; pointer-events: none; }   /* 12-12 map-fit: 핀 동그라미가 출근역 자리, 이름표는 따로 떠서 말풍선에 덮이면 위·오른쪽·왼쪽으로 옮긴다 */
 .fmat span { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 3px; }
 .fmat.up span { top: auto; bottom: 100%; margin: 0 0 3px; }
 .fmat.rt span { top: 50%; left: 100%; transform: translateY(-50%); margin: 0 0 0 4px; }
@@ -1062,8 +1062,8 @@ html.fmlock[data-tab="find"], html.fmlock[data-tab="find"] body { overflow: hidd
 :root { --keymask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21H2.8V10.2L12 3l9.2 7.2V21z' fill='none' stroke='black' stroke-width='2.2' stroke-linejoin='round'/%3E%3Crect x='7' y='11' width='8.6' height='10' rx='.8' fill='none' stroke='black' stroke-width='1.8'/%3E%3Crect x='11.9' y='12.9' width='2.6' height='4.9' rx='.7'/%3E%3C/svg%3E"); }
 
 /* MAP_PLAN 2차: 확대 단계 묶음. 원이 아니라 둥근 이름표 — 이름 · 예산 안 곳 수 · 지도 숫자 기준 한 줄 */
-.fmapc div:has(> .fmgrp), .fmapc div:has(> .fmdot) { pointer-events: none; }   /* 2차: CSS로 가운데 맞춘 뒤엔 카카오 겉 상자가 보이는 자리의 오른쪽 아래에 남아 핀·옆 점의 누르기를 가로챘다 */
-.fmdot, .fmgrp { pointer-events: auto; }
+.fmapc div:has(> .fmgrp), .fmapc div:has(> .fmdot), .fmapc div:has(> .fmkey), .fmapc div:has(> .fmat) { pointer-events: none; }   /* 3차: 오버레이 기준점은 전부 (0,0) + CSS transform — 열쇠 꼬리 끝(7px)·점·묶음 가운데·핀 가운데가 집 자리 */   /* 2차: CSS로 가운데 맞춘 뒤엔 카카오 겉 상자가 보이는 자리의 오른쪽 아래에 남아 핀·옆 점의 누르기를 가로챘다 */
+.fmdot, .fmgrp, .fmkey { pointer-events: auto; }
 .fmgrp { transform: translate(-50%, -50%); display: none; justify-items: center; gap: 0; min-width: 64px; padding: 6px 11px 7px; border: 2px solid #fff; border-radius: 22px; background: #2155d6; color: #fff; font: inherit; line-height: 1.2; cursor: pointer; white-space: nowrap; }
 .fmgrp b { font-size: 14.5px; font-weight: 800; }
 .fmgrp em { font-style: normal; font-size: 15.5px; font-weight: 800; margin-left: 5px; font-variant-numeric: tabular-nums; }
@@ -1306,6 +1306,7 @@ header { padding: 20px 0 8px; }
 .vsp b { font-size: 15px; font-weight: 800; } .vsp small { font-size: 12.5px; font-weight: 700; color: #2155d6; }
 .fmkey { background: #fff; color: #14284b; border: 1px solid rgba(20, 40, 75, .16); border-radius: 12px; padding: 5px 10px 6px 7px; gap: 6px; box-shadow: 0 1px 2px rgba(20, 40, 75, .16), 0 4px 12px rgba(20, 40, 75, .12); }
 .fmkey::after { border-width: 6px 6px 0; margin-left: -6px; bottom: -6px; border-top-color: #fff; }
+.fmkey { --kt: 6px; }   /* 3차: 위 꼬리 6px과 같게(기준점 transform) */
 .fmkey svg { width: 20px; height: 20px; color: #b07d0a; }
 .fmkey b { font-size: 14px; } .fmkey small { font-size: 12.5px; color: #4a5568; }
 .fmkey.sel { background: #14284b; color: #fff; outline: 0; } .fmkey.sel::after { border-top-color: #14284b; } .fmkey.sel small { color: rgba(255, 255, 255, .86); } .fmkey.sel svg { color: #f0c05a; }
@@ -6615,7 +6616,9 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       //   0~2곳이면 가장 덜 모자란 곳(부족액 작은 순)을 더해 3곳까지 — 숫자가 하나도 안 보이는 지도를 만들지 않는다
       var fewIn = !!res.o1 && !res.near && !res.school && pts.filter(function (x) { return x.j === "in"; }).length <= 10, lab = [];
       var lackOf = function (x) { var o = fOf(x.p).o; return o && o.gap != null ? -o.gap : Infinity; };
-      var labMore = function (pool) { return pool.filter(function (x) { return x.j !== "in" && lab.indexOf(x) < 0 && lackOf(x) < Infinity; }).sort(function (a, c) { return lackOf(a) - lackOf(c); }); };
+      rows.forEach(function (p, i) { p._ri = i; });   // 3차: 목록 순서(0곳이면 목록 1위 = 가장 덜 모자란 곳) — 지도가 고르는 '가장 덜 모자란 곳'을 목록과 같게
+      var rOf = function (x) { return x.p._ri != null ? x.p._ri : 1e9; };
+      var labMore = function (pool) { return pool.filter(function (x) { return x.j !== "in" && lab.indexOf(x) < 0 && lackOf(x) < Infinity; }).sort(function (a, c) { return rOf(a) - rOf(c) || lackOf(a) - lackOf(c); }); };   // 3차: 목록 순서 먼저(휴대폰 저장값 뚝섬 0곳: 지도 −13억·−7.8억인데 목록 1위 −2,521만)
       if (fewIn) { lab = pts.filter(function (x) { return x.j === "in"; }); if (lab.length < 3) lab = lab.concat(labMore(pts.slice(0, MAP_DOTS)).slice(0, 3 - lab.length)); }
       box._lab = function () { return lab; };   // 검사(tmapfit Z)가 숫자로 볼 곳을 확인
       cv.innerHTML = "";
@@ -6645,14 +6648,14 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         el.innerHTML = KEYSVG + "<span><b>" + esc(x.p.cx.n) + "</b><small>" + esc(keyLine(x.p, res)) + "</small></span>";
         el.addEventListener("click", function (ev) { ev.stopPropagation(); onPick(x.p, "key"); });
         x.p._dot = el;
-        x.kov = new kakao.maps.CustomOverlay({ map: map, position: LL(x.x, x.y), content: el, xAnchor: 0.5, yAnchor: 1, zIndex: 10 - i, clickable: true }); x.kz = 10 - i;
+        x.kov = new kakao.maps.CustomOverlay({ map: map, position: LL(x.x, x.y), content: el, xAnchor: 0, yAnchor: 0, zIndex: 10 - i, clickable: true }); x.kz = 10 - i;   // 3차: 기준점은 CSS(.fmkey transform) — 카카오가 만들 때 잰 큰 말풍선 크기로 아이콘만(kc)을 그려 집에서 약 70px 어긋났다(같은 원인 2번째 → 오버레이 기준점은 전부 CSS)
       });
       var atEls = [];
       [[res.at, res.atName], [res.at2, res.atName2]].forEach(function (o) {   // 출근역(맞벌이면 두 곳)
         if (!o[0]) return;
         var an = document.createElement("div"); an.className = "fmat"; atEls.push(an);
         an.innerHTML = "<i>" + KEYSVG + "</i><span>" + esc(o[1] || "") + "</span>";
-        new kakao.maps.CustomOverlay({ map: map, position: LL(o[0][0], o[0][1]), content: an, xAnchor: 0.5, yAnchor: 0.5, zIndex: 4 });   // 열쇠 말풍선 아래(말풍선 글자를 가리지 않게)
+        new kakao.maps.CustomOverlay({ map: map, position: LL(o[0][0], o[0][1]), content: an, xAnchor: 0, yAnchor: 0, zIndex: 4 });   // 3차: 가운데는 CSS(.fmat transform)   // 열쇠 말풍선 아래(말풍선 글자를 가리지 않게)
       });
       // MAP_PLAN 2차(12-08): 멀리 보면 구 → 동 묶음 "당산동 12곳", 가까이(5단계 이하) 단지 점. 진한 건 '내가 살 수 있는 곳'(호갱노노는 비싼 곳이 진하다)
       var grps = [];
@@ -6810,7 +6813,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
             box._shifted = null;
             var proj = map.getProjection && map.getProjection(), W = cv.clientWidth, H = cv.clientHeight; if (!proj || res.at2) return;
             var q = padM(), t = Math.max(mT - 8, q[0]), bt = H - Math.max(mB - 8, q[1]), dy0 = atDy();
-            var ins = pts.filter(function (x) { return x.j === "in"; }).map(function (x) { var c = proj.containerPointFromCoords(LL(x.x, x.y)), z = lblHW(x); return [c.x, c.y - dy0, z[0], z[1]]; });   // 출근역이 칸 한가운데일 때 자리(지금은 atC로 dy0만큼 내려가 있다)
+            var tg = pts.filter(function (x) { return x.j === "in"; }); if (!tg.length && lab.length) tg = [lab[0]];   // 3차: 예산 안 0곳이면 목록 1위(가장 덜 모자란 곳)가 보이게 옮긴다
+            var ins = tg.map(function (x) { var c = proj.containerPointFromCoords(LL(x.x, x.y)), z = lblHW(x); return [c.x, c.y - dy0, z[0], z[1]]; });   // 출근역이 칸 한가운데일 때 자리(지금은 atC로 dy0만큼 내려가 있다)
             var a = [W / 2, H / 2], fit = function (c, dx, dy) { var x = c[0] + dx, y = c[1] + dy; return x - c[2] > 2 && x + c[2] < W - 2 && y - c[3] > t + 2 && y + 4 < bt; };
             var cnt = function (dx, dy) { return ins.filter(function (c) { return fit(c, dx, dy); }).length; }, best = [-1, 0, 0];
             for (var i = -4; i <= 4; i++) for (var j = -4; j <= 4; j++) {   // 출근역이 칸 안에 남는 끝까지(가로 ±(W/2−45) — 핀 반지름 17 + 여유, 이름표는 위·옆으로 옮겨 간다 / 세로 칸 위·아래 끝까지) 9×9 자리
@@ -6819,9 +6823,13 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
               var n = cnt(dx, dy);
               if (n > best[0] || (n === best[0] && Math.abs(dx) + Math.abs(dy - dy0) < Math.abs(best[1]) + Math.abs(best[2] - dy0))) best = [n, dx, dy];
             }
-            var allIn = ins.length, th = fewIn ? 1 : Math.min(5, Math.ceil(allIn * 0.03)), n0 = cnt(0, dy0);
+            var allIn = ins.length, th = fewIn ? 1 : Math.min(5, Math.ceil(allIn * 0.03)), n0 = cnt(0, dy0);   // 0곳이면 ins = 목록 1위 한 곳
             box._shiftTry = { n0: n0, best: best[0], th: th };   // 검사용: best 0 = 7단계·출근역 칸 안으로는 어디에 두어도 다 읽히는 예산 안이 없음(그때는 시트·목록의 '먼저 볼 집')
-            if (n0 < th && best[0] > n0 && (best[1] || best[2] !== dy0) && pxC(best[1], best[2])) box._shifted = { n0: n0, n: best[0], th: th };
+            if (n0 < th && best[0] > n0 && (best[1] || best[2] !== dy0) && pxC(best[1], best[2])) box._shifted = { n0: n0, n: best[0], th: th };            if (tg.length === 1 && tg[0].j !== "in" && best[0] === 0 && proj.coordsFromContainerPoint && kakao.maps.Point) {   // 3차 ④: 예산 안 0곳인데 목록 1위가 출근역과 한 화면(7단계)에 안 들어가면 지도를 목록 1위 쪽으로 — 출근역은 칸 밖으로 나가도 된다(가는 길 글·핀 칩으로 다시 간다)
+              var z1 = lblHW(tg[0]); map.setCenter(LL(tg[0].x, tg[0].y));
+              var pj1 = map.getProjection(); map.setCenter(pj1.coordsFromContainerPoint(new kakao.maps.Point(W / 2, H / 2 - (Math.round((t + bt + z1[1]) / 2) - H / 2))));
+              box._shifted = { n0: 0, n: 1, th: th, top1: 1 };
+            }
           };
           if (!must.length) { cf([], [0, 0, 0, 0]); map.setLevel(5); atC(); }   // 예산 안 0곳(조금 넘침·가장 덜 모자란 곳도 없음): 출근역 중심 5단계
           else {
@@ -6833,7 +6841,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
             fitOn(must);
             if (map.getLevel() > 7 && keys.length && must.length > keys.length && !fewIn) fitOn(keys);   // 유력 후보까지는 7단계에 안 들어가면 출근역 + 열쇠만
             if (map.getLevel() > 7 && fewIn) {   // 예산 안이 적으면 들어가는 만큼: 예산 안(출근역에서 가까운 순) → 가장 덜 모자란 곳(부족액 작은 순)
-              var byD = must.slice().sort(function (a, c) { var ia = a.j === "in" ? 0 : 1, ic = c.j === "in" ? 0 : 1; return ia - ic || (ia ? lackOf(a) - lackOf(c) : dd(a) - dd(c)); });
+              var byD = must.slice().sort(function (a, c) { var ia = a.j === "in" ? 0 : 1, ic = c.j === "in" ? 0 : 1; return ia - ic || (ia ? rOf(a) - rOf(c) : dd(a) - dd(c)); });
               for (var k = byD.length - 1; k >= 1 && map.getLevel() > 7; k--) fitOn(byD.slice(0, k));
             }
             if (map.getLevel() > 7) {   // 그래도 넓으면 7단계(동 묶음 곳 수가 보이는 끝) — 화면 밖 열쇠는 아래 '먼저 볼 집'·목록에 있다
