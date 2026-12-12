@@ -905,7 +905,7 @@ details.ask[open] > summary::after { content: " ⌃"; }
 .fd.out { background: #7d8799; }
 .fmleg .fk svg { width: 19px; height: 19px; color: var(--key); }
 .fmsub { margin: 4px 0 0; font-size: 14.5px; color: var(--muted); }
-.fmdot { width: 30px; height: 30px; padding: 0; border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; }
+.fmdot { width: 30px; height: 30px; padding: 0; border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; transform: translate(-50%, -50%); }   /* 12-12 map-fit-fix 2차: 가운데 맞춤은 CSS가 한다(오버레이 기준점 0,0) — 진짜 카카오는 기준점 어긋남을 만들 때 크기로 한 번만 재서, 30px 점으로 잰 뒤 숫자 말풍선이 되면 오른쪽으로 약 16px 밀렸다 */
 .fmdot::after { content: ""; width: 14px; height: 14px; border-radius: 50%; box-sizing: border-box; transition: transform .12s; box-shadow: 0 1px 3px rgba(20, 40, 75, .45); }   /* 12-09: 지도 바탕(카카오 아파트·가게 아이콘) 위에서 튀게 */
 .fmdot.in::after { background: #2155d6; border: 2px solid #fff; }
 .fmdot.near::after { background: #fff; border: 2.5px solid #2155d6; }
@@ -917,7 +917,7 @@ details.ask[open] > summary::after { content: " ⌃"; }
 .fmapc.lbl .fmdot.nl { width: 30px; height: 30px; }
 .fmapc.lbl .fmdot.nl span { display: none !important; }
 .fmapc.fewz .fmdot.nl { display: none; }   /* 12-12 map-fit-fix: 예산 안 ≤10곳을 6~7단계에서 숫자로 볼 때 나머지 점 수백 개는 숨김 */
-.fmapc.lbl .fmdot:not(.nl) { transform: translateY(calc(-50% - 5px)); }   /* 꼬리 끝이 집 자리에 오게 위로 */
+.fmapc.lbl .fmdot:not(.nl) { transform: translate(-50%, calc(-100% - 5px)); }   /* 꼬리 끝이 집 자리에 오게 위로 */
 .fmapc.lbl .fmdot span { position: relative; display: block; padding: 3px 7px; border-radius: 7px; box-shadow: 0 0 0 1.5px #fff, 0 1px 4px rgba(20, 40, 75, .4); font-size: 12.5px; font-weight: 800; line-height: 1.35; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .fmapc.lbl .fmdot.in span { background: #2155d6; color: #fff; }
 .fmapc.lbl .fmdot span::after { content: ""; position: absolute; left: 50%; bottom: -6px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top: 6px solid #2155d6; }
@@ -1062,7 +1062,9 @@ html.fmlock[data-tab="find"], html.fmlock[data-tab="find"] body { overflow: hidd
 :root { --keymask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21H2.8V10.2L12 3l9.2 7.2V21z' fill='none' stroke='black' stroke-width='2.2' stroke-linejoin='round'/%3E%3Crect x='7' y='11' width='8.6' height='10' rx='.8' fill='none' stroke='black' stroke-width='1.8'/%3E%3Crect x='11.9' y='12.9' width='2.6' height='4.9' rx='.7'/%3E%3C/svg%3E"); }
 
 /* MAP_PLAN 2차: 확대 단계 묶음. 원이 아니라 둥근 이름표 — 이름 · 예산 안 곳 수 · 지도 숫자 기준 한 줄 */
-.fmgrp { display: none; justify-items: center; gap: 0; min-width: 64px; padding: 6px 11px 7px; border: 2px solid #fff; border-radius: 22px; background: #2155d6; color: #fff; font: inherit; line-height: 1.2; cursor: pointer; white-space: nowrap; }
+.fmapc div:has(> .fmgrp), .fmapc div:has(> .fmdot) { pointer-events: none; }   /* 2차: CSS로 가운데 맞춘 뒤엔 카카오 겉 상자가 보이는 자리의 오른쪽 아래에 남아 핀·옆 점의 누르기를 가로챘다 */
+.fmdot, .fmgrp { pointer-events: auto; }
+.fmgrp { transform: translate(-50%, -50%); display: none; justify-items: center; gap: 0; min-width: 64px; padding: 6px 11px 7px; border: 2px solid #fff; border-radius: 22px; background: #2155d6; color: #fff; font: inherit; line-height: 1.2; cursor: pointer; white-space: nowrap; }
 .fmgrp b { font-size: 14.5px; font-weight: 800; }
 .fmgrp em { font-style: normal; font-size: 15.5px; font-weight: 800; margin-left: 5px; font-variant-numeric: tabular-nums; }
 .fmgrp small { font-size: 12px; font-weight: 700; color: rgba(255, 255, 255, 0.88); font-variant-numeric: tabular-nums; }
@@ -6636,14 +6638,14 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         el.addEventListener("click", function (ev) { ev.stopPropagation(); onPick(x.p, "dot"); });
         x.p._dot = el; x.el = el;
         x.z0 = rank[x.j] === 2 ? 1 : rank[x.j] === 1 ? 2 : 3;
-        x.ov = new kakao.maps.CustomOverlay({ map: map, position: LL(x.x, x.y), content: el, xAnchor: 0.5, yAnchor: 0.5, zIndex: x.z0, clickable: true });
+        x.ov = new kakao.maps.CustomOverlay({ map: map, position: LL(x.x, x.y), content: el, xAnchor: 0, yAnchor: 0, zIndex: x.z0, clickable: true });   // 2차: 가운데 맞춤은 CSS(.fmdot transform)
       });
       keys.forEach(function (x, i) {
         var el = document.createElement("button"); el.type = "button"; el.className = "fmkey";
         el.innerHTML = KEYSVG + "<span><b>" + esc(x.p.cx.n) + "</b><small>" + esc(keyLine(x.p, res)) + "</small></span>";
         el.addEventListener("click", function (ev) { ev.stopPropagation(); onPick(x.p, "key"); });
         x.p._dot = el;
-        new kakao.maps.CustomOverlay({ map: map, position: LL(x.x, x.y), content: el, xAnchor: 0.5, yAnchor: 1, zIndex: 10 - i, clickable: true });
+        x.kov = new kakao.maps.CustomOverlay({ map: map, position: LL(x.x, x.y), content: el, xAnchor: 0.5, yAnchor: 1, zIndex: 10 - i, clickable: true }); x.kz = 10 - i;
       });
       var atEls = [];
       [[res.at, res.atName], [res.at2, res.atName2]].forEach(function (o) {   // 출근역(맞벌이면 두 곳)
@@ -6669,7 +6671,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
             if (lv > to) map.setLevel(to); else if (lv < (o.kind === "gu" ? 6 : 4)) map.setLevel(o.kind === "gu" ? 6 : 4);
           });
           o.el = el; grps.push(o);
-          new kakao.maps.CustomOverlay({ map: map, position: LL(o.x, o.y), content: el, xAnchor: 0.5, yAnchor: 0.5, zIndex: o.ins.length ? 6 : 5, clickable: true });
+          new kakao.maps.CustomOverlay({ map: map, position: LL(o.x, o.y), content: el, xAnchor: 0, yAnchor: 0, zIndex: o.ins.length ? 6 : 5, clickable: true });   // 2차: 묶음은 숨긴 채 만들어져 진짜 카카오가 크기 0으로 재 기준점이 왼쪽 위에 붙었다(실제 광화문 '행촌동 1곳'이 오른쪽 아래로 밀려 핀을 덮음) → 가운데 맞춤은 CSS
         });
       });
       var grpText = function () {   // 둘째 줄 = 지도 숫자 전환과 같은 기준(남는 돈 최대 · 매달 가장 적게 · 출근 가장 짧게)
@@ -6713,7 +6715,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       var atLbl = function () {   // 12-12 map-fit: 출근역 이름표('광화문 출근')가 열쇠 말풍선에 덮이면 이름표를 위 → 오른쪽 → 왼쪽으로 옮긴다(핀 동그라미는 그 자리, 말풍선은 위 층 그대로)
         //   12-12 map-fit-fix: 피할 것에 보이는 동 묶음 말풍선도 넣는다. 네 자리 모두 겹치면 덜 겹치는 자리에 두고, 그래도 겹치는 동 묶음은 숨긴다(이름표가 먼저 — 출근역이 어디인지가 지도의 기준)
         var ge = [].filter.call(cv.querySelectorAll(".fmgrp"), function (e) { var r = e.getBoundingClientRect(); return r.width && r.height; });
-        var kb = [].map.call(cv.querySelectorAll(".fmkey"), function (e) { return e.getBoundingClientRect(); }).concat(ge.map(function (e) { return e.getBoundingClientRect(); })).filter(function (r) { return r.width && r.height; });
+        var kb = [].map.call(cv.querySelectorAll(".fmkey:not(.kc)"), function (e) { return e.getBoundingClientRect(); }).concat(ge.map(function (e) { return e.getBoundingClientRect(); })).filter(function (r) { return r.width && r.height; });
         atEls.forEach(function (an) {
           var sp = an.querySelector("span"), pick = "", best = Infinity;
           ["", "up", "rt", "lf"].some(function (c) {
@@ -6730,10 +6732,13 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         var lv = map.getLevel(), z = lv >= 8 ? "gu" : lv >= 6 && !fewIn ? "dong" : "pt"; cv.setAttribute("data-z", z); cv.classList.toggle("fewz", fewIn && lv >= 6);   // 12-12 map-fit-fix: 예산 안 ≤10곳이면 7단계까지 단지 숫자(동 묶음 안 씀)
         if (zcs.length && zcs._on !== (z === "pt" && lv <= 5)) { zcs._on = z === "pt" && lv <= 5; zcs.forEach(function (c) { try { c.setMap(zcs._on ? map : null); } catch (e) {} }); }
         var proj = map.getProjection && map.getProjection(), bl = blockers(), placed = bl.slice(), kr = bl.slice();
-        if (proj) [res.at, res.at2].forEach(function (a) { if (!a) return; try { var c = proj.containerPointFromCoords(LL(a[0], a[1])); kr.push([c.x - 19, c.y - 19, c.x + 19, c.y + 19]); } catch (e) {} });   // 12-12 map-fit-fix: 출근역 핀을 덮는 열쇠 말풍선은 아이콘만(강남: 바로 옆 단지 말풍선이 핀을 덮어 출근역이 안 보였다)
+        if (proj) [res.at, res.at2].forEach(function (a) { if (!a) return; try { var c = proj.containerPointFromCoords(LL(a[0], a[1])); kr.push([c.x - 19, c.y - 19, c.x + 19, c.y + 19]); placed.push([c.x - 19, c.y - 19, c.x + 19, c.y + 19]); } catch (e) {} });   // 2차: 동 묶음도 핀을 덮지 않게(실제 카카오 광화문 '행촌동 1곳'이 핀 위)
+        var cW = cv.clientWidth, cH = cv.clientHeight; kr.push([-9999, -9999, 1, 9999], [cW - 1, -9999, 9999, 9999], [-9999, -9999, 9999, 1]);   // 2차: 말풍선이 지도 칸 왼쪽·오른쪽·위 끝에 걸려 잘리면 아이콘만(실제 카카오 연속 검색에서 반쯤 잘린 말풍선)   // 12-12 map-fit-fix: 출근역 핀을 덮는 열쇠 말풍선은 아이콘만(강남: 바로 옆 단지 말풍선이 핀을 덮어 출근역이 안 보였다)
         if (proj) keys.forEach(function (k) { try {   // 열쇠 말풍선끼리 겹치면 뒤 순위는 열쇠 아이콘만
-          var c = proj.containerPointFromCoords(LL(k.x, k.y)), w = (z === "gu" ? k.p.cx.n.length * 15 + 52 : 210) / 2, r = [c.x - w, c.y - (z === "gu" ? 42 : 58), c.x + w, c.y];
+          var ke = k.p._dot, kc0 = ke && ke.classList.contains("kc"); if (kc0) ke.classList.remove("kc"); var ow = ke && ke.offsetWidth, oh = ke && ke.offsetHeight; if (kc0) ke.classList.add("kc");   // 2차: 말풍선 실제 크기(없으면 옛 어림)
+          var c = proj.containerPointFromCoords(LL(k.x, k.y)), w = ow ? ow / 2 + 2 : (z === "gu" ? k.p.cx.n.length * 15 + 52 : 210) / 2, r = [c.x - w, c.y - (oh ? oh + 9 : z === "gu" ? 42 : 58), c.x + w, c.y];
           var ov = kr.some(function (q) { return r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3]; }); if (k.p._dot) k.p._dot.classList.toggle("kc", ov); if (!ov) kr.push(r);
+          if (k.kov && k.kov.setZIndex) k.kov.setZIndex(ov ? 3 : k.kz);   // 12-12 map-fit-fix 2차: 아이콘만 남은 열쇠는 출근역 핀·이름표(4) 아래 층 — 실제 카카오 광화문에서 아이콘이 이름표를 덮어 '…문 출근'만 보였다
         } catch (e) {} });
         atLbl();
         if (z === "pt") return;
@@ -6747,7 +6752,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         atLbl();   // 12-12 map-fit-fix: 묶음 말풍선이 자리 잡은 뒤 한 번 더 — 출근역 이름표를 동 묶음('행촌동 1곳')이 덮던 것(휴대폰 광화문)
       };
       box._fit = function () {   // 손가락을 움직이기 전에 답이 보이게: 기준점 + 열쇠 3개(없으면 예산 안 가까운 10곳, 그것도 없으면 가까운 10곳)
-        box._moved = 0; box._shifted = null;
+        box._moved = 0; box._shifted = null; box._shiftTry = null;
         var fullM = narrow.matches && box.classList.contains("full");
         var botM = fullM && box._snapAt === "half" ? Math.max(100, Math.min(cv.clientHeight - 230, Math.round(cv.clientHeight * 0.55) + 20)) : 100;   // 12-11 P4: 0곳이면 시트가 반쯤(55%) 올라와 있다 → 그만큼 비우고 맞춘다(점이 시트 밑에 숨지 않게). 접힘은 예전 그대로 100
         var side = Math.min(fullM ? 40 : 105, Math.round(cv.clientWidth * 0.3));   // 말풍선(위로 약 60px, 좌우 약 100px)이 잘리지 않게. 확대 단계가 띄엄띄엄이라 여백을 줄여도 휴대폰 축척은 그대로였다(12-07 실측). 휴대폰 전체 지도는 40(12-11: 105면 390px 중 180px만 썼다)
@@ -6770,7 +6775,15 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
           var must = keys.concat(pts.filter(function (x) { return strongP.indexOf(x.p) >= 0 && keys.indexOf(x) < 0; }));
           if (fewIn) lab.forEach(function (x) { if (must.indexOf(x) < 0) must.push(x); });
           if (!must.length) must = pts.filter(function (x) { return x.j === "in"; }).sort(function (a, c) { return dd(a) - dd(c); }).slice(0, 3);   // 유력 후보가 없으면 가까운 예산 안 3곳
-          var atC = function () { map.setCenter(LL(res.at[0], res.at[1])); if (map.panBy && mB !== mT) map.panBy(0, Math.round((mB - mT) / 2)); };   // 가운데 = 위 칩 줄·아래 시트를 뺀 보이는 칸 가운데(시트가 반쯤 올라와도 역이 시트 밑에 숨지 않게)
+          var pxC = function (dx, dy) {   // 12-12 map-fit-fix 2차: 출근역을 칸 한가운데서 (dx, dy)px 옮긴 자리에 두게 가운데를 바로 정한다. panBy는 진짜 카카오에서 부드럽게(비동기) 움직여, 바로 뒤 계산이 옮기기 전 화면으로 돌았다
+            map.setCenter(LL(res.at[0], res.at[1])); if (!dx && !dy) return true;
+            var pj = map.getProjection && map.getProjection();
+            if (pj && pj.coordsFromContainerPoint && kakao.maps.Point) { map.setCenter(pj.coordsFromContainerPoint(new kakao.maps.Point(cv.clientWidth / 2 - dx, cv.clientHeight / 2 - dy))); return true; }
+            if (map.panBy) { map.panBy(-dx, -dy); return true; }
+            return false;
+          };
+          var atDy = function () { return Math.round((mT - mB) / 2); };   // 출근역이 위 칩 줄·아래 시트를 뺀 보이는 칸 가운데에 오는 세로 자리
+          var atC = function () { pxC(0, atDy()); };   // 가운데 = 위 칩 줄·아래 시트를 뺀 보이는 칸 가운데(시트가 반쯤 올라와도 역이 시트 밑에 숨지 않게)   // 가운데 = 위 칩 줄·아래 시트를 뺀 보이는 칸 가운데(시트가 반쯤 올라와도 역이 시트 밑에 숨지 않게)
           var kSz = function (k) { var e = k.p._dot; if (!e) return [100, 60]; var kc = e.classList.contains("kc"); if (kc) e.classList.remove("kc"); var w = e.offsetWidth || 200, h = e.offsetHeight || 50; if (kc) e.classList.add("kc"); return [w / 2 + 4, h + 10]; };   // 열쇠 말풍선 실제 크기(반폭, 점 위로 뜬 높이)
           var kT = keys.length ? Math.min(75, Math.max.apply(null, keys.map(function (k) { return kSz(k)[1]; })) - 8) : 0;   // 열쇠 말풍선은 점 위로 떠 있다 → 위 여백을 그만큼 더
           var cf = function (list, e) { var nb = new kakao.maps.LatLngBounds(); ats.forEach(function (a) { nb.extend(LL(a[0], a[1])); }); list.forEach(function (x) { nb.extend(LL(x.x, x.y)); }); map.setBounds(nb, mT + kT + e[0], side + e[1], mB + 30 + e[2], side + e[3]); };   // 아래 +30 = 출근역 이름표
@@ -6786,19 +6799,29 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
             } catch (e) {} });
             return o;
           };
-          var shift = function () {   // 7단계 출근역 중심에서 보이는 예산 안 곳이 너무 적을 때만(기준: 예산 안의 3%, 최대 5곳 — 7단계 한 화면 ≈ 45분 권역 넓이의 몇 % / ≤10곳이면 숫자로 볼 곳 1곳) 출근역이 칸 안(가장자리 60px 안쪽)에 남는 한에서 가장 많이 들어오는 자리로 옮긴다(같으면 덜 옮기는 쪽)
-            //   검증실 실사이트 신림역: 예산 안 120곳인데 출근역 중심 7단계 첫 화면에 '신림동 2곳' 묶음 하나뿐(비싼 동네 한가운데 역). 옮길 수 없으면(카카오 panBy 없음) 그대로
+          var lblHW = function (x) {   // 지도 위 숫자 말풍선의 실제 크기 [반폭, 점 위로 뜬 높이] — 열쇠는 말풍선, 그 밖은 가격 숫자(붙어 있으면 실제 폭, 화면 밖이라 떼어졌으면 글자 수 어림)
+            if (keys.indexOf(x) >= 0) return kSz(x);
+            var sp = x.el && x.el.firstChild, w = sp && sp.offsetWidth || 0, t = x.el ? x.el.textContent.length * 7.6 + 16 : 80;
+            return [Math.max(w, t) / 2 + 2, 32];
+          };
+          var shift = function () {   // 7단계 출근역 중심에서 '다 읽히는' 예산 안 곳이 너무 적을 때만(기준: 예산 안의 3%, 최대 5곳 / ≤10곳이면 1곳) 출근역이 칸 안(옆 가장자리 45px·위 40px·아래 60px 안쪽)에 남는 한에서 가장 많이 읽히는 자리로 옮긴다(같으면 덜 옮기는 쪽)
+            //   검증실 실사이트 신림역: 예산 안 120곳인데 출근역 중심 7단계 첫 화면에 '신림동 2곳' 묶음 하나뿐. 2차(실제 카카오 저장값 광화문): 덜 모자란 곳(예산 밖)을 예산 안으로 세고,
+            //   가운데만 칸 안이면 센 탓에 '+5,140만'이 화면 폭 밖으로 잘린 채 안 옮겼다 → 진짜 예산 안만, 말풍선 전체가 칸 안일 때만 센다
             box._shifted = null;
-            var proj = map.getProjection && map.getProjection(), W = cv.clientWidth, H = cv.clientHeight; if (!proj || !map.panBy || res.at2) return;
-            var q = padM(), t = Math.max(mT - 8, q[0]), bt = H - Math.max(mB - 8, q[1]), ins = (fewIn ? lab : pts.filter(function (x) { return x.j === "in"; })).map(function (x) { return proj.containerPointFromCoords(LL(x.x, x.y)); }), a = proj.containerPointFromCoords(LL(res.at[0], res.at[1])), best = [-1, 0, 0];
-            for (var i = -3; i <= 3; i++) for (var j = -3; j <= 3; j++) {
-              var dx = Math.round(i * W / 7), dy = Math.round(j * (bt - t) / 7), ax = a.x - dx, ay = a.y - dy;
-              if (ax < 60 || ax > W - 60 || ay < t + 40 || ay > bt - 60) continue;
-              var n = ins.filter(function (c) { var x = c.x - dx, y = c.y - dy; return x > side && x < W - side && y > t + 30 && y < bt - 6; }).length;
-              if (n > best[0] || (n === best[0] && Math.abs(dx) + Math.abs(dy) < Math.abs(best[1]) + Math.abs(best[2]))) best = [n, dx, dy];
+            var proj = map.getProjection && map.getProjection(), W = cv.clientWidth, H = cv.clientHeight; if (!proj || res.at2) return;
+            var q = padM(), t = Math.max(mT - 8, q[0]), bt = H - Math.max(mB - 8, q[1]), dy0 = atDy();
+            var ins = pts.filter(function (x) { return x.j === "in"; }).map(function (x) { var c = proj.containerPointFromCoords(LL(x.x, x.y)), z = lblHW(x); return [c.x, c.y - dy0, z[0], z[1]]; });   // 출근역이 칸 한가운데일 때 자리(지금은 atC로 dy0만큼 내려가 있다)
+            var a = [W / 2, H / 2], fit = function (c, dx, dy) { var x = c[0] + dx, y = c[1] + dy; return x - c[2] > 2 && x + c[2] < W - 2 && y - c[3] > t + 2 && y + 4 < bt; };
+            var cnt = function (dx, dy) { return ins.filter(function (c) { return fit(c, dx, dy); }).length; }, best = [-1, 0, 0];
+            for (var i = -4; i <= 4; i++) for (var j = -4; j <= 4; j++) {   // 출근역이 칸 안에 남는 끝까지(가로 ±(W/2−45) — 핀 반지름 17 + 여유, 이름표는 위·옆으로 옮겨 간다 / 세로 칸 위·아래 끝까지) 9×9 자리
+              var dx = Math.round(i * (W / 2 - 45) / 4), dy = dy0 + Math.round(j * (bt - t) / 8), ax = a[0] + dx, ay = a[1] + dy;
+              if (ax < 45 || ax > W - 45 || ay < t + 40 || ay > bt - 60) continue;
+              var n = cnt(dx, dy);
+              if (n > best[0] || (n === best[0] && Math.abs(dx) + Math.abs(dy - dy0) < Math.abs(best[1]) + Math.abs(best[2] - dy0))) best = [n, dx, dy];
             }
-            var allIn = pts.filter(function (x) { return x.j === "in"; }).length, th = fewIn ? 1 : Math.min(5, Math.ceil(allIn * 0.03)), n0 = ins.filter(function (c) { return c.x > side && c.x < W - side && c.y > t + 30 && c.y < bt - 6; }).length;
-            if (n0 < th && best[0] > n0 && (best[1] || best[2])) { map.panBy(best[1], best[2]); box._shifted = { n0: n0, n: best[0], th: th }; }
+            var allIn = ins.length, th = fewIn ? 1 : Math.min(5, Math.ceil(allIn * 0.03)), n0 = cnt(0, dy0);
+            box._shiftTry = { n0: n0, best: best[0], th: th };   // 검사용: best 0 = 7단계·출근역 칸 안으로는 어디에 두어도 다 읽히는 예산 안이 없음(그때는 시트·목록의 '먼저 볼 집')
+            if (n0 < th && best[0] > n0 && (best[1] || best[2] !== dy0) && pxC(best[1], best[2])) box._shifted = { n0: n0, n: best[0], th: th };
           };
           if (!must.length) { cf([], [0, 0, 0, 0]); map.setLevel(5); atC(); }   // 예산 안 0곳(조금 넘침·가장 덜 모자란 곳도 없음): 출근역 중심 5단계
           else {
@@ -6816,7 +6839,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
             if (map.getLevel() > 7) {   // 그래도 넓으면 7단계(동 묶음 곳 수가 보이는 끝) — 화면 밖 열쇠는 아래 '먼저 볼 집'·목록에 있다
               map.setLevel(7); if (!res.at2) atC(); shift();
               if (fewIn && map.getProjection) {   // 맞춘 칸 안에 숫자로 볼 곳이 하나도 없으면 칸 안의 가장 덜 모자란 곳 3곳을 숫자로
-                var pj = map.getProjection(), W2 = cv.clientWidth, H2 = cv.clientHeight, inV = function (x) { var c = pj.containerPointFromCoords(LL(x.x, x.y)); return c.x > side && c.x < W2 - side && c.y > mT && c.y < H2 - mB; };
+                var pj = map.getProjection(), W2 = cv.clientWidth, H2 = cv.clientHeight, inV = function (x) { var c = pj.containerPointFromCoords(LL(x.x, x.y)), z = lblHW(x); return c.x - z[0] > 2 && c.x + z[0] < W2 - 2 && c.y - z[1] > mT - 6 && c.y < H2 - mB; };   // 말풍선 전체가 칸 안
                 if (!lab.some(inV)) lab = lab.concat(labMore(pts.slice(0, MAP_DOTS).filter(function (x) { return x.el && inV(x); })).slice(0, 3));
               }
             }
@@ -6860,7 +6883,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       };
       box._relabel = function () { pts.forEach(function (x) { if (x.el) x.el.firstChild.textContent = lblText(x.p, res); }); grpText(); lblSet(); };
       var lblSet = function () {   // 가까이(4단계 이하) = 숫자 라벨. 겹치면 우선순위(예산 안 → 출근 짧은 순) 높은 단지만 숫자, 나머지는 점
-        var wide = map.getLevel() > 5, on = !wide || (fewIn && map.getLevel() <= 7); cv.classList.toggle("lbl", on);   // 12-12 map-fit-fix: 예산 안 ≤10곳이면 6~7단계도 숫자(그 곳들 + 가장 덜 모자란 곳만) if (!on) { pts.forEach(function (x) { if (x.ov && x.ov.setZIndex && x.el && !x.el.classList.contains("nl")) { x.el.classList.add("nl"); x.ov.setZIndex(x.z0); } }); return; }   // 12-09: 5단계부터 숫자(점만 수십 개 깔리던 단계)
+        var wide = map.getLevel() > 5, on = !wide || (fewIn && map.getLevel() <= 7); cv.classList.toggle("lbl", on);   // 12-12 map-fit-fix: 예산 안 ≤10곳이면 6~7단계도 숫자(그 곳들 + 가장 덜 모자란 곳만)
+        if (!on) { pts.forEach(function (x) { if (x.ov && x.ov.setZIndex && x.el && !x.el.classList.contains("nl")) { x.el.classList.add("nl"); x.ov.setZIndex(x.z0); } }); return; }   // 12-09: 5단계부터 숫자(점만 수십 개 깔리던 단계)
         var proj = map.getProjection && map.getProjection(), placed = blockers(), keyEls = keys.map(function (k) { return k.p; }), anyIn = pts.some(function (x) { return x.j !== "out"; });
         if (proj) keys.forEach(function (k) { try {   // '먼저 볼' 말풍선 자리(점 위 약 52px·폭 180px)는 비워 둔다
           var c = proj.containerPointFromCoords(LL(k.x, k.y)); placed.push([c.x - 92, c.y - 60, c.x + 92, c.y + 4]);
