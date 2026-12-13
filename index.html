@@ -902,12 +902,9 @@ details.ask[open] > summary::after { content: " ⌃"; }
 .fmapc .hint { padding: 18px; margin: 0; }
 .fmasm { display: none; }   /* 12-12 업무판 20261212-14 ③: 휴대폰 전체 지도 시트를 올렸을 때 맨 위에만 — 대출 가정(접힌 시트는 '먼저 볼 집' 첫 줄 자리라 숨김) */
 @media (max-width: 959px) { .fmbox.full .fmsh:not([data-snap='peek']) .fmshb .fmasm { display: block; margin: 0 0 6px; font-size: 13.5px; color: var(--muted); } }
-/* 20261212-h19 990원 새 설계(대표 승인 전·미배포): 출근 결과 목록 맨 위 상담카드 한 줄 → 같은 자리(왼쪽 판·휴대폰 시트)에서 질문·가이드. 접힌 시트는 '먼저 볼 집' 첫 줄 자리라 숨김 */
-.p9card { display: grid; gap: 2px; justify-items: start; width: 100%; margin: 0 0 8px; padding: 10px 12px; border: 0; border-radius: 6px; background: var(--bg); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-.p9card b { font-size: 16px; font-weight: 800; color: var(--accent); }
-.p9card span { font-size: 14.5px; color: var(--muted); }
-.p9card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-@media (max-width: 959px) { .fmbox.full .fmsh[data-snap='peek'] .p9card { display: none; } }
+/* 20261212-h19 990원 새 설계(대표 승인 전·미배포): 질문·가이드는 왼쪽 판·휴대폰 시트 자리. 20261213-h02: 들어가는 곳 = 첫 화면 입구 + 결과 칩 줄 '가이드'(상담카드는 뺐다 — 같은 기능 두 곳 금지) */
+.fmchip.p9c { color: #2155d6; }   /* 20261213-h02 결과 칩 줄 맨 앞 '가이드'(옛 시트·왼쪽 판 상담카드 대신) — 고르기 칸이 아니라 꺾쇠 없음 */
+.fmchip.p9c::after { display: none; }
 /* 20261213-h02 990원 입구(대표 승인 전·미배포): 검색창·예산 칸 바로 밑 한 줄 — 찾기 단추보다 덜 눈에 띄게(채움 없는 회색 구획 + 파랑 글자, 높이 40) */
 .p9e { display: flex; align-items: baseline; gap: 8px; width: 100%; min-height: 40px; margin: 0; padding: 8px 12px; border: 0; border-radius: 6px; background: var(--bg); color: var(--accent); font: inherit; font-size: 15px; font-weight: 700; text-align: left; cursor: pointer; }
 .p9e[hidden] { display: none; }
@@ -6568,7 +6565,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   }
   function hidOn() { return HID.filter(function (x) { return String(copt[x[0]]) !== x[1]; }); }   // 켜져 있는 면적·세대·연식 조건(기본값 아님)
   var HID = [["area", "all", "면적"], ["hh", "0", "세대"], ["yr", "0", "연식"]];   // 12-11 c25: 칩 줄 오른쪽 화면 밖에 켜진 채 기억돼 '역을 바꿔도 결과가 같다'던 조건들
-  function chipsHTML(res) {   // 지도 위 조건 칩: 집 찾기 조건 상자(#sCom)의 지금 값을 그대로 보여 주고, 누르면 같은 버튼을 눌러 다시 찾는다
+  function chipsHTML(res, gd) {   // 지도 위 조건 칩: 집 찾기 조건 상자(#sCom)의 지금 값을 그대로 보여 주고, 누르면 같은 버튼을 눌러 다시 찾는다. gd = 990원 가이드 칩(출근 결과·예산 안 1곳 이상)
     var h = "<button type='button' class='fmchip near' data-chip='near' aria-label='지금 내 위치 주변'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3' stroke='currentColor' stroke-width='2' stroke-linecap='round'/><circle cx='12' cy='12' r='5.6' fill='none' stroke='currentColor' stroke-width='2'/><circle cx='12' cy='12' r='2.2' fill='currentColor'/></svg>여기</button>";
     var hn = res.near ? 0 : hidOn().length, front = "";   // 12-11 c25 ①: 켜진 면적·세대·연식 칩은 줄 맨 앞(첫 화면에 보이게) + '조건 N개 켜짐'. ②(예산 안 ≤3곳)는 칩 줄 바로 밑 단추(.fmrelax) — 칩 줄 안에 두면 긴 글이 칩을 화면 밖으로 밀었다
     if (hn) front = "<span class='fmcnt'>조건 " + hn + "개 켜짐</span>";
@@ -6580,7 +6577,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       var c = "<button type='button' class='fmchip" + (on !== b0 || k === "min" ? " set" : "") + "' data-chip='" + k + "' aria-haspopup='true'>" + esc(txt) + "</button>";
       if (on !== b0 && HID.some(function (x) { return x[0] === k; })) front += c; else h += c;
     });
-    h = front + h;
+    h = (gd ? "<button type='button' class='fmchip p9c' data-chip='p9' data-p990='chip'>가이드</button>" : "") + front + h;   // 20261213-h02: 칩 줄 맨 앞
     var capT = capShort(res.rows);
     if (capT) h += "<button type='button' class='fmchip bud' data-chip='bud'>예산 " + esc(capT) + "</button>";
     h += "<button type='button' class='fmchip tog' data-chip='only' aria-pressed='" + (tgOn("only") ? "true" : "false") + "'>내 돈으로 되는 곳만</button>";
@@ -7410,7 +7407,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         list.appendChild(wrap);
       });
       left.appendChild(list); lay.appendChild(left); out.appendChild(lay);
-      if (canMap && p9Fit(res, target)) { mb._p9 = { res: res, rows: rows }; if (ok.length) left.insertBefore(p9Card(mb), left.querySelector(".fmdetail")); }   // 20261212-h19 상담카드: 예산 안이 있을 때만(0곳은 아래 0곳 단추가 다음 행동)
+      if (canMap && p9Fit(res, target)) mb._p9 = { res: res, rows: rows };   // 20261212-h19 가이드 자료. 20261213-h02: 상담카드 대신 지도 칩 줄 맨 앞 '가이드'(예산 안이 있을 때만 — 0곳은 0곳 단추가 다음 행동)
       else if (!target && p9) p9.pend = null;   // 20261213-h02: 입구에서 못 알아들은 역을 동네·이름으로 골랐으면 기다리던 가이드를 버린다(나중 출근 검색에 엉뚱하게 뜨지 않게)
       var hidden = list.querySelectorAll(".crow2[hidden]").length;
       if (hidden) {
@@ -7423,7 +7420,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         var where = (res.o2 ? res.o1 + "·" + res.o2 + " 출근" : res.atName || (res.origin ? res.origin + " 출근" : String(lastQuery || ""))) + capTxt(rows);
         mb.innerHTML = "<div class='fmbar'><button type='button' class='fmq' data-fmq='1' aria-label='다시 찾기: " + esc(where) + "'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.4 15.4 20 20' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round'/></svg><span class='fmwhere'>" + esc(where) + "</span></button><button type='button' class='fmlist' data-fmlist='1'>목록</button></div>"
           + "<div class='fmmw'><button type='button' class='fmopen' data-fmfull='1' aria-label='지도 크게 보기'><span>" + KEYSVG + "지도 크게 보기</span></button><div class='fmapc'></div>"
-          + "<div class='fmtop'><div class='fmchips' role='group' aria-label='조건'>" + chipsHTML(res) + "</div>" + (!res.near && hidOn().length ? "<button type='button' class='fmrelax' data-relax='1' hidden></button>" : "")
+          + "<div class='fmtop'><div class='fmchips' role='group' aria-label='조건'>" + chipsHTML(res, p9Fit(res, target) && ok.length > 0) + "</div>" + (!res.near && hidOn().length ? "<button type='button' class='fmrelax' data-relax='1' hidden></button>" : "")
           + "<div class='fmmode' role='group' aria-label='지도 숫자'>" + LBL_MODES.map(function (m) { return "<button type='button' data-lbl='" + m[0] + "' aria-pressed='" + (lblMode() === m[0]) + "'>" + m[1] + "</button>"; }).join("") + "</div></div>"
           + "<div class='fmkeys' hidden></div>"
           + "<div class='fmsh' data-snap='peek'><div class='fmgrab' role='button' tabindex='0' aria-label='목록 펼치기'><i></i><p><b>" + (res.near ? "주변 아파트 " + rows.length + "곳" : useStrong ? "유력 후보 " + strong.length + "곳" : "예산 안 " + ok.length.toLocaleString("ko-KR") + "곳") + "</b><span>" + "<em class='fd in'></em>예산 안 <em class='fd near'></em>조금 넘침 <em class='fd out'></em>예산 밖" + "</span></p></div><div class='fmshb'></div></div>"
@@ -7511,7 +7508,9 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         if (!res.near && ok.length <= 3 && hidOn().length) relaxPrep(mb, ok.length);
         mb.querySelector(".fmtop").addEventListener("click", function (ev) {
           var rx = ev.target.closest("[data-relax]"); if (rx) { ev.stopPropagation(); relaxGo(); return; }
-          var c = ev.target.closest("[data-chip]"); if (c) { ev.stopPropagation(); chipPop(mb.querySelector(".fmmw"), c); return; }
+          var c = ev.target.closest("[data-chip]");
+          if (c && c.getAttribute("data-chip") === "p9") { ev.stopPropagation(); var op = mb.querySelector(".fmpop"); if (op) op.remove(); track("plan990-chip-click"); p9Ask(mb); return; }   // 20261213-h02: 그 결과로 질문 → 가이드
+          if (c) { ev.stopPropagation(); chipPop(mb.querySelector(".fmmw"), c); return; }
           var m = ev.target.closest("[data-lbl]"); if (!m) return;
           try { sessionStorage.setItem("ujk-lbl", m.getAttribute("data-lbl")); } catch (e) {}
           track("map-lbl-" + m.getAttribute("data-lbl"));
@@ -7537,7 +7536,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   // ---- 20261212-h19 990원 새 설계(대표 승인 전·미배포): 출근 결과 상담카드 → 질문 3개 이내(이미 넣은 연봉·현금·출근역·예산은 다시 묻지 않음) → 첫 가이드 무료.
   //      가이드 = 이 기기 안 계산(유력 후보 고르기 isStrong·strongScore·ujkPayAt·남는 돈 그대로, 새 공식 없음). 답(언제·걱정·두 곳)은 이 화면 안에서만 쓰고 저장·전송하지 않는다.
   //      기기에 남는 것 = 가이드를 본 횟수·열린 기한(ujk-p990-v1)뿐. 실결제·카드·연락처·이름 수집 없음 ----
-  var P9K = "ujk-p990-v1", p9 = { pend: null, seen: false, free: false };
+  var P9K = "ujk-p990-v1", p9 = { pend: null, eSeen: false, free: false };
   function p9St() { var o = null; try { o = JSON.parse(localStorage.getItem(P9K) || "null"); } catch (e) {} o = o && typeof o === "object" ? o : {}; return { n: Math.max(0, Math.min(999, parseInt(o.n, 10) || 0)), u: Math.max(0, Math.min(Date.now() + 31 * 864e5, +o.u || 0)) }; }
   function p9Put(s) { try { localStorage.setItem(P9K, JSON.stringify({ n: s.n, u: s.u })); } catch (e) {} }
   function p9IsOpen() { return p9St().u > Date.now(); }
@@ -7547,13 +7546,6 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   var P9Y = new Date().getFullYear();
   function p9md(iso) { var d = String(iso || "").split("-"); return d.length === 3 ? (+d[1]) + "월 " + (+d[2]) + "일" : ""; }
   function p9day(t) { var d = new Date(t); return (d.getMonth() + 1) + "월 " + d.getDate() + "일"; }
-  function p9Card(mb) {
-    var b = document.createElement("button"); b.type = "button"; b.className = "p9card"; b.setAttribute("data-p990", "card");
-    b.innerHTML = "<b>내 조건으로 좁힌 가이드 받기</b><span>" + (p9IsOpen() ? "30일 열림 · " + p9day(p9St().u) + "까지" : p9Locked() ? "질문 3개 이내 · 두 번째부터 990원" : "질문 3개 이내 · 첫 가이드 무료") + "</span>";
-    b.addEventListener("click", function () { track("plan990-card-open"); p9Ask(mb); });
-    if (window.IntersectionObserver && !p9.seen) { var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting && !p9.seen) { p9.seen = true; trackSeen("plan990-card-view"); io.disconnect(); } }); }, { threshold: 0.6 }); io.observe(b); }
-    return b;
-  }
   function p9Scroller(mb) { return mb.classList.contains("full") && mb._shBody ? mb._shBody : mb._left; }
   function p9Host(mb) {
     var l = mb._left; if (!l) return null;
