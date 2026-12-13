@@ -6857,10 +6857,12 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         } catch (e) {} });
         atLbl();
         if (z === "pt") return;
-        if (proj) keys.forEach(function (k) { try { var c = proj.containerPointFromCoords(LL(k.x, k.y)); placed.push([c.x - 92, c.y - 60, c.x + 92, c.y + 4]); } catch (e) {} });
+        if (proj) keys.forEach(function (k) { try { var c = proj.containerPointFromCoords(LL(k.x, k.y)), ke = k.p._dot, ow = ke && ke.offsetWidth, oh = ke && ke.offsetHeight;   // 12-13 업무판 20261213-h01: 아이콘만 남은 열쇠(kc)도 큰 말풍선 자리(184×64)를 잡아 실사이트 신림역 첫 지도(7단계)에서 '봉천동 12곳' 등 바로 옆 동 묶음이 다 숨었다(보이는 묶음 '신림동 2곳' 하나) → 지금 그려진 실제 크기만큼만(크기 0 = 화면 밖이라 떼어진 것은 예전 어림)
+          placed.push(ow && oh ? [c.x - ow / 2 - 2, c.y - oh - 9, c.x + ow / 2 + 2, c.y + 4] : [c.x - 92, c.y - 60, c.x + 92, c.y + 4]); } catch (e) {} });
         grps.filter(function (o) { return o.kind === z; }).sort(function (a, b) { return b.ins.length - a.ins.length || b.all.length - a.all.length; }).forEach(function (o) {
           var hide = false;
-          if (proj) { try { var c = proj.containerPointFromCoords(LL(o.x, o.y)), w = (Math.max((o.name.length + 3) * 14, 70) + 26) / 2 + 2, r = [c.x - w, c.y - 24, c.x + w, c.y + 24];
+          if (proj) { try { var nl0 = o.el.classList.contains("nl"); if (nl0) o.el.classList.remove("nl"); var gw = o.el.offsetWidth, gh = o.el.offsetHeight; if (nl0) o.el.classList.add("nl");   // 12-13 업무판 20261213-h01: 글자 수 어림(폭 약 114px)이 실제(약 90px)보다 넓어 '봉천동 12곳'이 옆 열쇠 아이콘과 3px 겹친다고 숨었다 → 그려진 실제 크기(화면 밖이라 떼어졌으면 예전 어림)
+            var c = proj.containerPointFromCoords(LL(o.x, o.y)), w = gw ? gw / 2 + 2 : (Math.max((o.name.length + 3) * 14, 70) + 26) / 2 + 2, h = gh ? gh / 2 : 24, r = [c.x - w, c.y - h, c.x + w, c.y + h];
             hide = placed.some(function (q) { return r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3]; }); if (!hide) placed.push(r); } catch (e) {} }
           o.el.classList.toggle("nl", hide);
         });
