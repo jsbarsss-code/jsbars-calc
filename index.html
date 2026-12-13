@@ -141,6 +141,9 @@ input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px 
 .facts { display: grid; gap: 0; }
 .afacts { margin-top: 6px; border-top: 1px solid var(--line); }   /* 12-08 ②: 결과 카드 안 2줄(대출·최고가는 막대·내 돈 줄에 이미 있음) */
 .answer .acts { margin-top: 6px; }
+.bvs { display: grid; gap: 4px; padding: 8px 0 2px; font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; }   /* 20261213-h20 매매 vs 청약 몇 줄 */
+.bvs p { margin: 0; } .bvs .k { color: var(--muted); font-weight: 700; margin-right: 4px; } .bvs small, .toh { color: var(--muted); font-size: 13px; }
+.bvs a { color: var(--accent); } .bvs ol { margin: 0; padding-left: 20px; color: var(--muted); font-size: 14px; }
 .fact { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 .fact:last-child { border-bottom: 0; }
 .fact .k { color: var(--muted); font-size: 16px; }
@@ -1768,6 +1771,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         <div class="fact"><span class="k">이 집 열쇠에 필요한 연봉</span><span class="v" id="fSalary"></span></div>
         <div class="fact"><span class="k">매달 은행에 보낼 돈</span><span class="v" id="fMonthly"></span></div>
       </div>
+      <div class="bvs" id="aBvs" hidden></div>
       <div class="btns acts"><button type="button" class="btn toplan" id="toPlan" hidden>이 집으로 일정 짜기</button><button type="button" class="btn ghost candbtn" id="candBtn" hidden>♡ 찜</button></div>
       <button type="button" class="txtbtn" data-save="Kakao" data-from="calc" style="justify-self:start">카톡으로 보내 두기</button>
     </section>
@@ -2397,6 +2401,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var tp = $("toPlan");   // 입주까지 일정로: 집 이름·가격(+분양 공고번호)만 넘긴다. 연봉·현금은 넘기지 않는다
     tp.hidden = p.price <= 0;
     $("aBar").innerHTML = p.price > 0 ? barHTML(breakdown(p)) : "";
+    bvsRender(p);
     var mpHere = maxPrice(p);
     if (p.price <= 0) {
       a.className = "answer"; $("aYes").textContent = "우리집 후보부터 골라 주세요"; $("aSub").textContent = "단지를 검색하거나 집 가격을 넣으면 바로 계산해요.";
@@ -2552,6 +2557,11 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   // ---- 단지 검색: GitHub Actions가 주 1회 만든 정적 JSON만 읽는다 (API 키는 브라우저에 없음) ----
   // 경기 규제지역 15곳: 10·15 대책 12곳 + 2026-07-01 지정 화성 동탄구·용인 기흥구·구리시
   var REG_SGG = { "41290": 1, "41210": 1, "41131": 1, "41133": 1, "41135": 1, "41111": 1, "41115": 1, "41117": 1, "41173": 1, "41465": 1, "41430": 1, "41450": 1, "41597": 1, "41463": 1, "41310": 1 };
+  var TOHEO = { asOf: "2026-12-13", until: "2026-12-31" };   // 20261213-h20: 토지거래허가구역(서울 전역·경기 REG_SGG) 지정 기간 한 곳 — 연장 발표 나면 until·asOf만 고친다
+  window.ujkToheoNote = function () {   // 만료 전: "12-31까지 지정 · 연장 발표 전" / 지난 뒤: 판정은 두고 "지정 연장 여부 확인 필요"
+    var d = new Date(), t = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+    return t > TOHEO.until ? "지정 연장 여부 확인 필요" : TOHEO.until.slice(5) + "까지 지정 · 연장 발표 전";
+  };
   function regionForSgg(code) { return /^11/.test(code) || REG_SGG[code] ? "reg" : "capital"; }
   function norm(s) { return String(s || "").replace(/[\s()·\-]/g, "").toLowerCase(); }
   function track(path) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: path, title: path, event: true }); } catch (err) {} }
@@ -2705,6 +2715,33 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (!a || !(a[8] > 0) || !(a[9] > 0)) return "";
     var r = (a[8] - a[9]) / a[9] * 100;
     return Math.abs(r) < 1 ? "가격 흐름 보합" : "최근 3개월 " + (r > 0 ? "+" : "−") + Math.abs(r).toFixed(0) + "%";
+  }
+  function bvsRender(p) {   // 20261213-h20 매매 vs 청약: 단지 데이터에서 고른 집일 때만 — 매매 한 줄·청약 한 줄·네이버 매물 링크·토허 기간·다음에 확인할 것. 소득·현금은 쓰지 않고 보내지 않는다
+    var box = $("aBvs"), r = pickedRef;
+    if (!r || r.k !== "apt" || !(p.price > 0)) { box.hidden = true; box.innerHTML = ""; return; }
+    var cx = (sggCache[r.sgg] || {})[r.id];
+    if (!sggCache[r.sgg]) { getSgg(r.sgg).then(function () { bvsRender(read()); }); box.hidden = true; return; }
+    if (!idx.length && !loading) loadData().then(function () { bvsRender(read()); });
+    if (!cx) { box.hidden = true; return; }
+    var a = (cx.a || []).filter(function (v) { return +v[0] === +r.ar; })[0], h = [];
+    function pc(x) { var n = Math.round(x * 100); return (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n) + "%"; }
+    if (p.region === "reg") h.push("<p><span class='k'>토지거래허가</span>계약 전 구청 허가 · 산 뒤 2년 실거주 <small class='toh'>" + window.ujkToheoNote() + "</small></p>");
+    if (a) h.push("<p class='bvs-sale'><span class='k'>매매</span>최근 신고 실거래 대비 " + pc(p.price / a[1] - 1) + (a[6] ? " · 고점 대비 " + pc(p.price / a[6] - 1) : "") + " · 12개월 거래 " + a[4] + "건" + (a[4] <= 2 ? " <small>거래 적음</small>" : "") + "</p>");
+    var x = idx.filter(function (v) { return v[0] === r.id; })[0], best = null;
+    if (x) {
+      var tk = String(x[3] || "").split(" ").filter(Boolean);
+      presale.forEach(function (ps) {
+        if (!tk.length || !tk.every(function (w) { return String(ps.addr || "").indexOf(w) >= 0; })) return;
+        (ps.t || []).forEach(function (t) {
+          if (!(t[2] > 0) || Math.abs(t[2] - p.price) > p.price * 0.1) return;
+          if (!best || ps.notice > best.ps.notice || (ps.notice === best.ps.notice && Math.abs(t[2] - p.price) < Math.abs(best.t[2] - p.price))) best = { ps: ps, t: t };
+        });
+      });
+    }
+    if (best) { var cm = window.ujkTyComp(best.t); h.push("<p class='bvs-sub'><span class='k'>청약</span>" + esc(best.ps.n) + " " + esc(pyeong(best.t[1], best.t[4] || 0, best.t[0])) + " 분양가 <b>" + won(best.t[2]) + "</b>" + (cm ? " · " + esc(cm) : "") + " · 입주 " + fmtYM(best.ps.mvn) + "<br><small>특별공급(생애최초·신혼) 대상일 수 있음 — 공고문 소득 기준 확인</small></p>"); }
+    h.push('<p><a class="bvs-nv" href="https://search.naver.com/search.naver?query=' + encodeURIComponent(cx.n + " 매매") + '" target="_blank" rel="noopener">네이버에서 이 단지 매물 보기 ↗</a></p>');
+    h.push("<p class='k'>다음에 확인할 것 3가지</p><ol class='bvs-next'><li>은행에서 실제 대출 한도 미리 상담하기</li><li>등기부등본(집주인·근저당)과 관리비 확인하기</li><li>청약 공고문에서 자격·소득 기준 확인하기</li></ol>");
+    box.innerHTML = h.join(""); box.hidden = false;
   }
   function areaSig(a) { return [a && a[7] ? "최근 30일 " + a[7] + "건" : "", flowTxt(a)].filter(Boolean).join(" · "); }
   var sortBy = "dist";
@@ -4491,7 +4528,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (!c0 || !c0.region) return J.route === "sale" ? "<div class='mfact'>집을 찜하면 토지거래허가구역인지 여기서 바로 알려 드려요.</div>" : "";
     var nm = "<b>" + esc(c0.name || "찜한 집") + "</b>";
     return c0.region === "reg"
-      ? "<div class='mfact'>" + nm + "은 토지거래허가구역이에요. 계약 전에 구청 허가를 받아야 하고, 산 뒤 2년은 직접 살아야 해요.</div>"
+      ? "<div class='mfact'>" + nm + "은 토지거래허가구역이에요. 계약 전에 구청 허가를 받아야 하고, 산 뒤 2년은 직접 살아야 해요. <small class='toh'>" + (window.ujkToheoNote ? window.ujkToheoNote() : "") + "</small></div>"
       : "<div class='mfact'>" + nm + "은 토지거래허가구역이 아니에요.</div>";
   }
   var STEPS = [[[0], "집 후보 찾기", "우리 돈으로 어디까지 될까?"], [[1, 2], "길·자격 확인", "나도 대출·청약 자격이 될까?"], [[3], "계약금 모으기", "계약금, 언제까지 얼마나?"],
