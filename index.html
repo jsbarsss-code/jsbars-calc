@@ -908,44 +908,64 @@ details.ask[open] > summary::after { content: " ⌃"; }
 .p9card span { font-size: 14.5px; color: var(--muted); }
 .p9card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 959px) { .fmbox.full .fmsh[data-snap='peek'] .p9card { display: none; } }
+/* 20261213-h02 990원 입구(대표 승인 전·미배포): 검색창·예산 칸 바로 밑 한 줄 — 찾기 단추보다 덜 눈에 띄게(채움 없는 회색 구획 + 파랑 글자, 높이 40) */
+.p9e { display: flex; align-items: baseline; gap: 8px; width: 100%; min-height: 40px; margin: 0; padding: 8px 12px; border: 0; border-radius: 6px; background: var(--bg); color: var(--accent); font: inherit; font-size: 15px; font-weight: 700; text-align: left; cursor: pointer; }
+.p9e[hidden] { display: none; }
+.p9e b { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p9e small { flex: none; margin-left: auto; font-size: 13.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.p9e:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.start.done .p9e { min-height: 36px; padding: 6px 10px; }
+.p9in { display: grid; gap: 10px; padding: 12px; border-radius: 6px; background: var(--bg); }   /* PC: 그 자리 펼침(예산 칸과 같은 방식) */
+.p9in[hidden] { display: none; }
+.p9in .p9inh { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.p9in .p9inh h3 { margin: 0; }
+.p9in .p9inh .txtbtn { min-height: 36px; padding: 6px 4px; }
+.p9in .row2 { margin: 0; }
+.p9in .p9q { margin-top: 4px; }
+.p9in .p9go { margin-top: 6px; }
+.p9dim[hidden] { display: none; }
+@media (max-width: 959px) {
+  .p9in:not([hidden]) { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; max-height: 88svh; overflow: auto; overscroll-behavior: contain; background: var(--paper); color: var(--ink); border-radius: 14px 14px 0 0; border-top: 1px solid var(--line); padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); margin: 0; }
+}
+@media (min-width: 700px) and (max-width: 959px) { .p9in:not([hidden]) { left: 50%; right: auto; width: 640px; transform: translateX(-50%); } }
 .fmleft.gmode > :not(.p9g) { display: none !important; }
 .p9g .fmx { display: block; margin: 4px 0 4px; padding: 8px 0; font-size: 15.5px; font-weight: 700; color: var(--accent); text-decoration: none; }
-.p9g h3 { margin: 4px 0 6px; font-size: 18px; font-weight: 800; }
-.p9g p { margin: 0; }
-.p9g .p9have { font-size: 14.5px; color: var(--muted); }
-.p9g .p9q { margin-top: 14px; display: grid; gap: 6px; }
-.p9g .p9q > p { font-size: 15.5px; font-weight: 700; }
-.p9g .p9qb { display: flex; flex-wrap: wrap; gap: 6px; }
-.p9g .p9qb button { font: inherit; font-size: 15px; min-height: 38px; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; }
-.p9g .p9qb button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 800; }
-.p9g .p9two { display: grid; gap: 4px; font-size: 14.5px; color: var(--muted); }
-.p9g .p9two[hidden] { display: none; }
-.p9g input { font: inherit; font-size: 17px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); }
-.p9g .p9go { width: 100%; margin-top: 16px; }
-.p9g .p9fine { margin-top: 6px; font-size: 14.5px; color: var(--muted); }
-.p9g .p9msg { margin-top: 8px; font-size: 15px; color: var(--bad); }
-.p9g .p9pl { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--line); }
-.p9g .p9pl > li { padding: 10px 0; border-bottom: 1px solid var(--line); display: grid; gap: 4px; }
-.p9g .p9nm { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.p9g .p9nm button[data-p9pick] { font: inherit; font-size: 17px; font-weight: 800; color: var(--ink); background: none; border: 0; padding: 4px 0; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; min-width: 0; }
-.p9g .p9nm .p9pr { white-space: nowrap; }
-.p9g .p9nm b { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.p9g .p9why1 > span { white-space: nowrap; }
-.p9g .p9why1 i { font-style: normal; }
-.p9g .p9why1 { font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.7; }
-.p9g .p9t { font: inherit; font-size: 12.5px; font-weight: 700; margin-left: 3px; padding: 1px 5px; min-height: 24px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); color: var(--muted); cursor: pointer; vertical-align: 1px; }
-.p9g .p9t.law { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
-.p9g .p9t[aria-expanded="true"] { background: var(--bg); }
-.p9g .p9wy { padding: 8px 10px; border-radius: 6px; background: var(--bg); font-size: 14.5px; color: var(--ink); }
-.p9g .p9wy[hidden] { display: none; }
-.p9g .p9tip { margin-top: 12px; font-size: 15px; }
-.p9g .p9asof { margin-top: 8px; font-size: 14.5px; color: var(--muted); }
-.p9g .p9more { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
-.p9g .p9more > p { font-size: 15.5px; font-weight: 700; }
-.p9g .p9pay { margin-top: 12px; padding: 12px; border-radius: 6px; background: var(--bg); display: grid; gap: 8px; }
-.p9g .p9pay .hint { margin: 0; }
-.p9g .p9free { margin: 0 0 8px; padding: 10px 12px; border-radius: 6px; background: var(--accent-soft); font-size: 15.5px; font-weight: 700; }
-.p9g .p9open { font-size: 14.5px; color: var(--muted); }
+:is(.p9g, .p9in) h3 { margin: 4px 0 6px; font-size: 18px; font-weight: 800; }
+:is(.p9g, .p9in) p { margin: 0; }
+:is(.p9g, .p9in) .p9have { font-size: 14.5px; color: var(--muted); }
+:is(.p9g, .p9in) .p9q { margin-top: 14px; display: grid; gap: 6px; }
+:is(.p9g, .p9in) .p9q > p { font-size: 15.5px; font-weight: 700; }
+:is(.p9g, .p9in) .p9qb { display: flex; flex-wrap: wrap; gap: 6px; }
+:is(.p9g, .p9in) .p9qb button { font: inherit; font-size: 15px; min-height: 38px; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; }
+:is(.p9g, .p9in) .p9qb button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 800; }
+:is(.p9g, .p9in) .p9two { display: grid; gap: 4px; font-size: 14.5px; color: var(--muted); }
+:is(.p9g, .p9in) .p9two[hidden] { display: none; }
+:is(.p9g, .p9in) input { font: inherit; font-size: 17px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); }
+:is(.p9g, .p9in) .p9go { width: 100%; margin-top: 16px; }
+:is(.p9g, .p9in) .p9fine { margin-top: 6px; font-size: 14.5px; color: var(--muted); }
+:is(.p9g, .p9in) .p9msg { margin-top: 8px; font-size: 15px; color: var(--bad); }
+:is(.p9g, .p9in) .p9pl { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--line); }
+:is(.p9g, .p9in) .p9pl > li { padding: 10px 0; border-bottom: 1px solid var(--line); display: grid; gap: 4px; }
+:is(.p9g, .p9in) .p9nm { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+:is(.p9g, .p9in) .p9nm button[data-p9pick] { font: inherit; font-size: 17px; font-weight: 800; color: var(--ink); background: none; border: 0; padding: 4px 0; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; min-width: 0; }
+:is(.p9g, .p9in) .p9nm .p9pr { white-space: nowrap; }
+:is(.p9g, .p9in) .p9nm b { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+:is(.p9g, .p9in) .p9why1 > span { white-space: nowrap; }
+:is(.p9g, .p9in) .p9why1 i { font-style: normal; }
+:is(.p9g, .p9in) .p9why1 { font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.7; }
+:is(.p9g, .p9in) .p9t { font: inherit; font-size: 12.5px; font-weight: 700; margin-left: 3px; padding: 1px 5px; min-height: 24px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); color: var(--muted); cursor: pointer; vertical-align: 1px; }
+:is(.p9g, .p9in) .p9t.law { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+:is(.p9g, .p9in) .p9t[aria-expanded="true"] { background: var(--bg); }
+:is(.p9g, .p9in) .p9wy { padding: 8px 10px; border-radius: 6px; background: var(--bg); font-size: 14.5px; color: var(--ink); }
+:is(.p9g, .p9in) .p9wy[hidden] { display: none; }
+:is(.p9g, .p9in) .p9tip { margin-top: 12px; font-size: 15px; }
+:is(.p9g, .p9in) .p9asof { margin-top: 8px; font-size: 14.5px; color: var(--muted); }
+:is(.p9g, .p9in) .p9more { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+:is(.p9g, .p9in) .p9more > p { font-size: 15.5px; font-weight: 700; }
+:is(.p9g, .p9in) .p9pay { margin-top: 12px; padding: 12px; border-radius: 6px; background: var(--bg); display: grid; gap: 8px; }
+:is(.p9g, .p9in) .p9pay .hint { margin: 0; }
+:is(.p9g, .p9in) .p9free { margin: 0 0 8px; padding: 10px 12px; border-radius: 6px; background: var(--accent-soft); font-size: 15.5px; font-weight: 700; }
+:is(.p9g, .p9in) .p9open { font-size: 14.5px; color: var(--muted); }
 .fmleg { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0; font-size: 14.5px; color: var(--muted); }
 .fmleg span { display: inline-flex; align-items: center; gap: 5px; }
 .fmleg .fd { display: inline-block; width: 11px; height: 11px; border-radius: 50%; box-sizing: border-box; }
@@ -1580,6 +1600,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       <div class="sgot" id="sGot" hidden aria-live="polite"></div>
       <div class="sask" id="sAsk" hidden aria-live="polite"></div>
       <div class="squick" id="sQuick" role="group" aria-label="예산·조건"></div>
+      <button type="button" class="p9e" id="p9Entry" data-p990="entry" hidden></button>
       <p class="strust" id="sTrust" hidden></p>
       <div class="spop" id="sPop" role="group" aria-label="많이 찾는 출근역"></div>
       <div class="fwmap" id="fwMap"><div class="fwst" id="fwStart"><div class="fwstc"></div><button type="button" class="fwnear" id="fwNear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="5.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg>지금 여기 얼마?</button><p class="fwsth" hidden>학교·동네 이름을 넣으면 이 지도에 보여 드려요</p><p class="fwweek" id="sWeek" hidden></p></div></div>
@@ -6181,6 +6202,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var cq = capShort(null), two = /·/.test(cq);   // 12-11 P1: 서울·규제와 그 밖이 다르면 두 줄
     el.innerHTML = "<button type='button' class='sqb" + (used ? "" : " ex") + (two ? " two" : "") + "' data-q='bud' aria-expanded='" + !$("sBudX").hidden + "'><span>" + (used ? "내 예산" : "내 예산 넣기") + (two && !used ? " (예시)" : "") + "</span><b>" + (c > 0 ? (two ? cq.replace(" · ", "<br>") : (used ? "최고 " : "지금은 예시 ") + shortMan(c)) : "넣기") + "</b></button>"
       + "<button type='button' class='sqb' data-q='cond' aria-expanded='" + !!$("sConds").open + "'><span>" + (mode === "work" ? "출근 조건" : "조건") + "</span><b>" + esc((cs.join(" · ") || "면적·규모 전체").replace(/출근 (?=\d)/, "")) + "</b></button>";   // 12-08: 두 칸이 한 화면에(오른쪽 잘림) · 처음 온 사람도 '눌러서 바꾸는 것'으로 보이게
+    p9EntryPaint();   // 20261213-h02: 990원 입구 한 줄(출근역으로 찾을 때만, 열림 상태 문구)
   }
   $("sQuick").addEventListener("click", function (ev) {
     var b = ev.target.closest && ev.target.closest("[data-q]"); if (!b) return;
@@ -7389,6 +7411,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       });
       left.appendChild(list); lay.appendChild(left); out.appendChild(lay);
       if (canMap && p9Fit(res, target)) { mb._p9 = { res: res, rows: rows }; if (ok.length) left.insertBefore(p9Card(mb), left.querySelector(".fmdetail")); }   // 20261212-h19 상담카드: 예산 안이 있을 때만(0곳은 아래 0곳 단추가 다음 행동)
+      else if (!target && p9) p9.pend = null;   // 20261213-h02: 입구에서 못 알아들은 역을 동네·이름으로 골랐으면 기다리던 가이드를 버린다(나중 출근 검색에 엉뚱하게 뜨지 않게)
       var hidden = list.querySelectorAll(".crow2[hidden]").length;
       if (hidden) {
         var more = document.createElement("button"); more.type = "button"; more.className = "linkbtn"; more.textContent = useStrong ? "다른 곳도 보기 (" + hidden + "곳)" : "더 보기 (" + hidden + "곳)";
@@ -7574,17 +7597,25 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   function p9Ask(mb) {
     var d = mb._p9; if (!d) return;
     var res = d.res, a = d.ans = d.ans || {}, qs = P9Q.filter(function (q) { return q[0] !== "two" || !res.o2; });
-    var h = "<h3>내 조건으로 좁힌 가이드</h3>" + p9Have(res)
-      + qs.map(function (q) {
-        return "<div class='p9q' data-q='" + q[0] + "'><p>" + q[1] + "</p><div class='p9qb' role='group' aria-label='" + q[1] + "'>"
-          + q[2].map(function (o) { return "<button type='button' data-p9a='" + q[0] + ":" + o[0] + "' aria-pressed='" + (a[q[0]] === o[0]) + "'>" + o[1] + "</button>"; }).join("") + "</div>"
-          + (q[0] === "two" ? "<label class='p9two'" + (a.two === "yes" ? "" : " hidden") + "><span>그 사람이 출근하는 역</span><input type='search' maxlength='20' data-p9in='two' placeholder='예: 판교' autocomplete='off' enterkeyhint='go'></label>" : "") + "</div>";
-      }).join("")
+    var h = "<h3>내 조건으로 좁힌 가이드</h3>" + p9Have(res) + p9QHTML(qs, a)
       + "<button type='button' class='btn p9go' data-p9='go'>가이드 보기</button>"
-      + "<p class='p9fine'>" + (p9IsOpen() ? "30일 열림 · " + p9day(p9St().u) + "까지 몇 번이든 볼 수 있어요." : p9Locked() ? "첫 가이드는 이미 보셨어요. 두 번째부터 990원으로 30일 동안 열려요." : "첫 가이드는 무료예요. 고르지 않은 질문은 상관없다고 보고 계산해요.") + "</p>";
+      + "<p class='p9fine'>" + p9Fine() + "</p>";
     p9Show(mb, h);
   }
-  function p9Msg(h, t) { var m = h.querySelector(".p9msg"); if (!m) { m = document.createElement("p"); m.className = "p9msg"; m.setAttribute("role", "alert"); var g = h.querySelector("[data-p9='go'], [data-p9='work-go']"); if (g) g.insertAdjacentElement("beforebegin", m); else h.appendChild(m); } m.textContent = t; }
+  function p9QHTML(qs, a) {   // 질문 3개 — 결과 칩(p9Ask)·첫 화면 입구(한 장)가 같은 질문·같은 답 값을 쓴다
+    return qs.map(function (q) {
+      return "<div class='p9q' data-q='" + q[0] + "'><p>" + q[1] + "</p><div class='p9qb' role='group' aria-label='" + q[1] + "'>"
+        + q[2].map(function (o) { return "<button type='button' data-p9a='" + q[0] + ":" + o[0] + "' aria-pressed='" + (a[q[0]] === o[0]) + "'>" + o[1] + "</button>"; }).join("") + "</div>"
+        + (q[0] === "two" ? "<label class='p9two'" + (a.two === "yes" ? "" : " hidden") + "><span>그 사람이 출근하는 역</span><input type='search' maxlength='20' data-p9in='two' placeholder='예: 판교' autocomplete='off' enterkeyhint='go'></label>" : "") + "</div>";
+    }).join("");
+  }
+  function p9Fine() { return p9IsOpen() ? "30일 열림 · " + p9day(p9St().u) + "까지 몇 번이든 볼 수 있어요." : p9Locked() ? "첫 가이드는 이미 보셨어요. 두 번째부터 990원으로 30일 동안 열려요." : "첫 가이드는 무료예요. 고르지 않은 질문은 상관없다고 보고 계산해요."; }
+  function p9Toggle(h, t, a) {   // 질문 답 누르기(같은 답을 다시 누르면 풀림) — '네'면 그 사람 출근역 칸
+    var q = t.getAttribute("data-p9a").split(":"); a[q[0]] = a[q[0]] === q[1] ? "" : q[1];
+    Array.prototype.forEach.call(t.parentNode.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-p9a") === q[0] + ":" + a[q[0]] ? "true" : "false"); });
+    if (q[0] === "two") { var lb = h.querySelector(".p9two"); if (lb) { lb.hidden = a.two !== "yes"; if (!lb.hidden) try { lb.querySelector("input").focus(); } catch (e) {} } }
+  }
+  function p9Msg(h, t) { var m = h.querySelector(".p9msg"); if (!m) { m = document.createElement("p"); m.className = "p9msg"; m.setAttribute("role", "alert"); var g = h.querySelector("[data-p9='go'], [data-p9='work-go'], [data-p9e='go']"); if (g) g.insertAdjacentElement("beforebegin", m); else h.appendChild(m); } m.textContent = t; }
   function p9Go(mb, h) {
     var d = mb._p9, a = d.ans || {}, res = d.res;
     if (a.two === "yes" && !res.o2) {
@@ -7604,7 +7635,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   }
   function p9After(mb) {
     var pd = p9.pend; if (!pd) return; p9.pend = null;
-    if (Date.now() - pd.t > 120000) return;
+    if (Date.now() - pd.t > (pd.entry ? 300000 : 120000)) return;   // 입구에서 온 것은 역 고르기를 거칠 수 있어 5분
     mb._p9.ans = pd.ans; setTimeout(function () { if (mb.isConnected) p9Guide(mb, pd.ans, pd.filt); }, 60);
   }
   function p9Once(k) { p9.sent = p9.sent || {}; if (p9.sent[k]) return; p9.sent[k] = 1; track(k); }   // 의향 이벤트는 방문당 한 번(같은 사람이 여러 번 눌러도 1)
@@ -7620,7 +7651,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   function p9Pay(mb, h, box) {
     p9Once("plan990-pay-click");
     var s = p9St(); s.u = Date.now() + 30 * 864e5; p9Put(s); p9Once("plan990-unlock");
-    p9.free = true; var fn = box._fn;
+    p9.free = true; var fn = box._fn; p9EntryPaint();
     box.innerHTML = "<p class='p9free' data-p990='free'>출시 기념으로 지금은 무료로 열어 드려요</p><p class='p9open'>" + p9day(s.u) + "까지 30일 동안 열려 있어요. 결제·카드·연락처는 받지 않았어요.</p>";
     if (fn) fn();
   }
@@ -7674,8 +7705,10 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var picks = p9Pick(d.rows, a, filt), s = p9St(), first = s.n === 0;
     s.n = Math.min(999, s.n + 1); p9Put(s);
     if (first) track("plan990-guide1");
-    p9Show(mb, p9GuideHTML(mb, d.res, picks, a, filt));
+    p9EntryPaint();
+    var gh = p9Show(mb, p9GuideHTML(mb, d.res, picks, a, filt));
     mb._p9.picks = picks;
+    if (!picks.length && gh && filt !== "cpa") { var zt = gh.querySelector("[data-p990='zero']"); if (zt) zt.insertAdjacentElement("afterend", zeroBar(d.res, d.rows, false)); }   // 20261213-h02: 0곳 가이드 = 결과 화면과 같은 0곳 다음 행동 단추(미리 센 곳 수, 1곳 이상만)
   }
   var P9WORRY = { pay: "매달 갚을 돈이 적은 순서로 골랐어요.", com: "출근이 짧은 순서로 골랐어요.", old: "새 아파트 순서로 골랐어요." };
   var P9WHEN = { "6m": "6개월 안이면 이번 달에 은행 두 곳에서 대출 한도를 물어보세요. 거래가 활발한 곳을 먼저 봤어요.", "1y": "1년 안이면 매주 월요일 새 실거래가 반영될 때 이 곳들 가격을 한 번씩 보세요.", later: "2년 넘게 남았으면 자금 계획에서 매달 모을 돈을 정해 두세요. 그때 다시 계산하기 쉬워요." };
@@ -7693,7 +7726,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var h = (p9.free ? "<p class='p9free' data-p990='free'>출시 기념으로 지금은 무료로 열어 드려요</p>" : ""), d = p9Dates();
     p9.free = false;
     h += "<h3>" + (filt === "cpa" ? "초등학교 가까운 곳으로 좁힌 " : "내 조건으로 좁힌 ") + picks.length + "곳</h3>" + p9Have(res);
-    if (!picks.length) h += "<p class='p9tip' data-p990='zero'>이 조건에선 지금 예산 안 곳이 0곳이에요. 아래에서 조건을 바꿔 다시 볼 수 있어요.</p>";
+    if (!picks.length) h += "<p class='p9tip' data-p990='zero'>이 조건에선 지금 예산 안 곳이 0곳이에요. 아래 단추로 조건을 바꿔 다시 볼 수 있어요.</p>";
     else h += "<p class='p9tip'>" + (P9WORRY[a.worry] || "출근 시간·남는 돈·거래 수를 함께 보고 골랐어요.") + (filt === "cpa" ? " 초등학교가 걸어서 약 5분(직선 300m) 안인 곳만 봤어요." : "") + "</p>"
       + "<ol class='p9pl' data-p990='picks'>" + picks.map(function (p, i) { return p9Row(p, i, d); }).join("") + "</ol>"
       + (P9WHEN[a.when] ? "<p class='p9tip' data-p990='when'>" + P9WHEN[a.when] + "</p>" : "");
@@ -7729,17 +7762,120 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (k === "work-go") { p9Edit(mb, h, t); return; }
     var mm = t.getAttribute("data-p9m");
     if (mm) { p9Once("plan990-more"); p9Gate(mb, h, function () { p9More(mb, h, mm); }); return; }
-    if (ans) {
-      var q = ans.split(":"), d = mb._p9; d.ans = d.ans || {}; d.ans[q[0]] = d.ans[q[0]] === q[1] ? "" : q[1];
-      Array.prototype.forEach.call(t.parentNode.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-p9a") === q[0] + ":" + d.ans[q[0]] ? "true" : "false"); });
-      if (q[0] === "two") { var lb = h.querySelector(".p9two"); if (lb) { lb.hidden = d.ans.two !== "yes"; if (!lb.hidden) try { lb.querySelector("input").focus(); } catch (e) {} } }
-      return;
-    }
+    if (ans) { var d = mb._p9; d.ans = d.ans || {}; p9Toggle(h, t, d.ans); return; }
     if (pk != null) {   // 단지 이름 = 집 찾기와 같은 단지 카드(실거래·단지 정보·취득세는 무료 그대로)
       var p = (mb._p9.picks || [])[+pk]; if (!p) return;
       p9Close(mb); openFromMap(mb, p, mb._p9.res); focusOnMap(mb, p);
     }
   }
+  // ---- 20261213-h02 990원 입구(대표 승인 전·미배포): 첫 화면 검색창·예산 칸 바로 밑 한 줄 → 한 장(연봉·현금·출근역 + 질문 3개) → 기존 출근 검색을 돌린 뒤
+  //      지도를 거치지 않고 가이드(p9After → p9Guide, 계산·고르기·990원 규칙 그대로). 칸에는 검색창 글·예산 칸·마지막 검색(이 기기에 이미 있는 값)을 채워 고칠 수 있게.
+  //      못 알아들은 역은 기존 고르기·못 찾음 흐름(고르면 그 결과로 가이드). 보내는 것 없음 ----
+  var P9E = $("p9Entry"), P9IN = null, P9DIM = null;
+  function p9EntryPaint() {
+    if (!P9E || !p9) return;
+    P9E.hidden = mode !== "work";
+    var t = p9IsOpen() ? "<b>내 조건 가이드 보기</b><small><span class='vh'> · </span>" + p9day(p9St().u) + "까지 열림</small>"
+      : "<b>내 조건으로 좁힌 집 3곳 + 이유 받기</b><small><span class='vh'> · </span>" + (p9Locked() ? "두 번째부터 990원" : "첫 번 무료") + "</small>";
+    if (P9E._t !== t) { P9E._t = t; P9E.innerHTML = t; }
+  }
+  if (P9E) {
+    P9E.addEventListener("click", function () { window.__ujkAuto = false; track("plan990-entry-click"); p9InOpen(); });
+    if (window.IntersectionObserver) {   // 보임 = 화면 안에 1초 넘게(첫 화면 자동 예시가 전체 지도로 덮기 전 찰나는 세지 않는다), 방문당 1
+      var p9vt = null, p9io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          clearTimeout(p9vt);
+          if (!e.isIntersecting || p9.eSeen) return;
+          p9vt = setTimeout(function () {
+            var r = P9E.getBoundingClientRect();
+            if (p9.eSeen || P9E.hidden || document.documentElement.classList.contains("fmlock") || r.bottom <= 0 || r.top >= innerHeight) return;
+            p9.eSeen = true; trackSeen("plan990-entry-view"); p9io.disconnect();
+          }, 1000);
+        });
+      }, { threshold: 0.6 });
+      p9io.observe(P9E);
+    }
+  }
+  function p9LastFind() { try { var o = JSON.parse(localStorage.getItem("ujk-last-find") || "null"); return o && typeof o.v === "string" && Date.now() - (+o.t || 0) < 60 * 864e5 ? o.v : ""; } catch (e) { return ""; } }
+  function p9InOpen() {
+    if (!P9E) return;
+    if (!P9IN) {
+      P9IN = document.createElement("div"); P9IN.className = "p9in"; P9IN.id = "p9In"; P9IN.hidden = true; P9IN.setAttribute("role", "dialog"); P9IN.setAttribute("aria-label", "내 조건으로 좁힌 집 3곳"); P9IN.setAttribute("data-p990", "entry-sheet");
+      P9E.insertAdjacentElement("afterend", P9IN);
+      P9DIM = document.createElement("div"); P9DIM.className = "fwdim p9dim"; P9DIM.hidden = true; document.body.appendChild(P9DIM);
+      P9DIM.addEventListener("click", function () { p9InClose(); });
+      P9IN.addEventListener("click", p9InClick);
+      P9IN.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") { p9InClose(); return; }
+        if (ev.key === "Enter" && ev.target.matches && ev.target.matches("input")) { ev.preventDefault(); var g = P9IN.querySelector("[data-p9e='go']"); if (g) g.click(); }
+      });
+    }
+    var a = p9.inAns = p9.inAns || {}, mine = !!window.ujkMoneyMine, s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : {};
+    var sv = mine ? Math.round(+$("sSalary").value) || "" : "", cv = mine && $("sCash").value !== "" ? Math.round(+$("sCash").value) : "";   // 예시 예산은 칸에 넣지 않는다(내 숫자로 보이지 않게) — 비우면 예시로 계산
+    var src = $("sWork").value.trim() || (lastKind === "commute" ? lastQuery : "") || p9LastFind();
+    P9IN.innerHTML = "<div class='p9inh'><h3>내 조건으로 좁힌 집 3곳</h3><button type='button' class='txtbtn' data-p9e='close'>닫기</button></div>"
+      + "<p class='p9have'>" + (mine ? "이미 넣은 값을 채워 두었어요. 고쳐도 돼요." : "연봉·현금을 비우면 예시 예산으로 계산해요.") + " 연봉·현금은 이 기기에서만 계산하고 보내지 않아요.</p>"
+      + "<div class='row2'><label class='f'>연봉 (세전)<span class='inrow'><input type='number' min='0' step='100' inputmode='numeric' data-p9in='sal' value='" + sv + "' placeholder='예: " + (Math.round(+s.salary) || 6000) + "'><span class='unit'>만원</span></span></label>"
+      + "<label class='f'>꺼낼 수 있는 현금<span class='inrow'><input type='number' min='0' step='500' inputmode='numeric' data-p9in='cash' value='" + cv + "' placeholder='예: " + (Math.round(+s.cash) || 25000) + "'><span class='unit'>만원</span></span></label></div>"
+      + "<label class='f'>출근하는 역<span class='inrow'><input type='search' maxlength='20' data-p9in='work' placeholder='예: 여의도' autocomplete='off' enterkeyhint='go'></span></label>"
+      + p9QHTML(P9Q, a)
+      + "<button type='button' class='btn p9go' data-p9e='go'>가이드 받기</button>"
+      + "<p class='p9fine'>" + p9Fine() + "</p>";
+    P9IN.hidden = false;
+    var tw = P9IN.querySelector("[data-p9in='work']"), ts = P9IN.querySelector("[data-p9in='sal']"), tc = P9IN.querySelector("[data-p9in='cash']");
+    [tw, ts, tc].forEach(function (x) { x.addEventListener("input", function () { x._mine = 1; }); });   // 사람이 고친 칸은 아래 채우기가 덮지 않는다
+    if (src) stSetP().then(function (set) {   // 검색창 한 줄·마지막 검색에서 역·연봉·현금을 읽어 빈 칸만 채운다(lineParse — 이 기기 안)
+      if (P9IN.hidden || !tw.isConnected) return;
+      var o = lineParse(src, set), wk = o.work.slice(0, 2).join("·") || (o.school ? "" : o.name.join(" ").slice(0, 20));
+      if (!tw._mine && !tw.value) tw.value = wk;
+      var sal = o.salary != null ? o.salary : o.net != null ? grossFromNet(o.net) : null;
+      if (sal != null && !ts._mine && !ts.value) ts.value = Math.round(sal);
+      if (o.cash != null && !tc._mine && !tc.value) tc.value = Math.round(o.cash);
+    });
+    if (narrow.matches) { P9DIM.hidden = false; document.documentElement.classList.add("fwsheet"); layerOpen("p9in", function () { p9InClose(true); }); }
+    else try { P9IN.scrollIntoView({ block: "nearest" }); } catch (e) {}
+  }
+  function p9InClose(fromBack) {
+    if (!P9IN || P9IN.hidden) return;
+    P9IN.hidden = true; P9IN.innerHTML = ""; P9DIM.hidden = true;
+    if ($("fwDim").hidden) document.documentElement.classList.remove("fwsheet");
+    if (!fromBack) layerDone("p9in");
+  }
+  function p9InClick(ev) {
+    var t = ev.target.closest ? ev.target.closest("button") : null; if (!t || !P9IN.contains(t)) return;
+    var k = t.getAttribute("data-p9e");
+    if (k === "close") { p9InClose(); return; }
+    if (k === "go") { p9InGo(); return; }
+    if (t.getAttribute("data-p9") === "pay") { p9Pay(null, P9IN, t.closest(".p9pay")); return; }
+    if (t.getAttribute("data-p9a")) p9Toggle(P9IN, t, p9.inAns = p9.inAns || {});
+  }
+  function p9InGo() {
+    var el = P9IN, a = p9.inAns || {}, val = function (k) { return String((el.querySelector("[data-p9in='" + k + "']") || {}).value || "").trim(); };
+    var sr = val("sal").replace(/[^\d.]/g, ""), cr = val("cash").replace(/[^\d.]/g, ""), sv = sr ? Math.round(+sr) : null, cv = cr ? Math.round(+cr) : null;
+    if ((sr && !(sv > 0 && sv <= 1000000)) || (cr && !(cv >= 0 && cv <= 10000000))) { p9Msg(el, "연봉과 현금은 만원 단위 숫자로 넣어 주세요 (예: 6000)"); return; }
+    var w = val("work").replace(/역$/, ""), w2 = a.two === "yes" ? val("two").replace(/역$/, "") : "";
+    if (w.length < 2) { p9Msg(el, "출근하는 역 이름을 넣어 주세요 (예: 여의도)"); try { el.querySelector("[data-p9in='work']").focus(); } catch (e) {} return; }
+    if (a.two === "yes" && !/·/.test(w) && w2.length < 2) { p9Msg(el, "그 사람이 출근하는 역 이름을 넣어 주세요 (예: 판교)"); try { el.querySelector("[data-p9in='two']").focus(); } catch (e) {} return; }
+    p9Gate(null, el, function () { p9InRun(sv, cv, w2 && !/·/.test(w) ? w + "·" + w2 : w, a); });
+  }
+  function p9InRun(sv, cv, q, a) {
+    var parts = q.split(/\s*·\s*/).filter(Boolean).slice(0, 2);
+    Promise.all(parts.map(function (x) { return window.ujkIsStation ? window.ujkIsStation(x) : 1; })).then(function (ks) {
+      if (parts[1] && !ks[1]) { p9Msg(P9IN, "‘" + parts[1] + "’ 역을 찾지 못했어요. 역 이름만 넣어 주세요 (예: 판교)"); return; }
+      var mine0 = !!window.ujkMoneyMine, keep = lastRes; lastRes = null;   // 사람이 칸에 넣은 돈만 예산 칸에(같은 계산·같은 기억 규칙) — 비운 칸은 지금 값 그대로
+      if (sv != null && (!mine0 || sv !== Math.round(+$("sSalary").value))) { if (payMode === "net") setPay("gross"); $("sSalary").value = sv; fire("sSalary"); }
+      if (cv != null && (!mine0 || cv !== Math.round(+$("sCash").value))) { $("sCash").value = cv; fire("sCash"); }
+      if (sv != null || cv != null) window.ujkMoneyMine = true;
+      clearTimeout(schedule.t); lastRes = keep;
+      p9.pend = { ans: Object.assign({}, a), filt: "", t: Date.now(), entry: 1 };
+      p9InClose();
+      setTimeout(function () {   // 휴대폰: 한 장을 닫은 뒤로가기 기록 정리가 끝난 다음 찾기(전체 지도 기록과 섞이지 않게)
+        if (!ks[0]) { setMode("work", true); $("sWork").value = parts[0]; lineGo(); return; }   // 못 알아들은 역: 기존 고르기·못 찾음 흐름
+        go("work", parts.join("·"));
+      }, narrow.matches ? 150 : 0);
+    });
+  }
+  p9EntryPaint();
   // ---- 20261212-h19 ② 내 조건 이번 주(대표 승인 전·미배포): 마지막 출근역 검색(ujk-last-find, 이미 있는 저장값)에 그때 데이터 반영일(b)을 붙여 두고,
   //      다시 온 첫 출근 결과에서 '지난 방문 뒤 새로 반영된 거래' = 거래일이 지난 반영일보다 뒤인 거래만 센다(그 전 데이터엔 있을 수 없는 거래 — 숫자를 지어내지 않는다).
   //      예산을 기억한 사람(ujkMoneyMine)은 예산 안만 '내 조건 안', 아니면 출근 조건 안 전체. 0곳·거래일 없음·반영일 같음이면 띄우지 않는다. 새 최저가 = 그 면적 지난 거래(직거래 빼고 3건 이상) 최저가보다 낮은 새 거래 ----
