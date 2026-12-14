@@ -7730,7 +7730,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     p9Top(h);
     return h;
   }
-  function p9Top(h) {   // 가이드 머리가 보이게: 가장 가까운 스크롤 칸(휴대폰 시트·PC 왼쪽 판)에서 맨 위로, 없으면 페이지를 탭 줄 밑으로
+  function p9Top(h, again) {   // 가이드 머리가 보이게: 가장 가까운 스크롤 칸(휴대폰 시트·PC 왼쪽 판)에서 맨 위로, 없으면 페이지를 탭 줄 밑으로
+    if (!again) [400, 1200].forEach(function (t) { setTimeout(function () { if (h.isConnected && !h.hidden && h.getBoundingClientRect().top < 0) p9Top(h, true); }, t); });   // 20261214-g1 2차: PC 입구 → 가이드에서 맞춘 뒤 위쪽 칸이 줄어 왼쪽 판이 밀려 머리가 화면 위로 잘리던 것(1차부터) — 잠시 뒤 두 번만 다시 맞춤
     var sc = h.parentNode;
     while (sc && sc !== document.body && sc.nodeType === 1) { var oy = getComputedStyle(sc).overflowY; if ((oy === "auto" || oy === "scroll") && sc.scrollHeight > sc.clientHeight + 1) break; sc = sc.parentNode; }
     if (sc && sc !== document.body && sc.nodeType === 1) { sc.scrollTop += h.getBoundingClientRect().top - sc.getBoundingClientRect().top - 4; return; }
