@@ -1603,6 +1603,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
 .exband em { font-style: normal; }
 .exband .fax { flex: none; font: inherit; font-size: 16px; color: #4b5466; background: none; border: 0; width: 32px; min-height: 36px; cursor: pointer; }   /* 20261214-h01 B 출근 조건 알림 띠(faband) */
 .faband .exwhat { flex: 1; min-width: 0; }
+.fmbox.p9gon > .faband { display: none; }   /* rel-1214 고침 ①: 가이드가 열린 동안 알림 띠 숨김(p9BandHide) */
 .faband .fasub { display: block; font-size: 14.5px; font-weight: 400; color: #4b5466; margin-top: 2px; }
 .keepsh .fanote { margin: 0; font-size: 15px; color: var(--muted); }
 .fmchip.faon { color: #2155d6; }
@@ -7933,11 +7934,16 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var det = l.querySelector(".fmdetail"); if (det && !det.hidden) hostClose(det);   // 단지 정보를 보던 중이면 닫고(목록 자리) 가이드
     p9PinsOff(mb);
     h.innerHTML = "<button type='button' class='txtbtn fmx' data-p9='close'>← 목록으로</button>" + html; h.hidden = false; h.classList.toggle("p9list", !!list);
-    mb.classList.add("p9gon");   // rel-1215: 가이드가 열린 동안 표시(낮은 폰 반쯤 시트 58.5% — 13c65c5가 기대는 클래스, 133b003에서 띠 숨김 없이 이 부분만)
+    p9BandHide(mb, true);   // 시트 높이를 재기 전에(띠가 칸을 밀면 3곳 중 3번째가 아래 탭 밑) — p9gon은 여기서만 켜고 끈다(rel-1215 낮은 폰 58.5%도 이 클래스)
     if (narrow.matches) { if (!mb.classList.contains("full")) openFull(mb); if (mb._snap) mb._snap(list ? "half" : "full", true); }   // 20261213-h02: 시트 올리기(작은 단지 카드 닫기 = 그 층 기록 정리)를 가이드 층보다 먼저 — 뒤에 하면 카드 층과 함께 가이드 층이 닫혔다(지도 칩 '가이드'를 카드가 열린 채 누를 때)
     if (!l.classList.contains("gmode")) { h._back = p9Scroller(mb).scrollTop; l.classList.add("gmode"); layerOpen("guide", function () { p9Close(mb, true); }); }
     p9Top(h);
     return h;
+  }
+  function p9BandHide(mb, on) {   // rel-1214 고침 ①: 가이드가 열린 동안 출근 조건 알림 띠(.faband)는 숨김(.fmbox.p9gon) — 띠가 위 칸 44px를 밀어 390×844에서 3번째 곳이 아래 탭 밑으로 잘렸다. 띠는 닫으면 다시 보인다
+    if (mb.classList.contains("p9gon") === on) return;
+    mb.classList.toggle("p9gon", on);
+    if (mb.querySelector(":scope > .faband") && mb._map && mb._map.relayout) try { mb._map.relayout(); } catch (e) {}   // 지도 칸 높이가 바뀜
   }
   function p9Top(h, again) {   // 가이드 머리가 보이게: 가장 가까운 스크롤 칸(휴대폰 시트·PC 왼쪽 판)에서 맨 위로, 없으면 페이지를 탭 줄 밑으로
     if (!again) [400, 1200].forEach(function (t) { setTimeout(function () { if (h.isConnected && !h.hidden && h.getBoundingClientRect().top < (narrow.matches || !document.querySelector("header") ? 0 : document.querySelector("header").getBoundingClientRect().bottom)) p9Top(h, true); }, t); });   // 20261214-g1 2차: PC 입구 → 가이드에서 맞춘 뒤 위쪽 칸이 줄어 왼쪽 판이 밀려 머리가 화면 위로 잘리던 것(1차부터) — 잠시 뒤 두 번만 다시 맞춤
@@ -7953,7 +7959,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var l = mb._left, h = l && l.querySelector(".p9g"); if (!h || h.hidden) return;
     if (!fromBack) layerDone("guide");
     p9PinsOff(mb);
-    h.hidden = true; h.innerHTML = ""; l.classList.remove("gmode"); mb.classList.remove("p9gon");
+    h.hidden = true; h.innerHTML = ""; l.classList.remove("gmode"); p9BandHide(mb, false);
     try { p9Scroller(mb).scrollTop = h._back || 0; } catch (e) {}
     if (narrow.matches && mb._snap && mb.classList.contains("full")) mb._snap("half", true);
   }
@@ -8640,6 +8646,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   function faOnFor(res) { var f = faOf(res); return !!(f && window.ujkPush && window.ujkPush.findOn && window.ujkPush.findOn(f)); }
   function faBand(mb, res) {
     var f = faOf(res); if (!f || !window.ujkPush || faOnFor(res)) return;
+    if (mb.classList.contains("p9gon")) return;   // 가이드가 열린 동안엔 띄우지 않는다(숨긴 채 '보임'으로 세지 않게 — 닫은 뒤 다음 결과에서)
     if (CN && CN.shown) return;
     if (!FA_FORCE) {
       if (faDone) return;
