@@ -7875,10 +7875,13 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     return h;
   }
   function p9Top(h, again) {   // 가이드 머리가 보이게: 가장 가까운 스크롤 칸(휴대폰 시트·PC 왼쪽 판)에서 맨 위로, 없으면 페이지를 탭 줄 밑으로
-    if (!again) [400, 1200].forEach(function (t) { setTimeout(function () { if (h.isConnected && !h.hidden && h.getBoundingClientRect().top < 0) p9Top(h, true); }, t); });   // 20261214-g1 2차: PC 입구 → 가이드에서 맞춘 뒤 위쪽 칸이 줄어 왼쪽 판이 밀려 머리가 화면 위로 잘리던 것(1차부터) — 잠시 뒤 두 번만 다시 맞춤
+    if (!again) [400, 1200].forEach(function (t) { setTimeout(function () { if (h.isConnected && !h.hidden && h.getBoundingClientRect().top < (narrow.matches || !document.querySelector("header") ? 0 : document.querySelector("header").getBoundingClientRect().bottom)) p9Top(h, true); }, t); });   // 20261214-g1 2차: PC 입구 → 가이드에서 맞춘 뒤 위쪽 칸이 줄어 왼쪽 판이 밀려 머리가 화면 위로 잘리던 것(1차부터) — 잠시 뒤 두 번만 다시 맞춤
     var sc = h.parentNode;
     while (sc && sc !== document.body && sc.nodeType === 1) { var oy = getComputedStyle(sc).overflowY; if ((oy === "auto" || oy === "scroll") && sc.scrollHeight > sc.clientHeight + 1) break; sc = sc.parentNode; }
-    if (sc && sc !== document.body && sc.nodeType === 1) { sc.scrollTop += h.getBoundingClientRect().top - sc.getBoundingClientRect().top - 4; return; }
+    if (sc && sc !== document.body && sc.nodeType === 1) {   // 20261214-g1 3차: PC는 위에 붙은 머리 줄이 왼쪽 판 위쪽을 덮을 수 있어 그 밑으로(3차 머리 = 제목 줄이 맨 위라 가려졌다)
+      var hd = narrow.matches ? null : document.querySelector("header"), hb = hd ? hd.getBoundingClientRect().bottom : 0;
+      sc.scrollTop += h.getBoundingClientRect().top - Math.max(sc.getBoundingClientRect().top, hb) - 4; return;
+    }
     var r = h.getBoundingClientRect(); if (r.top < 60 || r.top > innerHeight * 0.5) scrollUnderTabs(h);
   }
   function p9Close(mb, fromBack) {
