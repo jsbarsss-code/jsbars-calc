@@ -188,7 +188,9 @@ h3 { font-size: 15.5px; color: var(--ink); margin: 6px 0 0; }
 .notecard { display: grid; gap: 14px; }
 .notecard h2 { margin: 0; font-size: 19px; }
 .notecard .nrow { display: grid; grid-template-columns: 92px 1fr; gap: 8px; align-items: center; }
-.notecard .nrow > span { color: var(--muted); font-size: 15px; }
+.notecard .nrow > span, .notecard .nrow > label { color: var(--muted); font-size: 15px; }
+.notecard .nin { display: flex; align-items: center; gap: 6px; }
+.notecard .nin input { width: 9em; max-width: 100%; min-height: 40px; font: inherit; font-size: 16px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); }
 .notecard .nch { display: flex; flex-wrap: wrap; gap: 6px; }
 .nchip { font: inherit; font-size: 14.5px; min-height: 34px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); cursor: pointer; }
 .nchip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
@@ -3638,6 +3640,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       + NOTE_K.map(function (k) { var v = draft.k[k[0]]; return "<div class='nrow'><span>" + k[1] + "</span><div class='nch'>"
           + [[1, "좋아요"], [0, "보통"], [-1, "아쉬워요"]].map(function (o) { return "<button type='button' class='nchip" + (o[0] < 0 ? " bad" : "") + "' data-nk='" + k[0] + "' data-nv='" + o[0] + "' aria-pressed='" + (v === o[0]) + "'>" + o[1] + "</button>"; }).join("") + "</div></div>"; }).join("")
       + "<label class='check'><input type='checkbox' id='noteV'" + (draft.v ? " checked" : "") + "> <span>직접 가 봤어요</span></label>"
+      + "<div class='nrow'><label for='noteW'>역까지 걸은 분</label><span class='nin'><input type='number' id='noteW' min='0' max='120' step='1' inputmode='numeric' placeholder='예: 7' value='" + (draft.w != null ? esc(draft.w) : "") + "'><span class='unit'>분</span></span></div>"   // 20261214-g1 두 칸(이 기기 노트에 이어 붙임, 비우면 기록 없음)
+      + "<div class='nrow'><label for='noteD'>다녀온 날</label><span class='nin'><input type='date' id='noteD' value='" + esc(draft.d || "") + "'></span></div>"
       + "<textarea id='noteM' maxlength='500' placeholder='예: 놀이터 앞 동은 시끄러움, 언덕이 생각보다 가파름, 주차 여유 있음'>" + esc(draft.m || "") + "</textarea>"
       + "<div class='btns'><button type='button' class='btn' data-note-save='1'>노트 저장</button><button type='button' class='btn ghost' data-note-x='1'>닫기</button></div>"
       + "<div id='noteGate'></div>";
@@ -3650,10 +3654,14 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     g.innerHTML = "<div class='notegate'><p><b>임장 노트 " + n + "곳, 내 계정에 저장해 둘까요?</b></p><p class='hint' style='margin:0'>지금은 이 기기에만 있어요. 로그인하면 휴대폰을 바꾸거나 PC에서 열어도 그대로예요. 카카오·구글로 3초.</p>"
       + "<div class='btns'><button type='button' class='btn' data-note-login='1'>로그인하고 저장하기</button><button type='button' class='btn ghost' data-note-later='1'>나중에</button></div></div>";
   }
-  function noteCommit() {   // 지금 노트(점수·느낌·체크)를 찜 목록에 저장
+  function noteWalk(v) { v = String(v == null ? "" : v).trim(); if (!v) return undefined; var n = Math.round(+v); return n >= 0 && n <= 120 ? n : undefined; }   // 역까지 걸은 분(0~120)
+  function noteDay(v) { v = String(v || ""); return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined; }   // 다녀온 날 YYYY-MM-DD
+  function noteCommit() {   // 지금 노트(점수·느낌·체크 + 걸은 분·다녀온 날)를 찜 목록에 저장 — 두 칸은 값이 있을 때만 붙여 예전 형식 그대로
     var list = candList().slice(), c = list[noteAt]; if (!c || !draft) return false;
     var cc = {}; Object.keys(draft.c || {}).forEach(function (k) { cc[k] = draft.c[k]; });
-    list[noteAt] = Object.assign({}, c, { note: { s: draft.s, k: draft.k, c: cc, m: (draft.m || "").slice(0, 500), v: !!draft.v, at: Date.now() } });
+    var nt = { s: draft.s, k: draft.k, c: cc, m: (draft.m || "").slice(0, 500), v: !!draft.v, at: Date.now() }, w = noteWalk(draft.w), dd = noteDay(draft.d);
+    if (w != null) nt.w = w; if (dd) nt.d = dd;
+    list[noteAt] = Object.assign({}, c, { note: nt });
     candSave(list); cmpRender(); return true;
   }
   function noteShare() {   // 부모님·배우자에게: 집 이름 + 체크 결과 + 메모. 돈 숫자는 넣지 않는다
@@ -3674,6 +3682,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (!draft) return;
     var keepM = $("noteM") ? $("noteM").value : draft.m, keepV = $("noteV") ? $("noteV").checked : draft.v;
     draft.m = keepM; draft.v = keepV;
+    if ($("noteW")) draft.w = noteWalk($("noteW").value);
+    if ($("noteD")) draft.d = noteDay($("noteD").value);
     if (t.hasAttribute("data-nmode")) { noteMode = t.getAttribute("data-nmode"); track("note-mode-" + noteMode); noteOpen(noteAt, true); return; }
     if (t.hasAttribute("data-nc")) {   // 체크는 누르는 대로 저장(현장에서 저장 단추를 잊는다)
       var ck = t.getAttribute("data-nc"), cv = +t.getAttribute("data-ncv"); if (draft.c[ck] === cv) delete draft.c[ck]; else draft.c[ck] = cv;
@@ -4465,7 +4475,9 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       var n0 = x.note && typeof x.note === "object" ? x.note : null, note = null;   // 12-08 사이버 임장 노트: 점수 1~5 · 현장 체크(좋아요 1 / 보통 0 / 아쉬워요 -1) · 메모 · 가 봤어요
       if (n0) { var nk = {}; ["sun", "noise", "park", "slope", "shop", "school"].forEach(function (k) { var v = n0.k && n0.k[k]; if (v === 1 || v === 0 || v === -1) nk[k] = v; });
         var nc = {}; ["rv", "night", "reg", "water", "drain", "mold", "leak", "window", "boiler", "light", "noise", "elev", "park", "fee"].forEach(function (k) { var v = n0.c && n0.c[k]; if (v === 1 || v === 0 || v === -1) nc[k] = v; });   // 임장 체크리스트(12-08)
-        note = { s: Math.max(0, Math.min(5, Math.round(cnum(n0.s)))), k: nk, c: nc, m: cstr(n0.m, 500), v: !!n0.v, at: cnum(n0.at) }; }
+        note = { s: Math.max(0, Math.min(5, Math.round(cnum(n0.s)))), k: nk, c: nc, m: cstr(n0.m, 500), v: !!n0.v, at: cnum(n0.at) };
+        var nw = Math.round(+n0.w); if (n0.w != null && n0.w !== "" && nw >= 0 && nw <= 120) note.w = nw;   // 20261214-g1 역까지 걸은 분 · 다녀온 날(있을 때만 — 없는 예전 노트는 형식 그대로)
+        if (typeof n0.d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(n0.d)) note.d = n0.d; }
       return { name: cstr(x.name, 40), price: cnum(x.price), region: { reg: 1, capital: 1, local: 1 }[x.region] ? x.region : "capital", ps: /^\d{1,20}$/.test(x.ps) ? x.ps : null, ref: ref, at: cnum(x.at), st: st, picked: cnum(x.picked) || undefined, note: note || undefined };   // picked = 찜 탭에서 '이 집으로 정하기'(12-08)
     }).filter(function (x) { return x.price > 0; });
     return c;
