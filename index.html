@@ -7893,6 +7893,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var det = l.querySelector(".fmdetail"); if (det && !det.hidden) hostClose(det);   // 단지 정보를 보던 중이면 닫고(목록 자리) 가이드
     p9PinsOff(mb);
     h.innerHTML = "<button type='button' class='txtbtn fmx' data-p9='close'>← 목록으로</button>" + html; h.hidden = false; h.classList.toggle("p9list", !!list);
+    mb.classList.add("p9gon");   // rel-1215: 가이드가 열린 동안 표시(낮은 폰 반쯤 시트 58.5% — 13c65c5가 기대는 클래스, 133b003에서 띠 숨김 없이 이 부분만)
     if (narrow.matches) { if (!mb.classList.contains("full")) openFull(mb); if (mb._snap) mb._snap(list ? "half" : "full", true); }   // 20261213-h02: 시트 올리기(작은 단지 카드 닫기 = 그 층 기록 정리)를 가이드 층보다 먼저 — 뒤에 하면 카드 층과 함께 가이드 층이 닫혔다(지도 칩 '가이드'를 카드가 열린 채 누를 때)
     if (!l.classList.contains("gmode")) { h._back = p9Scroller(mb).scrollTop; l.classList.add("gmode"); layerOpen("guide", function () { p9Close(mb, true); }); }
     p9Top(h);
@@ -7912,7 +7913,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var l = mb._left, h = l && l.querySelector(".p9g"); if (!h || h.hidden) return;
     if (!fromBack) layerDone("guide");
     p9PinsOff(mb);
-    h.hidden = true; h.innerHTML = ""; l.classList.remove("gmode");
+    h.hidden = true; h.innerHTML = ""; l.classList.remove("gmode"); mb.classList.remove("p9gon");
     try { p9Scroller(mb).scrollTop = h._back || 0; } catch (e) {}
     if (narrow.matches && mb._snap && mb.classList.contains("full")) mb._snap("half", true);
   }
