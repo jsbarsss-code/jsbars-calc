@@ -8297,7 +8297,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var p = (mb._p9.picks || [])[i]; if (!p) return;
     if (mb._p9rv && mb._p9rv.i === i) { p9RvClose(mb); return; }
     p9RvClose(mb); p9Once("plan990-rv-open");
-    if (narrow.matches && mb.classList.contains("full") && mb._snap && mb._snapAt === "tall") { mb._snap("half", true); var li0 = h.querySelector(".p9pl > li[data-p9i='" + i + "']"); if (li0) setTimeout(function () { p9ScrollTo(li0.querySelector(".p9acts") || li0); }, 0); }   // 로드뷰 칸을 넓게(반쯤으로 내림)
+    if (narrow.matches && mb.classList.contains("full") && mb._snap) { if (mb._snapAt === "tall") mb._snap("half", true); var li0 = h.querySelector(".p9pl > li[data-p9i='" + i + "']"); if (li0) setTimeout(function () { p9ScrollTo(li0); }, 0); }   // 로드뷰 칸을 넓게(반쯤으로 내림). 고칠 것 4(12-14 기획 3차 검토): 펼친 줄의 이름 줄을 시트 맨 위로(단추만 떠 있으면 어느 곳 단추인지 모름)
     var cv = mb.querySelector(".fmapc"), mw = mb.querySelector(".fmmw"), li = h.querySelector(".p9pl > li[data-p9i='" + i + "']"), box, pane = null;
     var onMap = cv && mw && cv.offsetParent && cv.clientHeight > 160;
     var nm = "<b>" + (i + 1) + "</b> " + esc(p.cx.n) + " 앞 길";
