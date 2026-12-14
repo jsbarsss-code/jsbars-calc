@@ -2750,7 +2750,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     }
     if (best) { var cm = window.ujkTyComp(best.t); h.push("<p class='bvs-sub'><span class='k'>청약</span>" + esc(best.ps.n) + " " + esc(pyeong(best.t[1], best.t[4] || 0, best.t[0])) + " 분양가 <b>" + won(best.t[2]) + "</b>" + (cm ? " · " + esc(cm) : "") + " · 입주 " + fmtYM(best.ps.mvn) + "<br><small>특별공급(생애최초·신혼) 대상일 수 있음 — 공고문 소득 기준 확인</small></p>"); }
     h.push('<p><a class="bvs-nv" href="https://search.naver.com/search.naver?query=' + encodeURIComponent(cx.n + " 매매") + '" target="_blank" rel="noopener">네이버에서 이 단지 매물 보기 ↗</a></p>');
-    h.push("<p class='k'>다음에 확인할 것 3가지</p><ol class='bvs-next'><li>은행에서 실제 대출 한도 미리 상담하기</li><li>등기부등본(집주인·근저당)과 관리비 확인하기</li><li>청약 공고문에서 자격·소득 기준 확인하기</li></ol>");
+    h.push("<p class='k'>다음에 확인할 것 3가지</p><ol class='bvs-next'><li>은행에 실제 대출 한도 미리 물어보기</li><li>등기부등본(집주인·근저당)과 관리비 확인하기</li><li>청약 공고문에서 자격·소득 기준 확인하기</li></ol>");
     box.innerHTML = h.join(""); box.hidden = false;
   }
   function areaSig(a) { return [a && a[7] ? "최근 30일 " + a[7] + "건" : "", flowTxt(a)].filter(Boolean).join(" · "); }
@@ -4717,7 +4717,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
           + "<label class='f'>기존 대출 1년 원리금 (신용대출·차 할부 등)<span class='inrow'><input type='number' min='0' step='10' inputmode='numeric' data-debt='1' value='" + (debt || "") + "' placeholder='0'><span class='unit'>만원/년</span></span></label>"
           + "<div class='mfact'>" + won(price5) + " 집 기준으로 지금 은행이 보태 줄 돈 <b>" + won(a1.loan) + "</b>"
           + (debt > 0 ? (a0.loan > a1.loan ? " → 다 갚으면 <b>" + won(a0.loan) + "</b> (<b>+" + won(a0.loan - a1.loan) + "</b>)" : " → 다 갚아도 같아요(" + why + " 상한에 먼저 걸려요)") : "") + "</div>"
-          + "<span class='hint'>연봉은 소득 증빙(원천징수영수증·소득금액증명) 기준으로 잡혀요. 부부 소득을 합칠 수 있는지는 은행·상품마다 달라서 상담 때 꼭 물어보세요. 월 상환액을 모르면 대출 앱의 월 상환액 × 12로 넣어요.</span></div>";
+          + "<span class='hint'>연봉은 소득 증빙(원천징수영수증·소득금액증명) 기준으로 잡혀요. 부부 소득을 합칠 수 있는지는 은행·상품마다 달라서 은행에 꼭 물어보세요. 월 상환액을 모르면 대출 앱의 월 상환액 × 12로 넣어요.</span></div>";
       } else dsr = "<div class='mfact'>0단계에서 연봉·현금과 집 가격을 넣으면, 기존 대출을 갚았을 때 한도가 얼마나 느는지 계산해 드려요.</div>";
       var fold = function (key, title, inner, auto) {   // 5단계는 내용이 많아 접어 두고, 쓰기 시작했거나 펼친 칸은 다시 그려도 펼친 채로
         var on = detOpen[key] !== undefined ? detOpen[key] : auto;
