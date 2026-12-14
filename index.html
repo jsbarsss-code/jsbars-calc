@@ -7581,7 +7581,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   function p9Put(s) { try { localStorage.setItem(P9K, JSON.stringify({ n: s.n, u: s.u })); } catch (e) {} }
   function p9IsOpen() { return p9St().u > Date.now(); }
   function p9Locked() { var s = p9St(); return s.n >= 1 && !(s.u > Date.now()); }
-  function trackSeen(pth) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: pth, title: pth, event: true }); } catch (e) {} }   // 보인 것(view)은 첫 화면 자동 결과 중에도 센다 — 사람이 실제로 보는 화면이라서
+  function trackSeen(pth, n) { if (!(window.goatcounter && window.goatcounter.count)) { if ((n | 0) < 20) setTimeout(function () { trackSeen(pth, (n | 0) + 1); }, 500); return; } try { window.goatcounter.count({ path: pth, title: pth, event: true }); } catch (e) {} }   // 보인 것(view)은 첫 화면 자동 결과 중에도 센다 — 사람이 실제로 보는 화면이라서 · 20261214-h01 A: 통계 스크립트가 아직 안 떴으면 0.5초 간격 최대 10초 기다린다(알림 착지 띠가 먼저 떠서 candnews-view가 버려지던 것)
   function p9Fit(res, target) { return !target && res && res.mode === "apt" && !!res.o1 && !res.near && !res.school && !res.spot; }   // 출근역 결과만
   var P9Y = new Date().getFullYear();
   function p9md(iso) { var d = String(iso || "").split("-"); return d.length === 3 ? (+d[1]) + "월 " + (+d[2]) + "일" : ""; }
@@ -8273,13 +8273,18 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   track("hero-view");
   // 12-08 첫 화면 밀도(MAP_PLAN 6절): 텅 빈 수도권 지도 대신 열자마자 결과 — 처음 온 사람은 예시(여의도 출근), 다시 온 사람은 마지막 검색.
   // 주소에 값·화면 지정이 있거나 집 찾기 탭이 아니면 하지 않는다. 자동 실행 동안 이벤트는 세지 않고(__ujkAuto), 사람이 손대는 순간 다시 센다.
+  //   20261214-h01 A: 새 거래 알림(?src=push#find)으로 온 사람은 src= 때문에 빈 화면이었다 → 마지막 검색으로 결과를 띄운다('내 조건 이번 주' 띠도 이 결과에 뜬다).
+  //   마지막 검색이 없으면 예시(여의도) 대신 빈 첫 화면 그대로 — 알림을 누른 사람에게 상관없는 예시를 내 결과처럼 보이지 않게.
   (function autoStart() {
-    if (location.search && /[?&](work|vs|salary|cash|price|name|to|src)=/.test(location.search)) return;
+    var push = /[?&]src=push(&|$)/.test(location.search);
+    if (location.search && /[?&](work|vs|salary|cash|price|name|to)=/.test(location.search)) return;
+    if (!push && /[?&]src=/.test(location.search)) return;
     if (location.hash && location.hash !== "#find") return;
     if (window.__ujkNoAuto) return;   // QA 흐름 테스트 전용(자동 예시 화면은 tdesign.py가 따로 본다)
     if (document.documentElement.getAttribute("data-tab") !== "find" || mode !== "work" || $("sWork").value.trim()) return;
     var last = null; try { last = JSON.parse(localStorage.getItem("ujk-last-find") || "null"); } catch (e) {}
     var q = last && last.v && Date.now() - (+last.t || 0) < 60 * 864e5 ? last.v : "", ex = !q;
+    if (ex && push) return;
     if (ex) q = "여의도";
     window.__ujkAuto = true; window.__ujkExample = ex;
     var stop = function () { window.__ujkAuto = false; document.removeEventListener("pointerdown", stop, true); document.removeEventListener("keydown", stop, true); };
@@ -8358,7 +8363,9 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   }
   window.ujkPush = { supported: supported, enable: enable, sync: sync, disable: disable, on: on, ios: ios, standalone: standalone };
   if (on() && supported()) reg().then(sync).catch(function () {});
-  if (/[?&]src=push/.test(location.search)) track("push-open");
+  if (/[?&]src=push/.test(location.search)) (function sendOpen(n) {   // 20261214-h01 A: 통계 스크립트는 늦게 뜬다(async) — 바로 부르면 버려지던 것, 0.5초 간격 최대 10초 기다린다
+    if (window.goatcounter && window.goatcounter.count) track("push-open"); else if (n < 20) setTimeout(function () { sendOpen(n + 1); }, 500);
+  })(0);
 })();
 </script>
 
