@@ -7558,6 +7558,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       if (at !== "hide" && box._card && !box._card.hidden) { box._card.hidden = true; box.classList.remove("carded"); layerDone("card"); }
       box._snapAt = at; sh.setAttribute("data-snap", at); sh.style.transition = ""; sh.style.transform = "translateY(" + (H() - vis(at)) + "px)";
       body.style.overflowY = at === "peek" ? "hidden" : "auto"; grab.setAttribute("aria-label", at === "full" ? "목록 접기" : "목록 펼치기");
+      body.style.paddingBottom = box.classList.contains("p9on") && (at === "half" || at === "tall") ? (H() - vis(at) + 84) + "px" : "";   // 20261214-g1 3차: 가이드 시트가 반쯤이면 스크롤 칸 아래쪽(내려 놓은 만큼 + 아래 탭 줄)이 화면 밖 — 끝 줄(990원 안내·다른 조건)까지 올라오게
       var lb = box.querySelector(".fmlist"); if (lb) lb.textContent = at === "full" ? "지도" : "목록";
       if (!quiet) track("map-sheet-" + at);
     };
@@ -7949,7 +7950,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     box.innerHTML = "<p><b>두 번째 가이드부터는 990원이에요</b></p><p class='hint'>30일 동안 출근역·예산·학교 조건을 바꿔 몇 번이든 다시 볼 수 있어요.<br>찜·임장 노트는 무료로 계속 남아요 · 자동 결제 없어요</p>"
       + "<button type='button' class='btn' data-p9='pay'>990원으로 30일 열기</button>";
     box._fn = fn; h.appendChild(box);
-    try { box.scrollIntoView({ block: "nearest" }); } catch (e) {}
+    p9Reveal(box);
   }
   function p9Pay(mb, h, box) {
     p9Once("plan990-pay-click");
@@ -7971,7 +7972,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         + "<button type='button' class='btn' data-p9='work-go' data-bud='1'>이 예산으로 가이드 보기</button>";
     }
     (mo || h).appendChild(ed);
-    try { ed.querySelector("input").focus(); } catch (e) {}
+    p9Reveal(ed);
+    try { ed.querySelector("input").focus({ preventScroll: true }); } catch (e) {}
   }
   function p9Edit(mb, h, t) {
     var d = mb._p9, a = d.ans || {};
@@ -8170,6 +8172,15 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   }
   window.addEventListener("resize", function () { clearTimeout(p9FitAll.t); p9FitAll.t = setTimeout(function () { Array.prototype.forEach.call(document.querySelectorAll(".p9g:not([hidden])"), p9FitAll); }, 150); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { Array.prototype.forEach.call(document.querySelectorAll(".p9g:not([hidden])"), p9FitAll); });
+  function p9Reveal(el) {   // 3차: 시트가 반쯤이면 스크롤 칸의 아래쪽은 화면·아래 탭 밖 — 실제로 보이는 칸 안으로 올린다(scrollIntoView는 칸 기준이라 못 올림)
+    var sc = el.parentNode;
+    while (sc && sc !== document.body && sc.nodeType === 1) { var oy = getComputedStyle(sc).overflowY; if ((oy === "auto" || oy === "scroll") && sc.scrollHeight > sc.clientHeight + 1) break; sc = sc.parentNode; }
+    if (!sc || sc === document.body || sc.nodeType !== 1) { try { el.scrollIntoView({ block: "nearest" }); } catch (e) {} return; }
+    var tb = document.querySelector(".wrap > .tabs"), bot = innerHeight, sr = sc.getBoundingClientRect(), r = el.getBoundingClientRect();
+    if (tb && getComputedStyle(tb).position === "fixed") { var tr = tb.getBoundingClientRect(); if (tr.height && tr.top < bot) bot = tr.top; }
+    bot = Math.min(bot, sr.bottom); var top = Math.max(0, sr.top);
+    if (r.bottom > bot - 8) sc.scrollTop += Math.min(r.bottom - bot + 8, r.top - top - 4); else if (r.top < top) sc.scrollTop -= top - r.top + 4;
+  }
   function p9ScrollTo(el) {   // 가장 가까운 스크롤 칸(휴대폰 시트·PC 왼쪽 판)에서 그 줄을 맨 위로
     var sc = el.parentNode;
     while (sc && sc !== document.body && sc.nodeType === 1) { var oy = getComputedStyle(sc).overflowY; if ((oy === "auto" || oy === "scroll") && sc.scrollHeight > sc.clientHeight + 1) break; sc = sc.parentNode; }
@@ -8228,6 +8239,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       ov.push({ el: el, o: new kakao.maps.CustomOverlay({ map: m, position: ll, content: el, xAnchor: 0, yAnchor: 0, zIndex: 20 - i, clickable: true }) });   // 기준점은 CSS(.p9pin transform — 꼬리 끝이 집 자리)
     });
     mb._p9ov = ov;
+    if (mb._snap && mb._snapAt) mb._snap(mb._snapAt, true);   // 시트 아래 여백(p9on) 다시 계산
     if (!n) return;
     if (res && res.at) { b.extend(new kakao.maps.LatLng(res.at[1], res.at[0])); n++; }
     var cv = mb.querySelector(".fmapc"), W = cv.clientWidth, pd = p9Pad(mb), side = Math.min(50, Math.round(W * 0.12));
@@ -8237,7 +8249,9 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   function p9PinsOff(mb) {
     if (!mb) return;
     (mb._p9ov || []).forEach(function (x) { try { if (x.o.setMap) x.o.setMap(null); else if (x.el.parentNode) x.el.parentNode.removeChild(x.el); } catch (e) {} });
+    var was = mb.classList.contains("p9on");
     mb._p9ov = null; mb.classList.remove("p9on"); p9RvClose(mb);
+    if (was && mb._snap && mb._snapAt) mb._snap(mb._snapAt, true);
   }
   function p9PinSel(mb, i) {
     (mb._p9ov || []).forEach(function (x) {
