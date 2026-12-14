@@ -7989,9 +7989,9 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         li.setAttribute("data-w", w.k.join(","));
         wb.className = "p9w " + (n ? "warn" : "ok");
         p9Set(wb, !n ? ["✔ 숫자로 걸리는 것 없음 → 이제 임장", "✔ 걸리는 것 없음 → 이제 임장", "✔ 걸리는 것 없음"]
-          : n === 1 ? [P9W + " " + it[0].l + " → 임장 때 " + it[0].a, P9W + " " + it[0].s + " → 임장 때 " + it[0].a, P9W + " " + it[0].s + " → 임장 때 확인", P9W + " " + it[0].t + " → 임장 때 확인", P9W + " " + it[0].s]
+          : n === 1 ? [P9W + " " + it[0].l + " → 임장 때 " + it[0].a, P9W + " " + it[0].s + " → 임장 때 " + it[0].a, P9W + " " + it[0].t + " → 임장 때 " + it[0].a, P9W + " " + it[0].s + " → 임장 때 확인", P9W + " " + it[0].t + " → 임장 때 확인", P9W + " " + it[0].s]
           : [P9W + " 확인 " + n + "개: " + it.map(function (x) { return x.s; }).join(" · ") + " → 임장 때 이것부터", P9W + " 확인 " + n + "개: " + it.map(function (x) { return x.t; }).join(" · ") + " → 임장 때 이것부터",
-             P9W + " 확인 " + n + "개: " + it.map(function (x) { return x.s; }).join(" · "), P9W + " 확인 " + n + "개: " + it.map(function (x) { return x.t; }).join(" · "), P9W + " 확인 " + n + "개 → 임장 때 이것부터", P9W + " 확인 " + n + "개"]);
+             P9W + " 확인 " + n + "개: " + it.map(function (x) { return x.t; }).join(" · ") + " → 이것부터", P9W + " 확인 " + n + "개 → 임장 때 이것부터", P9W + " 확인 " + n + "개: " + it.map(function (x) { return x.t; }).join(" · "), P9W + " 확인 " + n + "개"]);   // 항목을 먼저 줄이고, 그래도 넘치면 항목 이름을 뺀다(설명은 누르면 펼침)
         ul.innerHTML = n ? it.map(function (x) { return "<li data-k='" + x.k + "'>" + P9W + " " + esc(x.why) + " " + esc(x.al) + "</li>"; }).join("") + "<li class='p9dn'>찜하면 임장 노트 맨 위 '먼저 볼 항목'에 올라가요.</li>"
           : "<li>✔ 값 위치·거래 수·연식·옆 새 아파트·역까지 거리에서 걸리는 것이 없어요.</li>";
         p9FitAll(li);
