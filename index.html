@@ -8659,7 +8659,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     }
     FA_FORCE = false; faDone = true;
     try { sessionStorage.setItem("ujk-fa-shown", "1"); if (!sessionStorage.getItem("ujk-nudge-shown")) sessionStorage.setItem("ujk-nudge-shown", "fa"); } catch (e) {}   // 같은 방문에 로그인 권하기가 겹치지 않게
-    var band = document.createElement("div"); band.className = "exband faband";   // rel-1214 고침: cnband(지난 방문 뒤 새 거래 띠)와 클래스를 나눔 — 모양은 :is(.cnband, .faband) CSS가 같게 band.setAttribute("data-fa", "band");
+    var band = document.createElement("div"); band.className = "exband faband"; band.setAttribute("data-fa", "band");   // rel-1214 고침: cnband(지난 방문 뒤 새 거래 띠)와 클래스를 나눔 — 모양은 :is(.cnband, .faband) CSS가 같게
     var lb = "<b>" + esc(f.label) + "</b>";
     function ask() { band.classList.remove("on"); band.innerHTML = "<span class='exwhat'>" + lb + " 새 거래 오면</span><button type='button' class='exmine' data-fa='go'>알림 받기</button><button type='button' class='fax' data-fa='x' aria-label='닫기'>✕</button>"; }
     ask(); mb.insertBefore(band, mb.firstChild); trackSeen("find-alert-view");
