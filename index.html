@@ -1506,6 +1506,12 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
 .exband .exmine:focus-visible { outline: 2px solid #14284b; outline-offset: 2px; }
 .exband .exbrand { display: none; }
 .exband em { font-style: normal; }
+.exband .fax { flex: none; font: inherit; font-size: 16px; color: #4b5466; background: none; border: 0; width: 32px; min-height: 36px; cursor: pointer; }   /* 20261214-h01 B 출근 조건 알림 띠(faband) */
+.faband .exwhat { flex: 1; min-width: 0; }
+.faband .fasub { display: block; font-size: 14.5px; font-weight: 400; color: #4b5466; margin-top: 2px; }
+.keepsh .fanote { margin: 0; font-size: 15px; color: var(--muted); }
+.fmchip.faon { color: #2155d6; }
+.fmchip.faon::after { display: none; }
 @media (max-width: 959px) {   /* 12-08 점검: 휴대폰 전체 지도 = 머리가 가려진다 → 예시 띠가 남색 머리 한 줄을 대신(층 하나 줄임) */
   .fmbox.full .exband { flex-wrap: nowrap; margin: 0; padding: calc(8px + env(safe-area-inset-top)) 12px 0; background: #14284b; border: 0; border-radius: 0; color: rgba(255, 255, 255, .86); font-size: 14.5px; }
   .fmbox.full .exband .exbrand { display: inline-flex; align-items: center; gap: 5px; flex: none; font-style: normal; font-size: 16.5px; font-weight: 800; color: #fff; }
@@ -1516,6 +1522,11 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   .fmbox.full .exband .exmine { flex: none; font-size: 14px; padding: 0 12px; min-height: 36px; background: #fff; color: #14284b; }
   .fmbox.full .exband .exmine:focus-visible { outline-color: #f0c05a; }
   .fmbox.full .exband + .fmbar { padding-top: 8px; }
+  .fmbox.full .faband .exwhat { white-space: normal; }
+  .fmbox.full .faband .exwhat b { color: #f0c05a; }
+  .fmbox.full .faband .fax { color: rgba(255, 255, 255, .7); }
+  .fmbox.full .faband.on .exwhat b { color: #fff; }
+  .fmbox.full .faband .fasub { color: rgba(255, 255, 255, .7); }
   .fmbox.full .cnband { padding-bottom: 0; }
   .fmbox.full .cnband .exwhat { white-space: normal; line-height: 1.4; }
   .fmbox.full .cnband .exwhat b { margin-right: 0; }
@@ -1558,7 +1569,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
 // 처음 온 사람 판별(그리기 전에): 주소에 계산 값·화면 지정(#…)이 없고 이 기기에 지도·일정 저장이 없으면 html.fresh
 (function () {
   var rq = location.search.match(/[?&]r=([A-Za-z0-9_-]+)/);   // 앱 밖으로 넘긴 이어하기 링크(?r=) → 원래 모양(#r=)으로
-  if (rq) try { history.replaceState(null, "", location.pathname + "#r=" + rq[1]); } catch (e) {}
+  if (rq) try { var rest = location.search.slice(1).split("&").filter(function (x) { return x && !/^r=/.test(x); }).join("&"); history.replaceState(null, "", location.pathname + (rest ? "?" + rest : "") + "#r=" + rq[1]); } catch (e) {}   // 20261214-h01 B: 출근 조건 알림 바깥 열기(?work=&fa=1&r=)는 work·fa를 남긴다
   var fresh = !location.hash && !/[?&](salary|cash|price|name|to)=/.test(location.search);
   if (fresh) try { fresh = !localStorage.getItem("ujk-journey-v1") && !localStorage.getItem("ujk-plan-v1") && !localStorage.getItem("sb-wovdntrjkguewxhhccxy-auth-token") && !/[?&]code=/.test(location.search); } catch (e) {}
   if (/[?&](work|vs)=/.test(location.search)) fresh = true;   // 쓰레드 질문 카드·맞대결 링크(?work=여의도)는 다시 온 사람에게도 출근역 첫 화면을 연다
@@ -5028,8 +5039,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var b = { app: "ujk", v: 1, at: Date.now(), tab: "cand", calc: null, plan: null, journey: j ? { cands: (j.cands || []).map(function (c) { var x = Object.assign({}, c); delete x.picked; delete x.note; return x; }), checks: {}, route: "" } : null };
     return pack(b).then(function (c) { return SITE + "#r=" + c; });
   }
-  function selfLink() { var j = window.ujkJourney ? window.ujkJourney() : null; return pack(Object.assign(bundle(), { tab: j && (j.cands || []).length ? "cand" : "find" })).then(function (c) { return SITE + "#r=" + c; }); }
-  function selfQ() { return selfLink().then(function (u) { return u.replace("#r=", "?r="); }); }   // 앱 밖으로 넘길 때는 #가 잘리지 않게 ?r=
+  function selfLink(q) { var j = window.ujkJourney ? window.ujkJourney() : null; return pack(Object.assign(bundle(), { tab: q ? "find" : j && (j.cands || []).length ? "cand" : "find" })).then(function (c) { return SITE + (q ? "?" + q : "") + "#r=" + c; }); }   // q = 20261214-h01 B 출근 조건 알림: "work=역&min=분&fa=1" — 넘어간 화면이 같은 출근 결과 + 알림 띠로 열린다
+  function selfQ(q) { return selfLink(q).then(function (u) { return u.replace("#r=", q ? "&r=" : "?r="); }); }   // 앱 밖으로 넘길 때는 #가 잘리지 않게 ?r=
   var sh = null, dim = null;
   function keepClose(fromBack) { if (!sh || sh.hidden) return; sh.hidden = true; var kp = $("kPoint"); if (kp) kp.hidden = true; dim.hidden = true; document.documentElement.classList.remove("fwsheet"); if (!fromBack && window.ujkLayerDone) window.ujkLayerDone("keep"); }
   function steps(list) { return "<ol class='ksteps'>" + list.map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ol>"; }
@@ -5091,9 +5102,9 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     function off() { c.hidden = true; kp.hidden = true; }
     c.querySelector(".kn-x").addEventListener("click", off); clearTimeout(coachShow.t); coachShow.t = setTimeout(off, 60000);
   }
-  function openOut(src) {   // 12-08 대표: 쓰레드 등 앱 안 화면은 위아래가 잘린다 → 한 번에 기본 브라우저로, 찜·예산은 이어보기 링크로 따라간다
+  function openOut(src, q) {   // 12-08 대표: 쓰레드 등 앱 안 화면은 위아래가 잘린다 → 한 번에 기본 브라우저로, 찜·예산은 이어보기 링크로 따라간다 · q = 주소에 더할 값(출근 조건 알림)
     track("inapp-out-" + (src || "btn") + (KAKAO ? "-kakao" : IOS ? "-ios" : "-and"));
-    selfQ().then(function (u) {
+    selfQ(q).then(function (u) {
       if (KAKAO) { location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(u); return; }
       if (AND) { location.href = "intent://" + u.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.android.chrome;end"; return; }
       try { history.replaceState(history.state, "", u); } catch (e) {}   // 12-09: 쓰레드는 사파리 주소를 막는다 → ··· 메뉴로 열어도 찜·예산이 따라가게 지금 주소를 이어보기 링크로
@@ -5108,6 +5119,36 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   }
   document.addEventListener("click", function (ev) { if (ev.target.closest && ev.target.closest("[data-outhint-x]")) { var h = $("outHint"); if (h) h.hidden = true; } });
   window.ujkOpenOut = openOut;
+  // ---- 20261214-h01 B 출근 조건 알림(대표 승인 12-14·미배포): 알림을 바로 켤 수 없는 기기의 안내 시트 — 이 keepSheet에 갈래만 더한다(새 시트 없음) ----
+  //   kind: ios = 아이폰 사파리(홈 화면 아이콘에서만 알림) · inapp = 앱 안 화면(사파리·크롬으로 넘김) · unsup = 그 밖에 못 받는 브라우저 · on = 켜 둔 조건(✓ 알림 칩)
+  //   f = {w, w2, min, label} — 주소에 더하는 값은 역 이름·분뿐(연봉·현금은 이어보기 링크 안에만, 서버로 안 감)
+  var faCur = null;
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function faQ(f) { return "work=" + encodeURIComponent(f.w2 ? f.w + "·" + f.w2 : f.w) + "&min=" + f.min + "&fa=1"; }
+  window.ujkEnv = { INAPP: INAPP, IOS: IOS, AND: AND, MOBILE: MOBILE, STANDALONE: STANDALONE };
+  window.ujkFaSheet = function (kind, f) {
+    sh = sh || $("keepSheet"); dim = dim || $("keepDim"); if (!sh) return;
+    faCur = f; var lb = esc(f.label), h;
+    var selfK = "<button type='button' class='kopt' data-k='self' data-fa='1'><b>카톡 나에게 저장</b><span>알림 대신 이 결과를 카톡에 남겨요</span></button>";
+    if (kind === "ios") {
+      try { history.replaceState(history.state, "", location.pathname + "?" + faQ(f) + "#find"); } catch (e) {}   // 홈 화면에 추가할 때 지금 주소가 쓰이는 기기면 새 아이콘이 이 결과로 열린다(실기기 확인 전 — 안내 문구는 시안 그대로)
+      h = "<h2>아이폰은 홈 화면 아이콘에서 알림이 와요</h2>" + steps(["아래 오른쪽 <b>···</b> → <b>공유</b>", "목록을 내려 <b>홈 화면에 추가</b>", "새 아이콘으로 열고 <b>" + esc(f.w) + "</b> 찾기 → <b>알림 받기</b>"])
+        + (IOSSAF ? "<button type='button' class='kopt pri' data-k='coach' data-fa='1'><b>누를 곳 화살표로 보기</b><span>사파리 화면 위에 순서를 띄워 드려요</span></button>" : "") + selfK;
+    } else if (kind === "inapp") {
+      var br = AND ? "크롬" : "사파리";
+      h = "<h2>알림은 " + br + "에서 켤 수 있어요</h2>" + steps(AND ? ["<b>크롬으로 열기</b> (" + lb + " 결과 그대로)", "열린 화면에서 <b>알림 받기</b>"] : ["<b>사파리로 열기</b> (" + lb + " 결과 그대로)", "공유 → <b>홈 화면에 추가</b>", "새 아이콘에서 <b>알림 받기</b>"])
+        + "<button type='button' class='kopt pri' data-k='faout'><b>" + br + "로 열기</b><span>찜·예산도 같이 넘어가요</span></button>" + selfK;
+    } else if (kind === "unsup") {
+      h = "<h2>알림은 크롬·엣지·사파리에서 켤 수 있어요</h2>" + steps(["아래 <b>주소 복사</b>", "크롬·엣지·사파리 주소창에 붙여 넣기", "열린 결과에서 <b>알림 받기</b>"])
+        + "<button type='button' class='kopt pri' data-k='facopy'><b>주소 복사</b><span>" + lb + " 결과가 그대로 열리는 주소예요</span></button>" + selfK;
+    } else {
+      h = "<h2>" + lb + " 알림 켜짐</h2><p class='fanote'>새 거래가 있는 월요일에만 알려 드려요. 예산은 이 기기에서 걸러요.</p><button type='button' class='btn' data-k='x'>확인</button><button type='button' class='txtbtn' data-k='faoff' style='justify-self:center;min-height:44px'>알림 끄기</button>";
+    }
+    sh.innerHTML = h + (kind === "on" ? "" : "<button type='button' class='btn ghost kx' data-k='x'>닫기</button>");
+    sh.classList.remove("qrw"); sh.style.width = "";
+    sh.hidden = false; dim.hidden = false; document.documentElement.classList.add("fwsheet");
+    if (window.ujkLayerOpen) window.ujkLayerOpen("keep", function () { keepClose(true); });
+  };
   (function () { var hb = $("hKeep"); if (!hb) return; if (INAPP && MOBILE && !STANDALONE) { hb.hidden = false; hb.textContent = "넓게 보기"; hb.classList.add("out"); hb.addEventListener("click", function (ev) { ev.stopImmediatePropagation(); openOut("header"); }); return; }
     hb.hidden = STANDALONE || !(MOBILE || MACSAF); if (MACSAF) { hb.classList.add("pc"); hb.textContent = "바로가기 추가"; } hb.addEventListener("click", function () { keepOpen("header"); }); })();   // 12-08: 찜 전에도 늘 보이는 입구(휴대폰, 홈 화면 앱이 아닐 때)
   document.addEventListener("click", function (ev) {
@@ -5116,8 +5157,11 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var b = ev.target.closest && ev.target.closest("#keepSheet [data-k]"); if (!b) return;
     var w = b.getAttribute("data-k");
     if (w === "x") { keepClose(); return; }
-    if (w === "coach") { track("keep-coach"); keepClose(); coachShow(); return; }
-    if (w === "self") { track("keep-self"); selfLink().then(function (url) { kakaoSend("우리집 열쇠: 내가 찾던 집 이어서 보기 (나만 보세요: 연봉·현금이 들어 있어요)", url, "이어서 보기", "keep-kakao"); }); return; }
+    if (w === "coach") { track(b.hasAttribute("data-fa") ? "find-alert-coach" : "keep-coach"); keepClose(); coachShow(); return; }
+    if (w === "faout" && faCur) { track("find-alert-out"); keepClose(); openOut("findalert", faQ(faCur)); return; }
+    if (w === "facopy" && faCur) { var cu = SITE + "?" + faQ(faCur) + "#find"; keepClose(); try { navigator.clipboard.writeText(cu).then(function () { toast("주소를 복사했어요. 크롬·엣지·사파리 주소창에 붙여 넣어 주세요"); }, function () { window.prompt("이 주소를 복사해 주세요", cu); }); } catch (e) { window.prompt("이 주소를 복사해 주세요", cu); } return; }
+    if (w === "faoff" && faCur) { keepClose(); if (window.ujkFaOff) window.ujkFaOff(faCur); return; }
+    if (w === "self") { track("keep-self"); selfLink(b.hasAttribute("data-fa") && faCur ? faQ(faCur) : "").then(function (url) { kakaoSend("우리집 열쇠: 내가 찾던 집 이어서 보기 (나만 보세요: 연봉·현금이 들어 있어요)", url, "이어서 보기", "keep-kakao"); }); return; }
     if (w === "family") { track("keep-family"); familyLink().then(function (url) { kakaoSend("우리집 열쇠: 찜한 집 같이 봐요", url, "찜한 집 보기", "keep-family-kakao"); }); return; }
     if (w === "home") {
       if (installEv) { track("keep-install"); var ie = installEv; try { ie.prompt(); ie.userChoice.then(function (r) { track("keep-install-" + (r && r.outcome)); installEv = null; if (r && r.outcome === "dismissed") toast("나중에 다시 ‘바로가기’를 누르면 돼요"); }); } catch (er) { installEv = null; toast(MOBILE ? "브라우저 메뉴 ⋮ → 홈 화면에 추가를 눌러 주세요" : "크롬 메뉴 ⋮ → 전송, 저장 및 공유 → 바로가기 만들기를 눌러 주세요"); } return; }
@@ -6337,7 +6381,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       var pm = pa && pa.m >= 1 ? "<br><small class='apay'>매달 은행에 약 <b>" + won(pa.m) + "</b>" + (pa.share ? " · " + esc(pa.share) : "") + "</small>" : "";
       return "<div class='arow'><div class='al'>" + esc(o.label) + " <b>" + won(o.price) + "</b><br><small class='hint'>" + esc(o.sub) + "</small><br>" + st + pm + "</div>"
         + "<button type='button' class='btn" + (o.has ? "" : " ghost") + "' data-add='" + esc(o.key) + "' aria-pressed='" + (o.has ? "true" : "false") + "'>" + (o.has ? "♥ 찜함" : "♡ 찜") + "</button></div>";
-    }).join("") + "<div class='pfoot'><button type='button' class='txtbtn strong' data-calc='1'>이 집으로 모자란 돈 메우기 (자금 계획)</button>" + (p.apt ? "<button type='button' class='txtbtn' data-home='1'>우리 집으로 등록(새 거래 알림)</button>" : "") + extLinks(p) + "</div>";
+    }).join("") + "<div class='pfoot'><button type='button' class='txtbtn strong' data-calc='1'>이 집으로 모자란 돈 메우기 (자금 계획)</button>" + extLinks(p) + "</div>";
   }
   function extLinks(p) {   // 분양: 자격 진단 + 청약홈 공고(신청하는 공식 창구). 기존 단지: 같은 결과 안의 대안(우리 데이터로 끝낸다)
     if (p.ps) return "<button type='button' class='txtbtn' data-elig='1'>이 분양 넣어 볼 수 있을까? 자격 진단 (열쇠까지 1단계)</button>"
@@ -6504,11 +6548,6 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         return;
       }
       if (b.hasAttribute("data-elig")) { track("find-to-elig"); if (window.ujkOpenStep) window.ujkOpenStep(1); return; }
-      if (b.hasAttribute("data-home") && p.apt) {   // 우리 집 등록(이 기기에만): 시세 알림용 — 서버엔 알림을 켠 경우 단지 번호·면적만
-        try { localStorage.setItem("ujk-home", JSON.stringify({ a: p.apt[0], ar: p.f && p.f.o ? p.f.o.area : null, n: p.cx ? p.cx.n : "" })); } catch (e) {}
-        track("home-set"); if (window.ujkPush) window.ujkPush.sync(); if (window.ujkAlertRender) window.ujkAlertRender();
-        toast("우리 집으로 등록했어요 · 찜 탭에서 새 거래 알림을 켤 수 있어요"); return;
-      }
       if (b.hasAttribute("data-calc")) {
         var opts = window.ujkAreaOpts(p, copt.area, 0), pick = opts.filter(function (o) { return o.gap >= 0; }).slice(-1)[0] || opts[0];
         if (pick) window.ujkOpenInCalc(p, pick.key);
@@ -6615,7 +6654,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       var c = "<button type='button' class='fmchip" + (on !== b0 || k === "min" ? " set" : "") + "' data-chip='" + k + "' aria-haspopup='true'>" + esc(txt) + "</button>";
       if (on !== b0 && HID.some(function (x) { return x[0] === k; })) front += c; else h += c;
     });
-    h = (gd ? "<button type='button' class='fmchip p9c' data-chip='p9' data-p990='chip'>가이드</button>" : "") + front + h;   // 20261213-h02: 칩 줄 맨 앞
+    h = (gd ? "<button type='button' class='fmchip p9c' data-chip='p9' data-p990='chip'>가이드</button>" : "") + (faOnFor(res) ? "<button type='button' class='fmchip faon' data-chip='fa'>✓ 알림</button>" : "") + front + h;   // 20261214-h01 B ⓔ: 알림 켠 출근 조건과 같은 결과   // 20261213-h02: 칩 줄 맨 앞
     var capT = capShort(res.rows);
     if (capT) h += "<button type='button' class='fmchip bud' data-chip='bud'>예산 " + esc(capT) + "</button>";
     h += "<button type='button' class='fmchip tog' data-chip='only' aria-pressed='" + (tgOn("only") ? "true" : "false") + "'>내 돈으로 되는 곳만</button>";
@@ -7471,7 +7510,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
           exb.innerHTML = "<i class='exbrand' aria-hidden='true'>" + KEYSVG + "우리집 열쇠</i><span class='exwhat'><b>예시로 보는 중</b><em> 연봉 6천 · 현금 2.5억 · 여의도 출근</em></span><button type='button' class='exmine'>내 조건으로 바꾸기</button>";   // 12-08 점검: 휴대폰 전체 지도에선 머리가 가려 서비스 이름이 안 보이던 것 → 남색 한 줄(이름 · 예시 · 단추)
           exb.querySelector(".exmine").addEventListener("click", function () { window.__ujkAuto = false; track("ex-mine"); var w = $("sWork"); w.value = ""; try { scrollUnderTabs($("startHero")); w.focus(); } catch (e) {} exb.remove(); });
           mb.insertBefore(exb, mb.firstChild);
-        } else if (p9Fit(res, target)) cnBand(mb, rows, res);   // 20261212-h19 ②: 다시 온 사람 — 지난 방문 뒤 내 조건 안 새 거래(데이터에 거래일이 있을 때만)
+        } else if (p9Fit(res, target)) { cnBand(mb, rows, res); faBand(mb, res); }   // 20261212-h19 ②: 다시 온 사람 — 지난 방문 뒤 내 조건 안 새 거래(데이터에 거래일이 있을 때만) · 20261214-h01 B: 안 떴으면 출근 조건 알림 띠(셋 중 하나)
         if (p9Fit(res, target)) cnMark();
         mb._strong = useStrong; out._fmbox = mb; mb._left = left; mb._lay = lay; mb._shBody = mb.querySelector(".fmshb");
         fwPut(mb);
@@ -7549,6 +7588,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         mb.querySelector(".fmtop").addEventListener("click", function (ev) {
           var rx = ev.target.closest("[data-relax]"); if (rx) { ev.stopPropagation(); relaxGo(); return; }
           var c = ev.target.closest("[data-chip]");
+          if (c && c.getAttribute("data-chip") === "fa") { ev.stopPropagation(); var op0 = mb.querySelector(".fmpop"); if (op0) op0.remove(); track("find-alert-chip"); var f0 = faOf(res); if (f0 && window.ujkFaSheet) window.ujkFaSheet("on", f0); return; }
           if (c && c.getAttribute("data-chip") === "p9") { ev.stopPropagation(); var op = mb.querySelector(".fmpop"); if (op) op.remove(); track("plan990-chip-click"); p9Ask(mb); return; }   // 20261213-h02: 그 결과로 질문 → 가이드
           if (c) { ev.stopPropagation(); chipPop(mb.querySelector(".fmmw"), c); return; }
           var m = ev.target.closest("[data-lbl]"); if (!m) return;
@@ -7930,7 +7970,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       if (mb._dongList) mb._dongList(hit, "지난 방문 뒤 새 거래", mine ? hit.length : 0);
       if (mb._snap && mb.classList.contains("full")) mb._snap("half", true);
     });
-    mb.insertBefore(band, mb.firstChild); trackSeen("candnews-view");
+    mb.insertBefore(band, mb.firstChild); CN.shown = true; trackSeen("candnews-view");
     var codes = {}; hit.forEach(function (p) { codes[p.apt[4]] = 1; });
     if (Object.keys(codes).length > 6 || !window.ujkTrades) return;   // 새 최저가는 거래 점 파일이 필요 — 시군구 6곳까지만 받는다(많으면 곳 수만)
     var prev = +CN.b.replace(/-/g, "").slice(2);
@@ -7944,6 +7984,60 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       if (m && el && band.isConnected) { el.innerHTML = " · 새 최저가 <span data-cn='m'>" + m + "</span>곳"; band.setAttribute("data-low", m); }
     });
   }
+  // ---- 20261214-h01 B 출근 조건 알림(대표 승인 12-14·미배포, 시안 사업계획/AI팀/2026-12-14-기획-출근역알림-시안.md): 출근역 결과 맨 위 한 줄 '{역} {분}분 새 거래 오면 [알림 받기] ✕'
+  //   예시 띠·'지난 방문 뒤' 띠와 같은 자리, 셋 중 하나만. 방문당 한 번, ✕면 7일 숨김(ujk-fa-x), 로그인 권하기와 같은 방문엔 안 띄운다. 이미 켠 조건이면 띠 대신 칩(✓ 알림)
+  //   서버엔 역 이름·분만(ujkPush.addFind) — 연봉·현금·검색 원문은 안 보낸다. ?fa=1(앱 밖으로 넘긴 주소)이면 ✕·방문당 한 번을 건너뛰고 다시 띄운다
+  var FA_FORCE = /[?&]fa=1(&|$)/.test(location.search), faDone = false;
+  function faOf(res) { return res && res.o1 && lastKind === "commute" && !res.school && !res.near ? { w: res.o1, w2: res.o2 || "", min: copt.min, label: res.o1 + (res.o2 ? "·" + res.o2 : "") + " " + copt.min + "분" } : null; }
+  function faOnFor(res) { var f = faOf(res); return !!(f && window.ujkPush && window.ujkPush.findOn && window.ujkPush.findOn(f)); }
+  function faBand(mb, res) {
+    var f = faOf(res); if (!f || !window.ujkPush || faOnFor(res)) return;
+    if (CN && CN.shown) return;
+    if (!FA_FORCE) {
+      if (faDone) return;
+      try { if (sessionStorage.getItem("ujk-fa-shown") || sessionStorage.getItem("ujk-nudge-shown")) return; if (Date.now() - (+localStorage.getItem("ujk-fa-x") || 0) < 7 * 864e5) return; } catch (e) { return; }
+    }
+    FA_FORCE = false; faDone = true;
+    try { sessionStorage.setItem("ujk-fa-shown", "1"); if (!sessionStorage.getItem("ujk-nudge-shown")) sessionStorage.setItem("ujk-nudge-shown", "fa"); } catch (e) {}   // 같은 방문에 로그인 권하기가 겹치지 않게
+    var band = document.createElement("div"); band.className = "exband cnband faband"; band.setAttribute("data-fa", "band");
+    var lb = "<b>" + esc(f.label) + "</b>";
+    function ask() { band.classList.remove("on"); band.innerHTML = "<span class='exwhat'>" + lb + " 새 거래 오면</span><button type='button' class='exmine' data-fa='go'>알림 받기</button><button type='button' class='fax' data-fa='x' aria-label='닫기'>✕</button>"; }
+    ask(); mb.insertBefore(band, mb.firstChild); trackSeen("find-alert-view");
+    band.addEventListener("click", function (ev) {
+      var b = ev.target.closest && ev.target.closest("[data-fa]"); if (!b || b === band) return;
+      var k = b.getAttribute("data-fa"), P = window.ujkPush, E = window.ujkEnv || {};
+      window.__ujkAuto = false;
+      if (k === "x") { track("find-alert-x"); try { localStorage.setItem("ujk-fa-x", String(Date.now())); } catch (e) {} band.remove(); return; }
+      if (k === "ok") { band.remove(); return; }
+      if (k === "how") { toast(E.AND || !E.MOBILE ? "주소창 왼쪽 자물쇠 단추 → 권한(사이트 설정) → 알림 허용, 그다음 알림 받기를 다시 눌러 주세요" : "설정 앱 → 알림 → 우리집 열쇠 → 알림 허용, 그다음 알림 받기를 다시 눌러 주세요"); ask(); return; }
+      if (k !== "go") return;
+      var tap = E.INAPP ? "inapp" : P.ios() ? "ios" : E.AND ? "and" : "pc";
+      track("find-alert-tap-" + tap);
+      if (!P.supported()) { if (window.ujkFaSheet) window.ujkFaSheet(P.ios() && !P.standalone() && !E.INAPP ? "ios" : E.INAPP ? "inapp" : "unsup", f); return; }
+      band.innerHTML = "<span class='exwhat'>" + lb + " 알림 켜는 중</span>";
+      P.addFind(f).then(function (r) {
+        if (!band.isConnected) return;
+        if (r === "ok") {
+          track("find-alert-on"); band.classList.add("on");
+          band.innerHTML = "<span class='exwhat'><b>✓ 알림 켜짐</b> 월요일마다 " + esc(f.label) + " 새 거래<span class='fasub'>역 이름·분만 저장해요. 연봉·현금은 안 보내요</span></span><button type='button' class='exmine' data-fa='ok'>확인</button>";
+          var ch = mb.querySelector(".fmchips"); if (ch && !ch.querySelector(".faon")) { var c = document.createElement("button"); c.type = "button"; c.className = "fmchip faon"; c.setAttribute("data-chip", "fa"); c.textContent = "✓ 알림"; var g = ch.querySelector(".p9c"); ch.insertBefore(c, g ? g.nextSibling : ch.firstChild); }
+          setTimeout(function () { if (band.isConnected && band.classList.contains("on")) band.remove(); }, 6000);
+          if (window.ujkAlertRender) window.ujkAlertRender();
+          return;
+        }
+        if (r === "denied") { track("find-alert-denied"); band.innerHTML = "<span class='exwhat'><b>알림이 막혀 있어요</b></span><button type='button' class='exmine' data-fa='how'>허용하는 법</button><button type='button' class='fax' data-fa='x' aria-label='닫기'>✕</button>"; return; }
+        if (r === "ios-home" || r === "unsupported") { ask(); if (window.ujkFaSheet) window.ujkFaSheet(r === "ios-home" ? "ios" : "unsup", f); return; }
+        ask(); toast("알림을 켜지 못했어요. 잠시 뒤 다시 눌러 주세요");
+      });
+    });
+  }
+  window.ujkFaOff = function (f) {   // ✓ 알림 칩 → 알림 끄기
+    if (!window.ujkPush) return; track("find-alert-off");
+    window.ujkPush.removeFind(f).then(function () {
+      toast("출근 조건 알림을 껐어요"); Array.prototype.forEach.call(document.querySelectorAll(".fmchip.faon"), function (c) { c.remove(); });
+      if (window.ujkAlertRender) window.ujkAlertRender();
+    });
+  };
   function pmaxRows(rows) {   // 12-11 P5: '3억 집' 같은 집값 상한 — 가장 싼 면적(분양은 가장 싼 주택형)도 넘는 단지는 뺀다
     if (!copt.pmax) return rows;
     return rows.filter(function (p) {
@@ -8261,7 +8355,9 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     try { vsWork = qsWork ? decodeURIComponent(qsWork).slice(0, 20) : ""; } catch (e) {}
     if (vsl.length >= 2) { setMode("name"); $("sWork").value = vsl.join(", "); track("vs-link-open"); setTimeout(function () { runVersus(vsl, "link"); }, 300); qsWork = ""; }
   }
-  if (qsWork) { try { $("sWork").value = decodeURIComponent(qsWork).slice(0, 20); } catch (e) {} track("com-link-open"); setTimeout(function () { runAny(false); }, 300); }
+  (function () { var m = +((location.search.match(/[?&]min=(\d+)/) || [])[1] || 0); if (!/[?&]work=/.test(location.search) || [30, 45, 60].indexOf(m) < 0) return;   // 20261214-h01 B: 출근 조건 알림 주소(?work=&min=)는 그 분으로 연다
+    copt.min = m; Array.prototype.forEach.call(document.querySelectorAll("#sCom .sopt button[data-k='min']"), function (x) { x.setAttribute("aria-pressed", +x.getAttribute("data-v") === m ? "true" : "false"); }); })();
+  if (qsWork) { try { $("sWork").value = decodeURIComponent(qsWork).slice(0, 20); } catch (e) {} track("com-link-open"); setTimeout(function () { if (/[?&](src=push|fa=1)(&|$)/.test(location.search)) toMap = true; runAny(false); }, 300); }   // 20261214-h01 B: 알림·알림 켜기로 넘어온 주소는 찾기를 누른 것처럼 휴대폰 전체 지도로(마지막 검색 착지 A와 같은 화면)
   condSum();
   fetch("data/meta.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
     if (m && m.complexes) { $("sTrust").textContent = "국토교통부 실거래가 · " + (+String(m.built || "").slice(5, 7)) + "월 " + (+String(m.built || "").slice(8, 10)) + "일 갱신 · 수도권 아파트 " + (+m.complexes).toLocaleString("ko-KR") + "단지 · 광고·중개 없음"; $("sTrust").hidden = false; setTimeout(fwTop, 0); }
@@ -8326,42 +8422,60 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
 
 <script>
 // 새 거래 알림(웹 푸시, 12-08): 기기 알림 주소 + 단지 번호만 Supabase(ujk_push_save)에. 연봉·현금·이름은 보내지 않는다. 발송 = web-calc-data push.yml(월 11시).
+//   20261214-h01 B(대표 승인 12-14·미배포): 출근 조건(finds = [{w: 출근역, w2: 맞벌이 두 번째 역, min: 분}] 최대 3)도 같이 — 역 이름·분 말고는 안 보낸다. 이 기기 저장 ujk-fa
 (function () {
   var VAPID_PUBLIC = "BGe1qZaebSzsbRAWgQaEyEYnaYg00XQ9fCPwJyNaizH67ltyrJRGLn5eOWBDFSiaNgV5mMbYopuzWQn1JKYs-xo";
   var SB_URL = "https://wovdntrjkguewxhhccxy.supabase.co", SB_KEY = "sb_publishable_aplXoU70agTnsyCFhChZXQ_7uoObpSG";
   function track(p) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: p, title: p, event: true }); } catch (e) {} }
-  function supported() { return location.protocol === "https:" && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window; }
+  function supported() { return (location.protocol === "https:" || window.isSecureContext === true) && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window; }
   function ios() { return /iPhone|iPad|iPod/.test(navigator.userAgent || ""); }
   function standalone() { return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true; }
   function key() { var s = VAPID_PUBLIC.replace(/-/g, "+").replace(/_/g, "/"), pad = "=".repeat((4 - s.length % 4) % 4), raw = atob(s + pad), a = new Uint8Array(raw.length); for (var i = 0; i < raw.length; i++) a[i] = raw.charCodeAt(i); return a; }
   function on() { try { return localStorage.getItem("ujk-push") === "1"; } catch (e) { return false; } }
-  function save(sub, apts) {
+  function save(sub, apts, fs) {   // finds가 비면 키를 빼고 보낸다(서버 기본값 [] — 출근 조건 없는 기기는 예전 요청 모양 그대로)
+    var body = { sub: sub.toJSON(), apts: apts }; if (fs && fs.length) body.finds = fs;
     return fetch(SB_URL + "/rest/v1/rpc/ujk_push_save", { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ sub: sub.toJSON(), apts: apts }) }).then(function (r) { return r.ok; }).catch(function () { return false; });
+      body: JSON.stringify(body) }).then(function (r) { return r.ok; }).catch(function () { return false; });
+  }
+  function fClean(f) { var w = String(f && f.w || "").slice(0, 20), w2 = String(f && f.w2 || "").slice(0, 20), m = +(f && f.min); return w && [30, 45, 60].indexOf(m) >= 0 ? { w: w, w2: w2, min: m } : null; }
+  function finds() { var a = []; try { a = JSON.parse(localStorage.getItem("ujk-fa") || "[]"); } catch (e) {} return (Array.isArray(a) ? a : []).map(fClean).filter(Boolean).slice(0, 3); }
+  function fKey(f) { return f.w + "|" + (f.w2 || "") + "|" + f.min; }
+  function fPut(list) { try { if (list.length) localStorage.setItem("ujk-fa", JSON.stringify(list)); else localStorage.removeItem("ujk-fa"); } catch (e) {} }
+  function findOn(f) { f = fClean(f); return !!f && on() && finds().some(function (x) { return fKey(x) === fKey(f); }); }
+  function addFind(f) {   // 이 출근 조건으로 알림 켜기: 목록에 넣고 enable — 실패·거부면 목록을 되돌린다
+    f = fClean(f); if (!f) return Promise.resolve("fail");
+    var before = finds(); fPut([f].concat(before.filter(function (x) { return fKey(x) !== fKey(f); })).slice(0, 3));
+    return enable().then(function (r) { if (r !== "ok") fPut(before); return r; });
+  }
+  function removeFind(f) {   // 이 조건만 끄기 — 남은 단지·조건이 없으면 알림 전체를 끈다
+    f = fClean(f); if (!f) return Promise.resolve();
+    fPut(finds().filter(function (x) { return fKey(x) !== fKey(f); }));
+    if (!apts().length && !finds().length) return disable();
+    sync(); return Promise.resolve();
   }
   function reg() { return navigator.serviceWorker.register("/sw.js").then(function () { return navigator.serviceWorker.ready; }); }
   function apts() { return window.ujkPushApts ? window.ujkPushApts() : []; }
   function enable() {
     if (!supported()) return Promise.resolve(ios() && !standalone() ? "ios-home" : "unsupported");
-    if (!apts().length) return Promise.resolve("empty");
+    if (!apts().length && !finds().length) return Promise.resolve("empty");
     return Notification.requestPermission().then(function (p) {
       if (p !== "granted") { track("push-denied"); return "denied"; }
       return reg().then(function (r) { return r.pushManager.getSubscription().then(function (s) { return s || r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key() }); }); })
-        .then(function (s) { return save(s, apts()).then(function (ok) { if (!ok) return "fail"; try { localStorage.setItem("ujk-push", "1"); } catch (e) {} track("push-on"); return "ok"; }); });
+        .then(function (s) { return save(s, apts(), finds()).then(function (ok) { if (!ok) return "fail"; try { localStorage.setItem("ujk-push", "1"); } catch (e) {} track("push-on"); return "ok"; }); });
     }).catch(function () { return "fail"; });
   }
   function sync() {   // 찜·우리 집이 바뀔 때 신청 단지 목록을 맞춘다(켜 둔 기기만)
     if (!on() || !supported()) return;
-    navigator.serviceWorker.getRegistration("/sw.js").then(function (r) { return r && r.pushManager.getSubscription(); }).then(function (s) { if (s) save(s, apts()); }).catch(function () {});
+    navigator.serviceWorker.getRegistration("/sw.js").then(function (r) { return r && r.pushManager.getSubscription(); }).then(function (s) { if (s) save(s, apts(), finds()); }).catch(function () {});
   }
   function disable() {
-    try { localStorage.removeItem("ujk-push"); } catch (e) {}
+    try { localStorage.removeItem("ujk-push"); localStorage.removeItem("ujk-fa"); } catch (e) {}
     track("push-off");
     if (!supported()) return Promise.resolve();
     return navigator.serviceWorker.getRegistration("/sw.js").then(function (r) { return r && r.pushManager.getSubscription(); })
       .then(function (s) { if (!s) return; return save(s, []).then(function () { return s.unsubscribe(); }); }).catch(function () {});
   }
-  window.ujkPush = { supported: supported, enable: enable, sync: sync, disable: disable, on: on, ios: ios, standalone: standalone };
+  window.ujkPush = { supported: supported, enable: enable, sync: sync, disable: disable, on: on, ios: ios, standalone: standalone, finds: finds, findOn: findOn, addFind: addFind, removeFind: removeFind };
   if (on() && supported()) reg().then(sync).catch(function () {});
   if (/[?&]src=push/.test(location.search)) (function sendOpen(n) {   // 20261214-h01 A: 통계 스크립트는 늦게 뜬다(async) — 바로 부르면 버려지던 것, 0.5초 간격 최대 10초 기다린다
     if (window.goatcounter && window.goatcounter.count) track("push-open"); else if (n < 20) setTimeout(function () { sendOpen(n + 1); }, 500);
@@ -8380,21 +8494,23 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var P = window.ujkPush, h = home(), n = window.ujkPushApts ? window.ujkPushApts().length : 0, onNow = P.on();
     el.hidden = !msg && !onNow && ((!n && !h) || (!P.supported() && !(P.ios() && !P.standalone())));   // 12-08 탭 검토: 알릴 집이 없거나 이 브라우저가 못 받으면 카드를 접는다(찜 비교가 먼저)
     if (el.hidden) return;
-    var hl = h ? "<p class='alh'><b>우리 집</b> " + String(h.n || "").replace(/[<>&]/g, "") + (h.ar ? " · 전용 " + h.ar + "㎡" : "") + " <button type='button' class='txtbtn' data-al='home-del'>등록 해제</button></p>"
-               : "<p class='alh hint'>우리 집도 받아 보려면 집 찾기에서 단지를 펼쳐 <b>우리 집으로 등록</b>을 누르세요.</p>";
+    var hl = h ? "<p class='alh'><b>우리 집</b> " + String(h.n || "").replace(/[<>&]/g, "") + (h.ar ? " · 전용 " + h.ar + "㎡" : "") + " <button type='button' class='txtbtn' data-al='home-del'>등록 해제</button></p>" : "";   // 20261214-h01 B: 단지 패널의 우리 집 등록 입구는 뺐다 — 이미 등록한 기기만 이 줄이 남는다
+    var fs = onNow && P.finds ? P.finds() : [];
+    hl += fs.map(function (f, i) { return "<p class='alh'>출근 조건 <b>" + String(f.w + (f.w2 ? "·" + f.w2 : "")).replace(/[<>&]/g, "") + " " + f.min + "분</b> <button type='button' class='txtbtn' data-al='fa-off' data-fi='" + i + "'>끄기</button></p>"; }).join("");
     var act;
-    if (onNow) act = "<p class='alst'><b>알림 켜짐</b> · 단지 " + n + "곳 · 매주 월요일 새 거래가 있으면 알려 드려요 <button type='button' class='txtbtn' data-al='off'>끄기</button></p>";
+    if (onNow) act = "<p class='alst'><b>알림 켜짐</b>" + (n ? " · 단지 " + n + "곳" : "") + " · 매주 월요일 새 거래가 있으면 알려 드려요 <button type='button' class='txtbtn' data-al='off'>" + (fs.length ? "모두 끄기" : "끄기") + "</button></p>";
     else if (P.ios() && !P.standalone()) act = "<p class='alst'>아이폰은 <b>홈 화면에 추가</b>한 뒤 그 아이콘으로 열면 알림을 켤 수 있어요.</p><button type='button' class='btn ghost' data-keep='1'>홈 화면에 추가하는 법</button>";
     else if (!P.supported()) act = "<p class='alst hint'>이 브라우저에서는 알림을 받을 수 없어요. 크롬·엣지·사파리(홈 화면)에서 열어 주세요.</p>";
     else act = n ? "<button type='button' class='btn' data-al='on'>새 거래 알림 받기</button>" : "<p class='hint'>집을 하나 찜하면 여기서 알림을 켤 수 있어요.</p>";   // 12-08 점검: 못 누르는 흐린 단추는 고장처럼 보인다 → 찜이 생길 때까지 안내만
-    el.innerHTML = "<div><p class='kct'>새 거래 알림</p><p class='hint'>우리 집과 찜한 단지에 새 실거래가 올라오면 알려 드려요. 연봉·현금은 보내지 않고, 단지 이름과 면적만 저장해요.</p></div>"
+    el.innerHTML = "<div><p class='kct'>새 거래 알림</p><p class='hint'>찜한 단지와 출근 조건에 새 실거래가 올라오면 알려 드려요. 연봉·현금은 보내지 않고, 단지 이름·면적과 출근역·분만 저장해요.</p></div>"
       + hl + act + (msg ? "<p class='almsg'>" + msg + "</p>" : "");
   }
   document.addEventListener("click", function (ev) {
     var b = ev.target.closest && ev.target.closest("[data-al]"); if (!b || !window.ujkPush) return;
     var k = b.getAttribute("data-al");
-    if (k === "on") { b.disabled = true; window.ujkPush.enable().then(function (r) { render({ ok: "알림을 켰어요. 매주 월요일에 확인해 드려요.", denied: "알림이 막혀 있어요. 브라우저 설정에서 이 사이트 알림을 허용해 주세요.", empty: "먼저 집을 찜하거나 우리 집을 등록해 주세요.", "ios-home": "아이폰은 홈 화면에 추가한 뒤 켤 수 있어요.", unsupported: "이 브라우저에서는 알림을 받을 수 없어요.", fail: "잠시 뒤 다시 눌러 주세요." }[r] || ""); }); }
+    if (k === "on") { b.disabled = true; window.ujkPush.enable().then(function (r) { render({ ok: "알림을 켰어요. 매주 월요일에 확인해 드려요.", denied: "알림이 막혀 있어요. 브라우저 설정에서 이 사이트 알림을 허용해 주세요.", empty: "먼저 집을 찜해 주세요.", "ios-home": "아이폰은 홈 화면에 추가한 뒤 켤 수 있어요.", unsupported: "이 브라우저에서는 알림을 받을 수 없어요.", fail: "잠시 뒤 다시 눌러 주세요." }[r] || ""); }); }
     if (k === "off") window.ujkPush.disable().then(function () { render("알림을 껐어요."); });
+    if (k === "fa-off") { var f = (window.ujkPush.finds() || [])[+b.getAttribute("data-fi")]; if (f) { track("find-alert-off"); window.ujkPush.removeFind(f).then(function () { render("출근 조건 알림을 껐어요."); }); } return; }
     if (k === "home-del") { try { localStorage.removeItem("ujk-home"); } catch (e) {} track("home-del"); window.ujkPush.sync(); render(); }
   });
   window.ujkAlertRender = render;
