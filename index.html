@@ -8289,15 +8289,22 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   })();
   // 재방문 측정(12-07): 쿠키 없이, 이 기기에 '마지막 방문일'만 남겨 하루 한 번 새 방문/다시 온 방문을 센다. 개인정보·기기 식별자는 보내지 않는다.
   //   visit-new = 처음 온 기기 · visit-return-1d = 지난 방문 1~6일 뒤 · visit-return-7d = 7일 이상 뒤. 재방문율 ≈ return ÷ (new + return)
+  //   20261214-h01 A: ① 자동 첫 결과(__ujkAuto) 필터를 거치지 않고 통계에 직접 보낸다(12-08~ 바로 들어온 방문이 거의 안 잡히던 것)
+  //   ② '오늘 왔음' 저장은 보낸 뒤에만 — 통계 스크립트가 못 뜨면 저장하지 않고 다음 로드 때 다시 보낸다
+  //   ③ 출처 꼬리 하나 더: visit-new-src / visit-return-src(주소에 src=) · visit-new-direct / visit-return-direct(없음). 이 날 앞뒤 숫자는 이어 붙이지 않는다
   (function visitMark() {
     var K = "ujk-seen-v1", now = new Date(), day = now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate(), o = null;
     try { o = JSON.parse(localStorage.getItem(K) || "null"); } catch (e) { return; }
     if (o && o.last === day) return;
     var ev = !o ? "visit-new" : (now.getTime() - (+o.t || 0) >= 7 * 864e5 ? "visit-return-7d" : "visit-return-1d");
-    try { localStorage.setItem(K, JSON.stringify({ first: o && o.first || day, last: day, t: now.getTime(), n: (o && +o.n || 0) + 1 })); } catch (e) { return; }
-    var tries = 0;
-    (function send() {   // 통계 스크립트는 늦게 뜬다: 0.5초 간격 최대 20번(10초) 기다리고 그래도 없으면 포기
-      if (window.goatcounter && window.goatcounter.count) { track(ev); return; }
+    var tail = (!o ? "visit-new-" : "visit-return-") + (/[?&]src=/.test(location.search) ? "src" : "direct");
+    var gc = function (p) { window.goatcounter.count({ path: p, title: p, event: true }); }, tries = 0;
+    (function send() {   // 통계 스크립트는 늦게 뜬다: 0.5초 간격 최대 20번(10초) 기다리고 그래도 없으면 저장 없이 포기
+      if (window.goatcounter && window.goatcounter.count) {
+        try { gc(ev); gc(tail); } catch (e) { return; }
+        try { localStorage.setItem(K, JSON.stringify({ first: o && o.first || day, last: day, t: now.getTime(), n: (o && +o.n || 0) + 1 })); } catch (e) {}
+        return;
+      }
       if (++tries < 20) setTimeout(send, 500);
     })();
   })();
