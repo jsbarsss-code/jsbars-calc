@@ -1391,7 +1391,7 @@ header { padding: 20px 0 8px; }
 .fmcx { position: absolute; top: 6px; right: 6px; width: 40px; height: 40px; font: inherit; font-size: 18px; color: var(--muted); background: transparent; border: 0; border-radius: 8px; cursor: pointer; }
 .fmcx:focus-visible { outline: 2px solid var(--accent); }
 .fmbox.carded .fmsh { pointer-events: none; }
-@media (max-width: 959px) and (max-height: 700px) { .fmbox.full.carded .fmmode { display: none; } }   /* 12-12 업무판 20261212-09 ③: 375×667 같은 낮은 폰은 카드가 열린 동안 '지도 숫자' 전환 줄을 접어 칩 줄과 카드 사이에 후보·출근역·가는 길이 들어갈 칸을 낸다(카드를 닫으면 다시) */
+@media (max-width: 959px) and (max-height: 700px) { .fmbox.full.carded .fmmode { display: none; } .fmbox.full.carded > .faband { display: none; } }   /* 12-12 업무판 20261212-09 ③: 375×667 같은 낮은 폰은 카드가 열린 동안 '지도 숫자' 전환 줄을 접어 칩 줄과 카드 사이에 후보·출근역·가는 길이 들어갈 칸을 낸다(카드를 닫으면 다시) */
 /* 핸드폰에 두기 */
 .keepsh { position: fixed; left: 0; right: 0; bottom: 0; z-index: 46; max-height: 86vh; overflow: auto; overscroll-behavior: contain; background: var(--paper); color: var(--ink); border-radius: 14px 14px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); display: grid; gap: 10px; }
 .keepsh[hidden] { display: none; }
@@ -7527,14 +7527,19 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       + "<p class='fmcm'>" + [pa && pa.m >= 1 ? "매달 은행에 약 " + won(pa.m) : "", comOk(p, res) ? "" : how].filter(Boolean).map(esc).join(" · ") + "</p>"   // 12-12 map-fit: 출근역 결과면 '출근 N분'은 아래 가는 길 줄로 옮김
       + comLines(p, res)
       + "<div class='fmcb'><button type='button' class='btn" + (pk.has ? "" : " ghost") + "' data-cadd='1' aria-pressed='" + !!pk.has + "'>" + (pk.has ? "♥ 찜함" : "♡ 찜") + "</button><button type='button' class='btn ghost' data-cnote='1'>임장 노트</button><button type='button' class='btn ghost' data-cmore='1'>자세히</button></div>";
-    c.hidden = false; box.classList.add("carded");
+    c.hidden = false; box.classList.add("carded"); faRelayout(box);
     if (box._snap) box._snap("hide", true);
     layerOpen("card", function () { cardHide(box); });
   }
   function cardHide(box, keepSheet) {
     var c = box && box._card; if (!c || c.hidden) return;
-    c.hidden = true; box.classList.remove("carded");
+    c.hidden = true; box.classList.remove("carded"); faRelayout(box);
     if (!keepSheet && box._snap && box._snapAt === "hide") box._snap("peek", true);
+  }
+  function faRelayout(box) {   // rel-1214 고침 ③: 낮은 폰(높이 700 이하)은 고른 곳 카드가 열린 동안 알림 띠를 접는다(CSS .fmbox.full.carded > .faband) — 띠 44px만큼 지도 칸이 줄어 375×667에서 후보·출근역·가는 길이 칩 줄과 카드 사이에 안 들어가 4단계 대체 동작이 됐다. 지도 칸 높이가 바뀌면 맞추기 전에 relayout
+    var fb = box && box.querySelector(":scope > .faband"), m = box && box._map, d = fb ? getComputedStyle(fb).display : "";
+    if (!fb || !m || !m.relayout || fb._d === d) return; fb._d = d;
+    try { m.relayout(); } catch (e) {}
   }
   function openFromMap(box, p, res, detail) {
     if (box._sel && box._sel._dot) box._sel._dot.classList.remove("sel");   // 누른 점 표시(카드를 닫아도 남는다)
