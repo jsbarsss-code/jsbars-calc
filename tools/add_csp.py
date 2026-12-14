@@ -21,6 +21,12 @@ SCRIPT_HOSTS = [
     "https://t1.daumcdn.net",         # 카카오 지도 SDK 본체
 ]
 CONNECT = ["'self'", SUPABASE, "https://jsbars.goatcounter.com", "https://dapi.kakao.com", "https://kapi.kakao.com"]   # kapi: 카카오톡 공유 메시지 검증(빠지면 공유가 4002로 실패)
+# 20261214-g1 3차 앱 안 로드뷰(카카오 지도 SDK 4.5.31 RoadviewClient·roadview.js 1.17.3 코드로 확인):
+#   rv.map.kakao.com = 가까운 길 사진 찾기(getNearestPanoId → roadview-search/v2/nodes, XMLHttpRequest) · 사진 노드 정보
+#   t1.kakaocdn.net = roadview.js가 저작권 표시 json(ext_cr)을 XMLHttpRequest로 받음
+#   ssl.kakaocdn.net = 카카오 SDK '터널링' 모드에서 위 둘을 이 주소 아래로 돌려 부름
+#   길 사진 조각(map.kakaocdn.net)은 <img>라 img-src(*.kakaocdn.net)로 이미 허용. 보내는 것은 좌표뿐(돈 숫자 없음)
+CONNECT += ["https://rv.map.kakao.com", "https://t1.kakaocdn.net", "https://ssl.kakaocdn.net"]
 IMG = ["'self'", "data:", "blob:", "https://jsbars.goatcounter.com", "https://*.kakaocdn.net", "https://*.daumcdn.net"]
 
 INLINE = re.compile(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", re.S | re.I)
