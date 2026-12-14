@@ -953,11 +953,18 @@ details.ask[open] > summary::after { content: " ⌃"; }
 :is(.p9g, .p9in) .p9why1 > span { white-space: nowrap; }
 :is(.p9g, .p9in) .p9why1 i { font-style: normal; }
 :is(.p9g, .p9in) .p9why1 { font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.7; }
-:is(.p9g, .p9in) .p9t { font: inherit; font-size: 12.5px; font-weight: 700; margin-left: 3px; padding: 1px 5px; min-height: 24px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); color: var(--muted); cursor: pointer; vertical-align: 1px; }
-:is(.p9g, .p9in) .p9t.law { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
-:is(.p9g, .p9in) .p9t[aria-expanded="true"] { background: var(--bg); }
-:is(.p9g, .p9in) .p9wy { padding: 8px 10px; border-radius: 6px; background: var(--bg); font-size: 14.5px; color: var(--ink); }
-:is(.p9g, .p9in) .p9wy[hidden] { display: none; }
+/* 20261214-g1 카드 단순화: 꼬리표 없음 — 이름·가격 / 출근·매달 은행 / 옆 새 아파트 한 줄 + [찜]. 근거는 맨 아래 펼침 */
+:is(.p9g, .p9in) .p9pl > li { grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; }
+:is(.p9g, .p9in) .p9pl > li > .p9nm, :is(.p9g, .p9in) .p9pl > li > .p9why1 { grid-column: 1 / -1; }
+:is(.p9g, .p9in) .p9cmp { grid-column: 1; font-size: 14px; line-height: 1.5; color: var(--muted); font-variant-numeric: tabular-nums; }
+:is(.p9g, .p9in) .p9cmp[hidden] { display: none; }
+:is(.p9g, .p9in) .p9keep { grid-column: 2; align-self: end; font: inherit; font-size: 15px; font-weight: 700; min-height: 40px; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; white-space: nowrap; }
+:is(.p9g, .p9in) .p9keep[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+:is(.p9g, .p9in) .p9calc { margin-top: 6px; font-size: 14.5px; }
+:is(.p9g, .p9in) .p9calc > summary { min-height: 40px; display: flex; align-items: center; font-weight: 700; color: var(--accent); cursor: pointer; }
+:is(.p9g, .p9in) .p9calc > p { margin-top: 8px; color: var(--ink); }
+:is(.p9g, .p9in) .p9calc .p9gp { white-space: nowrap; }
+:is(.p9g, .p9in) .p9calc i { font-style: normal; font-variant-numeric: tabular-nums; }
 :is(.p9g, .p9in) .p9tip { margin-top: 12px; font-size: 15px; }
 :is(.p9g, .p9in) .p9asof { margin-top: 8px; font-size: 14.5px; color: var(--muted); }
 :is(.p9g, .p9in) .p9more { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
@@ -7745,7 +7752,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   var P9WORRY = { pay: "매달 갚을 돈이 적은 순서로 골랐어요.", com: "출근이 짧은 순서로 골랐어요.", old: "새 아파트 순서로 골랐어요." };
   var P9WHEN = { "6m": "6개월 안이면 이번 달에 은행 두 곳에서 대출 한도를 물어보세요. 거래가 활발한 곳을 먼저 봤어요.", "1y": "1년 안이면 매주 월요일 새 실거래가 반영될 때 이 곳들 가격을 한 번씩 보세요.", later: "2년 넘게 남았으면 자금 계획에서 매달 모을 돈을 정해 두세요. 그때 다시 계산하기 쉬워요." };
   function p9Dates() { var b = window.ujkMetaBuilt || "", pl = window.ujkPolicy || {}; return { b: b, a: pl.asOf || "", lb: pl.label || "", bs: b ? (+b.slice(5, 7)) + "/" + (+b.slice(8, 10)) : "", as: pl.asOf ? (+pl.asOf.slice(5, 7)) + "/" + (+pl.asOf.slice(8, 10)) : "" }; }
-  function p9Why(k) {   // 숫자 옆 작은 표시를 누르면 나오는 근거(기준일·법 상태). 기본 화면엔 없다
+  function p9Why(k) {   // [계산 근거 보기] 펼침 안 근거(기준일·법 상태). 기본 화면엔 없다
     var d = p9Dates(), s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : {};
     if (k === "px") return "국토교통부 실거래가 중 이 면적의 가장 최근 중개 거래예요. 데이터 " + (d.b || "반영일 확인 중") + " 반영(매주 월요일), 신고는 계약 뒤 최대 30일 늦어요.";
     if (k === "com") return "가정: 지하철만 탄다고 보고 계산한 어림이에요(버스 제외, 역까지 걷는 시간 포함). 역·노선은 OpenStreetMap 기준이에요.";
@@ -7753,40 +7760,49 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (k === "law") return "지금 법: " + (d.a || "") + "에 확인한 지금 시행 중인 대출 규칙으로 계산했어요" + (d.lb ? "(" + d.lb + ")" : "") + ". 대출 한도는 집값 비율·연봉으로 갚을 수 있는 만큼·지역 상한 중 가장 작은 금액이고, 남는 돈은 취득세·중개보수·등기비까지 뺀 돈이에요.";
     return "";
   }
-  function p9Tag(k, t, cls) { return "<button type='button' class='p9t" + (cls ? " " + cls : "") + "' data-why='" + k + "' aria-expanded='false'>" + t + "</button>"; }
+  // 20261214-g1 카드 단순화(대표 승인 전·미배포): 카드엔 이름·가격 / 출근·매달 은행 / 옆 새 아파트 한 줄 / [찜]만. 곳마다 붙던 꼬리표(실거래·가정·지금 법)는 맨 아래 기준 한 줄로,
+  //   '남는 돈'·지금 법 설명은 [계산 근거 보기] 펼침 안으로(숫자·계산은 그대로 — 같은 o.gap·ujkPayAt)
   function p9GuideHTML(mb, res, picks, a, filt) {
     var h = (p9.free ? "<p class='p9free' data-p990='free'>출시 기념으로 지금은 무료로 열어 드려요</p>" : ""), d = p9Dates();
     p9.free = false;
     h += "<h3>" + (filt === "cpa" ? "초등학교 가까운 곳으로 좁힌 " : "내 조건으로 좁힌 ") + picks.length + "곳</h3>" + p9Have(res);
     if (!picks.length) h += "<p class='p9tip' data-p990='zero'>이 조건에선 지금 예산 안 곳이 0곳이에요. 아래 단추로 조건을 바꿔 다시 볼 수 있어요.</p>";
     else h += "<p class='p9tip'>" + (P9WORRY[a.worry] || "출근 시간·남는 돈·거래 수를 함께 보고 골랐어요.") + (filt === "cpa" ? " 초등학교가 걸어서 약 5분(직선 300m) 안인 곳만 봤어요." : "") + "</p>"
-      + "<ol class='p9pl' data-p990='picks'>" + picks.map(function (p, i) { return p9Row(p, i, d); }).join("") + "</ol>"
+      + "<ol class='p9pl' data-p990='picks'>" + picks.map(function (p, i) { return p9Row(p, i); }).join("") + "</ol>"
       + (P9WHEN[a.when] ? "<p class='p9tip' data-p990='when'>" + P9WHEN[a.when] + "</p>" : "");
     h += "<div class='p9more' data-p990='more'><p>다른 조건으로 다시 보기</p><div class='p9qb'>"
       + "<button type='button' data-p9m='work'>출근역 바꾸기</button><button type='button' data-p9m='bud'>예산 바꾸기</button>"
       + (filt === "cpa" ? "<button type='button' data-p9m='all'>학교 조건 빼기</button>" : "<button type='button' data-p9m='cpa'>초등학교 가까운 곳</button>") + "</div>"
       + (p9IsOpen() ? "<p class='p9open' data-p990='open'>30일 열림 · " + p9day(p9St().u) + "까지</p>" : "") + "</div>";
-    h += "<p class='p9asof' data-p990='asof'>실거래 " + esc(d.b || "반영일 확인 중") + " 반영 · 대출·세금 규칙 " + esc(d.a) + " 확인. 추천이 아니라 고른 기준으로 줄 세운 참고용 추정이에요.</p>";
+    h += "<p class='p9asof' data-p990='asof'>기준: 실거래 " + esc(d.bs || "반영일 확인 중") + " 반영 · 대출 규칙 " + esc(d.as) + " · 출근·매달 은행은 가정</p>";
+    if (picks.length) h += "<details class='p9calc' data-p990='calc'><summary>계산 근거 보기</summary>"
+      + "<p data-p990='gaps'><b>남는 돈</b> " + picks.map(function (p, i) { var g = Math.round(fOf(p).o.gap); return "<span class='p9gp'>" + (i + 1) + ". " + esc(p.cx.n) + " <i data-p9v='gap' data-i='" + i + "' data-v='" + g + "'>" + won(g) + "</i></span>"; }).join(" · ") + "</p>"
+      + "<p data-why='law'>" + esc(p9Why("law")) + "</p><p data-why='px'><b>가격</b> " + esc(p9Why("px")) + "</p><p data-why='com'><b>출근</b> " + esc(p9Why("com")) + "</p><p data-why='pay'><b>매달 은행</b> " + esc(p9Why("pay")) + "</p>"
+      + "<p>추천이 아니라 고른 기준으로 줄 세운 참고용 추정이에요.</p></details>";
     return h;
   }
-  function p9Row(p, i, d) {
+  function p9Row(p, i) {
     var o = fOf(p).o, mo = window.ujkPayAt ? window.ujkPayAt(o.price, p.reg ? "reg" : "capital").m : 0, tot = p.tot != null ? (p.tot2 != null ? Math.max(p.tot, p.tot2) : p.tot) : null;
-    return "<li data-p9i='" + i + "' data-reg='" + (p.reg ? "reg" : "capital") + "'><div class='p9nm'><button type='button' data-p9pick='" + i + "'>" + esc(p.cx.n) + "</button><span class='p9pr'><b data-p9v='price' data-v='" + o.price + "'>" + won(o.price) + "</b>" + p9Tag("px", "실거래 " + (d.bs || "")) + "</span></div>"
-      + "<p class='p9why1'>" + (tot != null ? "<span>출근 약 <i data-p9v='com' data-v='" + tot + "'>" + tot + "분</i>" + p9Tag("com", "가정") + "</span> · " : "")
-      + "<span>매달 은행 약 <i data-p9v='pay' data-v='" + Math.round(mo) + "'>" + won(Math.round(mo)) + "</i>" + p9Tag("pay", "가정") + "</span>"
-      + " · <span>남는 돈 <i data-p9v='gap' data-v='" + Math.round(o.gap) + "'>" + won(Math.round(o.gap)) + "</i>" + p9Tag("law", "지금 법 " + (d.as || ""), "law") + "</span></p>"
-      + "<p class='p9wy' hidden></p></li>";
+    var has = window.ujkCandIndexOf ? window.ujkCandIndexOf(p, o.area) >= 0 : false;
+    return "<li data-p9i='" + i + "' data-reg='" + (p.reg ? "reg" : "capital") + "' data-ar='" + o.area + "'><div class='p9nm'><button type='button' data-p9pick='" + i + "'>" + esc(p.cx.n) + "</button><span class='p9pr'><b data-p9v='price' data-v='" + o.price + "'>" + won(o.price) + "</b></span></div>"
+      + "<p class='p9why1'>" + (tot != null ? "<span>출근 약 <i data-p9v='com' data-v='" + tot + "'>" + tot + "분</i></span> · " : "")
+      + "<span>매달 은행 약 <i data-p9v='pay' data-v='" + Math.round(mo) + "'>" + won(Math.round(mo)) + "</i></span></p>"
+      + "<p class='p9cmp' data-p990='cmp' hidden></p>"
+      + "<button type='button' class='p9keep' data-p9keep='" + i + "' aria-pressed='" + has + "'>" + (has ? "♥ 찜함" : "♡ 찜") + "</button></li>";
+  }
+  function p9Keep(mb, h, t) {   // 가이드 카드 [찜] = 찜 탭과 같은 저장(ujkCandAdd — 이미 찜이면 풀기). 가이드는 닫지 않는다
+    var p = (mb._p9.picks || [])[+t.getAttribute("data-p9keep")]; if (!p || !window.ujkCandAdd) return;
+    t.disabled = true;
+    window.ujkCandAdd(p, fOf(p).o.area).then(function (r) {
+      t.disabled = false; if (r.full) { toast("찜은 20곳까지예요"); return; } if (!r.ok) return;
+      var on = !r.removed; t.setAttribute("aria-pressed", on ? "true" : "false"); t.textContent = on ? "♥ 찜함" : "♡ 찜";
+      if (on) { p9Once("plan990-cand-add"); toast("찜했어요. 찜 탭에서 임장 노트를 쓸 수 있어요."); } else toast("찜에서 뺐어요");
+    });
   }
   function p9Click(mb, h, ev) {
     var t = ev.target.closest ? ev.target.closest("button") : null; if (!t || !h.contains(t)) return;
     var k = t.getAttribute("data-p9"), ans = t.getAttribute("data-p9a"), pk = t.getAttribute("data-p9pick");
-    var wy = t.getAttribute("data-why");
-    if (wy) {   // 근거 펼침(같은 줄의 다른 표시를 누르면 바꿔 보여 줌)
-      var li = t.closest("li"), box = li && li.querySelector(".p9wy"), on = t.getAttribute("aria-expanded") !== "true";
-      Array.prototype.forEach.call(li.querySelectorAll(".p9t"), function (x) { x.setAttribute("aria-expanded", "false"); });
-      if (box) { box.hidden = !on; box.textContent = on ? p9Why(wy) : ""; } if (on) t.setAttribute("aria-expanded", "true");
-      return;
-    }
+    if (t.hasAttribute("data-p9keep")) { p9Keep(mb, h, t); return; }
     if (k === "close") { p9Close(mb); return; }
     if (k === "bud") { p9Close(mb); budOpen("sSalary"); return; }
     if (k === "go") { p9Go(mb, h); return; }
