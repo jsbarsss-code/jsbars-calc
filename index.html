@@ -3302,6 +3302,39 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (!trCache[code]) trCache[code] = getJSON("data/apt-tr/" + code + ".json").then(function (d) { return d || {}; });
     return trCache[code].then(function (d) { return d[apt[0]] || []; });
   };
+  // 20261214-g1 990원 가이드 '옆 새 아파트' 한 줄(대표 확정 규칙): 직선 1.5km 안 · 준공 5년 이상 새것 · 같은 타입 전용 ±3㎡ · 12개월 안 거래 1건 이상 ·
+  //   비교 단지도 유력 후보 거름(이름에 빌라·주택·연립·맨션·다세대·숫자로 시작 빼기, 세대수를 알면 100세대 이상, 12개월 거래 합 3건 이상) · 가장 가까운 1곳(같으면 최근 거래).
+  //   데이터는 이미 읽는 파일(apt-index·apt-geo·apt/·apt-tr/)만, 계산은 이 기기 안 — 보내는 것 없음. → Promise<null | {id, n, y, area, price, ymd, dist}>
+  var NEWER_M = 1500, NEWER_Y = 5, NEWER_AR = 3, NEWER_SMALL = /^[\s(]*\d|빌라|주택|연립|맨션|다세대/;
+  function trOf(code) { if (!trCache[code]) trCache[code] = getJSON("data/apt-tr/" + code + ".json").then(function (d) { return d || {}; }); return trCache[code]; }
+  function ymdOf(n) { var s = String(n); while (s.length < 6) s = "0" + s; return new Date(2000 + +s.slice(0, 2), +s.slice(2, 4) - 1, +s.slice(4, 6)); }
+  window.ujkNewerNear = function (apt, area) {
+    return Promise.all([loadData(), loadGeo()]).then(function (a) {
+      var geo = a[1], me = geo && geo[apt[4] + "|" + apt[2] + "|" + apt[6]], y0 = parseInt(apt[5], 10); if (!me || !(y0 > 0)) return null;
+      var near = [];
+      idx.forEach(function (x) {
+        if (x[0] === apt[0]) return; var y = parseInt(x[5], 10); if (!(y >= y0 + NEWER_Y)) return;
+        var c = geo[x[4] + "|" + x[2] + "|" + x[6]]; if (!c) return;
+        var d = haversine({ x: me[0], y: me[1] }, { x: c[0], y: c[1] }); if (d <= NEWER_M) near.push({ x: x, d: d, y: y });
+      });
+      if (!near.length) return null;
+      var codes = {}; near.forEach(function (z) { codes[z.x[4]] = 1; });
+      return Promise.all(Object.keys(codes).map(function (code) { return Promise.all([getSgg(code), trOf(code)]); })).then(function (fs) {
+        var tr = {}; Object.keys(codes).forEach(function (code, i) { tr[code] = fs[i][1]; });
+        var now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate()), lo = new Date(today.getTime() - 365 * 864e5), best = null;
+        near.forEach(function (z) {
+          var cx = (sggCache[z.x[4]] || {})[z.x[0]]; if (!cx) return;
+          if (NEWER_SMALL.test(String(cx.n || "")) || (cx.h && +cx.h < 100) || cx.a.reduce(function (t, q) { return t + (+q[4] || 0); }, 0) < 3) return;
+          var pts = (tr[z.x[4]][z.x[0]] || []).filter(function (q) { if (Math.abs(q[0] - area) > NEWER_AR) return false; var t = ymdOf(q[1]); return t >= lo && t <= today; });
+          if (!pts.length) return;
+          pts.sort(function (p1, p2) { return p1[1] - p2[1] || Math.abs(p2[0] - area) - Math.abs(p1[0] - area); });
+          var l = pts[pts.length - 1], dm = Math.round(z.d * 1000) / 1000;
+          if (!best || dm < best.dist || (dm === best.dist && l[1] > best.ymd)) best = { id: z.x[0], n: cx.n || z.x[1], y: z.y, area: l[0], price: l[2], ymd: l[1], dist: dm };
+        });
+        return best;
+      });
+    });
+  };
   window.ujkLoadSgg = function (rows) { var codes = {}; rows.forEach(function (r) { if (r.apt) codes[r.apt[4]] = 1; }); return Promise.all(Object.keys(codes).map(getSgg)); };
   window.ujkFindByName = function (text, opt) {   // 역 이름 → 그 역 1km 안 단지(우리 좌표), 아니면 동네·단지 이름 → 단지·분양
     return Promise.all([loadData(), loadStations(), loadGeo()]).then(function (a) {
@@ -7747,6 +7780,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     p9EntryPaint();
     var gh = p9Show(mb, p9GuideHTML(mb, d.res, picks, a, filt));
     mb._p9.picks = picks;
+    if (gh && picks.length) p9Cmp(gh, picks);
     if (!picks.length && gh && filt !== "cpa") { var zt = gh.querySelector("[data-p990='zero']"); if (zt) zt.insertAdjacentElement("afterend", zeroBar(d.res, d.rows, false)); }   // 20261213-h02: 0곳 가이드 = 결과 화면과 같은 0곳 다음 행동 단추(미리 센 곳 수, 1곳 이상만)
   }
   var P9WORRY = { pay: "매달 갚을 돈이 적은 순서로 골랐어요.", com: "출근이 짧은 순서로 골랐어요.", old: "새 아파트 순서로 골랐어요." };
@@ -7778,6 +7812,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (picks.length) h += "<details class='p9calc' data-p990='calc'><summary>계산 근거 보기</summary>"
       + "<p data-p990='gaps'><b>남는 돈</b> " + picks.map(function (p, i) { var g = Math.round(fOf(p).o.gap); return "<span class='p9gp'>" + (i + 1) + ". " + esc(p.cx.n) + " <i data-p9v='gap' data-i='" + i + "' data-v='" + g + "'>" + won(g) + "</i></span>"; }).join(" · ") + "</p>"
       + "<p data-why='law'>" + esc(p9Why("law")) + "</p><p data-why='px'><b>가격</b> " + esc(p9Why("px")) + "</p><p data-why='com'><b>출근</b> " + esc(p9Why("com")) + "</p><p data-why='pay'><b>매달 은행</b> " + esc(p9Why("pay")) + "</p>"
+      + "<p><b>옆 새 아파트</b> 직선 1.5km 안에서 준공 5년 이상 새것, 같은 타입 전용 ±3㎡, 12개월 안 거래 1건 이상인 곳만 봐요. 세대수·거래가 적은 곳은 빼고, 여럿이면 가장 가까운 1곳(거리가 같으면 최근 거래)이에요. 맞는 곳이 없으면 줄을 안 보여 드려요.</p>"
       + "<p>추천이 아니라 고른 기준으로 줄 세운 참고용 추정이에요.</p></details>";
     return h;
   }
@@ -7789,6 +7824,20 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       + "<span>매달 은행 약 <i data-p9v='pay' data-v='" + Math.round(mo) + "'>" + won(Math.round(mo)) + "</i></span></p>"
       + "<p class='p9cmp' data-p990='cmp' hidden></p>"
       + "<button type='button' class='p9keep' data-p9keep='" + i + "' aria-pressed='" + has + "'>" + (has ? "♥ 찜함" : "♡ 찜") + "</button></li>";
+  }
+  function p9Eok(m) { var v = Math.round(Math.abs(m) / 1000) / 10; return String(v); }   // 약 N억(천만원 단위 반올림)
+  function p9Cmp(gh, picks) {   // 20261214-g1 옆 새 아파트 한 줄 — 맞는 곳이 없으면 숨긴 채. 더 쌀 때도 '낮음'으로 그대로(대표 결정)
+    if (!window.ujkNewerNear) return;
+    picks.forEach(function (p, i) {
+      var o = fOf(p).o;
+      window.ujkNewerNear(p.apt, o.area).then(function (r) {
+        var el = gh.querySelector("li[data-p9i='" + i + "'] .p9cmp"); if (!el || !r || !gh.isConnected) return;
+        var diff = r.price - o.price, ad = Math.round(Math.abs(diff) / 1000);
+        el.textContent = "1.5km 안 더 새 아파트(" + r.n + ", " + r.y + "년) 같은 면적 최근 실거래 약 " + p9Eok(r.price) + "억 · 이 집보다 " + (ad ? "약 " + p9Eok(diff) + "억 " + (diff > 0 ? "높음" : "낮음") : "거의 같음");
+        el.setAttribute("data-id", r.id); el.setAttribute("data-n", r.n); el.setAttribute("data-y", r.y); el.setAttribute("data-v", r.price); el.setAttribute("data-diff", diff);
+        el.hidden = false;
+      }, function () {});
+    });
   }
   function p9Keep(mb, h, t) {   // 가이드 카드 [찜] = 찜 탭과 같은 저장(ujkCandAdd — 이미 찜이면 풀기). 가이드는 닫지 않는다
     var p = (mb._p9.picks || [])[+t.getAttribute("data-p9keep")]; if (!p || !window.ujkCandAdd) return;
