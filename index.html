@@ -916,6 +916,8 @@ details.ask[open] > summary::after { content: " ⌃"; }
 .p9e[hidden] { display: none; }
 .p9e b { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .p9e small { flex: none; margin-left: auto; font-size: 13.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.p9trust { margin: 2px 0 6px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); line-height: 1.5; } .p9trust .p9tk { display: inline-block; margin-right: 5px; padding: 0 6px; border-radius: 4px; background: var(--bg); font-size: 12.5px; font-weight: 700; color: var(--ink); } .p9trust .p9tk:nth-of-type(2) { margin-left: 6px; } .p9trust .txtbtn { padding: 0; min-height: 0; font-size: 14px; } .p9trust a { color: var(--accent); font-weight: 700; }
+.p9two2 { display: grid; gap: 6px; } .p9two2 .p9skip { justify-self: start; }
 .p9e:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .start.done .p9e { min-height: 36px; padding: 6px 10px; }
 .p9in { display: grid; gap: 10px; padding: 12px; border-radius: 6px; background: var(--bg); }   /* PC: 그 자리 펼침(예산 칸과 같은 방식) */
@@ -2123,6 +2125,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   </div>
 
   <footer class="sitefoot">
+    <p class="foot">만든 사람: <a href="https://blog.naver.com/jsbars" target="_blank" rel="noopener">jsbars 경제 블로그</a> 운영자 · 숫자: 국토부 실거래(아래 계산 기준)</p>
     <p class="foot"><b>참고용 추정치예요.</b> 실제 대출 한도와 금리는 은행 심사로 정해져요. <span id="sData">국토교통부 실거래가로 매주 갱신해요.</span> 광고받고 올리는 단지는 없어요.</p>
     <details class="footd"><summary>계산 기준과 데이터 출처</summary>
       <p class="foot"><span id="policyAsOf"></span>계산 기준: 기본 금리 4.98%(한국은행 신규 주담대 평균, 2026-09), 수도권·규제지역 주담대 한도(시가 15억 이하 6억 · 15억~25억 4억 · 25억 초과 2억), DSR 40%, 취득세 1주택 기본세율+지방교육세(감면 뒤 세액의 10%, 생애최초 12억 이하 최대 200만원 감면)·85㎡ 초과 농어촌특별세 0.2%, 중개보수 법정 상한, 등기비 어림(집값 0.2%, 50만~300만원 — 국민주택채권 할인분·법무사 보수·인지세, 법무사 견적마다 달라요).</p>
@@ -2131,7 +2134,6 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     <nav class="footnav" aria-label="더 보기">
       <a href="apt/">지역별 실거래와 필요 연봉</a>
       <a href="presale/">분양 단지별 계약금</a>
-      <a href="https://blog.naver.com/jsbars">만든 곳 jsbars 블로그</a>
     </nav>
     <p class="foot fine">© 2026 jsbars 우리집 열쇠. 화면 구성·문구·코드는 저작권법으로 보호되며 무단 복제·재배포를 금지합니다. <a href="terms.html">이용약관·개인정보 안내</a></p>
   </footer>
@@ -7902,9 +7904,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     try { p9Scroller(mb).scrollTop = h._back || 0; } catch (e) {}
     if (narrow.matches && mb._snap && mb.classList.contains("full")) mb._snap("half", true);
   }
-  var P9Q = [["when", "언제 살 계획인가요?", [["6m", "6개월 안"], ["1y", "1년 안"], ["later", "2년 넘게·아직 몰라요"]]],
-    ["worry", "가장 걱정되는 것 하나만 골라 주세요", [["pay", "매달 갚을 돈"], ["com", "출근 시간"], ["old", "집 상태·연식"]]],
-    ["two", "같이 사는 사람도 다른 곳으로 출근하나요?", [["no", "아니요"], ["yes", "네"]]]];
+  var P9Q = [["two", "같이 사는 사람 출근역", [["no", "혼자예요 · 건너뛰기"]]],
+    ["worry", "가장 걱정되는 것 하나만 골라 주세요", [["pay", "매달 갚을 돈"], ["com", "출근 시간"], ["old", "집 상태·연식"]]]];
   function p9Have(res) {   // 이미 넣은 조건 한 줄(다시 묻지 않는다). 예시 예산이면 예시라고 말한다
     var s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null, ex = !s || s.example;
     return "<p class='p9have'>" + (ex ? "예시 예산으로 계산해요: " : "이미 넣은 조건으로 계산해요: ") + (s ? "연봉 " + won(s.salary) + " · 현금 " + won(s.cash) + " · " : "")
@@ -7914,30 +7915,30 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   function p9Ask(mb) {
     var d = mb._p9; if (!d) return;
     var res = d.res, a = d.ans = d.ans || {}, qs = P9Q.filter(function (q) { return q[0] !== "two" || !res.o2; });
-    var h = "<h3>내 조건으로 좁힌 가이드</h3>" + p9Have(res) + p9QHTML(qs, a)
+    var h = "<h3>출근 " + copt.min + "분 안 집</h3>" + p9Have(res) + p9QHTML(qs, a)
       + "<button type='button' class='btn p9go' data-p9='go'>가이드 보기</button>"
       + "<p class='p9fine'>" + p9Fine() + "</p>";
     p9Show(mb, h);
   }
-  function p9QHTML(qs, a) {   // 질문 3개 — 결과 칩(p9Ask)·첫 화면 입구(한 장)가 같은 질문·같은 답 값을 쓴다
+  function p9QHTML(qs, a) {   // 질문 2개(같이 사는 사람 출근역 칸 · 걱정 하나) — 결과 칩(p9Ask)·첫 화면 입구(한 장)가 같은 질문·같은 답 값을 쓴다
     return qs.map(function (q) {
+      if (q[0] === "two") return "<div class='p9q p9two2' data-q='two'><p>" + q[1] + " <small>넣으면 둘 다 " + copt.min + "분 안만 골라요</small></p><label class='p9two'" + (a.two === "no" ? " hidden" : "") + "><span class='vh'>" + q[1] + "</span><input type='search' maxlength='20' data-p9in='two' placeholder='예: 판교' autocomplete='off' enterkeyhint='go'></label>"
+        + "<button type='button' class='txtbtn p9skip' data-p9a='two:no' aria-pressed='" + (a.two === "no") + "'>" + (a.two === "no" ? "같이 사는 사람 출근역 넣기" : "혼자예요 · 건너뛰기") + "</button></div>";
       return "<div class='p9q' data-q='" + q[0] + "'><p>" + q[1] + "</p><div class='p9qb' role='group' aria-label='" + q[1] + "'>"
-        + q[2].map(function (o) { return "<button type='button' data-p9a='" + q[0] + ":" + o[0] + "' aria-pressed='" + (a[q[0]] === o[0]) + "'>" + o[1] + "</button>"; }).join("") + "</div>"
-        + (q[0] === "two" ? "<label class='p9two'" + (a.two === "yes" ? "" : " hidden") + "><span>그 사람이 출근하는 역</span><input type='search' maxlength='20' data-p9in='two' placeholder='예: 판교' autocomplete='off' enterkeyhint='go'></label>" : "") + "</div>";
+        + q[2].map(function (o) { return "<button type='button' data-p9a='" + q[0] + ":" + o[0] + "' aria-pressed='" + (a[q[0]] === o[0]) + "'>" + o[1] + "</button>"; }).join("") + "</div></div>";
     }).join("");
   }
   function p9Fine() { return p9IsOpen() ? "30일 열림 · " + p9day(p9St().u) + "까지 조건을 바꿔 몇 번이든 다시 볼 수 있어요." : p9Locked() ? "첫 가이드는 이미 보셨어요. 두 번째부터 990원으로 30일 동안 조건을 바꿔 몇 번이든 다시 볼 수 있어요." : "첫 가이드는 무료예요. 고르지 않은 질문은 상관없다고 보고 계산해요."; }   // 20261214-g1: 990원으로 사는 것 = 30일 다시 보기('기록 보관' 아님)
-  function p9Toggle(h, t, a) {   // 질문 답 누르기(같은 답을 다시 누르면 풀림) — '네'면 그 사람 출근역 칸
+  function p9Toggle(h, t, a) {   // 질문 답 누르기(같은 답을 다시 누르면 풀림) — '혼자예요 · 건너뛰기'면 같이 사는 사람 출근역 칸을 숨기고, 다시 누르면 보임
     var q = t.getAttribute("data-p9a").split(":"); a[q[0]] = a[q[0]] === q[1] ? "" : q[1];
     Array.prototype.forEach.call(t.parentNode.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-p9a") === q[0] + ":" + a[q[0]] ? "true" : "false"); });
-    if (q[0] === "two") { var lb = h.querySelector(".p9two"); if (lb) { lb.hidden = a.two !== "yes"; if (!lb.hidden) try { lb.querySelector("input").focus(); } catch (e) {} } }
+    if (q[0] === "two") { t.textContent = a.two === "no" ? "같이 사는 사람 출근역 넣기" : "혼자예요 · 건너뛰기"; var lb = h.querySelector(".p9two"); if (lb) { lb.hidden = a.two === "no"; if (!lb.hidden) try { lb.querySelector("input").focus(); } catch (e) {} } }
   }
   function p9Msg(h, t) { var m = h.querySelector(".p9msg"); if (!m) { m = document.createElement("p"); m.className = "p9msg"; m.setAttribute("role", "alert"); var g = h.querySelector("[data-p9='go'], [data-p9='work-go'], [data-p9e='go']"); if (g) g.insertAdjacentElement("beforebegin", m); else h.appendChild(m); } m.textContent = t; }
   function p9Go(mb, h) {
     var d = mb._p9, a = d.ans || {}, res = d.res;
-    if (a.two === "yes" && !res.o2) {
-      var v = String((h.querySelector("[data-p9in='two']") || {}).value || "").trim().replace(/역$/, "");
-      if (v.length < 2) { p9Msg(h, "그 사람이 출근하는 역 이름을 넣어 주세요 (예: 판교)"); try { h.querySelector("[data-p9in='two']").focus(); } catch (e) {} return; }
+    var v = a.two !== "no" && !res.o2 ? String((h.querySelector("[data-p9in='two']") || {}).value || "").trim().replace(/역$/, "") : "";
+    if (v.length >= 2) {
       p9Gate(mb, h, function () { p9Search(mb, h, res.o1 + "·" + v, v, a); });
       return;
     }
@@ -8007,7 +8008,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   function p9Pick(rows, a, filt) {   // 유력 후보 고르기(isStrong·strongScore) 그대로 + 걱정 하나만 순서에 반영, 한 동에서 하나, 3곳
     var ok = rows.filter(function (p) { return okOf(p) && p.apt && p.cx && fOf(p) && fOf(p).o && fOf(p).o.gap >= 0 && (filt !== "cpa" || p._cpa); });
     var mo = function (p) { return window.ujkPayAt ? window.ujkPayAt(fOf(p).o.price, p.reg ? "reg" : "capital").m : 0; };
-    var few = function (p) { return trades12(p) < 6 ? (a.when === "6m" ? 16 : 8) : 0; };   // 6개월 안에 살 사람은 거래가 활발한 곳 먼저
+    var few = function (p) { return trades12(p) < 6 ? 8 : 0; };   // 거래 6건 미만이면 뒤로(12-15 시기 질문 삭제 — 가중치 8 고정)
     var sc = a.worry === "pay" ? function (p) { return mo(p) / 5 + few(p); }
       : a.worry === "com" ? function (p) { return minsOf(p) * 2 + few(p) - Math.min(fOf(p).o.gap, 5000) / 1000; }
       : a.worry === "old" ? function (p) { return (P9Y - (parseInt(p.cx.y, 10) || P9Y - 40)) + minsOf(p) / 3 + few(p); }
@@ -8029,17 +8030,9 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (gh && picks.length) { p9Lines(gh, d.rows, picks, a, filt); p9PinsOn(mb, picks); }
     if (!picks.length && gh && filt !== "cpa") { var zt = gh.querySelector("[data-p990='zero']"); if (zt) zt.insertAdjacentElement("afterend", zeroBar(d.res, d.rows, false)); }   // 20261213-h02: 0곳 가이드 = 결과 화면과 같은 0곳 다음 행동 단추(미리 센 곳 수, 1곳 이상만)
   }
-  var P9WHEN = { "6m": "6개월 안이면 이번 달에 은행 두 곳에서 대출 한도를 물어보세요.", "1y": "1년 안이면 매주 월요일 새 실거래가 반영될 때 이 곳들 가격을 한 번씩 보세요.", later: "2년 넘게 남았으면 자금 계획에서 매달 모을 돈을 정해 두세요. 그때 다시 계산하기 쉬워요." };
-  var P9WHENB = { "6m": ["calc", "자금 계획에서 한도 보기"], "1y": ["alert", "이 N곳 새 거래 알림"] };   // 20261214 유저 관점 재검토 '바로 손볼 것 ③' — 새 기능 없이 자금 계획 탭(ujkOpenInCalc)·찜 + 새 거래 알림 카드로 잇는다
-  function p9When(mb, h, t) {
+  function p9When(mb, h, t) {   // 목록 밑 '이 N곳 새 거래 알림'(12-15: 시기 질문 삭제 — 모든 가이드에 같은 한 줄) — 찜 + 찜 탭 '새 거래 알림' 카드
     var picks = mb._p9.picks || []; if (!picks.length) return;
     var go = function (fn) { if (mb.classList.contains("full")) closeFull(mb); setTimeout(fn, 300); };
-    if (t.getAttribute("data-p9w") === "calc") {   // 펼친 줄이 있으면 그 곳, 없으면 1번 — 그 단지 최근 거래가를 자금 계획 집 가격에 넣고 연다(지도 카드 '모자란 돈 메우기'와 같은 길)
-      var op = h.querySelector(".p9pl > li.open"), p = picks[op ? +op.getAttribute("data-p9i") : 0] || picks[0];
-      if (!window.ujkOpenInCalc) return;
-      p9Once("plan990-when-calc"); go(function () { window.ujkOpenInCalc(p, fOf(p).o.area); });
-      return;
-    }
     if (!window.ujkCandAdd) return;   // alert: 3곳 중 찜 안 된 곳만 찜(이미 찜이면 그대로 — ujkCandAdd는 다시 누르면 풀림이라 먼저 확인) → 찜 탭 '새 거래 알림' 카드
     t.disabled = true;
     var added = 0, full = false, chain = Promise.resolve();
@@ -8081,7 +8074,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   //   출근 분·매달 은행·남는 돈은 [계산 근거 보기] 안(숫자·계산 그대로 — 같은 o.gap·ujkPayAt), 경고 설명·할 일·옆 새 아파트 이름은 ⑤를 누르면 그 자리에서 펼침.
   //   머리: '나의 N곳 · 데이터 기준일' + 고른 답 한 줄 + 공통 줄(매달 부담 = 실수령의 N%, 토지거래허가구역 = 한 번만). 경고 판정은 window.ujkWatch 한 곳.
   //   줄이 화면 폭을 넘으면 같은 뜻의 더 짧은 문장으로 바꾼다(p9FitAll — 자르지 않고 바꿈).
-  var P9WHENL = { "6m": "6개월 안", "1y": "1년 안", later: "2년 넘게" }, P9WORRYL = { pay: "매달 돈이 걱정", com: "출근이 걱정", old: "연식이 걱정" };
+  var P9WORRYL = { pay: "매달 돈이 걱정", com: "출근이 걱정", old: "연식이 걱정" };
   var P9RKL = { pay: "매달 돈 적은 순", com: "출근 짧은 순", old: "새 아파트 순" }, P9FEEL = ["여유 있는 편", "보통", "빠듯한 편", "부담 큰 편"], P9W = "\u26A0\uFE0E";
   function p9Copt() { return "출근 " + copt.min + "분" + (copt.tr < 9 ? " · 환승 " + (copt.tr ? copt.tr + "번까지" : "없이") : ""); }
   function p9Share(picks) {   // 매달 부담 공통 줄 = 기존 payShare 문구('실수령의 N% · ○○ 편'), 곳마다 다르면 범위
@@ -8098,14 +8091,15 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     else {
       var s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null, ex = !s || s.example, sh = p9Share(picks), regs = [];
       picks.forEach(function (p, i) { if (p.reg) regs.push(i + 1); });
-      var ans = [P9WHENL[a.when], P9WORRYL[a.worry], esc(res.o2 ? res.o1 + "·" + res.o2 : res.o1) + " " + copt.min + "분", filt === "cpa" ? "초등학교 5분 안" : ""].filter(Boolean).join(" · ");
-      h += "<h3 data-p990='head'>나의 " + picks.length + "곳 · " + (d.b ? p9md(d.b) : p9day(Date.now())) + " 기준</h3>"
+      var ans = [P9WORRYL[a.worry], esc(res.o2 ? res.o1 + "·" + res.o2 : res.o1) + " " + copt.min + "분", filt === "cpa" ? "초등학교 5분 안" : ""].filter(Boolean).join(" · ");
+      h += "<h3 data-p990='head'>" + (res.o2 ? "둘 다 " + copt.min + "분 안 " : "나의 ") + picks.length + "곳 · " + (d.b ? p9md(d.b) : p9day(Date.now())) + " 기준</h3>"
+        + "<p class='p9trust' data-p990='trust'><span class='p9tk'>만든 사람</span><a href='https://blog.naver.com/jsbars' target='_blank' rel='noopener'>jsbars 블로그</a> 운영자 <span class='p9tk'>숫자</span><button type='button' class='txtbtn strong' data-p9calc>국토부 실거래</button></p>"
         + "<p class='p9tip' data-p990='why'>" + ans + " → " + (P9RKL[a.worry] ? P9RKL[a.worry] + "으로 골랐어요" : "출근·남는 돈·거래 수를 함께 보고 골랐어요") + "</p>"
         + (sh || ex ? "<p class='p9com' data-p990='share'>" + esc(sh) + (ex ? (sh ? " · " : "") + "예시 예산 <button type='button' class='txtbtn strong' data-p9='bud'>내 예산 넣기</button>" : "") + "</p>" : "")
         + (regs.length ? "<p class='p9com p9toh' data-p990='toh' data-fit></p>" : "")
         + "<p class='p9rkh' data-p990='rankhead'></p>"   // 3차: 순위 기준은 머리 1줄(줄마다 반복하지 않음)
         + "<ol class='p9pl' data-p990='picks'>" + picks.map(function (p, i) { return p9Row(p, i); }).join("") + "</ol>"
-        + (P9WHEN[a.when] ? "<p class='p9tip' data-p990='when'>" + P9WHEN[a.when] + (P9WHENB[a.when] ? " <button type='button' class='txtbtn strong' data-p9w='" + P9WHENB[a.when][0] + "'>" + P9WHENB[a.when][1].replace("N", picks.length) + "</button>" : "") + "</p>" : "");   // 고칠 것 8: 시기 문장 끝 = 이미 있는 화면으로 가는 단추(줄 안 늚)
+        + "<p class='p9tip' data-p990='when'>매주 월요일 새 실거래가 반영돼요. <button type='button' class='txtbtn strong' data-p9w='alert'>이 " + picks.length + "곳 새 거래 알림</button></p>";   // 고칠 것 8: 시기 문장 끝 = 이미 있는 화면으로 가는 단추(줄 안 늚)
     }
     if (!picks.length && filt === "cpa") h += "<div class='p9qb'><button type='button' data-p9m='all'>학교 조건 빼기</button></div>";   // 20261214-g1: 0곳 가이드엔 990원 줄·'다른 조건으로 다시 보기'를 두지 않는다
     else if (picks.length) h += "<div class='p9more' data-p990='more'><p>다른 조건으로 다시 보기</p><div class='p9qb'>"
@@ -8446,7 +8440,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (!P9E || !p9) return;
     P9E.hidden = mode !== "work";
     var t = p9IsOpen() ? "<b>내 조건 가이드 보기</b><small><span class='vh'> · </span>" + p9day(p9St().u) + "까지 열림</small>"
-      : "<b>내 조건으로 좁힌 집 3곳 + 이유 받기</b><small><span class='vh'> · </span>" + (p9Locked() ? "두 번째부터 990원" : "첫 번 무료") + "</small>";
+      : "<b>출근 " + copt.min + "분 안 집</b><small><span class='vh'> · </span>둘이 출근해도 · " + (p9Locked() ? "두 번째부터 990원" : "첫 번 무료") + "</small>";
     if (P9E._t !== t) { P9E._t = t; P9E.innerHTML = t; }
   }
   if (P9E) {
@@ -8470,7 +8464,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   function p9InOpen() {
     if (!P9E) return;
     if (!P9IN) {
-      P9IN = document.createElement("div"); P9IN.className = "p9in"; P9IN.id = "p9In"; P9IN.hidden = true; P9IN.setAttribute("role", "dialog"); P9IN.setAttribute("aria-label", "내 조건으로 좁힌 집 3곳"); P9IN.setAttribute("data-p990", "entry-sheet");
+      P9IN = document.createElement("div"); P9IN.className = "p9in"; P9IN.id = "p9In"; P9IN.hidden = true; P9IN.setAttribute("role", "dialog"); P9IN.setAttribute("aria-label", "출근 " + copt.min + "분 안 집"); P9IN.setAttribute("data-p990", "entry-sheet");
       P9E.insertAdjacentElement("afterend", P9IN);
       P9DIM = document.createElement("div"); P9DIM.className = "fwdim p9dim"; P9DIM.hidden = true; document.body.appendChild(P9DIM);
       P9DIM.addEventListener("click", function () { p9InClose(); });
@@ -8483,12 +8477,13 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var a = p9.inAns = p9.inAns || {}, mine = !!window.ujkMoneyMine, s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : {};
     var sv = mine ? Math.round(+$("sSalary").value) || "" : "", cv = mine && $("sCash").value !== "" ? Math.round(+$("sCash").value) : "";   // 예시 예산은 칸에 넣지 않는다(내 숫자로 보이지 않게) — 비우면 예시로 계산
     var src = $("sWork").value.trim() || (lastKind === "commute" ? lastQuery : "") || p9LastFind();
-    P9IN.innerHTML = "<div class='p9inh'><h3>내 조건으로 좁힌 집 3곳</h3><button type='button' class='txtbtn' data-p9e='close'>닫기</button></div>"
+    P9IN.innerHTML = "<div class='p9inh'><h3>출근 " + copt.min + "분 안 집</h3><button type='button' class='txtbtn' data-p9e='close'>닫기</button></div>"
       + "<p class='p9have'>" + (mine ? "이미 넣은 값을 채워 두었어요. 고쳐도 돼요." : "연봉·현금을 비우면 예시 예산으로 계산해요.") + " 연봉·현금은 이 기기에서만 계산하고 보내지 않아요.</p>"
+      + "<label class='f'>출근하는 역<span class='inrow'><input type='search' maxlength='20' data-p9in='work' placeholder='예: 여의도' autocomplete='off' enterkeyhint='go'></span></label>"
+      + p9QHTML(P9Q.slice(0, 1), a)
       + "<div class='row2'><label class='f'>연봉 (세전)<span class='inrow'><input type='number' min='0' step='100' inputmode='numeric' data-p9in='sal' value='" + sv + "' placeholder='예: " + (Math.round(+s.salary) || 6000) + "'><span class='unit'>만원</span></span></label>"
       + "<label class='f'>꺼낼 수 있는 현금<span class='inrow'><input type='number' min='0' step='500' inputmode='numeric' data-p9in='cash' value='" + cv + "' placeholder='예: " + (Math.round(+s.cash) || 25000) + "'><span class='unit'>만원</span></span></label></div>"
-      + "<label class='f'>출근하는 역<span class='inrow'><input type='search' maxlength='20' data-p9in='work' placeholder='예: 여의도' autocomplete='off' enterkeyhint='go'></span></label>"
-      + p9QHTML(P9Q, a)
+      + p9QHTML(P9Q.slice(1), a)
       + "<button type='button' class='btn p9go' data-p9e='go'>가이드 받기</button>"
       + "<p class='p9fine'>" + p9Fine() + "</p>";
     P9IN.hidden = false;
@@ -8523,9 +8518,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var el = P9IN, a = p9.inAns || {}, val = function (k) { return String((el.querySelector("[data-p9in='" + k + "']") || {}).value || "").trim(); };
     var sr = val("sal").replace(/[^\d.]/g, ""), cr = val("cash").replace(/[^\d.]/g, ""), sv = sr ? Math.round(+sr) : null, cv = cr ? Math.round(+cr) : null;
     if ((sr && !(sv > 0 && sv <= 1000000)) || (cr && !(cv >= 0 && cv <= 10000000))) { p9Msg(el, "연봉과 현금은 만원 단위 숫자로 넣어 주세요 (예: 6000)"); return; }
-    var w = val("work").replace(/역$/, ""), w2 = a.two === "yes" ? val("two").replace(/역$/, "") : "";
+    var w = val("work").replace(/역$/, ""), w2 = a.two !== "no" ? val("two").replace(/역$/, "") : "";
     if (w.length < 2) { p9Msg(el, "출근하는 역 이름을 넣어 주세요 (예: 여의도)"); try { el.querySelector("[data-p9in='work']").focus(); } catch (e) {} return; }
-    if (a.two === "yes" && !/·/.test(w) && w2.length < 2) { p9Msg(el, "그 사람이 출근하는 역 이름을 넣어 주세요 (예: 판교)"); try { el.querySelector("[data-p9in='two']").focus(); } catch (e) {} return; }
     p9Gate(null, el, function () { p9InRun(sv, cv, w2 && !/·/.test(w) ? w + "·" + w2 : w, a); });
   }
   function p9InRun(sv, cv, q, a) {
