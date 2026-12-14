@@ -8116,6 +8116,12 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var bn = li && li.querySelector("[data-p990='bars'] .bn:not(.me)"); if (!bn || !bn.offsetParent) return;
     if (bn.scrollWidth > bn.clientWidth + 1) bn.textContent = "옆 새것 " + bn.getAttribute("data-y");
   }
+  function p9MLab(a, p) {   // 순위 값(p9M)을 화면 말로 — 출근 짧은 순 '출근 N분' · 매달 돈 적은 순 '매달 N만' · 새 아파트 순 'N년 준공'. 값을 모르면 ''
+    var w = (a || {}).worry;
+    if (w === "pay") { var pa = window.ujkPayAt ? window.ujkPayAt(fOf(p).o.price, p.reg ? "reg" : "capital") : null; return pa && pa.m > 0 ? "매달 " + Math.round(pa.m).toLocaleString("ko-KR") + "만" : ""; }
+    if (w === "old") { var y = parseInt(p.cx.y, 10); return y > 1900 ? y + "년 준공" : ""; }
+    var mn = minsOf(p); return mn > 0 && mn < 99 ? "출근 " + mn + "분" : "";
+  }
   function p9Order(picks, a) {   // 3차 E: 순위 값이 같은 이웃끼리는 남는 돈(o.gap)이 많은 쪽을 앞으로(안정 정렬 — 값이 다르면 고른 순서 그대로)
     var m = p9M(a || {}), g = function (p) { return fOf(p).o.gap; }, out = picks.slice();
     for (var i = 1; i < out.length; i++) for (var j = i; j > 0 && m(out[j]) === m(out[j - 1]) && g(out[j]) > g(out[j - 1]); j--) { var t = out[j]; out[j] = out[j - 1]; out[j - 1] = t; }
@@ -8143,7 +8149,9 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       var at = pool.indexOf(p), me = m(p), rk = 1 + mv.filter(function (v) { return v < me; }).length, ties = at >= 0 ? mv.filter(function (v) { return v === me; }).length : 0;
       li.setAttribute("data-rank", at >= 0 ? rk + "/" + N : "-/" + N); li.setAttribute("data-tie", ties);
       var rc = li.querySelector("[data-p990='rk']");
-      if (at >= 0 && (rk !== i + 1 || ties >= 2)) { rc.textContent = (ties >= 2 ? "공동 " : "") + rk + "위"; rc.hidden = false; }
+      var rv = p9MLab(a, p);   // 고칠 것 7(12-14 유저 관점 재검토): 순위 칩 = 줄 세운 기준 숫자('출근 13분') — '공동 1위'는 '471곳 중'을 다시 읽어야 뜻이 통했다. 값이 없으면 예전 순위 칩
+      if (at >= 0 && rv) { rc.textContent = rv; rc.hidden = false; rc.setAttribute("data-rkv", "1"); }
+      else if (at >= 0 && (rk !== i + 1 || ties >= 2)) { rc.textContent = (ties >= 2 ? "공동 " : "") + rk + "위"; rc.hidden = false; }
       li.querySelector("[data-d='rank']").textContent = at >= 0 ? "같은 예산 안 · " + p9Copt() + " 안 · 12개월 거래 3건 이상인 단지 " + N + "곳 중 " + lab + " " + (ties >= 2 ? "공동 " : "") + rk + "위예요." + (filt === "cpa" ? " (초등학교 5분 안인 곳끼리)" : "")
         : "12개월 거래가 3건 미만이라 같은 조건 단지 " + N + "곳 순위에는 넣지 않았어요.";
       var o = fOf(p).o, ar = (p.cx.a || []).filter(function (z) { return z[0] === o.area; })[0], n12 = ar ? (+ar[4] || 0) : 0, pk = ar && ar[10] > 0 ? Math.round(o.price / ar[10] * 100) : 0;
@@ -8179,7 +8187,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         var it = w.it, n = it.length;
         li.setAttribute("data-w", w.k.join(","));
         wb.className = "tag " + (n ? "w" : "ok");
-        wb.textContent = !n ? "✔ 바로 임장" : n === 1 ? P9W + " " + it[0].t : P9W + " 확인 " + n + "개";
+        wb.textContent = !n ? "✔ 바로 임장" : P9W + " " + it[0].t + (n > 1 ? " 외 " + (n - 1) : "");   // 고칠 것 7: '확인 2개' → '[첫 경고] 외 N'(펼치기 전에도 무엇이 걸렸는지)
         st.innerHTML = n ? "<ul class='p9wl'>" + it.map(function (x) { return "<li data-k='" + x.k + "'><i aria-hidden='true'>" + P9W + "</i><span><b>" + esc(x.l) + "</b><small>" + esc(x.a) + "</small></span></li>"; }).join("") + "</ul>"
           : "<p class='p9ok'>✔ 숫자로 걸리는 것 없음</p>";
         ul.innerHTML = n ? it.map(function (x) { return "<li data-k='" + x.k + "'>" + P9W + " " + esc(x.why) + " " + esc(x.al) + "</li>"; }).join("") + "<li class='p9dn'>찜하면 임장 노트 맨 위 '먼저 볼 항목'에 올라가요.</li>"
