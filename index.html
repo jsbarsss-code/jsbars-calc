@@ -8029,7 +8029,44 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (gh && picks.length) { p9Lines(gh, d.rows, picks, a, filt); p9PinsOn(mb, picks); }
     if (!picks.length && gh && filt !== "cpa") { var zt = gh.querySelector("[data-p990='zero']"); if (zt) zt.insertAdjacentElement("afterend", zeroBar(d.res, d.rows, false)); }   // 20261213-h02: 0곳 가이드 = 결과 화면과 같은 0곳 다음 행동 단추(미리 센 곳 수, 1곳 이상만)
   }
-  var P9WHEN = { "6m": "6개월 안이면 이번 달에 은행 두 곳에서 대출 한도를 물어보세요. 거래가 활발한 곳을 먼저 봤어요.", "1y": "1년 안이면 매주 월요일 새 실거래가 반영될 때 이 곳들 가격을 한 번씩 보세요.", later: "2년 넘게 남았으면 자금 계획에서 매달 모을 돈을 정해 두세요. 그때 다시 계산하기 쉬워요." };
+  var P9WHEN = { "6m": "6개월 안이면 이번 달에 은행 두 곳에서 대출 한도를 물어보세요.", "1y": "1년 안이면 매주 월요일 새 실거래가 반영될 때 이 곳들 가격을 한 번씩 보세요.", later: "2년 넘게 남았으면 자금 계획에서 매달 모을 돈을 정해 두세요. 그때 다시 계산하기 쉬워요." };
+  var P9WHENB = { "6m": ["calc", "자금 계획에서 한도 보기"], "1y": ["alert", "이 N곳 새 거래 알림"] };   // 20261214 유저 관점 재검토 '바로 손볼 것 ③' — 새 기능 없이 자금 계획 탭(ujkOpenInCalc)·찜 + 새 거래 알림 카드로 잇는다
+  function p9When(mb, h, t) {
+    var picks = mb._p9.picks || []; if (!picks.length) return;
+    var go = function (fn) { if (mb.classList.contains("full")) closeFull(mb); setTimeout(fn, 300); };
+    if (t.getAttribute("data-p9w") === "calc") {   // 펼친 줄이 있으면 그 곳, 없으면 1번 — 그 단지 최근 거래가를 자금 계획 집 가격에 넣고 연다(지도 카드 '모자란 돈 메우기'와 같은 길)
+      var op = h.querySelector(".p9pl > li.open"), p = picks[op ? +op.getAttribute("data-p9i") : 0] || picks[0];
+      if (!window.ujkOpenInCalc) return;
+      p9Once("plan990-when-calc"); go(function () { window.ujkOpenInCalc(p, fOf(p).o.area); });
+      return;
+    }
+    if (!window.ujkCandAdd) return;   // alert: 3곳 중 찜 안 된 곳만 찜(이미 찜이면 그대로 — ujkCandAdd는 다시 누르면 풀림이라 먼저 확인) → 찜 탭 '새 거래 알림' 카드
+    t.disabled = true;
+    var added = 0, full = false, chain = Promise.resolve();
+    picks.forEach(function (p, i) {
+      chain = chain.then(function () {
+        var ar = fOf(p).o.area; if (full || (window.ujkCandIndexOf && window.ujkCandIndexOf(p, ar) >= 0)) return;
+        return window.ujkCandAdd(p, ar).then(function (r) {
+          if (r.full) { full = true; return; } if (!r.ok || r.removed) return;
+          added++; var kb = h.querySelector("[data-p9keep='" + i + "']"); if (kb) { kb.setAttribute("aria-pressed", "true"); kb.setAttribute("aria-label", "찜함"); kb.textContent = "♥"; }
+        });
+      });
+    });
+    chain.then(function () {
+      t.disabled = false;
+      if (full && !added) { toast("찜은 20곳까지예요"); return; }
+      p9Once("plan990-when-alert"); if (added) p9Once("plan990-cand-add");
+      go(function () {
+        var tb = $("tabCand"); if (tb && tb.offsetParent) tb.click(); else if (window.ujkShowTab) window.ujkShowTab("cand", true);
+        setTimeout(function () {
+          if (window.ujkAlertRender) window.ujkAlertRender();
+          var ac = $("alertCard"), on = ac && !ac.hidden, to = on ? ac : $("cmpHome");
+          toast((added ? added + "곳을 찜했어요. " : "이미 찜한 곳이에요. ") + (on ? "아래 새 거래 알림을 켜 주세요" : "새 거래는 찜 탭에 표시돼요"));
+          try { if (to) to.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+        }, 150);
+      });
+    });
+  }
   function p9Dates() { var b = window.ujkMetaBuilt || "", pl = window.ujkPolicy || {}; return { b: b, a: pl.asOf || "", lb: pl.label || "", bs: b ? (+b.slice(5, 7)) + "/" + (+b.slice(8, 10)) : "", as: pl.asOf ? (+pl.asOf.slice(5, 7)) + "/" + (+pl.asOf.slice(8, 10)) : "" }; }
   function p9Why(k) {   // [계산 근거 보기] 펼침 안 근거(기준일·법 상태). 기본 화면엔 없다
     var d = p9Dates(), s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : {};
@@ -8068,7 +8105,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         + (regs.length ? "<p class='p9com p9toh' data-p990='toh' data-fit></p>" : "")
         + "<p class='p9rkh' data-p990='rankhead'></p>"   // 3차: 순위 기준은 머리 1줄(줄마다 반복하지 않음)
         + "<ol class='p9pl' data-p990='picks'>" + picks.map(function (p, i) { return p9Row(p, i); }).join("") + "</ol>"
-        + (P9WHEN[a.when] ? "<p class='p9tip' data-p990='when'>" + P9WHEN[a.when] + "</p>" : "");
+        + (P9WHEN[a.when] ? "<p class='p9tip' data-p990='when'>" + P9WHEN[a.when] + (P9WHENB[a.when] ? " <button type='button' class='txtbtn strong' data-p9w='" + P9WHENB[a.when][0] + "'>" + P9WHENB[a.when][1].replace("N", picks.length) + "</button>" : "") + "</p>" : "");   // 고칠 것 8: 시기 문장 끝 = 이미 있는 화면으로 가는 단추(줄 안 늚)
     }
     if (!picks.length && filt === "cpa") h += "<div class='p9qb'><button type='button' data-p9m='all'>학교 조건 빼기</button></div>";   // 20261214-g1: 0곳 가이드엔 990원 줄·'다른 조건으로 다시 보기'를 두지 않는다
     else if (picks.length) h += "<div class='p9more' data-p990='more'><p>다른 조건으로 다시 보기</p><div class='p9qb'>"
@@ -8390,6 +8427,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (t.hasAttribute("data-p9rv")) { p9RvOpen(mb, h, +t.getAttribute("data-p9rv")); return; }
     if (t.hasAttribute("data-p9note")) { p9Note(mb, h, +t.getAttribute("data-p9note"), t); return; }
     if (t.hasAttribute("data-p9x")) { p9X(t); return; }
+    if (t.hasAttribute("data-p9w")) { p9When(mb, h, t); return; }
     if (t.hasAttribute("data-p9calc")) { var cd = h.querySelector("[data-p990='calc']"); if (cd) { cd.open = true; p9ScrollTo(cd); } return; }
     if (k === "close") { p9Close(mb); return; }
     if (k === "bud") { p9Close(mb); budOpen("sSalary"); return; }
