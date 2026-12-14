@@ -1009,6 +1009,7 @@ details.ask[open] > summary::after { content: " ⌃"; }
 .fmbox.p9on .fmapc.lbl .fmdot:not(.nl)::after { display: block; }
 .fmbox.p9on .fmapc.lbl .fmdot span { display: none !important; }
 .fmbox.p9on .fmapc .fmkey:not(.p9k) { display: none; }
+.fmbox.p9on .fmapc .p9near { visibility: hidden !important; }   /* 고칠 것 2: 고른 핀 둘레의 다른 이름표·말풍선(출근역 이름·학교·점·묶음·겹친 번호 핀)은 숨김 — 고른 핀 이름표가 맨 위에서 안 겹치게 */
 .fmbox.p9on .fmgrab p, .fmbox.p9on .fmmode { display: none; }
 @media (max-width: 959px) { .fmbox.full.p9on .fmshb { padding-bottom: calc(84px + env(safe-area-inset-bottom)); } }   /* 아래 탭 줄이 덮는 만큼 — 펼친 줄의 단추가 탭 줄 밑에 숨지 않게 */
 .fmapc div:has(> .p9pin) { pointer-events: none; }
@@ -8248,6 +8249,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       ov.push({ el: el, o: new kakao.maps.CustomOverlay({ map: m, position: ll, content: el, xAnchor: 0, yAnchor: 0, zIndex: 20 - i, clickable: true }) });   // 기준점은 CSS(.p9pin transform — 꼬리 끝이 집 자리)
     });
     mb._p9ov = ov;
+    if (!m._p9idle && kakao.maps.event) { m._p9idle = 1; kakao.maps.event.addListener(m, "idle", function () { if (mb.classList.contains("p9on")) p9NearHide(mb); }); }   // 고칠 것 2: 지도를 움직이면 겹침 다시 재기
     if (mb._snap && mb._snapAt) mb._snap(mb._snapAt, true);   // 시트 아래 여백(p9on) 다시 계산
     if (!n) return;
     if (res && res.at) { b.extend(new kakao.maps.LatLng(res.at[1], res.at[0])); n++; }
@@ -8260,6 +8262,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     (mb._p9ov || []).forEach(function (x) { try { if (x.o.setMap) x.o.setMap(null); else if (x.el.parentNode) x.el.parentNode.removeChild(x.el); } catch (e) {} });
     var was = mb.classList.contains("p9on");
     mb._p9ov = null; mb.classList.remove("p9on"); p9RvClose(mb);
+    Array.prototype.forEach.call(mb.querySelectorAll(".p9near"), function (e) { e.classList.remove("p9near"); });
     if (was && mb._snap && mb._snapAt) mb._snap(mb._snapAt, true);
   }
   function p9PinSel(mb, i) {
@@ -8268,6 +8271,20 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       x.el.classList.toggle("sel", on); x.el.classList.toggle("dim", i >= 0 && !on);
       if (p) x.el.querySelector("span").textContent = on ? p.cx.n : shortMan(fOf(p).o.price);
       try { if (x.o.setZIndex) x.o.setZIndex(on ? 30 : 20 - k); } catch (e) {}
+    });
+    p9NearHide(mb);
+  }
+  function p9NearHide(mb) {   // 고칠 것 2(12-14 기획 3차 검토): 고른 핀(.sel) 이름표와 겹치거나 16px 안에 붙은 다른 이름표·말풍선은 숨김. 지도가 움직이면(idle) 다시 잰다. 다른 번호 핀은 실제로 겹칠 때만 숨김
+    if (!mb) return;
+    Array.prototype.forEach.call(mb.querySelectorAll(".p9near"), function (e) { e.classList.remove("p9near"); });
+    var sel = mb.classList.contains("p9on") && mb.querySelector(".fmapc .p9pin.sel"); if (!sel) return;
+    var r = sel.getBoundingClientRect(), pad = 16; if (!r.width) return;
+    Array.prototype.forEach.call(mb.querySelectorAll(".fmapc .fmkey, .fmapc .fmdot, .fmapc .fmgrp, .fmapc .fmsch, .fmapc .fmat span"), function (e) {
+      var q = e.getBoundingClientRect(); if (!q.width || !q.height) return;
+      if (q.right > r.left - pad && q.left < r.right + pad && q.bottom > r.top - pad && q.top < r.bottom + pad) e.classList.add("p9near");
+    });
+    Array.prototype.forEach.call(mb.querySelectorAll(".fmapc .p9pin:not(.sel)"), function (e) {   // 다른 번호 핀은 고른 핀 이름표와 실제로 겹칠 때만 숨김(겹치면 어차피 못 읽는다 — 목록 줄엔 그대로)
+      var q = e.getBoundingClientRect(); if (q.width && q.right > r.left - 2 && q.left < r.right + 2 && q.bottom > r.top - 2 && q.top < r.bottom + 2) e.classList.add("p9near");
     });
   }
   function p9XY(p) { return p._xy ? Promise.resolve(p._xy) : (window.ujkMapGeo ? window.ujkMapGeo().then(function (g) { return g && p.apt ? g[p.apt[4] + "|" + p.apt[2] + "|" + p.apt[6]] || null : null; }) : Promise.resolve(null)); }
