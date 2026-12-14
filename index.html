@@ -7618,6 +7618,10 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     box.querySelectorAll(".fmbar, .fmtop > *, .exband").forEach(function (e) { var r = e.getBoundingClientRect(); if (!r.width || !r.height || getComputedStyle(e).display === "none") return; if (r.bottom - cr.top < H / 2) t = Math.max(t, r.bottom - cr.top + 6); });
     var cd = box._card && !box._card.hidden ? box._card.getBoundingClientRect() : null; if (cd && cd.top - cr.top > H / 3) bt = Math.min(bt, cd.top - cr.top - 6);
     var sh = box.classList.contains("full") && !cd ? box.querySelector(".fmsh") : null, sr = sh ? sh.getBoundingClientRect() : null; if (sr && sr.top - cr.top > H / 3 && sr.top < cr.bottom) bt = Math.min(bt, sr.top - cr.top - 6);
+    if (sh && box.classList.contains("p9on")) {   // 990 고칠 것 3: 가이드 줄을 펼치면 시트가 tall(68%)로 움직이는 중 — 갈 자리(transform) 기준으로 아래 여백. tall 위 끝은 칸의 32%라 위 H/3 조건에 안 걸려 시트 밑까지 맞추던 것
+      var ty = /translateY\((-?[\d.]+)px\)/.exec(sh.style.transform || ""), stop = ty ? sh.parentNode.getBoundingClientRect().top + parseFloat(ty[1]) - cr.top : (sr ? sr.top - cr.top : H);
+      if (stop > t + 40 && stop < H) bt = Math.min(H - 8, stop - 6);
+    }
     var b = new kakao.maps.LatLngBounds(), LLx = function (a) { return new kakao.maps.LatLng(a[1], a[0]); }, rt = p._rt !== undefined ? p._rt : (res.route ? res.route(p.st) : null);
     b.extend(LLx(p._xy)); b.extend(LLx(res.at)); (rt && rt.segs || []).forEach(function (sg) { sg.pts.forEach(function (q) { b.extend(LLx(q)); }); });
     var side = Math.min(60, Math.round(W * 0.12));
@@ -8210,19 +8214,20 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (p) focusOnMap(mb, p);
     p9PinSel(mb, i);
     p9ScrollTo(li);
-    if (p) { p9InView(mb, p); setTimeout(function () { if (li.classList.contains("open")) p9InView(mb, p); }, 340); }   // 시트가 다 올라간 뒤 한 번 더(움직이는 중 잰 자리 보정)
+    if (p) { p9InView(mb, p, true); setTimeout(function () { if (li.classList.contains("open")) p9InView(mb, p, true); }, 340); }   // 시트가 다 올라간 뒤 한 번 더(움직이는 중 잰 자리 보정). 고칠 것 3: 안에 있어도 보이는 지도 칸 가운데로
   }
-  function p9InView(mb, p) {   // 고른 핀이 시트 위 지도 칸(칩 줄 아래) 안에 없으면 그 자리 가운데로 옮긴다
+  function p9InView(mb, p, mid) {   // 고른 핀이 시트 위 지도 칸(칩 줄 아래) 안에 없으면 그 자리 가운데로 옮긴다. mid(고칠 것 3 — 줄 펼침) = 안에 있어도 핀 이름표가 보이는 칸 가운데에 오게
     var m = mb._map; if (!m || !p._xy || !m.getProjection || !window.kakao) return;
     var cv = mb.querySelector(".fmapc"), W = cv.clientWidth, H = cv.clientHeight, pd = p9Pad(mb), top = pd[0] + 48, bot = pd[2] - 12; if (bot - top < 24) return;
-    var ll = new kakao.maps.LatLng(p._xy[1], p._xy[0]), tx = W / 2, ty = Math.round((top + bot) / 2), cp = { x: W / 2, y: H / 2 };
+    var ll = new kakao.maps.LatLng(p._xy[1], p._xy[0]), tx = W / 2, ty = mid ? Math.min(bot, Math.round((pd[0] + pd[2]) / 2) + 17) : Math.round((top + bot) / 2), cp = { x: W / 2, y: H / 2 };   // 핀 몸통(약 34px)이 꼬리 끝(집 자리) 위에 있어 꼬리 끝을 반 몸통만큼 아래로
     for (var k = 0; k < 2; k++) {   // 가운데가 칸 한가운데에 그려지지 않는 지도(여백 치우침)도 맞게 — 한 번 옮겨 본 만큼으로 가운데 자리를 알아내 한 번 더(2번까지)
       var pj = m.getProjection(), pt = pj.containerPointFromCoords(ll);
-      if (pt.x > 40 && pt.x < W - 40 && pt.y > top && pt.y < bot) return;
+      if (mid ? Math.abs(pt.x - tx) <= 2 && Math.abs(pt.y - ty) <= 2 : pt.x > 40 && pt.x < W - 40 && pt.y > top && pt.y < bot) { p9NearHide(mb); return; }
       var q = { x: cp.x + pt.x - tx, y: cp.y + pt.y - ty };
       m.setCenter(pj.coordsFromContainerPoint(new kakao.maps.Point(q.x, q.y)));
       var p2 = m.getProjection().containerPointFromCoords(ll); cp = { x: q.x - (pt.x - p2.x), y: q.y - (pt.y - p2.y) };
     }
+    p9NearHide(mb);
   }
   function p9Pad(mb) {   // 지도 칸에서 위(검색 막대·칩 줄)·아래(시트 — 움직이는 중이면 갈 자리) 덮는 높이 → [위 px, 아래 px, 시트 위 끝 y]
     var cv = mb.querySelector(".fmapc"), cr = cv.getBoundingClientRect(), H = cv.clientHeight, t = 0, bt = H;
