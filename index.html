@@ -1003,7 +1003,12 @@ details.ask[open] > summary::after { content: " ⌃"; }
 .p9g.p9list > .fmx { float: right; margin: 2px 0 0 10px; padding: 6px 0; font-size: 14.5px; }
 .p9g .p9rvin { position: relative; height: 206px; margin-top: 8px; border-radius: 8px; overflow: hidden; background: var(--bg); }
 /* 20261214-g1 3차 지도: 가이드가 열린 동안 같은 지도에 고른 곳 번호 핀(다른 점은 흐리게), [로드뷰 보기]는 위쪽 지도 자리를 로드뷰로 */
-.fmbox.p9on .fmapc .fmdot, .fmbox.p9on .fmapc .fmgrp, .fmbox.p9on .fmapc .fmkey { opacity: .45; }
+.fmbox.p9on .fmapc .fmgrp, .fmbox.p9on .fmapc .fmkey { opacity: .45; }
+.fmbox.p9on .fmapc .fmdot { opacity: .35; }   /* 990 고칠 것 1(12-14 기획 3차 검토): 가이드가 열린 동안 다른 단지는 점만(.35) — 숫자 말풍선('+2억')은 점으로 돌리고, 고른 3곳이 아닌 열쇠 말풍선은 숨김. 지도엔 번호 핀 3개만 말풍선 */
+.fmbox.p9on .fmapc.lbl .fmdot:not(.nl) { width: 30px; height: 30px; transform: translate(-50%, -50%); }
+.fmbox.p9on .fmapc.lbl .fmdot:not(.nl)::after { display: block; }
+.fmbox.p9on .fmapc.lbl .fmdot span { display: none !important; }
+.fmbox.p9on .fmapc .fmkey:not(.p9k) { display: none; }
 .fmbox.p9on .fmgrab p, .fmbox.p9on .fmmode { display: none; }
 @media (max-width: 959px) { .fmbox.full.p9on .fmshb { padding-bottom: calc(84px + env(safe-area-inset-bottom)); } }   /* 아래 탭 줄이 덮는 만큼 — 펼친 줄의 단추가 탭 줄 밑에 숨지 않게 */
 .fmapc div:has(> .p9pin) { pointer-events: none; }
@@ -8232,6 +8237,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     p9PinsOff(mb);
     var m = mb._map; if (!m || !window.kakao || !kakao.maps.CustomOverlay) return;
     mb.classList.add("p9on");
+    mb.querySelectorAll(".fmapc .fmkey").forEach(function (e) { e.classList.toggle("p9k", picks.some(function (p) { return p._dot === e; })); });   // 고칠 것 1: 고른 3곳의 열쇠 말풍선만 남김(나머지는 CSS로 숨김)
     var ov = [], b = new kakao.maps.LatLngBounds(), n = 0, res = mb._p9 && mb._p9.res;
     picks.forEach(function (p, i) {
       if (!p._xy) return;
