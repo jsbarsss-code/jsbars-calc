@@ -201,7 +201,7 @@ h3 { font-size: 15.5px; color: var(--ink); margin: 6px 0 0; }
 .nseg button[aria-selected="true"] { background: var(--paper); color: var(--ink); font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
 .nseg small { font-size: 12.5px; color: var(--muted); font-weight: 400; }
 .notecard .nh { margin: 6px 0 0; font-size: 16px; }
-.notecard .nfirst { display: grid; gap: 8px; }   /* 20261214-g1 2차: 가이드 ⚠에 걸린 항목을 맨 위로(체크 완료 아님) */
+.notecard .nfirst { display: grid; gap: 8px; }   /* 20261214-g1 2차: 가이드 경고에 걸린 항목을 맨 위로(체크 완료 아님) */
 .nbad { font-size: 13px; color: var(--warn); font-weight: 700; margin-left: 6px; }
 .chkpre { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); cursor: pointer; }
 .chkpre .cbx { flex: none; width: 24px; height: 24px; border: 2px solid var(--line); border-radius: 6px; display: grid; place-items: center; font-weight: 800; color: #fff; }
@@ -948,7 +948,7 @@ details.ask[open] > summary::after { content: " ⌃"; }
 :is(.p9g, .p9in) .p9fine { margin-top: 6px; font-size: 14.5px; color: var(--muted); }
 :is(.p9g, .p9in) .p9msg { margin-top: 8px; font-size: 15px; color: var(--bad); }
 :is(.p9g, .p9in) .p9pl { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--line); }
-/* 20261214-g1 2차 카드 5줄: 이름·가격 / 순위 / 옆 새 아파트 / 값 위치 / ⚠·✔ + [찜]. 줄마다 한 줄(넘치면 p9FitAll이 더 짧은 문장으로) */
+/* 20261214-g1 2차 카드 5줄: 이름·가격 / 순위 / 옆 새 아파트 / 값 위치 / 경고·✔ + [찜]. 줄마다 한 줄(넘치면 p9FitAll이 더 짧은 문장으로) */
 :is(.p9g, .p9in) .p9pl > li { padding: 6px 0; border-bottom: 1px solid var(--line); display: grid; gap: 1px; grid-template-columns: minmax(0, 1fr); }
 :is(.p9g, .p9in) .p9nm { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
 :is(.p9g, .p9in) .p9nm button[data-p9pick] { font: inherit; font-size: 17px; font-weight: 800; color: var(--ink); background: none; border: 0; padding: 0; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -3346,7 +3346,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       });
     });
   };
-  // 20261214-g1 2차 '⚠ 확인할 것' 규칙(조사실 확정 기준값 — 사업계획/AI팀/2026-12-14-측정-규칙판정-기준값.md 끝 규칙표, 토지거래허가구역은 개수에서 뺌: 대표 승인).
+  // 20261214-g1 2차 '경고 확인할 것' 규칙(조사실 확정 기준값 — 사업계획/AI팀/2026-12-14-측정-규칙판정-기준값.md 끝 규칙표, 토지거래허가구역은 개수에서 뺌: 대표 승인).
   //   가이드 카드 마지막 줄·임장 노트 '먼저 볼 항목'이 이 한 곳을 쓴다. 데이터는 이미 읽는 apt/·apt-tr/·좌표·역만, 계산은 이 기기 안 — 보내는 것 없음.
   //   가격: 이 집 가격(a[1], 최근 중개 거래)을 같은 면적 다른 중개 거래 중간값과 — 최근 6개월(3건 미만이면 12개월), 비교 5건 이상일 때만, ±10%. 거래 12개월 2건 이하면 '거래 적음'만(가격 판정 안 함).
   //   30년+ · 옆 새 아파트가 1천만원 이상 낮음(ujkNewerNear) · 가장 가까운 역까지 걸어서 11분+(1km 안에 역이 없어도). → Promise<null | {k, it, pf, st, cmp, tr12, peak, price, y}>
@@ -3668,7 +3668,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   function noteBad(n) { return n && n.k ? Object.keys(n.k).filter(function (k) { return n.k[k] === -1; }).length : 0; }
   function noteDraft(i) { var c = candList()[i], d = JSON.parse(JSON.stringify((c && c.note) || { s: 0, k: {}, m: "", v: false })); d.c = d.c || {}; return d; }
   var draft = null, noteWc = {};
-  function noteWatch(c, i) {   // 찜한 단지의 ⚠ 판정(가이드와 같은 window.ujkWatch) — 이 방문 동안 기억, 처음엔 계산 뒤 노트를 다시 그린다
+  function noteWatch(c, i) {   // 찜한 단지의 경고 판정(가이드와 같은 window.ujkWatch) — 이 방문 동안 기억, 처음엔 계산 뒤 노트를 다시 그린다
     var r = c && c.ref; if (!r || r.k !== "apt" || c.ps || !window.ujkWatch) return null;
     var key = r.id + "|" + r.ar; if (key in noteWc) return noteWc[key];
     noteWc[key] = null;
@@ -3689,7 +3689,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       + "<div class='nseg' role='tablist'><button type='button' role='tab' data-nmode='chk' aria-selected='" + (noteMode === "chk") + "'>가기 전·현장 체크 <small>" + cc.done + "/" + cc.all + "</small></button><button type='button' role='tab' data-nmode='rec' aria-selected='" + (noteMode === "rec") + "'>다녀와서 남기기</button></div>";
     if (noteMode === "chk") {
       var it = chkItems(c), ch = draft.c, nw = noteWatch(c, i), fk = [];
-      if (nw && nw.it) nw.it.forEach(function (x) { x.nt.forEach(function (k) { if (fk.indexOf(k) < 0) fk.push(k); }); });   // 20261214-g1 2차: 가이드 ⚠에 걸린 항목 = '먼저 볼 항목'(맨 위로 올리기만, 체크는 사람이)
+      if (nw && nw.it) nw.it.forEach(function (x) { x.nt.forEach(function (k) { if (fk.indexOf(k) < 0) fk.push(k); }); });   // 20261214-g1 2차: 가이드 경고에 걸린 항목 = '먼저 볼 항목'(맨 위로 올리기만, 체크는 사람이)
       var preH = function (x) { var on = ch[x[0]] === 1; return "<button type='button' class='chkpre' data-nc='" + x[0] + "' data-ncv='1' aria-pressed='" + on + "'><span class='cbx' aria-hidden='true'>" + (on ? "✓" : "") + "</span><span><b>" + x[1] + "</b><small>" + x[2] + "</small></span></button>"; };
       var siteH = function (x) { var v = ch[x[0]]; return "<div class='chkrow'><p><b>" + x[1] + "</b><small>" + x[2] + "</small></p><div class='nch'>"
             + [[1, "괜찮아요"], [0, "애매해요"], [-1, "문제"]].map(function (o) { return "<button type='button' class='nchip" + (o[0] < 0 ? " bad" : "") + "' data-nc='" + x[0] + "' data-ncv='" + o[0] + "' aria-pressed='" + (v === o[0]) + "'>" + o[1] + "</button>"; }).join("") + "</div></div>"; };
@@ -7881,12 +7881,12 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     return "";
   }
   // 20261214-g1 2차 카드 5줄(대표 승인 전·미배포 — 가독성: 휴대폰 390에서 카드 한 곳 5줄 이하, 줄마다 한 줄):
-  //   ① 이름 · 가격 ② 같은 예산·출근권 안 순위(고른 걱정 기준) ③ 옆 새 아파트 짧게(+/−) ④ 값 위치(최근 실거래 · 21~22년 최고가의 N% · 1년 N건) ⑤ ⚠/✔ 맺는말 + [찜].
-  //   출근 분·매달 은행·남는 돈은 [계산 근거 보기] 안(숫자·계산 그대로 — 같은 o.gap·ujkPayAt), ⚠ 설명·할 일·옆 새 아파트 이름은 ⑤를 누르면 그 자리에서 펼침.
-  //   머리: '나의 N곳 · 데이터 기준일' + 고른 답 한 줄 + 공통 줄(매달 부담 = 실수령의 N%, 토지거래허가구역 = 한 번만). ⚠ 판정은 window.ujkWatch 한 곳.
+  //   ① 이름 · 가격 ② 같은 예산·출근권 안 순위(고른 걱정 기준) ③ 옆 새 아파트 짧게(+/−) ④ 값 위치(최근 실거래 · 21~22년 최고가의 N% · 1년 N건) ⑤ 경고/✔ 맺는말 + [찜].
+  //   출근 분·매달 은행·남는 돈은 [계산 근거 보기] 안(숫자·계산 그대로 — 같은 o.gap·ujkPayAt), 경고 설명·할 일·옆 새 아파트 이름은 ⑤를 누르면 그 자리에서 펼침.
+  //   머리: '나의 N곳 · 데이터 기준일' + 고른 답 한 줄 + 공통 줄(매달 부담 = 실수령의 N%, 토지거래허가구역 = 한 번만). 경고 판정은 window.ujkWatch 한 곳.
   //   줄이 화면 폭을 넘으면 같은 뜻의 더 짧은 문장으로 바꾼다(p9FitAll — 자르지 않고 바꿈).
   var P9WHENL = { "6m": "6개월 안", "1y": "1년 안", later: "2년 넘게" }, P9WORRYL = { pay: "매달 돈이 걱정", com: "출근이 걱정", old: "연식이 걱정" };
-  var P9RKL = { pay: "매달 돈 적은 순", com: "출근 짧은 순", old: "새 아파트 순" }, P9FEEL = ["여유 있는 편", "보통", "빠듯한 편", "부담 큰 편"], P9W = "⚠︎";
+  var P9RKL = { pay: "매달 돈 적은 순", com: "출근 짧은 순", old: "새 아파트 순" }, P9FEEL = ["여유 있는 편", "보통", "빠듯한 편", "부담 큰 편"], P9W = "\u26A0\uFE0E";
   function p9Copt() { return "출근 " + copt.min + "분" + (copt.tr < 9 ? " · 환승 " + (copt.tr ? copt.tr + "번까지" : "없이") : ""); }
   function p9Share(picks) {   // 매달 부담 공통 줄 = 기존 payShare 문구('실수령의 N% · ○○ 편'), 곳마다 다르면 범위
     var sh = picks.map(function (p) { var s = window.ujkPayAt ? window.ujkPayAt(fOf(p).o.price, p.reg ? "reg" : "capital").share : "", m = /실수령의 (\d+)% · (.+)$/.exec(s || ""); return m ? [+m[1], m[2]] : null; }).filter(Boolean);
@@ -7949,7 +7949,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       for (var i = 0; i < el._v.length; i++) { el.textContent = el._v[i]; el.setAttribute("data-fv", i); if (el.scrollWidth <= el.clientWidth + 1) break; }
     });
   }
-  function p9Lines(gh, rows, picks, a, filt) {   // 순위·값 위치는 지금 계산, 옆 새 아파트·⚠는 ujkWatch(시군구 거래 파일을 받은 뒤)
+  function p9Lines(gh, rows, picks, a, filt) {   // 순위·값 위치는 지금 계산, 옆 새 아파트·경고는 ujkWatch(시군구 거래 파일을 받은 뒤)
     var regs = []; picks.forEach(function (p, i) { if (p.reg) regs.push(i + 1); });
     var tw = regs.length === picks.length ? "이 지역은 " : regs.join("·") + "번은 ";   // 토지거래허가구역 공통 줄(머리에 한 번) — 폭이 모자라면 짧은 문장
     p9Set(gh.querySelector("[data-p990='toh']"), [tw + "토지거래허가구역 — 계약 전 구청 허가 · 산 뒤 2년 실거주", tw + "토지거래허가구역 — 구청 허가 · 산 뒤 2년 실거주", tw + "토지거래허가 — 구청 허가 · 2년 실거주", "토지거래허가 — 구청 허가 · 2년 실거주"]);
@@ -7999,7 +7999,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       }, function () {});
     });
   }
-  function p9Detail(t) {   // ⑤줄을 누르면 그 카드 펼침(⚠ 설명·할 일·옆 새 아파트 이름·순위 기준) — 다시 누르면 닫힘
+  function p9Detail(t) {   // ⑤줄을 누르면 그 카드 펼침(경고 설명·할 일·옆 새 아파트 이름·순위 기준) — 다시 누르면 닫힘
     var li = t.closest("li"), d = li && li.querySelector("[data-p990='detail']"); if (!d) return;
     d.hidden = !d.hidden; t.setAttribute("aria-expanded", d.hidden ? "false" : "true");
     if (!d.hidden) p9Once("plan990-watch-open");
