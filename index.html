@@ -8112,6 +8112,10 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     return a.worry === "pay" ? function (p) { return window.ujkPayAt ? window.ujkPayAt(fOf(p).o.price, p.reg ? "reg" : "capital").m : 0; }
       : a.worry === "old" ? function (p) { return -(parseInt(p.cx.y, 10) || 0); } : function (p) { return minsOf(p); };
   }
+  function p9BnFit(li) {   // 고칠 것 5: 8자 이하 이름도 막대 칸(92px)에 안 들어가 연도가 잘리면 '옆 새것 연도'(펼친 뒤에야 잴 수 있다 — 줄을 펼칠 때·막대가 늦게 그려질 때)
+    var bn = li && li.querySelector("[data-p990='bars'] .bn:not(.me)"); if (!bn || !bn.offsetParent) return;
+    if (bn.scrollWidth > bn.clientWidth + 1) bn.textContent = "옆 새것 " + bn.getAttribute("data-y");
+  }
   function p9Order(picks, a) {   // 3차 E: 순위 값이 같은 이웃끼리는 남는 돈(o.gap)이 많은 쪽을 앞으로(안정 정렬 — 값이 다르면 고른 순서 그대로)
     var m = p9M(a || {}), g = function (p) { return fOf(p).o.gap; }, out = picks.slice();
     for (var i = 1; i < out.length; i++) for (var j = i; j > 0 && m(out[j]) === m(out[j - 1]) && g(out[j]) > g(out[j - 1]); j--) { var t = out[j]; out[j] = out[j - 1]; out[j - 1] = t; }
@@ -8166,11 +8170,11 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
           var W = function (v) { return Math.max(2, Math.round(v / mx * 100)) + "%"; };
           ex.textContent = "1.5km 안 더 새 아파트(" + r.n + ", " + r.y + "년) 같은 면적 최근 실거래 약 " + p9Eok(r.price) + "억 · 이 집보다 " + (ad ? "약 " + p9Eok(diff) + "억 " + (diff > 0 ? "높음" : "낮음") : "거의 같음");
           ex.setAttribute("data-id", r.id); ex.setAttribute("data-n", r.n); ex.setAttribute("data-y", r.y); ex.setAttribute("data-v", r.price); ex.setAttribute("data-diff", diff); ex.hidden = false;
-          bars.innerHTML = "<p class='p9lab'>옆 새 아파트와 같은 면적 최근 실거래</p><div class='p9bar'>"
+          bars.innerHTML = "<p class='p9lab'>옆 새 아파트와 같은 면적 최근 실거래</p><div class='p9bar'>"   // 고칠 것 5: 옆 새것 이름이 8자를 넘으면 '옆 새것 연도'(이름은 [자세히]·title에)
             + "<span class='bn me'>이 집</span><span class='bt me' data-v='" + o.price + "'><i style='width:" + W(o.price) + "'></i></span><span class='bv'>" + p9Eok(o.price) + "억</span>"
-            + "<span class='bn' title='" + esc(r.n) + "'>" + esc(r.n) + " " + r.y + "</span><span class='bt' data-v='" + r.price + "'><i style='width:" + W(r.price) + "'></i></span><span class='bv'>" + p9Eok(r.price) + "억</span></div>"
+            + "<span class='bn' title='" + esc(r.n) + "' data-y='" + esc(r.y) + "'>" + (String(r.n).length > 8 ? "옆 새것" : esc(r.n)) + " " + r.y + "</span><span class='bt' data-v='" + r.price + "'><i style='width:" + W(r.price) + "'></i></span><span class='bv'>" + p9Eok(r.price) + "억</span></div>"
             + "<p class='p9diff" + (low ? " w" : "") + "' data-diff='" + diff + "'>옆 새 아파트 " + dd + (low ? " · 이 집보다 낮음" : "") + "</p>";
-          bars.hidden = false;
+          bars.hidden = false; p9BnFit(li);
         }
         var it = w.it, n = it.length;
         li.setAttribute("data-w", w.k.join(","));
@@ -8208,7 +8212,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var sheet = narrow.matches && mb.classList.contains("full") && mb._snap;
     if (was && !fromPin) { p9PinSel(mb, -1); p9RvClose(mb); if (sheet) mb._snap("half", true); return; }
     li.classList.add("open"); li.querySelector("[data-p990='detail']").hidden = false; li.querySelector("[data-p9open]").setAttribute("aria-expanded", "true");
-    p9Once("plan990-row-open");
+    p9Once("plan990-row-open"); p9BnFit(li);
     if (sheet && !mb._p9rv) mb._snap("tall", true);
     var p = (mb._p9.picks || [])[i];
     if (p) focusOnMap(mb, p);
