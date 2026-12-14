@@ -7681,7 +7681,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         + (q[0] === "two" ? "<label class='p9two'" + (a.two === "yes" ? "" : " hidden") + "><span>그 사람이 출근하는 역</span><input type='search' maxlength='20' data-p9in='two' placeholder='예: 판교' autocomplete='off' enterkeyhint='go'></label>" : "") + "</div>";
     }).join("");
   }
-  function p9Fine() { return p9IsOpen() ? "30일 열림 · " + p9day(p9St().u) + "까지 몇 번이든 볼 수 있어요." : p9Locked() ? "첫 가이드는 이미 보셨어요. 두 번째부터 990원으로 30일 동안 열려요." : "첫 가이드는 무료예요. 고르지 않은 질문은 상관없다고 보고 계산해요."; }
+  function p9Fine() { return p9IsOpen() ? "30일 열림 · " + p9day(p9St().u) + "까지 조건을 바꿔 몇 번이든 다시 볼 수 있어요." : p9Locked() ? "첫 가이드는 이미 보셨어요. 두 번째부터 990원으로 30일 동안 조건을 바꿔 몇 번이든 다시 볼 수 있어요." : "첫 가이드는 무료예요. 고르지 않은 질문은 상관없다고 보고 계산해요."; }   // 20261214-g1: 990원으로 사는 것 = 30일 다시 보기('기록 보관' 아님)
   function p9Toggle(h, t, a) {   // 질문 답 누르기(같은 답을 다시 누르면 풀림) — '네'면 그 사람 출근역 칸
     var q = t.getAttribute("data-p9a").split(":"); a[q[0]] = a[q[0]] === q[1] ? "" : q[1];
     Array.prototype.forEach.call(t.parentNode.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-p9a") === q[0] + ":" + a[q[0]] ? "true" : "false"); });
@@ -7715,7 +7715,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (!p9Locked()) { fn(); return; }
     var old = h.querySelector(".p9pay"); if (old) old.remove();
     var box = document.createElement("div"); box.className = "p9pay"; box.setAttribute("data-p990", "pay");
-    box.innerHTML = "<p><b>두 번째 가이드부터는 990원이에요</b></p><p class='hint'>한 번 열면 30일 동안 출근역·예산·학교 조건을 바꿔 가며 몇 번이든 볼 수 있어요. 실거래·단지 정보·취득세는 지금처럼 무료예요.</p>"
+    box.innerHTML = "<p><b>두 번째 가이드부터는 990원이에요</b></p><p class='hint'>30일 동안 출근역·예산·학교 조건을 바꿔 몇 번이든 다시 볼 수 있어요.<br>찜·임장 노트는 무료로 계속 남아요 · 자동 결제 없어요</p>"
       + "<button type='button' class='btn' data-p9='pay'>990원으로 30일 열기</button>";
     box._fn = fn; h.appendChild(box);
     try { box.scrollIntoView({ block: "nearest" }); } catch (e) {}
@@ -7804,7 +7804,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     else h += "<p class='p9tip'>" + (P9WORRY[a.worry] || "출근 시간·남는 돈·거래 수를 함께 보고 골랐어요.") + (filt === "cpa" ? " 초등학교가 걸어서 약 5분(직선 300m) 안인 곳만 봤어요." : "") + "</p>"
       + "<ol class='p9pl' data-p990='picks'>" + picks.map(function (p, i) { return p9Row(p, i); }).join("") + "</ol>"
       + (P9WHEN[a.when] ? "<p class='p9tip' data-p990='when'>" + P9WHEN[a.when] + "</p>" : "");
-    h += "<div class='p9more' data-p990='more'><p>다른 조건으로 다시 보기</p><div class='p9qb'>"
+    if (!picks.length && filt === "cpa") h += "<div class='p9qb'><button type='button' data-p9m='all'>학교 조건 빼기</button></div>";   // 20261214-g1: 0곳 가이드엔 990원 줄·'다른 조건으로 다시 보기'를 두지 않는다
+    else if (picks.length) h += "<div class='p9more' data-p990='more'><p>다른 조건으로 다시 보기</p><div class='p9qb'>"
       + "<button type='button' data-p9m='work'>출근역 바꾸기</button><button type='button' data-p9m='bud'>예산 바꾸기</button>"
       + (filt === "cpa" ? "<button type='button' data-p9m='all'>학교 조건 빼기</button>" : "<button type='button' data-p9m='cpa'>초등학교 가까운 곳</button>") + "</div>"
       + (p9IsOpen() ? "<p class='p9open' data-p990='open'>30일 열림 · " + p9day(p9St().u) + "까지</p>" : "") + "</div>";
