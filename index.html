@@ -916,7 +916,7 @@ details.ask[open] > summary::after { content: " ⌃"; }
 .p9e[hidden] { display: none; }
 .p9e b { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .p9e small { flex: none; margin-left: auto; font-size: 13.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
-.p9trust { clear: both; margin: 2px 0 6px; font-size: 14px; color: var(--muted); line-height: 1.6; } .p9trust .p9tg { display: inline-block; white-space: nowrap; margin-right: 6px; } .p9trust .p9tk { display: inline-block; margin-right: 5px; padding: 0 6px; border-radius: 4px; background: var(--bg); font-size: 12.5px; font-weight: 700; color: var(--ink); } .p9trust .txtbtn { padding: 0; min-height: 0; font-size: 14px; } .p9trust a { color: var(--accent); font-weight: 700; }
+.p9trust { clear: both; margin: 0 0 3px; font-size: 14px; color: var(--muted); line-height: 1.45; } .p9trust .p9tg { display: inline-block; white-space: nowrap; margin-right: 6px; } .p9trust .p9tk { display: inline-block; margin-right: 5px; padding: 0 6px; border-radius: 4px; background: var(--bg); font-size: 12.5px; font-weight: 700; color: var(--ink); } .p9trust .txtbtn { padding: 0; min-height: 0; font-size: 14px; } .p9trust a { color: var(--accent); font-weight: 700; }
 .p9two2 { display: grid; gap: 6px; } .p9two2 .p9skip { justify-self: start; }
 .p9e:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .start.done .p9e { min-height: 36px; padding: 6px 10px; }
@@ -8094,7 +8094,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     else {
       var s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null, ex = !s || s.example, sh = p9Share(picks), regs = [];
       picks.forEach(function (p, i) { if (p.reg) regs.push(i + 1); });
-      var ans = [P9WORRYL[a.worry], esc(res.o2 ? res.o1 + "·" + res.o2 : res.o1) + " " + copt.min + "분", filt === "cpa" ? "초등학교 5분 안" : ""].filter(Boolean).join(" · ");
+      var ans = [P9WORRYL[a.worry], esc(res.o2 ? res.o1 + "·" + res.o2 : res.o1), filt === "cpa" ? "초등학교 5분 안" : ""].filter(Boolean).join(" · ");
+      // rel-1215: 출근 분은 머리('출근 45분 안 N곳')에 있어 아래 고른 답 줄에선 뺐다 — 믿음 한 줄이 늘린 높이만큼(긴 역 이름이면 고른 답 줄이 2줄 → 1줄)
       h += "<h3 data-p990='head'>" + (res.o2 ? "둘 다 " : "출근 ") + copt.min + "분 안 " + picks.filter(p9InC).length + "곳 · " + (d.b ? p9md(d.b) : p9day(Date.now())) + " 기준</h3>"
         + "<p class='p9trust' data-p990='trust'><span class='p9tg'><span class='p9tk'>만든 사람</span><a href='https://blog.naver.com/jsbars' target='_blank' rel='noopener'>jsbars 블로그</a> 운영자</span><span class='p9tg'><span class='p9tk'>숫자</span><button type='button' class='txtbtn strong' data-p9calc>국토부 실거래</button></span></p>"
         + "<p class='p9tip' data-p990='why'>" + ans + " → " + (P9RKL[a.worry] ? P9RKL[a.worry] + "으로 골랐어요" : "출근·남는 돈·거래 수를 함께 보고 골랐어요") + "</p>"
@@ -8523,7 +8524,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if ((sr && !(sv > 0 && sv <= 1000000)) || (cr && !(cv >= 0 && cv <= 10000000))) { p9Msg(el, "연봉과 현금은 만원 단위 숫자로 넣어 주세요 (예: 6000)"); return; }
     var w = val("work").replace(/역$/, ""), w2 = a.two !== "no" ? val("two").replace(/역$/, "") : "";
     if (w.length < 2) { p9Msg(el, "출근하는 역 이름을 넣어 주세요 (예: 여의도)"); try { el.querySelector("[data-p9in='work']").focus(); } catch (e) {} return; }
-    p9Gate(null, el, function () { p9InRun(sv, cv, w2 && !/·/.test(w) ? w + "·" + w2 : w, a); });
+    p9Gate(null, el, function () { p9InRun(sv, cv, w2.length >= 2 && !/·/.test(w) ? w + "·" + w2 : w, a); });   // 두 번째 역은 2자 이상일 때만, 비거나 짧으면 혼자로(명세 3)
   }
   function p9InRun(sv, cv, q, a) {
     var parts = q.split(/\s*·\s*/).filter(Boolean).slice(0, 2);
