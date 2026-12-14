@@ -957,10 +957,11 @@ details.ask[open] > summary::after { content: " ⌃"; }
 :is(.p9g, .p9in) .p9why1 { font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.7; }
 /* 20261214-g1 카드 단순화: 꼬리표 없음 — 이름·가격 / 출근·매달 은행 / 옆 새 아파트 한 줄 + [찜]. 근거는 맨 아래 펼침 */
 :is(.p9g, .p9in) .p9pl > li { grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; }
-:is(.p9g, .p9in) .p9pl > li > .p9nm, :is(.p9g, .p9in) .p9pl > li > .p9why1 { grid-column: 1 / -1; }
+:is(.p9g, .p9in) .p9pl > li > .p9nm { grid-column: 1 / -1; }
+:is(.p9g, .p9in) .p9pl > li > .p9why1 { grid-column: 1; }
 :is(.p9g, .p9in) .p9cmp { grid-column: 1; font-size: 14px; line-height: 1.5; color: var(--muted); font-variant-numeric: tabular-nums; }
 :is(.p9g, .p9in) .p9cmp[hidden] { display: none; }
-:is(.p9g, .p9in) .p9keep { grid-column: 2; align-self: end; font: inherit; font-size: 15px; font-weight: 700; min-height: 40px; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; white-space: nowrap; }
+:is(.p9g, .p9in) .p9keep { grid-column: 2; grid-row: 2 / span 2; align-self: end; font: inherit; font-size: 15px; font-weight: 700; min-height: 40px; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; white-space: nowrap; }
 :is(.p9g, .p9in) .p9keep[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 :is(.p9g, .p9in) .p9calc { margin-top: 6px; font-size: 14.5px; }
 :is(.p9g, .p9in) .p9calc > summary { min-height: 40px; display: flex; align-items: center; font-weight: 700; color: var(--accent); cursor: pointer; }
@@ -7842,9 +7843,9 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   function p9Cmp(gh, picks) {   // 20261214-g1 옆 새 아파트 한 줄 — 맞는 곳이 없으면 숨긴 채. 더 쌀 때도 '낮음'으로 그대로(대표 결정)
     if (!window.ujkNewerNear) return;
     picks.forEach(function (p, i) {
-      var o = fOf(p).o;
+      var o = fOf(p).o, el = gh.querySelector("li[data-p9i='" + i + "'] .p9cmp"); if (!el) return;   // 이 가이드의 칸을 먼저 잡는다(늦게 온 답이 다음 가이드 칸을 채우지 않게)
       window.ujkNewerNear(p.apt, o.area).then(function (r) {
-        var el = gh.querySelector("li[data-p9i='" + i + "'] .p9cmp"); if (!el || !r || !gh.isConnected) return;
+        if (!r || !el.isConnected) return;
         var diff = r.price - o.price, ad = Math.round(Math.abs(diff) / 1000);
         el.textContent = "1.5km 안 더 새 아파트(" + r.n + ", " + r.y + "년) 같은 면적 최근 실거래 약 " + p9Eok(r.price) + "억 · 이 집보다 " + (ad ? "약 " + p9Eok(diff) + "억 " + (diff > 0 ? "높음" : "낮음") : "거의 같음");
         el.setAttribute("data-id", r.id); el.setAttribute("data-n", r.n); el.setAttribute("data-y", r.y); el.setAttribute("data-v", r.price); el.setAttribute("data-diff", diff);
