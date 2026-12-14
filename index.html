@@ -8075,7 +8075,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       + "<button type='button' data-p9m='work'>출근역 바꾸기</button><button type='button' data-p9m='bud'>예산 바꾸기</button>"
       + (filt === "cpa" ? "<button type='button' data-p9m='all'>학교 조건 빼기</button>" : "<button type='button' data-p9m='cpa'>초등학교 가까운 곳</button>") + "</div>"
       + (p9IsOpen() ? "<p class='p9open' data-p990='open'>30일 열림 · " + p9day(p9St().u) + "까지</p>" : "") + "</div>";
-    h += "<p class='p9asof' data-p990='asof'>기준: 실거래 " + esc(d.bs || "반영일 확인 중") + " 반영 · 대출 규칙 " + esc(d.as) + " · 출근·매달 은행은 가정</p>";
+    h += "<p class='p9asof' data-p990='asof'>기준: 실거래 " + esc(d.bs || "반영일 확인 중") + " 반영 · 대출 규칙 " + esc(d.as) + " · 출근·매달 은행은 가정 · 추천·중개 아님</p>";   // 고칠 것 6(12-14 유저 관점 재검토): 줄 세운 3곳을 추천 순위로 읽지 않게 — 가이드 안의 '추천'은 이 문구 한 곳만(검사 금지어 예외도 이 문구 그대로)
     if (picks.length) h += "<details class='p9calc' data-p990='calc'><summary>계산 근거 보기</summary>"
       + "<div data-p990='nums'>" + picks.map(function (p, i) {
           var o = fOf(p).o, g = Math.round(o.gap), mo = window.ujkPayAt ? Math.round(window.ujkPayAt(o.price, p.reg ? "reg" : "capital").m) : 0, tot = p.tot != null ? (p.tot2 != null ? Math.max(p.tot, p.tot2) : p.tot) : null;
