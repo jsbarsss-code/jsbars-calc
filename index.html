@@ -201,6 +201,7 @@ h3 { font-size: 15.5px; color: var(--ink); margin: 6px 0 0; }
 .nseg button[aria-selected="true"] { background: var(--paper); color: var(--ink); font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
 .nseg small { font-size: 12.5px; color: var(--muted); font-weight: 400; }
 .notecard .nh { margin: 6px 0 0; font-size: 16px; }
+.notecard .nfirst { display: grid; gap: 8px; }   /* 20261214-g1 2차: 가이드 ⚠에 걸린 항목을 맨 위로(체크 완료 아님) */
 .nbad { font-size: 13px; color: var(--warn); font-weight: 700; margin-left: 6px; }
 .chkpre { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); cursor: pointer; }
 .chkpre .cbx { flex: none; width: 24px; height: 24px; border: 2px solid var(--line); border-radius: 6px; display: grid; place-items: center; font-weight: 800; color: #fff; }
@@ -947,28 +948,35 @@ details.ask[open] > summary::after { content: " ⌃"; }
 :is(.p9g, .p9in) .p9fine { margin-top: 6px; font-size: 14.5px; color: var(--muted); }
 :is(.p9g, .p9in) .p9msg { margin-top: 8px; font-size: 15px; color: var(--bad); }
 :is(.p9g, .p9in) .p9pl { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--line); }
-:is(.p9g, .p9in) .p9pl > li { padding: 10px 0; border-bottom: 1px solid var(--line); display: grid; gap: 4px; }
-:is(.p9g, .p9in) .p9nm { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-:is(.p9g, .p9in) .p9nm button[data-p9pick] { font: inherit; font-size: 17px; font-weight: 800; color: var(--ink); background: none; border: 0; padding: 4px 0; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; min-width: 0; }
-:is(.p9g, .p9in) .p9nm .p9pr { white-space: nowrap; }
+/* 20261214-g1 2차 카드 5줄: 이름·가격 / 순위 / 옆 새 아파트 / 값 위치 / ⚠·✔ + [찜]. 줄마다 한 줄(넘치면 p9FitAll이 더 짧은 문장으로) */
+:is(.p9g, .p9in) .p9pl > li { padding: 6px 0; border-bottom: 1px solid var(--line); display: grid; gap: 1px; grid-template-columns: minmax(0, 1fr); }
+:is(.p9g, .p9in) .p9nm { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+:is(.p9g, .p9in) .p9nm button[data-p9pick] { font: inherit; font-size: 17px; font-weight: 800; color: var(--ink); background: none; border: 0; padding: 0; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:is(.p9g, .p9in) .p9nm .p9pr { white-space: nowrap; flex: none; }
 :is(.p9g, .p9in) .p9nm b { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
-:is(.p9g, .p9in) .p9why1 > span { white-space: nowrap; }
-:is(.p9g, .p9in) .p9why1 i { font-style: normal; }
-:is(.p9g, .p9in) .p9why1 { font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.7; }
-/* 20261214-g1 카드 단순화: 꼬리표 없음 — 이름·가격 / 출근·매달 은행 / 옆 새 아파트 한 줄 + [찜]. 근거는 맨 아래 펼침 */
-:is(.p9g, .p9in) .p9pl > li { grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; }
-:is(.p9g, .p9in) .p9pl > li > .p9nm { grid-column: 1 / -1; }
-:is(.p9g, .p9in) .p9pl > li > .p9why1 { grid-column: 1; }
-:is(.p9g, .p9in) .p9cmp { grid-column: 1; font-size: 14px; line-height: 1.5; color: var(--muted); font-variant-numeric: tabular-nums; }
-:is(.p9g, .p9in) .p9cmp[hidden] { display: none; }
-:is(.p9g, .p9in) .p9keep { grid-column: 2; grid-row: 2 / span 2; align-self: end; font: inherit; font-size: 15px; font-weight: 700; min-height: 40px; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; white-space: nowrap; }
+:is(.p9g, .p9in) .p9l { font-size: 14.5px; line-height: 1.5; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+:is(.p9g, .p9in) .p9l[hidden], :is(.p9g, .p9in) .p9d[hidden], :is(.p9g, .p9in) .p9d [hidden] { display: none; }
+:is(.p9g, .p9in) .p9cmp { color: var(--muted); }
+:is(.p9g, .p9in) .p9end { display: flex; align-items: center; gap: 8px; min-width: 0; }
+:is(.p9g, .p9in) .p9w { flex: 1 1 auto; min-width: 0; min-height: 32px; padding: 2px 0; border: 0; background: none; font: inherit; font-size: 14.5px; font-weight: 700; line-height: 1.5; text-align: left; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+:is(.p9g, .p9in) .p9w.ok { color: var(--accent); }
+:is(.p9g, .p9in) .p9w.warn { color: var(--warn); }
+:is(.p9g, .p9in) .p9d { margin-top: 4px; padding: 8px 10px; border-radius: 6px; background: var(--bg); font-size: 14.5px; line-height: 1.55; display: grid; gap: 4px; }
+:is(.p9g, .p9in) .p9d p, :is(.p9g, .p9in) .p9d ul { margin: 0; }
+:is(.p9g, .p9in) .p9d ul { padding: 0; list-style: none; display: grid; gap: 4px; }
+:is(.p9g, .p9in) .p9d .p9dn { color: var(--muted); }
+:is(.p9g, .p9in) .p9com { margin-top: 2px; font-size: 14.5px; line-height: 1.5; color: var(--muted); }
+:is(.p9g, .p9in) .p9com .txtbtn { font-size: 14.5px; }
+:is(.p9g, .p9in) .p9toh { color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:is(.p9g, .p9in) .p9keep { flex: none; font: inherit; font-size: 15px; font-weight: 700; min-height: 32px; padding: 2px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; white-space: nowrap; }
 :is(.p9g, .p9in) .p9keep[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 :is(.p9g, .p9in) .p9calc { margin-top: 6px; font-size: 14.5px; }
 :is(.p9g, .p9in) .p9calc > summary { min-height: 40px; display: flex; align-items: center; font-weight: 700; color: var(--accent); cursor: pointer; }
 :is(.p9g, .p9in) .p9calc > p { margin-top: 8px; color: var(--ink); }
-:is(.p9g, .p9in) .p9calc .p9gp { white-space: nowrap; }
+:is(.p9g, .p9in) .p9calc .p9gp { margin-top: 6px; }
 :is(.p9g, .p9in) .p9calc i { font-style: normal; font-variant-numeric: tabular-nums; }
 :is(.p9g, .p9in) .p9tip { margin-top: 12px; font-size: 15px; }
+:is(.p9g, .p9in) .p9tip[data-p990='why'] { margin-top: 0; font-size: 14.5px; line-height: 1.5; }
 :is(.p9g, .p9in) .p9asof { margin-top: 8px; font-size: 14.5px; color: var(--muted); }
 :is(.p9g, .p9in) .p9more { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
 :is(.p9g, .p9in) .p9more > p { font-size: 15.5px; font-weight: 700; }
@@ -3338,6 +3346,56 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       });
     });
   };
+  // 20261214-g1 2차 '⚠ 확인할 것' 규칙(조사실 확정 기준값 — 사업계획/AI팀/2026-12-14-측정-규칙판정-기준값.md 끝 규칙표, 토지거래허가구역은 개수에서 뺌: 대표 승인).
+  //   가이드 카드 마지막 줄·임장 노트 '먼저 볼 항목'이 이 한 곳을 쓴다. 데이터는 이미 읽는 apt/·apt-tr/·좌표·역만, 계산은 이 기기 안 — 보내는 것 없음.
+  //   가격: 이 집 가격(a[1], 최근 중개 거래)을 같은 면적 다른 중개 거래 중간값과 — 최근 6개월(3건 미만이면 12개월), 비교 5건 이상일 때만, ±10%. 거래 12개월 2건 이하면 '거래 적음'만(가격 판정 안 함).
+  //   30년+ · 옆 새 아파트가 1천만원 이상 낮음(ujkNewerNear) · 가장 가까운 역까지 걸어서 11분+(1km 안에 역이 없어도). → Promise<null | {k, it, pf, st, cmp, tr12, peak, price, y}>
+  var W_DEV = 0.10, W_NB = 5, W_FEW = 2, W_OLD = 30, W_WALK = 11;
+  var W_NOTE = { low: ["light", "noise"], high: ["window", "boiler"], few: ["elev", "fee"], old: ["water", "leak", "boiler"], cmpLow: ["rv"], far: ["night"] };   // 노트 '먼저 볼 항목'(체크 완료 아님 — 위로 올리기만)
+  function wMed(v) { var s = v.slice().sort(function (x, y) { return x - y; }), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; }
+  function wItem(k, w) {   // {k, l 긴 이름, s 짧은 이름, t 더 짧은 이름, a 임장 때 할 일(짧게), why 설명, al 할 일(문장), nt 노트 항목}
+    var pf = w.pf || {}, fl = pf.fl ? "(그 거래 " + pf.fl + "층)" : "", st = w.st, sn = st ? st.name.replace(/역$/, "") + "역" : "";
+    var T = {
+      low: ["최근 거래가 평소보다 " + pf.pct + "% 낮음", "최근 거래 " + pf.pct + "% 낮음", pf.pct + "% 낮게 거래", "층·향·수리 확인", "최근 거래가 이 단지 같은 면적 최근 거래 중간값보다 " + pf.pct + "% 낮아요" + fl + ".", "층·향·수리 상태를 확인하세요."],
+      high: ["최근 거래가 평소보다 " + pf.pct + "% 높음", "최근 거래 " + pf.pct + "% 높음", pf.pct + "% 높게 거래", "은행 한도 물어보기", "최근 거래가 이 단지 같은 면적 최근 거래 중간값보다 " + pf.pct + "% 높아요" + fl + ".", "은행에 이 가격으로 한도를 물어보세요."],
+      few: ["1년 거래가 " + w.tr12 + "건뿐", "1년 거래 " + w.tr12 + "건뿐", "거래 " + w.tr12 + "건", "옆 단지 실거래 같이 보기", "12개월 거래가 " + w.tr12 + "건뿐이에요.", "은행 감정가와 옆 단지 실거래를 같이 보세요."],
+      old: [w.y + "년 준공 · " + w.age + "년 됨", w.age + "년 된 단지", w.age + "년 됨", "배관·누수 확인", w.y + "년 준공, " + w.age + "년 됐어요.", "배관·누수 상태와 재건축 추진 여부를 구청에 확인하세요."],
+      cmpLow: ["옆 새 아파트 최근 거래가 더 낮음", "옆 새 아파트가 더 낮음", "옆 새것 더 낮음", "두 곳 같은 날 보기", "옆 더 새 아파트" + (w.cmp ? "(" + w.cmp.n + ")" : "") + " 최근 거래가 이 집보다 낮아요.", "두 곳을 같은 날 같이 보세요."],
+      far: st ? [sn + "까지 걸어서 " + st.walk + "분", "역까지 걸어서 " + st.walk + "분", "역 " + st.walk + "분", "출근 시간에 걸어 보기", "가까운 역(" + sn + ")까지 걸어서 약 " + st.walk + "분이에요.", "출근 시간에 직접 걸어 보세요."]
+        : ["1km 안에 지하철역 없음", "1km 안에 역 없음", "역 멂", "출근 시간에 걸어 보기", "1km 안에 지하철역이 없어요.", "출근 시간에 직접 걸어 보세요."]
+    }[k];
+    return { k: k, l: T[0], s: T[1], t: T[2], a: T[3], why: T[4], al: T[5], nt: W_NOTE[k] };
+  }
+  window.ujkWatch = function (apt, area) {
+    if (!apt) return Promise.resolve(null);
+    return Promise.all([loadStations(), loadGeo(), getSgg(apt[4]), trOf(apt[4]), window.ujkNewerNear(apt, area).then(null, function () { return null; })]).then(function (r) {
+      var g = r[0], geo = r[1], cx = (sggCache[apt[4]] || {})[apt[0]]; if (!cx) return null;
+      var a = (cx.a || []).filter(function (z) { return +z[0] === +area; })[0]; if (!a) return null;
+      var now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate()), d366 = new Date(today.getTime() - 366 * 864e5), d183 = new Date(today.getTime() - 183 * 864e5);
+      var price = +a[1], dk = +String(a[2] || "").replace(/-/g, "").slice(2), y = parseInt(apt[5], 10) || parseInt(cx.y, 10) || 0;
+      var w = { k: [], price: price, tr12: +a[4] || 0, peak: +a[10] || 0, y: y, age: y ? today.getFullYear() - y : null, pf: null, st: null, cmp: r[4] || null };
+      if (w.tr12 <= W_FEW) w.k.push("few");
+      else {
+        var t12 = ((r[3] || {})[apt[0]] || []).filter(function (q) { if (+q[0] !== +area || +q[4]) return false; var t = ymdOf(q[1]); return t >= d366 && t <= today; });
+        var me = t12.filter(function (q) { return q[2] === price && q[1] === dk; })[0], oth = [], drop = false;
+        t12.slice().sort(function (p1, p2) { return p2[1] - p1[1]; }).forEach(function (q) { if (!drop && q[2] === price && q[1] === dk) { drop = true; return; } oth.push(q); });
+        var six = oth.filter(function (q) { return ymdOf(q[1]) >= d183; }), base = (six.length >= 3 ? six : oth).map(function (q) { return q[2]; });
+        if (base.length >= W_NB) {
+          var md = wMed(base), dev = price / md - 1;
+          w.pf = { dev: dev, pct: Math.round(Math.abs(dev) * 100), med: md, nb: base.length, fl: me && me[3] ? me[3] : 0 };
+          if (dev <= -W_DEV) w.k.push("low"); else if (dev >= W_DEV) w.k.push("high");
+        }
+      }
+      if (w.age != null && w.age >= W_OLD) w.k.push("old");
+      if (w.cmp) { var df = w.cmp.price - price; if (df < 0 && Math.round(Math.abs(df) / 1000) >= 1) w.k.push("cmpLow"); }
+      var c = geo && geo[apt[4] + "|" + apt[2] + "|" + apt[6]];
+      if (c && g) { var ns = nearestSt(g, c); w.st = ns ? { name: ns.name, walk: walkMin(ns.d) } : null; if (!ns || w.st.walk >= W_WALK) w.k.push("far"); }
+      w.k.sort(function (x, z) { return W_ORD.indexOf(x) - W_ORD.indexOf(z); });
+      w.it = w.k.map(function (k) { return wItem(k, w); });
+      return w;
+    });
+  };
+  var W_ORD = ["low", "high", "few", "old", "cmpLow", "far"];
   window.ujkLoadSgg = function (rows) { var codes = {}; rows.forEach(function (r) { if (r.apt) codes[r.apt[4]] = 1; }); return Promise.all(Object.keys(codes).map(getSgg)); };
   window.ujkFindByName = function (text, opt) {   // 역 이름 → 그 역 1km 안 단지(우리 좌표), 아니면 동네·단지 이름 → 단지·분양
     return Promise.all([loadData(), loadStations(), loadGeo()]).then(function (a) {
@@ -3609,7 +3667,17 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   function chkCount(n, c) { var it = chkItems(c), all = it.pre.concat(it.site), ch = (n && n.c) || {}; return { done: all.filter(function (x) { return ch[x[0]] != null; }).length, all: all.length, bad: it.site.filter(function (x) { return ch[x[0]] === -1; }).length }; }
   function noteBad(n) { return n && n.k ? Object.keys(n.k).filter(function (k) { return n.k[k] === -1; }).length : 0; }
   function noteDraft(i) { var c = candList()[i], d = JSON.parse(JSON.stringify((c && c.note) || { s: 0, k: {}, m: "", v: false })); d.c = d.c || {}; return d; }
-  var draft = null;
+  var draft = null, noteWc = {};
+  function noteWatch(c, i) {   // 찜한 단지의 ⚠ 판정(가이드와 같은 window.ujkWatch) — 이 방문 동안 기억, 처음엔 계산 뒤 노트를 다시 그린다
+    var r = c && c.ref; if (!r || r.k !== "apt" || c.ps || !window.ujkWatch) return null;
+    var key = r.id + "|" + r.ar; if (key in noteWc) return noteWc[key];
+    noteWc[key] = null;
+    loadData().then(function () { var apt = idx.filter(function (x) { return x[0] === r.id; })[0]; return apt ? window.ujkWatch(apt, r.ar) : null; }).then(function (w) {
+      noteWc[key] = w || false;
+      if (w && w.it.length && noteAt === i && noteMode === "chk" && !$("noteCard").hidden && ((candList()[i] || {}).ref || {}).id === r.id) noteOpen(i, true);
+    }, function () { noteWc[key] = false; });
+    return null;
+  }
   function noteOpen(i, keepDraft) {
     var c = candList()[i], el = $("noteCard"); if (!c || !el) return;
     if (!keepDraft) { draft = noteDraft(i); if (noteAt !== i || !noteMode) noteMode = draft.v || draft.s ? "rec" : "chk"; }
@@ -3620,15 +3688,21 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var head = "<h2>임장 노트 · " + esc(c.name || NONAME) + "</h2>"
       + "<div class='nseg' role='tablist'><button type='button' role='tab' data-nmode='chk' aria-selected='" + (noteMode === "chk") + "'>가기 전·현장 체크 <small>" + cc.done + "/" + cc.all + "</small></button><button type='button' role='tab' data-nmode='rec' aria-selected='" + (noteMode === "rec") + "'>다녀와서 남기기</button></div>";
     if (noteMode === "chk") {
-      var it = chkItems(c), ch = draft.c;
+      var it = chkItems(c), ch = draft.c, nw = noteWatch(c, i), fk = [];
+      if (nw && nw.it) nw.it.forEach(function (x) { x.nt.forEach(function (k) { if (fk.indexOf(k) < 0) fk.push(k); }); });   // 20261214-g1 2차: 가이드 ⚠에 걸린 항목 = '먼저 볼 항목'(맨 위로 올리기만, 체크는 사람이)
+      var preH = function (x) { var on = ch[x[0]] === 1; return "<button type='button' class='chkpre' data-nc='" + x[0] + "' data-ncv='1' aria-pressed='" + on + "'><span class='cbx' aria-hidden='true'>" + (on ? "✓" : "") + "</span><span><b>" + x[1] + "</b><small>" + x[2] + "</small></span></button>"; };
+      var siteH = function (x) { var v = ch[x[0]]; return "<div class='chkrow'><p><b>" + x[1] + "</b><small>" + x[2] + "</small></p><div class='nch'>"
+            + [[1, "괜찮아요"], [0, "애매해요"], [-1, "문제"]].map(function (o) { return "<button type='button' class='nchip" + (o[0] < 0 ? " bad" : "") + "' data-nc='" + x[0] + "' data-ncv='" + o[0] + "' aria-pressed='" + (v === o[0]) + "'>" + o[1] + "</button>"; }).join("") + "</div></div>"; };
+      var isPre = function (x) { return it.pre.indexOf(x) >= 0; }, first = fk.map(function (k) { return it.pre.concat(it.site).filter(function (x) { return x[0] === k; })[0]; }).filter(Boolean);
+      var pre = it.pre.filter(function (x) { return first.indexOf(x) < 0; }), site = it.site.filter(function (x) { return first.indexOf(x) < 0; });
       el.innerHTML = head
         + "<p class='hint' style='margin:0'>집 잘 아는 사람이 옆에서 챙겨 주듯, 현장에서 하나씩 눌러요. 누르는 대로 저장돼요." + (it.age >= 15 ? " <b>지은 지 " + it.age + "년</b>이라 물·누수·보일러를 먼저 봐요." : "") + (it.ps ? " 아직 안 지은 분양 집이라 주변 위주로 봐요." : "") + "</p>"
-        + "<h3 class='nh'>가기 전</h3>"
-        + it.pre.map(function (x) { var on = ch[x[0]] === 1; return "<button type='button' class='chkpre' data-nc='" + x[0] + "' data-ncv='1' aria-pressed='" + on + "'><span class='cbx' aria-hidden='true'>" + (on ? "✓" : "") + "</span><span><b>" + x[1] + "</b><small>" + x[2] + "</small></span></button>"; }).join("")
+        + (first.length ? "<div class='nfirst' data-note-first='" + first.map(function (x) { return x[0]; }).join(",") + "'><h3 class='nh'>먼저 볼 항목</h3><p class='hint' style='margin:0'>숫자로 걸린 것: " + nw.it.map(function (x) { return esc(x.s); }).join(" · ") + "</p>"
+          + first.map(function (x) { return isPre(x) ? preH(x) : siteH(x); }).join("") + "</div>" : "")
+        + (pre.length ? "<h3 class='nh'>가기 전</h3>" + pre.map(preH).join("") : "")
         + "<p class='hint' style='margin:0'><a href='" + map + "' target='_blank' rel='noopener'>카카오맵·로드뷰 열기</a></p>"
         + "<h3 class='nh'>현장에서" + (cc.bad ? " <span class='nbad'>문제 " + cc.bad + "</span>" : "") + "</h3>"
-        + it.site.map(function (x) { var v = ch[x[0]]; return "<div class='chkrow'><p><b>" + x[1] + "</b><small>" + x[2] + "</small></p><div class='nch'>"
-            + [[1, "괜찮아요"], [0, "애매해요"], [-1, "문제"]].map(function (o) { return "<button type='button' class='nchip" + (o[0] < 0 ? " bad" : "") + "' data-nc='" + x[0] + "' data-ncv='" + o[0] + "' aria-pressed='" + (v === o[0]) + "'>" + o[1] + "</button>"; }).join("") + "</div></div>"; }).join("")
+        + site.map(siteH).join("")
         + "<div class='btns'><button type='button' class='btn' data-note-share='1'>같이 볼 사람에게 보내기</button><button type='button' class='btn ghost' data-nmode='rec'>다녀와서 남기기</button><button type='button' class='btn ghost' data-note-x='1'>닫기</button></div>"
         + "<p class='hint' style='margin:0'>부모님·배우자에게 체크 결과만 보내요(돈 숫자는 안 들어가요).</p>"
         + "<div id='noteGate'></div>";
@@ -7792,10 +7866,9 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     p9EntryPaint();
     var gh = p9Show(mb, p9GuideHTML(mb, d.res, picks, a, filt));
     mb._p9.picks = picks;
-    if (gh && picks.length) p9Cmp(gh, picks);
+    if (gh && picks.length) p9Lines(gh, d.rows, picks, a, filt);
     if (!picks.length && gh && filt !== "cpa") { var zt = gh.querySelector("[data-p990='zero']"); if (zt) zt.insertAdjacentElement("afterend", zeroBar(d.res, d.rows, false)); }   // 20261213-h02: 0곳 가이드 = 결과 화면과 같은 0곳 다음 행동 단추(미리 센 곳 수, 1곳 이상만)
   }
-  var P9WORRY = { pay: "매달 갚을 돈이 적은 순서로 골랐어요.", com: "출근이 짧은 순서로 골랐어요.", old: "새 아파트 순서로 골랐어요." };
   var P9WHEN = { "6m": "6개월 안이면 이번 달에 은행 두 곳에서 대출 한도를 물어보세요. 거래가 활발한 곳을 먼저 봤어요.", "1y": "1년 안이면 매주 월요일 새 실거래가 반영될 때 이 곳들 가격을 한 번씩 보세요.", later: "2년 넘게 남았으면 자금 계획에서 매달 모을 돈을 정해 두세요. 그때 다시 계산하기 쉬워요." };
   function p9Dates() { var b = window.ujkMetaBuilt || "", pl = window.ujkPolicy || {}; return { b: b, a: pl.asOf || "", lb: pl.label || "", bs: b ? (+b.slice(5, 7)) + "/" + (+b.slice(8, 10)) : "", as: pl.asOf ? (+pl.asOf.slice(5, 7)) + "/" + (+pl.asOf.slice(8, 10)) : "" }; }
   function p9Why(k) {   // [계산 근거 보기] 펼침 안 근거(기준일·법 상태). 기본 화면엔 없다
@@ -7806,16 +7879,36 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (k === "law") return "지금 법: " + (d.a || "") + "에 확인한 지금 시행 중인 대출 규칙으로 계산했어요" + (d.lb ? "(" + d.lb + ")" : "") + ". 대출 한도는 집값 비율·연봉으로 갚을 수 있는 만큼·지역 상한 중 가장 작은 금액이고, 남는 돈은 취득세·중개보수·등기비까지 뺀 돈이에요.";
     return "";
   }
-  // 20261214-g1 카드 단순화(대표 승인 전·미배포): 카드엔 이름·가격 / 출근·매달 은행 / 옆 새 아파트 한 줄 / [찜]만. 곳마다 붙던 꼬리표(실거래·가정·지금 법)는 맨 아래 기준 한 줄로,
-  //   '남는 돈'·지금 법 설명은 [계산 근거 보기] 펼침 안으로(숫자·계산은 그대로 — 같은 o.gap·ujkPayAt)
+  // 20261214-g1 2차 카드 5줄(대표 승인 전·미배포 — 가독성: 휴대폰 390에서 카드 한 곳 5줄 이하, 줄마다 한 줄):
+  //   ① 이름 · 가격 ② 같은 예산·출근권 안 순위(고른 걱정 기준) ③ 옆 새 아파트 짧게(+/−) ④ 값 위치(최근 실거래 · 21~22년 최고가의 N% · 1년 N건) ⑤ ⚠/✔ 맺는말 + [찜].
+  //   출근 분·매달 은행·남는 돈은 [계산 근거 보기] 안(숫자·계산 그대로 — 같은 o.gap·ujkPayAt), ⚠ 설명·할 일·옆 새 아파트 이름은 ⑤를 누르면 그 자리에서 펼침.
+  //   머리: '나의 N곳 · 데이터 기준일' + 고른 답 한 줄 + 공통 줄(매달 부담 = 실수령의 N%, 토지거래허가구역 = 한 번만). ⚠ 판정은 window.ujkWatch 한 곳.
+  //   줄이 화면 폭을 넘으면 같은 뜻의 더 짧은 문장으로 바꾼다(p9FitAll — 자르지 않고 바꿈).
+  var P9WHENL = { "6m": "6개월 안", "1y": "1년 안", later: "2년 넘게" }, P9WORRYL = { pay: "매달 돈이 걱정", com: "출근이 걱정", old: "연식이 걱정" };
+  var P9RKL = { pay: "매달 돈 적은 순", com: "출근 짧은 순", old: "새 아파트 순" }, P9FEEL = ["여유 있는 편", "보통", "빠듯한 편", "부담 큰 편"], P9W = "⚠︎";
+  function p9Copt() { return "출근 " + copt.min + "분" + (copt.tr < 9 ? " · 환승 " + (copt.tr ? copt.tr + "번까지" : "없이") : ""); }
+  function p9Share(picks) {   // 매달 부담 공통 줄 = 기존 payShare 문구('실수령의 N% · ○○ 편'), 곳마다 다르면 범위
+    var sh = picks.map(function (p) { var s = window.ujkPayAt ? window.ujkPayAt(fOf(p).o.price, p.reg ? "reg" : "capital").share : "", m = /실수령의 (\d+)% · (.+)$/.exec(s || ""); return m ? [+m[1], m[2]] : null; }).filter(Boolean);
+    if (!sh.length) return "";
+    sh.sort(function (x, y) { return x[0] - y[0] || P9FEEL.indexOf(x[1]) - P9FEEL.indexOf(y[1]); });
+    var lo = sh[0], hi = sh[sh.length - 1];
+    return "매달 은행 실수령의 " + (lo[0] === hi[0] ? lo[0] : lo[0] + "~" + hi[0]) + "% · " + (lo[1] === hi[1] ? lo[1] : lo[1] + "~" + hi[1]);
+  }
   function p9GuideHTML(mb, res, picks, a, filt) {
     var h = (p9.free ? "<p class='p9free' data-p990='free'>출시 기념으로 지금은 무료로 열어 드려요</p>" : ""), d = p9Dates();
     p9.free = false;
-    h += "<h3>" + (filt === "cpa" ? "초등학교 가까운 곳으로 좁힌 " : "내 조건으로 좁힌 ") + picks.length + "곳</h3>" + p9Have(res);
-    if (!picks.length) h += "<p class='p9tip' data-p990='zero'>이 조건에선 지금 예산 안 곳이 0곳이에요. 아래 단추로 조건을 바꿔 다시 볼 수 있어요.</p>";
-    else h += "<p class='p9tip'>" + (P9WORRY[a.worry] || "출근 시간·남는 돈·거래 수를 함께 보고 골랐어요.") + (filt === "cpa" ? " 초등학교가 걸어서 약 5분(직선 300m) 안인 곳만 봤어요." : "") + "</p>"
-      + "<ol class='p9pl' data-p990='picks'>" + picks.map(function (p, i) { return p9Row(p, i); }).join("") + "</ol>"
-      + (P9WHEN[a.when] ? "<p class='p9tip' data-p990='when'>" + P9WHEN[a.when] + "</p>" : "");
+    if (!picks.length) h += "<h3>" + (filt === "cpa" ? "초등학교 가까운 곳으로 좁힌 " : "내 조건으로 좁힌 ") + "0곳</h3>" + p9Have(res) + "<p class='p9tip' data-p990='zero'>이 조건에선 지금 예산 안 곳이 0곳이에요. 아래 단추로 조건을 바꿔 다시 볼 수 있어요.</p>";
+    else {
+      var s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null, ex = !s || s.example, sh = p9Share(picks), regs = [];
+      picks.forEach(function (p, i) { if (p.reg) regs.push(i + 1); });
+      var ans = [P9WHENL[a.when], P9WORRYL[a.worry], esc(res.o2 ? res.o1 + "·" + res.o2 : res.o1) + " " + copt.min + "분", filt === "cpa" ? "초등학교 5분 안" : ""].filter(Boolean).join(" · ");
+      h += "<h3 data-p990='head'>나의 " + picks.length + "곳 · " + (d.b ? p9md(d.b) : p9day(Date.now())) + " 기준</h3>"
+        + "<p class='p9tip' data-p990='why'>" + ans + " → " + (P9RKL[a.worry] ? P9RKL[a.worry] + "으로 골랐어요" : "출근·남는 돈·거래 수를 함께 보고 골랐어요") + "</p>"
+        + (sh || ex ? "<p class='p9com' data-p990='share'>" + esc(sh) + (ex ? (sh ? " · " : "") + "예시 예산 <button type='button' class='txtbtn strong' data-p9='bud'>내 예산 넣기</button>" : "") + "</p>" : "")
+        + (regs.length ? "<p class='p9com p9toh' data-p990='toh' data-fit></p>" : "")
+        + "<ol class='p9pl' data-p990='picks'>" + picks.map(function (p, i) { return p9Row(p, i); }).join("") + "</ol>"
+        + (P9WHEN[a.when] ? "<p class='p9tip' data-p990='when'>" + P9WHEN[a.when] + "</p>" : "");
+    }
     if (!picks.length && filt === "cpa") h += "<div class='p9qb'><button type='button' data-p9m='all'>학교 조건 빼기</button></div>";   // 20261214-g1: 0곳 가이드엔 990원 줄·'다른 조건으로 다시 보기'를 두지 않는다
     else if (picks.length) h += "<div class='p9more' data-p990='more'><p>다른 조건으로 다시 보기</p><div class='p9qb'>"
       + "<button type='button' data-p9m='work'>출근역 바꾸기</button><button type='button' data-p9m='bud'>예산 바꾸기</button>"
@@ -7823,35 +7916,95 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       + (p9IsOpen() ? "<p class='p9open' data-p990='open'>30일 열림 · " + p9day(p9St().u) + "까지</p>" : "") + "</div>";
     h += "<p class='p9asof' data-p990='asof'>기준: 실거래 " + esc(d.bs || "반영일 확인 중") + " 반영 · 대출 규칙 " + esc(d.as) + " · 출근·매달 은행은 가정</p>";
     if (picks.length) h += "<details class='p9calc' data-p990='calc'><summary>계산 근거 보기</summary>"
-      + "<p data-p990='gaps'><b>남는 돈</b> " + picks.map(function (p, i) { var g = Math.round(fOf(p).o.gap); return "<span class='p9gp'>" + (i + 1) + ". " + esc(p.cx.n) + " <i data-p9v='gap' data-i='" + i + "' data-v='" + g + "'>" + won(g) + "</i></span>"; }).join(" · ") + "</p>"
+      + "<div data-p990='nums'>" + picks.map(function (p, i) {
+          var o = fOf(p).o, g = Math.round(o.gap), mo = window.ujkPayAt ? Math.round(window.ujkPayAt(o.price, p.reg ? "reg" : "capital").m) : 0, tot = p.tot != null ? (p.tot2 != null ? Math.max(p.tot, p.tot2) : p.tot) : null;
+          return "<p class='p9gp'><b>" + (i + 1) + ". " + esc(p.cx.n) + "</b> " + (tot != null ? "출근 약 <i data-p9v='com' data-i='" + i + "' data-v='" + tot + "'>" + tot + "분</i> · " : "")
+            + "매달 은행 약 <i data-p9v='pay' data-i='" + i + "' data-v='" + mo + "'>" + won(mo) + "</i> · 남는 돈 <i data-p9v='gap' data-i='" + i + "' data-v='" + g + "'>" + won(g) + "</i></p>";
+        }).join("") + "</div>"
+      + "<p data-why='rank'><b>순위</b> 같은 예산 안 · " + p9Copt() + " 안 · 12개월 거래 3건 이상인 단지끼리 센 자리예요. 기준은 고른 걱정(매달 돈 적은 순·출근 짧은 순·새 아파트 순)이고, 고르지 않았으면 출근 짧은 순이에요. 같은 값이면 같은 순위예요.</p>"
+      + "<p data-why='peak'><b>21~22년 최고가</b> 2021년부터 2022년 6월까지 같은 면적에서 가장 높았던 실거래예요. 최근 실거래가 그 값의 몇 %인지 보여 드려요.</p>"
+      + "<p data-why='watch'><b>" + P9W + " 확인할 것</b> 최근 거래가 같은 면적 다른 중개 거래의 중간값(최근 6개월, 3건 미만이면 12개월 · 5건 이상일 때만)보다 10% 이상 낮거나 높음 · 12개월 거래 2건 이하 · 준공 30년 이상 · 옆 새 아파트가 이 집보다 낮음(500만원 이상 차이) · 가장 가까운 역까지 걸어서 11분 이상. 토지거래허가구역은 위에 한 번만 써요(" + esc(window.ujkToheoNote ? window.ujkToheoNote() : "") + ").</p>"
       + "<p data-why='law'>" + esc(p9Why("law")) + "</p><p data-why='px'><b>가격</b> " + esc(p9Why("px")) + "</p><p data-why='com'><b>출근</b> " + esc(p9Why("com")) + "</p><p data-why='pay'><b>매달 은행</b> " + esc(p9Why("pay")) + "</p>"
       + "<p><b>옆 새 아파트</b> 직선 1.5km 안에서 준공 5년 이상 새것, 같은 타입 전용 ±3㎡, 12개월 안 거래 1건 이상인 곳만 봐요. 세대수·거래가 적은 곳은 빼고, 여럿이면 가장 가까운 1곳(거리가 같으면 최근 거래)이에요. 맞는 곳이 없으면 줄을 안 보여 드려요.</p>"
-      + "<p>추천이 아니라 고른 기준으로 줄 세운 참고용 추정이에요.</p></details>";
+      + "<p>고른 기준으로 줄 세운 참고용 추정이에요. 집을 정하는 건 임장과 서류 확인 뒤예요.</p></details>";
     return h;
   }
   function p9Row(p, i) {
-    var o = fOf(p).o, mo = window.ujkPayAt ? window.ujkPayAt(o.price, p.reg ? "reg" : "capital").m : 0, tot = p.tot != null ? (p.tot2 != null ? Math.max(p.tot, p.tot2) : p.tot) : null;
-    var has = window.ujkCandIndexOf ? window.ujkCandIndexOf(p, o.area) >= 0 : false;
-    return "<li data-p9i='" + i + "' data-reg='" + (p.reg ? "reg" : "capital") + "' data-ar='" + o.area + "'><div class='p9nm'><button type='button' data-p9pick='" + i + "'>" + esc(p.cx.n) + "</button><span class='p9pr'><b data-p9v='price' data-v='" + o.price + "'>" + won(o.price) + "</b></span></div>"
-      + "<p class='p9why1'>" + (tot != null ? "<span>출근 약 <i data-p9v='com' data-v='" + tot + "'>" + tot + "분</i></span> · " : "")
-      + "<span>매달 은행 약 <i data-p9v='pay' data-v='" + Math.round(mo) + "'>" + won(Math.round(mo)) + "</i></span></p>"
-      + "<p class='p9cmp' data-p990='cmp' hidden></p>"
-      + "<button type='button' class='p9keep' data-p9keep='" + i + "' aria-pressed='" + has + "'>" + (has ? "♥ 찜함" : "♡ 찜") + "</button></li>";
+    var o = fOf(p).o, has = window.ujkCandIndexOf ? window.ujkCandIndexOf(p, o.area) >= 0 : false;
+    return "<li data-p9i='" + i + "' data-reg='" + (p.reg ? "reg" : "capital") + "' data-ar='" + o.area + "' data-id='" + esc(p.apt[0]) + "'><div class='p9nm'><button type='button' data-p9pick='" + i + "' title='" + esc(p.cx.n) + "'>" + esc(p.cx.n) + "</button><span class='p9pr'><b data-p9v='price' data-v='" + o.price + "'>" + won(o.price) + "</b></span></div>"
+      + "<p class='p9l' data-p990='rank' data-fit></p>"
+      + "<p class='p9l p9cmp' data-p990='cmp' data-fit hidden></p>"
+      + "<p class='p9l' data-p990='pos' data-fit></p>"
+      + "<div class='p9end'><button type='button' class='p9w' data-p990='watch' data-p9w='" + i + "' aria-expanded='false' data-fit>숫자 확인 중</button>"
+      + "<button type='button' class='p9keep' data-p9keep='" + i + "' aria-pressed='" + has + "'>" + (has ? "♥ 찜함" : "♡ 찜") + "</button></div>"
+      + "<div class='p9d' data-p990='detail' hidden><p data-d='rank'></p><p class='p9cmpx' data-d='cmp' hidden></p><ul data-d='w'></ul></div></li>";
   }
   function p9Eok(m) { var v = Math.round(Math.abs(m) / 1000) / 10; return String(v); }   // 약 N억(천만원 단위 반올림)
-  function p9Cmp(gh, picks) {   // 20261214-g1 옆 새 아파트 한 줄 — 맞는 곳이 없으면 숨긴 채. 더 쌀 때도 '낮음'으로 그대로(대표 결정)
-    if (!window.ujkNewerNear) return;
+  function p9Set(el, v) { if (!el) return; el._v = v.filter(Boolean); el.textContent = el._v[0] || ""; }
+  function p9FitAll(root) {   // 줄이 칸보다 넓으면 다음(더 짧은) 문장으로 — 끝까지 넓으면 마지막 문장(말줄임)
+    if (!root) return;
+    Array.prototype.forEach.call(root.querySelectorAll("[data-fit]"), function (el) {
+      if (!el._v || !el._v.length || el.hidden || !el.offsetParent) return;
+      for (var i = 0; i < el._v.length; i++) { el.textContent = el._v[i]; el.setAttribute("data-fv", i); if (el.scrollWidth <= el.clientWidth + 1) break; }
+    });
+  }
+  function p9Lines(gh, rows, picks, a, filt) {   // 순위·값 위치는 지금 계산, 옆 새 아파트·⚠는 ujkWatch(시군구 거래 파일을 받은 뒤)
+    var regs = []; picks.forEach(function (p, i) { if (p.reg) regs.push(i + 1); });
+    var tw = regs.length === picks.length ? "이 지역은 " : regs.join("·") + "번은 ";   // 토지거래허가구역 공통 줄(머리에 한 번) — 폭이 모자라면 짧은 문장
+    p9Set(gh.querySelector("[data-p990='toh']"), [tw + "토지거래허가구역 — 계약 전 구청 허가 · 산 뒤 2년 실거주", tw + "토지거래허가구역 — 구청 허가 · 산 뒤 2년 실거주", tw + "토지거래허가 — 구청 허가 · 2년 실거주", "토지거래허가 — 구청 허가 · 2년 실거주"]);
+    var pool = rows.filter(function (p) { return p.apt && isStrong(p) && (filt !== "cpa" || p._cpa); });
+    var m = a.worry === "pay" ? function (p) { return window.ujkPayAt ? window.ujkPayAt(fOf(p).o.price, p.reg ? "reg" : "capital").m : 0; }
+      : a.worry === "old" ? function (p) { return -(parseInt(p.cx.y, 10) || 0); } : function (p) { return minsOf(p); };
+    var mv = pool.map(m), lab = P9RKL[a.worry] || P9RKL.com, N = pool.length;
     picks.forEach(function (p, i) {
-      var o = fOf(p).o, el = gh.querySelector("li[data-p9i='" + i + "'] .p9cmp"); if (!el) return;   // 이 가이드의 칸을 먼저 잡는다(늦게 온 답이 다음 가이드 칸을 채우지 않게)
-      window.ujkNewerNear(p.apt, o.area).then(function (r) {
-        if (!r || !el.isConnected) return;
-        var diff = r.price - o.price, ad = Math.round(Math.abs(diff) / 1000);
-        el.textContent = "1.5km 안 더 새 아파트(" + r.n + ", " + r.y + "년) 같은 면적 최근 실거래 약 " + p9Eok(r.price) + "억 · 이 집보다 " + (ad ? "약 " + p9Eok(diff) + "억 " + (diff > 0 ? "높음" : "낮음") : "거의 같음");
-        el.setAttribute("data-id", r.id); el.setAttribute("data-n", r.n); el.setAttribute("data-y", r.y); el.setAttribute("data-v", r.price); el.setAttribute("data-diff", diff);
-        el.hidden = false;
+      var li = gh.querySelector("li[data-p9i='" + i + "']"); if (!li) return;
+      var at = pool.indexOf(p), me = m(p), rk = 1 + mv.filter(function (v) { return v < me; }).length;
+      li.setAttribute("data-rank", at >= 0 ? rk + "/" + N : "-/" + N);
+      p9Set(li.querySelector("[data-p990='rank']"), at >= 0 ? [copt.min + "분 안 " + N + "곳 중 " + lab + " " + rk + "위", N + "곳 중 " + lab + " " + rk + "위", lab + " " + rk + "위 / " + N + "곳"]
+        : ["거래가 적어 " + copt.min + "분 안 " + N + "곳 순위엔 없어요", "거래 적어 순위 밖"]);
+      li.querySelector("[data-d='rank']").textContent = at >= 0 ? "같은 예산 안 · " + p9Copt() + " 안 · 12개월 거래 3건 이상인 단지 " + N + "곳 중 " + lab + " " + rk + "위예요." + (filt === "cpa" ? " (초등학교 5분 안인 곳끼리)" : "")
+        : "12개월 거래가 3건 미만이라 같은 조건 단지 " + N + "곳 순위에는 넣지 않았어요.";
+      var o = fOf(p).o, ar = (p.cx.a || []).filter(function (z) { return z[0] === o.area; })[0], n12 = ar ? (+ar[4] || 0) : 0, pk = ar && ar[10] > 0 ? Math.round(o.price / ar[10] * 100) : 0, pr = shortMan(o.price);
+      li.setAttribute("data-peak", pk);
+      p9Set(li.querySelector("[data-p990='pos']"), pk ? ["최근 " + pr + " · 21~22년 최고가의 " + pk + "% · 1년 " + n12 + "건", "최근 " + pr + " · 21~22년 최고가 " + pk + "% · 1년 " + n12 + "건", "21~22년 최고가의 " + pk + "% · 1년 " + n12 + "건"]
+        : ["최근 " + pr + " · 1년 거래 " + n12 + "건", "최근 " + pr + " · 1년 " + n12 + "건"]);
+    });
+    p9FitAll(gh);
+    if (!window.ujkWatch) return;
+    picks.forEach(function (p, i) {
+      var o = fOf(p).o, li = gh.querySelector("li[data-p9i='" + i + "']"); if (!li) return;   // 이 가이드의 칸을 먼저 잡는다(늦게 온 답이 다음 가이드 칸을 채우지 않게)
+      window.ujkWatch(p.apt, o.area).then(function (w) {
+        if (!li.isConnected) return;
+        var wb = li.querySelector("[data-p990='watch']"), ul = li.querySelector("[data-d='w']");
+        if (!w) { p9Set(wb, ["숫자를 다 확인하지 못했어요"]); p9FitAll(li); return; }
+        var r = w.cmp, el = li.querySelector("[data-p990='cmp']"), ex = li.querySelector("[data-d='cmp']");
+        if (r) {   // 1차 비교 한 줄(문장 그대로)은 펼침 안, 카드엔 짧게(+/−, 천만원 미만 차이는 '거의 같음')
+          var diff = r.price - o.price, ad = Math.round(Math.abs(diff) / 1000), dd = ad ? (diff > 0 ? "+" : "−") + shortMan(diff) : "거의 같음";
+          ex.textContent = "1.5km 안 더 새 아파트(" + r.n + ", " + r.y + "년) 같은 면적 최근 실거래 약 " + p9Eok(r.price) + "억 · 이 집보다 " + (ad ? "약 " + p9Eok(diff) + "억 " + (diff > 0 ? "높음" : "낮음") : "거의 같음");
+          ex.setAttribute("data-id", r.id); ex.setAttribute("data-n", r.n); ex.setAttribute("data-y", r.y); ex.setAttribute("data-v", r.price); ex.setAttribute("data-diff", diff); ex.hidden = false;
+          el.setAttribute("data-diff", diff); el.hidden = false;
+          p9Set(el, ["옆 새 아파트(" + r.y + ") 같은 면적 " + shortMan(r.price) + " · " + dd, "옆 새 아파트(" + r.y + ") " + shortMan(r.price) + " · " + dd, "옆 새 아파트 " + shortMan(r.price) + " · " + dd]);
+        }
+        var it = w.it, n = it.length;
+        li.setAttribute("data-w", w.k.join(","));
+        wb.className = "p9w " + (n ? "warn" : "ok");
+        p9Set(wb, !n ? ["✔ 숫자로 걸리는 것 없음 → 이제 임장", "✔ 걸리는 것 없음 → 이제 임장", "✔ 걸리는 것 없음"]
+          : n === 1 ? [P9W + " " + it[0].l + " → 임장 때 " + it[0].a, P9W + " " + it[0].s + " → 임장 때 " + it[0].a, P9W + " " + it[0].s + " → 임장 때 확인", P9W + " " + it[0].t + " → 임장 때 확인", P9W + " " + it[0].s]
+          : [P9W + " 확인 " + n + "개: " + it.map(function (x) { return x.s; }).join(" · ") + " → 임장 때 이것부터", P9W + " 확인 " + n + "개: " + it.map(function (x) { return x.t; }).join(" · ") + " → 임장 때 이것부터",
+             P9W + " 확인 " + n + "개: " + it.map(function (x) { return x.s; }).join(" · "), P9W + " 확인 " + n + "개: " + it.map(function (x) { return x.t; }).join(" · "), P9W + " 확인 " + n + "개 → 임장 때 이것부터", P9W + " 확인 " + n + "개"]);
+        ul.innerHTML = n ? it.map(function (x) { return "<li data-k='" + x.k + "'>" + P9W + " " + esc(x.why) + " " + esc(x.al) + "</li>"; }).join("") + "<li class='p9dn'>찜하면 임장 노트 맨 위 '먼저 볼 항목'에 올라가요.</li>"
+          : "<li>✔ 값 위치·거래 수·연식·옆 새 아파트·역까지 거리에서 걸리는 것이 없어요.</li>";
+        p9FitAll(li);
       }, function () {});
     });
   }
+  function p9Detail(t) {   // ⑤줄을 누르면 그 카드 펼침(⚠ 설명·할 일·옆 새 아파트 이름·순위 기준) — 다시 누르면 닫힘
+    var li = t.closest("li"), d = li && li.querySelector("[data-p990='detail']"); if (!d) return;
+    d.hidden = !d.hidden; t.setAttribute("aria-expanded", d.hidden ? "false" : "true");
+    if (!d.hidden) p9Once("plan990-watch-open");
+  }
+  window.addEventListener("resize", function () { clearTimeout(p9FitAll.t); p9FitAll.t = setTimeout(function () { Array.prototype.forEach.call(document.querySelectorAll(".p9g:not([hidden])"), p9FitAll); }, 150); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { Array.prototype.forEach.call(document.querySelectorAll(".p9g:not([hidden])"), p9FitAll); });
   function p9Keep(mb, h, t) {   // 가이드 카드 [찜] = 찜 탭과 같은 저장(ujkCandAdd — 이미 찜이면 풀기). 가이드는 닫지 않는다
     var p = (mb._p9.picks || [])[+t.getAttribute("data-p9keep")]; if (!p || !window.ujkCandAdd) return;
     t.disabled = true;
@@ -7865,6 +8018,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var t = ev.target.closest ? ev.target.closest("button") : null; if (!t || !h.contains(t)) return;
     var k = t.getAttribute("data-p9"), ans = t.getAttribute("data-p9a"), pk = t.getAttribute("data-p9pick");
     if (t.hasAttribute("data-p9keep")) { p9Keep(mb, h, t); return; }
+    if (t.hasAttribute("data-p9w")) { p9Detail(t); return; }
     if (k === "close") { p9Close(mb); return; }
     if (k === "bud") { p9Close(mb); budOpen("sSalary"); return; }
     if (k === "go") { p9Go(mb, h); return; }
