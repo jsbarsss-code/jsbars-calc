@@ -2736,7 +2736,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var a = (cx.a || []).filter(function (v) { return +v[0] === +r.ar; })[0], h = [];
     function pc(x) { var n = Math.round(x * 100); return (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n) + "%"; }
     if (p.region === "reg") h.push("<p><span class='k'>토지거래허가</span>계약 전 구청 허가 · 산 뒤 2년 실거주 <small class='toh'>" + window.ujkToheoNote() + "</small></p>");
-    if (a) h.push("<p class='bvs-sale'><span class='k'>매매</span>최근 신고 실거래 대비 " + pc(p.price / a[1] - 1) + (a[6] ? " · 고점 대비 " + pc(p.price / a[6] - 1) : "") + " · 12개월 거래 " + a[4] + "건" + (a[4] <= 2 ? " <small>거래 적음</small>" : "") + "</p>");
+    if (a) h.push("<p class='bvs-sale'><span class='k'>매매</span>최근 신고 실거래 대비 " + pc(p.price / a[1] - 1) + (a[10] > 0 ? " · 21~22년 최고가의 " + Math.round(p.price / a[10] * 100) + "%" : "") + " · 12개월 거래 " + a[4] + "건" + (a[4] <= 2 ? " <small>거래 적음</small>" : "") + "</p>");
     var x = idx.filter(function (v) { return v[0] === r.id; })[0], best = null;
     if (x) {
       var tk = String(x[3] || "").split(" ").filter(Boolean);
@@ -3513,11 +3513,10 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
           pl.walk = base.length ? Math.round(med(base.map(function (p) { return p.walk; }))) : 0;
           var wide = ok.slice().sort(function (x, y) { return (y.f.o.area - x.f.o.area) || (x.f.o.price - y.f.o.price); })[0];
           if (wide) { pl.area = wide.f.o.area; pl.areaPrice = wide.f.o.price; pl.areaName = wide.cx.n; }
-          var tr12 = 0, peak = [], peakOld = [];
+          var tr12 = 0, peakOld = [];   // 20261214-g1 2차: '고점 대비'는 앱 전체가 2021~22년 최고가(a[10]) 기준 — 쓰이지 않던 12개월 최고(a[6]) 묶음은 뺐다
           ok.forEach(function (p) {
             var ar = p.cx.a.filter(function (z) { return z[0] === p.f.o.area; })[0]; if (!ar) return;
             tr12 += ar[4] || 0;
-            if (ar[6] > 0 && ar[1] > 0) peak.push(ar[1] / ar[6]);
             if (ar[10] > 0 && ar[1] > 0) peakOld.push(ar[1] / ar[10]);
           });
           pl.trades = tr12;
