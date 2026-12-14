@@ -962,6 +962,7 @@ details.ask[open] > summary::after { content: " ⌃"; }
 .p9g .p9chips .tag[hidden] { display: none; }
 .p9g .p9chips .tag.rk { background: none; box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); font-weight: 600; }
 .p9g .p9chips .tag.w { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; background: var(--warn-soft); color: var(--warn); }
+.p9g .p9chips .tag.over { background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font-weight: 700; }
 .p9g .p9chips .tag.wait { background: var(--bg); color: var(--muted); font-weight: 600; }
 .p9g .p9rb .p9pr { font-size: 16.5px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .p9g .p9keep { justify-self: end; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; font-size: 19px; cursor: pointer; }
@@ -8018,10 +8019,12 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     st.concat(rest).forEach(function (p) { var k = p.apt[4] + p.apt[2]; if (out.length >= 3 || per[k]) return; per[k] = 1; out.push(p); });
     return out;
   }
+  function p9InC(p) { return minsOf(p) <= copt.min; }   // 12-15 고칠 점 A: 조건 안 = 출근 분(두 역이면 둘 중 큰 값, minsOf — 출근 칩·계산 근거와 같은 값) ≤ copt.min. 결과 머리 'N곳'·순위 머리·'조금 넘는 곳' 칩이 이 한 곳을 쓴다
   function p9Guide(mb, a, filt) {
     var d = mb._p9; if (!d) return; a = a || {};
     if (filt === "cpa" && mb._pts && !d.cpaDone) { cpaMark(mb._pts).then(function () { d.cpaDone = true; p9Guide(mb, a, filt); }); return; }
     var picks = p9Order(p9Pick(d.rows, a, filt), a), s = p9St(), first = s.n === 0;
+    var pin = picks.filter(p9InC); picks = pin.length ? pin.concat(picks.filter(function (p) { return !p9InC(p); })) : [];   // 조건 안 곳 먼저, 넘는 곳은 뒤('조금 넘는 곳' 칩). 조건 안 0곳이면 기존 0곳 화면(다음 행동)
     s.n = Math.min(999, s.n + 1); p9Put(s);
     if (first) track("plan990-guide1");
     p9EntryPaint();
@@ -8092,7 +8095,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       var s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null, ex = !s || s.example, sh = p9Share(picks), regs = [];
       picks.forEach(function (p, i) { if (p.reg) regs.push(i + 1); });
       var ans = [P9WORRYL[a.worry], esc(res.o2 ? res.o1 + "·" + res.o2 : res.o1) + " " + copt.min + "분", filt === "cpa" ? "초등학교 5분 안" : ""].filter(Boolean).join(" · ");
-      h += "<h3 data-p990='head'>" + (res.o2 ? "둘 다 " + copt.min + "분 안 " : "나의 ") + picks.length + "곳 · " + (d.b ? p9md(d.b) : p9day(Date.now())) + " 기준</h3>"
+      h += "<h3 data-p990='head'>" + (res.o2 ? "둘 다 " : "출근 ") + copt.min + "분 안 " + picks.filter(p9InC).length + "곳 · " + (d.b ? p9md(d.b) : p9day(Date.now())) + " 기준</h3>"
         + "<p class='p9trust' data-p990='trust'><span class='p9tg'><span class='p9tk'>만든 사람</span><a href='https://blog.naver.com/jsbars' target='_blank' rel='noopener'>jsbars 블로그</a> 운영자</span><span class='p9tg'><span class='p9tk'>숫자</span><button type='button' class='txtbtn strong' data-p9calc>국토부 실거래</button></span></p>"
         + "<p class='p9tip' data-p990='why'>" + ans + " → " + (P9RKL[a.worry] ? P9RKL[a.worry] + "으로 골랐어요" : "출근·남는 돈·거래 수를 함께 보고 골랐어요") + "</p>"
         + (sh || ex ? "<p class='p9com' data-p990='share'>" + esc(sh) + (ex ? (sh ? " · " : "") + "예시 예산 <button type='button' class='txtbtn strong' data-p9='bud'>내 예산 넣기</button>" : "") + "</p>" : "")
@@ -8130,7 +8133,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     return "<li data-p9i='" + i + "' data-reg='" + (p.reg ? "reg" : "capital") + "' data-ar='" + o.area + "' data-id='" + esc(p.apt[0]) + "' data-gap='" + Math.round(o.gap) + "'>"
       + "<button type='button' class='p9rb' data-p9open='" + i + "' aria-expanded='false'><span class='p9no' aria-hidden='true'>" + (i + 1) + "</span>"
       + "<span class='p9nb'><span class='p9nm' data-p9pick='" + i + "' title='" + esc(p.cx.n) + "'>" + esc(p.cx.n) + "</span>"
-      + "<span class='p9chips'><span class='tag rk' data-p990='rk' hidden></span><span class='tag wait' data-p990='watch'>확인 중</span></span></span>"
+      + "<span class='p9chips'>" + (p9InC(p) ? "" : "<span class='tag over' data-p990='over'>조금 넘는 곳</span>") + "<span class='tag rk' data-p990='rk' hidden></span><span class='tag wait' data-p990='watch'>확인 중</span></span></span>"
       + "<span class='p9pr' data-p9v='price' data-v='" + o.price + "'>" + esc(won(o.price).replace(/원$/, "")) + "</span></button>"
       + "<button type='button' class='p9keep' data-p9keep='" + i + "' aria-pressed='" + has + "' aria-label='" + (has ? "찜함" : "찜") + "'>" + (has ? "♥" : "♡") + "</button>"
       + "<div class='p9d' data-p990='detail' hidden>"
@@ -8172,9 +8175,9 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var regs = []; picks.forEach(function (p, i) { if (p.reg) regs.push(i + 1); });
     var tw = regs.length === picks.length ? "이 지역은 " : regs.join("·") + "번은 ";   // 토지거래허가구역 공통 줄(머리에 한 번) — 폭이 모자라면 짧은 문장
     p9Set(gh.querySelector("[data-p990='toh']"), [tw + "토지거래허가구역 — 계약 전 구청 허가 · 산 뒤 2년 실거주", tw + "토지거래허가구역 — 구청 허가 · 산 뒤 2년 실거주", tw + "토지거래허가 — 구청 허가 · 2년 실거주", "토지거래허가 — 구청 허가 · 2년 실거주"]);
-    var pool = rows.filter(function (p) { return p.apt && isStrong(p) && (filt !== "cpa" || p._cpa); });
+    var pool = rows.filter(function (p) { return p.apt && isStrong(p) && p9InC(p) && (filt !== "cpa" || p._cpa); });
     var m = p9M(a), mv = pool.map(m), lab = P9RKL[a.worry] || P9RKL.com, N = pool.length;
-    var rh = gh.querySelector("[data-p990='rankhead']"); if (rh) rh.textContent = copt.min + "분 안 " + N + "곳 중 " + lab;
+    var rh = gh.querySelector("[data-p990='rankhead']"); if (rh) rh.textContent = copt.min + "분 안 · 1년 거래 3건 이상 " + N + "곳 중 " + lab;   // 12-15 고칠 점 A: 순위 칸은 거래 3건 이상 단지끼리라 머리 'N곳'(조건 안 고른 곳)과 수가 다를 수 있다 — 무엇을 센 수인지 같이 쓴다
     picks.forEach(function (p, i) {
       var li = gh.querySelector("li[data-p9i='" + i + "']"); if (!li) return;
       var at = pool.indexOf(p), me = m(p), rk = 1 + mv.filter(function (v) { return v < me; }).length, ties = at >= 0 ? mv.filter(function (v) { return v === me; }).length : 0;
