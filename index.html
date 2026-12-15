@@ -909,8 +909,51 @@ details.ask[open] > summary::after { content: " ⌃"; }
 .fmasm { display: none; }   /* 12-12 업무판 20261212-14 ③: 휴대폰 전체 지도 시트를 올렸을 때 맨 위에만 — 대출 가정(접힌 시트는 '먼저 볼 집' 첫 줄 자리라 숨김) */
 @media (max-width: 959px) { .fmbox.full .fmsh:not([data-snap='peek']) .fmshb .fmasm { display: block; margin: 0 0 6px; font-size: 13.5px; color: var(--muted); } }
 /* 20261212-h19 990원 새 설계(대표 승인 전·미배포): 질문·가이드는 왼쪽 판·휴대폰 시트 자리. 20261213-h02: 들어가는 곳 = 첫 화면 입구 + 결과 칩 줄 '가이드'(상담카드는 뺐다 — 같은 기능 두 곳 금지) */
-.fmchip.p9c { color: #2155d6; }   /* 20261213-h02 결과 칩 줄 맨 앞 '가이드'(옛 시트·왼쪽 판 상담카드 대신) — 고르기 칸이 아니라 꺾쇠 없음 */
-.fmchip.p9c::after { display: none; }
+/* rel-1215d B안(대표 승인 12-15): '우리집 후보' 칩을 없애고 시트 맨 위 남색 카드 한 장(.p9head — 휴대폰 시트 손잡이 밑 · PC 왼쪽 판 맨 위). 지도 위 칩 줄 = 출근 · 지도 숫자 · 조건 3개 */
+.fmchip b { font-weight: 800; }
+.fmchip.lbl { font-weight: 600; color: #4b5466; }
+.fmchip.lbl b { color: #141a26; margin-left: 3px; }
+.fmchip.cond.set { border-color: #14284b; }
+.p9head { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0 0 8px; padding: 10px 12px; border: 0; border-radius: 10px; background: var(--brand); color: var(--on-brand, #f1f4f9); font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; }
+.p9head[hidden] { display: none; }
+.p9head span { color: inherit; font-size: inherit; gap: 0; align-items: stretch; }   /* 시트 손잡이(.fmgrab span·i·b·em) 모양이 카드 안으로 새지 않게 */
+.p9head .p9hn { flex: none; display: inline-flex; align-items: center; }
+.p9head .p9hn i { display: block; flex: none; width: 21px; height: 21px; margin: 0 0 0 -3px; border-radius: 50%; border: 2px solid var(--brand); background: var(--key-on-brand); color: #14284b; font-style: normal; font-size: 12px; font-weight: 800; line-height: 17px; text-align: center; }
+.p9head .p9hn i:first-child { margin-left: 0; }
+.p9head .p9ht { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
+.p9head .p9ht b { max-width: 100%; font-size: 16px; font-weight: 800; color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p9head .p9ht small { display: block; max-width: 100%; font-size: 12.5px; color: var(--on-brand-2, rgba(241, 244, 249, .74)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p9head .p9ht small em { display: inline; width: auto; height: auto; margin: 0; border: 0; border-radius: 0; background: none; font-style: normal; font-weight: 800; color: var(--key-on-brand); }
+.p9head::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: 4px; border-right: 2px solid currentColor; border-top: 2px solid currentColor; transform: rotate(45deg); }
+.p9head:focus-visible { outline: 3px solid var(--key-on-brand); outline-offset: 2px; }
+.fmgrab .p9head { margin: 0 0 8px; }
+.fmbox.p9on .p9head, .fmbox.p9gon .p9head, .fmleft.gmode .p9head { display: none !important; }
+@media (max-width: 959px) { .fmleft > .p9head { display: none !important; } }   /* 휴대폰은 시트 손잡이 밑 카드 한 장만(목록이 시트 안으로 들어가도 두 장이 되지 않게) */
+@media (min-width: 960px) { .fmchip.lbl { display: none; } }   /* PC는 지도 숫자 네 칸 줄(.fmmode)이 그대로 있다 */
+/* 조건 시트(#fmCond): 휴대폰 = 아래에서 올라오는 시트(예산 시트와 같은 층) · PC = 조건 칩 아래 떠 있는 판 */
+.fmcond { position: fixed; z-index: 45; background: var(--paper); color: var(--ink); overflow: auto; overscroll-behavior: contain; }
+.fmcond[hidden] { display: none; }
+.fmcond .fch { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.fmcond .fch h3 { margin: 0; font-size: 19px; font-weight: 800; }
+.fmcond .fcr { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.fmcond .fcr:last-child { border-bottom: 0; }
+.fmcond .fcr > span { flex: none; width: 54px; font-size: 15px; color: var(--muted); }
+.fmcond .fco { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.fmcond .fco button { font: inherit; font-size: 15px; font-weight: 700; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; min-height: 40px; padding: 7px 11px; cursor: pointer; }
+.fmcond .fco button[aria-pressed="true"] { background: #2155d6; border-color: #2155d6; color: #fff; }
+.fmcond .fco button.fcbud { background: #14284b; border-color: #14284b; color: #fff; }
+.fmcond .fco button.fcnear { display: inline-flex; align-items: center; gap: 6px; }
+.fmcond .fco button.fcnear svg { width: 16px; height: 16px; color: #2155d6; }
+.fmcond .fco button:focus-visible { outline: 2px solid #2155d6; outline-offset: 2px; }
+.fmconddim { z-index: 44; }
+@media (max-width: 959px) {
+  .fmcond { left: 0; right: 0; bottom: 0; max-height: 82vh; border-radius: 14px 14px 0 0; border-top: 1px solid var(--line); padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 700px) and (max-width: 959px) { .fmcond { left: 50%; right: auto; width: 640px; transform: translateX(-50%); } }
+@media (min-width: 960px) {
+  .fmcond { width: 460px; max-height: min(560px, calc(100vh - 120px)); border: 1px solid #c9d0db; border-radius: 10px; padding: 12px 16px; }
+  .fmconddim { display: none !important; }
+}
 /* 20261213-h02 990원 입구(대표 승인 전·미배포): 검색창·예산 칸 바로 밑 한 줄 — 찾기 단추보다 덜 눈에 띄게(채움 없는 회색 구획 + 파랑 글자, 높이 40) */
 .p9e { display: flex; align-items: baseline; gap: 8px; width: 100%; min-height: 40px; margin: 0; padding: 8px 12px; border: 0; border-radius: 6px; background: var(--bg); color: var(--accent); font: inherit; font-size: 15px; font-weight: 700; text-align: left; cursor: pointer; }
 .p9e[hidden] { display: none; }
@@ -1562,8 +1605,9 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
 @media (max-width: 959px) {
   /* 전체 지도 위: 조건 칩 한 줄(꽉 차게, 오른쪽 흐림 = 더 있음) + 그 아래 라벨 전환 — 한 줄에 몰아 칩이 가려지던 것 */
   .fmbox.full .fmtop { flex-direction: column; align-items: stretch; gap: 6px; }
-  .fmbox.full .fmchips { flex: none; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 24px; }
-  .fmbox.full .fmmode { order: 2; align-self: flex-start; }
+  .fmbox.full .fmchips { flex: none; }
+  .fmbox.full .fmchips.ovf { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 24px; }
+  .fmbox.full .fmmode { display: none; }   /* rel-1215d B안: 지도 숫자 네 칸 줄 → 칩 '지도 숫자 ▾' 하나(칩 줄 2층 → 1층) */
 }
 
 .keepsh .kopt.kinfo { cursor: default; background: var(--bg); border-color: transparent; }
@@ -6931,25 +6975,15 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   }
   function hidOn() { return HID.filter(function (x) { return String(copt[x[0]]) !== x[1]; }); }   // 켜져 있는 면적·세대·연식 조건(기본값 아님)
   var HID = [["area", "all", "면적"], ["hh", "0", "세대"], ["yr", "0", "연식"]];   // 12-11 c25: 칩 줄 오른쪽 화면 밖에 켜진 채 기억돼 '역을 바꿔도 결과가 같다'던 조건들
-  function chipsHTML(res, gd) {   // 지도 위 조건 칩: 집 찾기 조건 상자(#sCom)의 지금 값을 그대로 보여 주고, 누르면 같은 버튼을 눌러 다시 찾는다. gd = 990원 가이드 칩(출근 결과·예산 안 1곳 이상)
-    var h = "<button type='button' class='fmchip near' data-chip='near' aria-label='지금 내 위치 주변'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3' stroke='currentColor' stroke-width='2' stroke-linecap='round'/><circle cx='12' cy='12' r='5.6' fill='none' stroke='currentColor' stroke-width='2'/><circle cx='12' cy='12' r='2.2' fill='currentColor'/></svg>여기</button>";
-    var hn = res.near ? 0 : hidOn().length, front = "";   // 12-11 c25 ①: 켜진 면적·세대·연식 칩은 줄 맨 앞(첫 화면에 보이게) + '조건 N개 켜짐'. ②(예산 안 ≤3곳)는 칩 줄 바로 밑 단추(.fmrelax) — 칩 줄 안에 두면 긴 글이 칩을 화면 밖으로 밀었다
-    if (hn) front = "<span class='fmcnt'>조건 " + hn + "개 켜짐</span>";
-    Array.prototype.forEach.call(document.querySelectorAll("#sCom .sopt"), function (g) {
-      var b0 = g.querySelector("button"), k = b0 && b0.getAttribute("data-k"); if (!k) return;
-      if ((k === "min" || k === "tr") && (lastKind !== "commute" || res.school)) return;
-      var on = g.querySelector("button[aria-pressed='true']") || b0, lab = (g.querySelector("span") || {}).textContent || "";
-      var txt = k === "min" ? "출근 " + on.textContent : k === "tr" ? "환승 " + on.textContent : on.textContent === "전체" ? lab + " 전체" : on.textContent;
-      var c = "<button type='button' class='fmchip" + (on !== b0 || k === "min" ? " set" : "") + "' data-chip='" + k + "' aria-haspopup='true'>" + esc(txt) + "</button>";
-      if (on !== b0 && HID.some(function (x) { return x[0] === k; })) front += c; else h += c;
-    });
-    h = (gd ? "<button type='button' class='fmchip p9c' data-chip='p9' data-p990='chip'>우리집 후보</button>" : "") + (faOnFor(res) ? "<button type='button' class='fmchip faon' data-chip='fa'>✓ 알림</button>" : "") + front + h;   // 20261214-h01 B ⓔ: 알림 켠 출근 조건과 같은 결과   // 20261213-h02: 칩 줄 맨 앞
-    var capT = capShort(res.rows);
-    if (capT) h += "<button type='button' class='fmchip bud' data-chip='bud'>예산 " + esc(capT) + "</button>";
-    h += "<button type='button' class='fmchip tog' data-chip='only' aria-pressed='" + (tgOn("only") ? "true" : "false") + "'>내 돈으로 되는 곳만</button>";
-    h += "<button type='button' class='fmchip tog' data-chip='cpa' aria-pressed='" + (tgOn("cpa") ? "true" : "false") + "' title='초등학교가 단지에서 걸어서 약 5분(직선 300m) 안'>초품아만</button>";
-    if (!res.near) h += "<button type='button' class='fmchip tog' data-chip='sch' aria-pressed='" + (tgOn("sch") ? "true" : "false") + "'>초등학교</button>";
-    return h;
+  function condN(res) { return (res && res.near ? 0 : hidOn().length) + ["only", "cpa", "sch"].filter(function (k) { return (k !== "sch" || !(res && res.near)) && tgOn(k); }).length; }   // rel-1215d: 조건 칩 숫자 = 켜진 면적·규모·연식 + 켠 거르기
+  function lblName() { var m = lblMode(); return (LBL_MODES.filter(function (x) { return x[0] === m; })[0] || LBL_MODES[1])[1]; }
+  function condChipHTML(res) { var n = condN(res); return "<button type='button' class='fmchip cond" + (n ? " set" : "") + "' data-chip='cond' aria-haspopup='dialog'>조건" + (n ? " <b>" + n + "</b>" : "") + "</button>"; }
+  function chipsHTML(res) {   // 지도 위 칩 줄(rel-1215d B안, 대표 승인 12-15): [✓ 알림] [출근 N분 ▾] [지도 숫자 ○ ▾] [조건 ▾] — 여기·환승·면적·규모·연식·예산·거르기는 '조건' 시트(condOpen) 안. 출근 칩은 집 찾기 조건 상자(#sCom)의 지금 값을 그대로 보여 주고, 고르면 같은 버튼을 눌러 다시 찾는다
+    var h = faOnFor(res) ? "<button type='button' class='fmchip faon' data-chip='fa'>✓ 알림</button>" : "";   // 20261214-h01 B ⓔ: 알림 켠 출근 조건과 같은 결과(맨 앞)
+    var mn = document.querySelector("#sCom .sopt button[data-k='min'][aria-pressed='true']");
+    if (mn && lastKind === "commute" && !res.school) h += "<button type='button' class='fmchip set' data-chip='min' aria-haspopup='true'>출근 " + esc(mn.textContent) + "</button>";
+    h += "<button type='button' class='fmchip lbl' data-chip='lbl' aria-haspopup='true'>지도 숫자<b>" + esc(lblName()) + "</b></button>";
+    return h + condChipHTML(res);
   }
   // 12-08 지도 켜고 끄는 칩(MAP_PLAN 6절 — 남의 '숨김·주변' 도구를 우리 말·우리 자리로): 같은 탭 동안 기억
   function tgOn(k) { try { return sessionStorage.getItem("ujk-tg-" + k) === "1"; } catch (e) { return false; } }
@@ -7013,26 +7047,97 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null; if (!s) return "";
     return "<span class='casm'>" + (s.ltvMine ? "대출 비율은 자금 계획에서 직접 넣은 값 기준" : "대출 한도는 생애 첫 집 " + (s.first ? "기준" : "아님 기준")) + " <button type='button' class='txtbtn strong' data-asm='1'>바꾸기</button></span>";
   }
-  function chipPop(mw, btn) {   // 칩을 누르면 그 조건의 고르기 칸(같은 자리 아래)
+  function tgFlip(mw, k) {   // 지도 켜고 끄는 거르기(내 돈으로 되는 곳만·초품아만·초등학교) — 조건 시트가 부른다(옛 칩과 같은 동작·같은 이벤트)
+    var on = !tgOn(k); tgSet(k, on); track("map-tg-" + k + (on ? "-on" : "-off"));
+    if (mw) { if (k === "only") mw.classList.toggle("onlyin", on); else if (k === "cpa") cpaApply(mw.closest(".fmbox")); else schPaint(mw.closest(".fmbox")); }
+    condPaint();
+    return on;
+  }
+  function chipPop(mw, btn) {   // 칩을 누르면 그 조건의 고르기 칸(같은 자리 아래) — 출근 분 · 지도 숫자(rel-1215d) / 조건 칩은 조건 시트
     var old = mw.querySelector(".fmpop"); if (old) { var same = old._k === btn.getAttribute("data-chip"); old.remove(); if (same) return; }
     var k = btn.getAttribute("data-chip");
-    if (k === "only" || k === "sch" || k === "cpa") {
-      var on = !tgOn(k); tgSet(k, on); btn.setAttribute("aria-pressed", on ? "true" : "false"); track("map-tg-" + k + (on ? "-on" : "-off"));
-      if (k === "only") mw.classList.toggle("onlyin", on); else if (k === "cpa") cpaApply(mw.closest(".fmbox")); else schPaint(mw.closest(".fmbox"));
-      return;
-    }
-    if (k === "near") { window.ujkRunNear(); return; }
-    if (k === "bud") { track("map-chip-bud"); budOpen("sSalary"); return; }   // 예산은 입력칸에서 바꾼다(연봉·현금 칸으로)
-    var src = document.querySelector("#sCom .sopt button[data-k='" + k + "']"); if (!src) return;
+    if (k === "cond") { condOpen(mw.closest(".fmbox"), btn); return; }
     var pop = document.createElement("div"); pop.className = "fmpop"; pop._k = k; pop.setAttribute("role", "menu");
-    Array.prototype.forEach.call(src.parentNode.querySelectorAll("button"), function (o) {
-      var b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitemradio"); b.setAttribute("aria-checked", o.getAttribute("aria-pressed") === "true" ? "true" : "false"); b.textContent = o.textContent;
-      b.addEventListener("click", function (ev) { ev.stopPropagation(); track("map-chip-" + k); pop.remove(); if (o.getAttribute("aria-pressed") !== "true") { keepFull = !!document.querySelector(".fmbox.full"); o.click(); } });
-      pop.appendChild(b);
-    });
+    var item = function (txt, on, fn) { var b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitemradio"); b.setAttribute("aria-checked", on ? "true" : "false"); b.textContent = txt; b.addEventListener("click", function (ev) { ev.stopPropagation(); pop.remove(); fn(); }); pop.appendChild(b); };
+    if (k === "lbl") {   // rel-1215d: 지도 숫자 네 칸(가격·남는 돈·매달·출근)을 칩 하나로 — 고르면 옛 [data-lbl] 줄과 같은 저장(ujk-lbl)·이벤트(map-lbl-*)·다시 그리기
+      track("map-lbl-open");
+      LBL_MODES.forEach(function (m) { item(m[1], lblMode() === m[0], function () { lblSet(mw.closest(".fmbox"), m[0]); }); });
+    } else {
+      var src = document.querySelector("#sCom .sopt button[data-k='" + k + "']"); if (!src) return;
+      Array.prototype.forEach.call(src.parentNode.querySelectorAll("button"), function (o) {
+        item(o.textContent, o.getAttribute("aria-pressed") === "true", function () { track("map-chip-" + k); if (o.getAttribute("aria-pressed") !== "true") { keepFull = !!document.querySelector(".fmbox.full"); o.click(); } });
+      });
+    }
     var r = btn.getBoundingClientRect(), mr = mw.getBoundingClientRect();
     pop.style.left = Math.max(8, Math.min(r.left - mr.left, mr.width - 190)) + "px"; pop.style.top = (r.bottom - mr.top + 6) + "px";
     mw.appendChild(pop);
+  }
+  function lblSet(mb, v) {   // 지도 숫자 바꾸기(휴대폰 칩 팝 · PC 네 칸 줄 공통)
+    try { sessionStorage.setItem("ujk-lbl", v); } catch (e) {}
+    track("map-lbl-" + v);
+    if (!mb) return;
+    mb.querySelectorAll("[data-lbl]").forEach(function (x) { x.setAttribute("aria-pressed", x.getAttribute("data-lbl") === v ? "true" : "false"); });
+    var c = mb.querySelector(".fmchip[data-chip='lbl'] b"); if (c) c.textContent = lblName();
+    if (mb._relabel) mb._relabel();
+  }
+  // ---- rel-1215d B안 조건 시트: 칩 줄에서 뺀 조건(예산·환승·면적·규모·연식·거르기·내 위치 주변)을 한 곳에. 고르는 단추는 옛 칩과 같은 일을 한다(#sCom 버튼을 눌러 다시 찾기 · tgFlip · budOpen · ujkRunNear)
+  //      body 아래 한 장(결과를 다시 그려도 그대로) — 휴대폰은 아래 시트 + 어둡게, PC는 조건 칩 아래 판 ----
+  var CND = null, CNDIM = null, cndBox = null;
+  function condBox() { var b = document.querySelector("#fwMap .fmbox") || ($("sComOut") || {})._fmbox; return b && b.isConnected ? b : cndBox && cndBox.isConnected ? cndBox : null; }
+  function condOpen(mb, btn) {
+    if (!CND) {
+      CND = document.createElement("div"); CND.id = "fmCond"; CND.className = "fmcond"; CND.hidden = true; CND.setAttribute("role", "dialog"); CND.setAttribute("aria-label", "조건");
+      document.body.appendChild(CND);
+      CNDIM = document.createElement("div"); CNDIM.className = "fwdim fmconddim"; CNDIM.hidden = true; document.body.appendChild(CNDIM);
+      CNDIM.addEventListener("click", function () { condClose(); });
+      CND.addEventListener("click", condClick);
+      CND.addEventListener("keydown", function (ev) { if (ev.key === "Escape") condClose(); });
+      document.addEventListener("click", function (ev) { if (!CND.hidden && !narrow.matches && !CND.contains(ev.target) && !(ev.target.closest && ev.target.closest("[data-chip='cond']"))) condClose(); });
+    }
+    cndBox = mb; track("map-cond-open");
+    condPaint(true); CND.hidden = false;
+    if (narrow.matches) { CNDIM.hidden = false; CND.style.left = CND.style.top = ""; layerOpen("cond", function () { condClose(true); }); }
+    else {   // PC: 조건 칩 바로 아래(condPaint가 칩을 새로 그렸으니 새 칩 기준)
+      btn = mb && mb.querySelector(".fmchip[data-chip='cond']") || btn; var r = btn ? btn.getBoundingClientRect() : { bottom: 120, left: innerWidth - 480 };
+      CND.style.top = Math.round(r.bottom + 6) + "px"; CND.style.left = Math.round(Math.max(8, Math.min(r.left, innerWidth - 476))) + "px";
+    }
+    try { CND.querySelector(".fco button").focus({ preventScroll: true }); } catch (e) {}
+  }
+  function condClose(fromBack) {
+    if (!CND || CND.hidden) return;
+    CND.hidden = true; CNDIM.hidden = true;
+    if (fromBack !== true) layerDone("cond");
+  }
+  function condPaint(force) {   // 시트 글·눌림 상태 = 지금 조건(#sCom·거르기·예산)과 결과 — 열려 있을 때만 다시 그린다
+    if (!CND || (CND.hidden && !force)) return;
+    var mb = condBox(), res = mb && mb._res || lastRes || {}, rows = res.rows || [];
+    var row = function (lab, inner) { return "<div class='fcr'><span>" + lab + "</span><div class='fco'>" + inner + "</div></div>"; };
+    var opt = function (k) {
+      var g = document.querySelector("#sCom .sopt button[data-k='" + k + "']"); if (!g) return "";
+      return Array.prototype.map.call(g.parentNode.querySelectorAll("button"), function (o) { return "<button type='button' data-fck='" + k + "' data-fcv='" + o.getAttribute("data-v") + "' aria-pressed='" + (o.getAttribute("aria-pressed") === "true") + "'>" + esc(o.textContent) + "</button>"; }).join("");
+    };
+    var capT = capShort(rows), h = "<div class='fch'><h3>조건</h3><button type='button' class='btn' data-fc='done'>완료</button></div>";
+    if (capT) h += row("예산", "<button type='button' class='fcbud' data-fc='bud'>" + esc(capT) + "</button><button type='button' data-fc='bud'>바꾸기</button>");
+    if (lastKind === "commute" && !res.school) h += row("환승", opt("tr"));
+    h += row("면적", opt("area")) + row("규모", opt("hh")) + row("연식", opt("yr"));
+    h += row("거르기", "<button type='button' data-fct='only' aria-pressed='" + tgOn("only") + "'>내 돈으로 되는 곳만</button><button type='button' data-fct='cpa' aria-pressed='" + tgOn("cpa") + "' title='초등학교가 단지에서 걸어서 약 5분(직선 300m) 안'>초품아만</button>" + (res.near ? "" : "<button type='button' data-fct='sch' aria-pressed='" + tgOn("sch") + "'>초등학교</button>"));
+    h += row("다른 곳", "<button type='button' class='fcnear' data-fc='near' aria-label='지금 내 위치 주변'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3' stroke='currentColor' stroke-width='2' stroke-linecap='round'/><circle cx='12' cy='12' r='5.6' fill='none' stroke='currentColor' stroke-width='2'/><circle cx='12' cy='12' r='2.2' fill='currentColor'/></svg>내 위치 주변</button>");
+    CND.innerHTML = h;
+    if (mb) { var c = mb.querySelector(".fmchip[data-chip='cond']"); if (c) c.outerHTML = condChipHTML(res); }
+  }
+  function condClick(ev) {
+    var t = ev.target.closest && ev.target.closest("button"); if (!t || !CND.contains(t)) return;
+    ev.stopPropagation();
+    var mb = condBox(), fc = t.getAttribute("data-fc"), k = t.getAttribute("data-fck"), tg = t.getAttribute("data-fct");
+    if (fc === "done") { condClose(); return; }
+    if (fc === "bud") { condClose(); track("map-chip-bud"); setTimeout(function () { budOpen("sSalary"); }, 0); return; }   // 예산은 입력칸에서 바꾼다(연봉·현금 칸으로) — 옛 예산 칩과 같은 이벤트
+    if (fc === "near") { condClose(); setTimeout(function () { window.ujkRunNear(); }, 0); return; }   // near-tap(ujkRunNear 안)
+    if (tg) { tgFlip(mb && mb.querySelector(".fmmw"), tg); return; }   // 거르기는 다시 찾지 않으니 시트를 연 채로(완료로 닫음)
+    if (k) {   // 환승·면적·규모·연식 = 옛 칩 고르기 칸과 같은 일(같은 #sCom 버튼을 눌러 다시 찾기, map-chip-*) — 지도가 다시 그려지니 시트는 닫는다
+      var o = document.querySelector("#sCom .sopt button[data-k='" + k + "'][data-v='" + t.getAttribute("data-fcv") + "']"); if (!o) return;
+      track("map-chip-" + k); condClose();
+      if (o.getAttribute("aria-pressed") !== "true") { keepFull = !!document.querySelector(".fmbox.full"); o.click(); }
+    }
   }
   var keepFull = false;   // 지도 위 칩으로 조건을 바꿔 다시 찾을 때 전체 화면 지도를 유지
   function mapLegend() {
@@ -7600,6 +7705,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   };
   function closeFull(box, fromBack) {
     if (!box) return;
+    if (narrow.matches && CND && !CND.hidden) condClose(fromBack);   // rel-1215d: 지도를 닫으면 조건 시트도
     var was = box.classList.contains("full");
     cardHide(box, true);
     box.classList.remove("full"); document.documentElement.classList.remove("fmlock"); keepFull = false;
@@ -7622,6 +7728,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var vis = function (at) { var h = H(); return at === "full" ? h - 8 : at === "half" ? Math.round(h * (box.classList.contains("p9gon") && innerHeight <= 700 ? 0.585 : 0.55)) : at === "tall" ? Math.round(h * 0.68) : at === "hide" ? 0 : peekH(h); };   // tall: 20261214-g1 3차 가이드 줄 펼침(위에 그 핀이 보일 만큼 지도를 남긴다)   // 접힘 = 손잡이 + 첫 줄 한 줄(12-08 밤: 지도가 메인)
     box._snap = function (at, quiet) {
       if (at !== "hide" && box._card && !box._card.hidden) { box._card.hidden = true; box.classList.remove("carded"); layerDone("card"); }
+      var fc = box.querySelector(".fmchips"); if (fc) fc.classList.toggle("ovf", fc.scrollWidth > fc.clientWidth + 1);   // rel-1215d: 칩 줄이 넘칠 때만 오른쪽 흐림(✓ 알림이 붙은 좁은 폰)
+      if (box.querySelector(".p9head")) p9HeadPaint();   // 카드 작은 줄 폭 맞춤(보일 때 잰다)
       box._snapAt = at; sh.setAttribute("data-snap", at); sh.style.transition = ""; sh.style.transform = "translateY(" + (H() - vis(at)) + "px)";
       body.style.overflowY = at === "peek" ? "hidden" : "auto"; grab.setAttribute("aria-label", at === "full" ? "목록 접기" : "목록 펼치기");
       body.style.paddingBottom = box.classList.contains("p9on") && (at === "half" || at === "tall") ? (H() - vis(at) + 84) + "px" : "";   // 20261214-g1 3차: 가이드 시트가 반쯤이면 스크롤 칸 아래쪽(내려 놓은 만큼 + 아래 탭 줄)이 화면 밖 — 끝 줄(990원 안내·다른 조건)까지 올라오게
@@ -7799,10 +7907,10 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         var where = (res.o2 ? res.o1 + "·" + res.o2 + " 출근" : res.atName || (res.origin ? res.origin + " 출근" : String(lastQuery || ""))) + capTxt(rows);
         mb.innerHTML = "<div class='fmbar'><button type='button' class='fmq' data-fmq='1' aria-label='다시 찾기: " + esc(where) + "'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.4 15.4 20 20' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round'/></svg><span class='fmwhere'>" + esc(where) + "</span></button><button type='button' class='fmlist' data-fmlist='1'>목록</button></div>"
           + "<div class='fmmw'><button type='button' class='fmopen' data-fmfull='1' aria-label='지도 크게 보기'><span>" + KEYSVG + "지도 크게 보기</span></button><div class='fmapc'></div>"
-          + "<div class='fmtop'><div class='fmchips' role='group' aria-label='조건'>" + chipsHTML(res, p9Fit(res, target) && ok.length > 0) + "</div>" + (!res.near && hidOn().length ? "<button type='button' class='fmrelax' data-relax='1' hidden></button>" : "")
+          + "<div class='fmtop'><div class='fmchips' role='group' aria-label='조건'>" + chipsHTML(res) + "</div>" + (!res.near && hidOn().length ? "<button type='button' class='fmrelax' data-relax='1' hidden></button>" : "")
           + "<div class='fmmode' role='group' aria-label='지도 숫자'>" + LBL_MODES.map(function (m) { return "<button type='button' data-lbl='" + m[0] + "' aria-pressed='" + (lblMode() === m[0]) + "'>" + m[1] + "</button>"; }).join("") + "</div></div>"
           + "<div class='fmkeys' hidden></div>"
-          + "<div class='fmsh' data-snap='peek'><div class='fmgrab' role='button' tabindex='0' aria-label='목록 펼치기'><i></i><p><b>" + (res.near ? "주변 아파트 " + rows.length + "곳" : useStrong ? "유력 후보 " + strong.length + "곳" : "예산 안 " + ok.length.toLocaleString("ko-KR") + "곳") + "</b><span>" + "<em class='fd in'></em>예산 안 <em class='fd near'></em>조금 넘침 <em class='fd out'></em>예산 밖" + "</span></p></div><div class='fmshb'></div></div>"
+          + "<div class='fmsh' data-snap='peek'><div class='fmgrab' role='button' tabindex='0' aria-label='목록 펼치기'><i></i>" + (p9Fit(res, target) && ok.length > 0 ? p9HeadHTML(res, rows) : "") + "<p><b>" + (res.near ? "주변 아파트 " + rows.length + "곳" : useStrong ? "유력 후보 " + strong.length + "곳" : "예산 안 " + ok.length.toLocaleString("ko-KR") + "곳") + "</b><span>" + "<em class='fd in'></em>예산 안 <em class='fd near'></em>조금 넘침 <em class='fd out'></em>예산 밖" + "</span></p></div><div class='fmshb'></div></div>"
           + "</div>" + mapLegend() + "<p class='fmsub'></p>";
         if (window.__ujkExample) {   // 예시로 보는 중 — 내 조건으로 바꾸기(한 줄 검색칸으로)
           window.__ujkExample = false;
@@ -7813,6 +7921,12 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         } else if (p9Fit(res, target)) { cnBand(mb, rows, res); faBand(mb, res); }   // 20261212-h19 ②: 다시 온 사람 — 지난 방문 뒤 내 조건 안 새 거래(데이터에 거래일이 있을 때만) · 20261214-h01 B: 안 떴으면 출근 조건 알림 띠(셋 중 하나)
         if (p9Fit(res, target)) cnMark();
         mb._strong = useStrong; out._fmbox = mb; mb._left = left; mb._lay = lay; mb._shBody = mb.querySelector(".fmshb");
+        (function () {   // rel-1215d: 우리집 후보 카드 — 휴대폰 시트 손잡이 밑 한 장 + PC 왼쪽 판 맨 위 한 장(PC는 시트가 없다. 휴대폰에선 CSS로 숨김)
+          var hc = mb.querySelector(".fmgrab .p9head"); if (!hc) return;
+          var tmp = document.createElement("div"); tmp.innerHTML = hc.outerHTML; var hl = tmp.firstChild;
+          var am0 = left.querySelector(".fmasm"); left.insertBefore(hl, am0 ? am0.nextSibling : left.firstChild);
+          p9HeadBind(mb, hc); p9HeadBind(mb, hl); setTimeout(p9HeadPaint, 0);
+        })();
         fwPut(mb);
         go.addEventListener("click", function () { track("map-go"); openFull(mb); if (mb._snap) mb._snap("half"); });
         sheetBind(mb);
@@ -7878,7 +7992,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
             if (!pick.length) {   // 0곳: 문장으로 끝내지 않고 끄는 단추
               cz = document.createElement("div"); cz.className = "zerohint";
               cz.innerHTML = "<b>이 결과엔 초품아가 0곳이에요</b><span>초등학교가 걸어서 약 5분(직선 300m) 안인 단지만 거르는 중이에요.</span><button type='button'>초품아만 끄기</button>";
-              cz.querySelector("button").addEventListener("click", function () { track("cpa-zero-off"); tgSet("cpa", false); var c = mb.querySelector(".fmchip[data-chip='cpa']"); if (c) c.setAttribute("aria-pressed", "false"); cpaApply(mb); });
+              cz.querySelector("button").addEventListener("click", function () { track("cpa-zero-off"); tgSet("cpa", false); var c = mb.querySelector(".fmchip[data-chip='cond']"); if (c) c.outerHTML = condChipHTML(res); condPaint(); cpaApply(mb); });
               left.insertBefore(cz, cl);
             }
             if (mb._shBody) mb._shBody.scrollTop = 0;
@@ -7889,13 +8003,9 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
           var rx = ev.target.closest("[data-relax]"); if (rx) { ev.stopPropagation(); relaxGo(); return; }
           var c = ev.target.closest("[data-chip]");
           if (c && c.getAttribute("data-chip") === "fa") { ev.stopPropagation(); var op0 = mb.querySelector(".fmpop"); if (op0) op0.remove(); track("find-alert-chip"); var f0 = faOf(res); if (f0 && window.ujkFaSheet) window.ujkFaSheet("on", f0); return; }
-          if (c && c.getAttribute("data-chip") === "p9") { ev.stopPropagation(); var op = mb.querySelector(".fmpop"); if (op) op.remove(); track("plan990-chip-click"); p9Ask(mb); return; }   // 20261213-h02: 그 결과로 질문 → 가이드
           if (c) { ev.stopPropagation(); chipPop(mb.querySelector(".fmmw"), c); return; }
           var m = ev.target.closest("[data-lbl]"); if (!m) return;
-          try { sessionStorage.setItem("ujk-lbl", m.getAttribute("data-lbl")); } catch (e) {}
-          track("map-lbl-" + m.getAttribute("data-lbl"));
-          mb.querySelectorAll("[data-lbl]").forEach(function (x) { x.setAttribute("aria-pressed", x === m ? "true" : "false"); });
-          if (mb._relabel) mb._relabel();
+          lblSet(mb, m.getAttribute("data-lbl"));   // PC 네 칸 줄(휴대폰은 칩 '지도 숫자' 팝)
         });
         mb._build = function () { buildMap(mb, res, rows); };
         mb.addEventListener("click", function (ev) { if (ev.target.closest && ev.target.closest("[data-fmq]")) { track("map-q"); fmSearch(mb); return; } var b = ev.target.closest && ev.target.closest("[data-fmfull]"); if (!b) return; if (b.getAttribute("data-fmfull") === "1") openFull(mb); else closeFull(mb); });
@@ -7922,6 +8032,46 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   function p9IsOpen() { return p9St().u > Date.now(); }
   function p9Locked() { var s = p9St(); return s.n >= 1 && !(s.u > Date.now()); }
   function trackSeen(pth, n) { if (!(window.goatcounter && window.goatcounter.count)) { if ((n | 0) < 20) setTimeout(function () { trackSeen(pth, (n | 0) + 1); }, 500); return; } try { window.goatcounter.count({ path: pth, title: pth, event: true }); } catch (e) {} }   // 보인 것(view)은 첫 화면 자동 결과 중에도 센다 — 사람이 실제로 보는 화면이라서 · 20261214-h01 A: 통계 스크립트가 아직 안 떴으면 0.5초 간격 최대 10초 기다린다(알림 착지 띠가 먼저 떠서 candnews-view가 버려지던 것)
+  // rel-1215d B안(대표 승인 12-15): 시트 맨 위 '우리집 후보' 카드 — 출근 결과 · 예산 안 1곳 이상일 때만(옛 칩 조건 그대로). N = p9Pool 수, 곳 수 = p9Pick 수(3 미만이면 그 수).
+  //      작은 줄은 첫 화면 입구(p9EntryPaint)와 같은 갈래: 첫 번 = '첫 번 무료' / 첫 번을 썼고 안 열림 = '두 번째부터 990원' / 30일 열림 = 'M월 D일까지 열림'. 누르면 질문(p9Ask)
+  function p9HeadSubs(el) {   // 긴 문장부터 — 칸보다 넓으면 다음(짧은) 문장(390·375 한 줄, '첫 번 무료'가 말줄임으로 잘리지 않게)
+    var n = (+el.getAttribute("data-n") || 0).toLocaleString("ko-KR"), q = +el.getAttribute("data-q") || 2;
+    if (p9IsOpen()) { var d = p9day(p9St().u) + "까지 열림"; return ["예산 안 " + n + "곳에서 · " + d, "예산 안 " + n + "곳 · " + d, d]; }
+    var t = p9Locked() ? "두 번째부터 990원" : "<em>첫 번 무료</em>";
+    return ["예산 안 " + n + "곳에서 · 질문 " + q + "개 · " + t, "예산 안 " + n + "곳 · 질문 " + q + "개 · " + t, "예산 안 " + n + "곳 · " + t];
+  }
+  function p9HeadSub(el) { return p9HeadSubs(el)[0]; }
+  function p9HeadHTML(res, rows) {
+    var n = p9Pool(rows, "").length, k = n ? p9Pick(rows, {}, "").length : 0; if (!k) return "";
+    var q = P9Q.filter(function (x) { return x[0] !== "two" || !res.o2; }).length, nums = "";
+    for (var i = 1; i <= k; i++) nums += "<i>" + i + "</i>";
+    var t = "<button type='button' class='p9head' data-p990='head' data-n='" + n + "' data-k='" + k + "' data-q='" + q + "'><span class='p9hn' aria-hidden='true'>" + nums + "</span><span class='p9ht'><b>내 조건 우리집 후보 " + k + "곳</b><small>{SUB}</small></span></button>";
+    var tmp = document.createElement("div"); tmp.innerHTML = t; var el = tmp.firstChild; el.querySelector("small").innerHTML = p9HeadSub(el);
+    return tmp.innerHTML;
+  }
+  function p9HeadPaint() {
+    Array.prototype.forEach.call(document.querySelectorAll(".p9head"), function (el) {
+      var sm = el.querySelector("small"), vs = p9HeadSubs(el); if (!sm) return;
+      for (var i = 0; i < vs.length; i++) { if (sm.innerHTML !== vs[i]) sm.innerHTML = vs[i]; sm.setAttribute("data-fv", i); if (!el.offsetParent || sm.scrollWidth <= sm.clientWidth + 1) break; }
+    });
+  }
+  function p9HeadBind(mb, el) {
+    ["pointerdown", "keydown", "touchstart"].forEach(function (e) { el.addEventListener(e, function (ev) { ev.stopPropagation(); }, { passive: true }); });   // 시트 손잡이 끌기·누르기(sheetBind)와 따로 받는다
+    el.addEventListener("click", function (ev) { ev.stopPropagation(); window.__ujkAuto = false; var op = mb.querySelector(".fmpop"); if (op) op.remove(); track("plan990-head-click"); p9Ask(mb); });
+    if (!window.IntersectionObserver || p9.hSeen) return;
+    var vt = null, io = new IntersectionObserver(function (es) {   // 보임 = 화면 안에 1초 넘게(방문당 1) — 입구(plan990-entry-view)와 같은 방식
+      es.forEach(function (e) {
+        clearTimeout(vt);
+        if (!e.isIntersecting || p9.hSeen) return;
+        vt = setTimeout(function () {
+          var r = el.getBoundingClientRect(), y = Math.min(r.top + r.height / 2, innerHeight - 2), hit = document.elementFromPoint(r.left + r.width / 2, y);
+          if (p9.hSeen || !el.isConnected || !el.offsetParent || r.bottom <= 0 || r.top >= innerHeight || !(hit && el.contains(hit))) return;
+          p9.hSeen = true; trackSeen("plan990-head-view"); io.disconnect();
+        }, 1000);
+      });
+    }, { threshold: 0.6 });
+    io.observe(el);
+  }
   function p9Fit(res, target) { return !target && res && res.mode === "apt" && !!res.o1 && !res.near && !res.school && !res.spot; }   // 출근역 결과만
   var P9Y = new Date().getFullYear();
   function p9md(iso) { var d = String(iso || "").split("-"); return d.length === 3 ? (+d[1]) + "월 " + (+d[2]) + "일" : ""; }
@@ -8070,8 +8220,9 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (v.length < 2) { p9Msg(h, "출근하는 역 이름을 넣어 주세요 (예: 강남)"); return; }
     p9Search(mb, h, v, v, a);
   }
+  function p9Pool(rows, filt) { return rows.filter(function (p) { return okOf(p) && p.apt && p.cx && fOf(p) && fOf(p).o && fOf(p).o.gap >= 0 && (filt !== "cpa" || p._cpa); }); }   // 후보를 고르는 범위(예산 안 · 남는 돈 0 이상) — 시트 머리 카드 '예산 안 N곳에서'도 이 수(rel-1215d)
   function p9Pick(rows, a, filt) {   // 유력 후보 고르기(isStrong·strongScore) 그대로 + 걱정 하나만 순서에 반영, 한 동에서 하나, 3곳
-    var ok = rows.filter(function (p) { return okOf(p) && p.apt && p.cx && fOf(p) && fOf(p).o && fOf(p).o.gap >= 0 && (filt !== "cpa" || p._cpa); });
+    var ok = p9Pool(rows, filt);
     var mo = function (p) { return window.ujkPayAt ? window.ujkPayAt(fOf(p).o.price, p.reg ? "reg" : "capital").m : 0; };
     var few = function (p) { return trades12(p) < 6 ? 8 : 0; };   // 거래 6건 미만이면 뒤로(12-15 시기 질문 삭제 — 가중치 8 고정)
     var sc = a.worry === "pay" ? function (p) { return mo(p) / 5 + few(p); }
@@ -8510,6 +8661,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var t = p9IsOpen() ? "<b>내 조건 우리집 후보 보기</b><small><span class='vh'> · </span>" + p9day(p9St().u) + "까지 열림</small>"
       : "<b>출근 " + copt.min + "분 안 집</b><small><span class='vh'> · </span>둘이 출근해도 · " + (p9Locked() ? "두 번째부터 990원" : "첫 번 무료") + "</small>";
     if (P9E._t !== t) { P9E._t = t; P9E.innerHTML = t; }
+    p9HeadPaint();   // rel-1215d: 시트 머리 카드 작은 줄도 같은 갈래로
   }
   if (P9E) {
     P9E.addEventListener("click", function () { window.__ujkAuto = false; track("plan990-entry-click"); p9InOpen(); });
