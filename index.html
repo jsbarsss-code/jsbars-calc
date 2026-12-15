@@ -2721,10 +2721,12 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   // ---- 단지 검색: GitHub Actions가 주 1회 만든 정적 JSON만 읽는다 (API 키는 브라우저에 없음) ----
   // 경기 규제지역 15곳: 10·15 대책 12곳 + 2026-07-01 지정 화성 동탄구·용인 기흥구·구리시
   var REG_SGG = { "41290": 1, "41210": 1, "41131": 1, "41133": 1, "41135": 1, "41111": 1, "41115": 1, "41117": 1, "41173": 1, "41465": 1, "41430": 1, "41450": 1, "41597": 1, "41463": 1, "41310": 1 };
-  var TOHEO = { asOf: "2026-12-13", until: "2026-12-31" };   // 20261213-h20: 토지거래허가구역(서울 전역·경기 REG_SGG) 지정 기간 한 곳 — 연장 발표 나면 until·asOf만 고친다
-  window.ujkToheoNote = function () {   // 만료 전: "12-31까지 지정 · 연장 발표 전" / 지난 뒤: 판정은 두고 "지정 연장 여부 확인 필요"
+  var TOHEO = { asOf: "2026-12-15", until: "2026-12-31", bySgg: { "41463": "2027-12-31", "41597": "2027-12-31", "41310": "2027-12-31" } };   // 20261213-h20: 토지거래허가구역 지정 기간 한 곳 — 기본 until(서울 전역·나머지 경기 규제지역 2025-10-20~2026-12-31), bySgg = 기간이 다른 곳(기흥·동탄·구리 2026-07-05~2027-12-31, 경기도 6-30 공고). 연장 발표 나면 여기만 고친다
+  window.ujkToheoNote = function (sgg) {   // 만료 전: 기본 "12-31까지 지정 · 연장 발표 전" / bySgg 지역 "2027-12-31까지 지정" / 지난 뒤: 판정은 두고 "지정 연장 여부 확인 필요"
     var d = new Date(), t = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
-    return t > TOHEO.until ? "지정 연장 여부 확인 필요" : TOHEO.until.slice(5) + "까지 지정 · 연장 발표 전";
+    var u = (sgg && TOHEO.bySgg[sgg]) || TOHEO.until;
+    if (t > u) return "지정 연장 여부 확인 필요";
+    return u === TOHEO.until ? u.slice(5) + "까지 지정 · 연장 발표 전" : u + "까지 지정";
   };
   function regionForSgg(code) { return /^11/.test(code) || REG_SGG[code] ? "reg" : "capital"; }
   function norm(s) { return String(s || "").replace(/[\s()·\-]/g, "").toLowerCase(); }
@@ -2889,7 +2891,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (!cx) { box.hidden = true; return; }
     var a = (cx.a || []).filter(function (v) { return +v[0] === +r.ar; })[0], h = [];
     function pc(x) { var n = Math.round(x * 100); return (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n) + "%"; }
-    if (p.region === "reg") h.push("<p><span class='k'>토지거래허가</span>계약 전 구청 허가 · 산 뒤 2년 실거주 <small class='toh'>" + window.ujkToheoNote() + "</small></p>");
+    if (p.region === "reg") h.push("<p><span class='k'>토지거래허가</span>계약 전 구청 허가 · 산 뒤 2년 실거주 <small class='toh'>" + window.ujkToheoNote(r.sgg) + "</small></p>");
     // 20261215-08: 비교 기준 = 최근 5건 중간값 a[5](최근 1건 a[1]은 저층·직거래 한 건에 흔들림). 12개월 건수 a[4] 3단계: 5건+ 그대로 / 2~4건 '거래 적어요 — 참고만' / 1건 이하 % 안 씀
     if (a) h.push("<p class='bvs-sale'><span class='k'>매매</span>" + (a[4] >= 2 && a[5] > 0 ? "최근 신고 실거래 대비(" + (a[4] >= 5 ? "5건" : "최근 거래") + " 중간값) " + pc(p.price / a[5] - 1) + (a[10] > 0 ? " · 21~22년 최고가의 " + Math.round(p.price / a[10] * 100) + "%" : "") + " · 12개월 거래 " + a[4] + "건" + (a[4] < 5 ? ", 거래 적어요 — 참고만" : "") : "12개월 거래 " + (a[4] || 0) + "건이라 % 비교는 안 해요") + " · <small>층·향·세입자 반영 안 됨</small></p>");
     var x = idx.filter(function (v) { return v[0] === r.id; })[0], best = null;
@@ -4885,7 +4887,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (!c0 || !c0.region) return J.route === "sale" ? "<div class='mfact'>집을 찜하면 토지거래허가구역인지 여기서 바로 알려 드려요.</div>" : "";
     var nm = "<b>" + esc(c0.name || "찜한 집") + "</b>";
     return c0.region === "reg"
-      ? "<div class='mfact'>" + nm + "은 토지거래허가구역이에요. 계약 전에 구청 허가를 받아야 하고, 산 뒤 2년은 직접 살아야 해요. <small class='toh'>" + (window.ujkToheoNote ? window.ujkToheoNote() : "") + "</small></div>"
+      ? "<div class='mfact'>" + nm + "은 토지거래허가구역이에요. 계약 전에 구청 허가를 받아야 하고, 산 뒤 2년은 직접 살아야 해요. <small class='toh'>" + (window.ujkToheoNote ? window.ujkToheoNote(c0.ref && c0.ref.k === "apt" ? c0.ref.sgg : "") : "") + "</small></div>"
       : "<div class='mfact'>" + nm + "은 토지거래허가구역이 아니에요.</div>";
   }
   var STEPS = [[[0], "집 후보 찾기", "우리 돈으로 어디까지 될까?"], [[1, 2], "길·자격 확인", "나도 대출·청약 자격이 될까?"], [[3], "계약금 모으기", "계약금, 언제까지 얼마나?"],
@@ -8352,7 +8354,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         }).join("") + "</div>"
       + "<p data-why='rank'><b>순위</b> 같은 예산 안 · " + p9Copt() + " 안 · 12개월 거래 3건 이상인 단지끼리 센 자리예요. 기준은 고른 걱정(매달 돈 적은 순·출근 짧은 순·새 아파트 순)이고, 고르지 않았으면 출근 짧은 순이에요. 같은 값이면 같은 순위예요.</p>"
       + "<p data-why='peak'><b>21~22년 최고가</b> 2021년부터 2022년 6월까지 같은 면적에서 가장 높았던 실거래예요. 최근 실거래가 그 값의 몇 %인지 보여 드려요.</p>"
-      + "<p data-why='watch'><b>" + P9W + " 확인할 것</b> 최근 거래가 같은 면적 다른 중개 거래의 중간값(최근 6개월, 3건 미만이면 12개월 · 5건 이상일 때만)보다 10% 이상 낮거나 높음 · 12개월 거래 2건 이하 · 준공 30년 이상 · 옆 새 아파트가 이 집보다 낮음(500만원 이상 차이) · 가장 가까운 역까지 걸어서 11분 이상. 토지거래허가구역은 위에 한 번만 써요(" + esc(window.ujkToheoNote ? window.ujkToheoNote() : "") + ").</p>"
+      + "<p data-why='watch'><b>" + P9W + " 확인할 것</b> 최근 거래가 같은 면적 다른 중개 거래의 중간값(최근 6개월, 3건 미만이면 12개월 · 5건 이상일 때만)보다 10% 이상 낮거나 높음 · 12개월 거래 2건 이하 · 준공 30년 이상 · 옆 새 아파트가 이 집보다 낮음(500만원 이상 차이) · 가장 가까운 역까지 걸어서 11분 이상. 토지거래허가구역은 위에 한 번만 써요(" + esc(window.ujkToheoNote ? window.ujkToheoNote((function () { var s = picks.filter(function (p) { return p.reg && p.apt; }).map(function (p) { return p.apt[4]; }); return s.length && s.every(function (x) { return x === s[0]; }) ? s[0] : ""; })()) : "") + ").</p>"
       + "<p data-why='law'>" + esc(p9Why("law")) + "</p><p data-why='px'><b>가격</b> " + esc(p9Why("px")) + "</p><p data-why='com'><b>출근</b> " + esc(p9Why("com")) + "</p><p data-why='pay'><b>매달 은행</b> " + esc(p9Why("pay")) + "</p>"
       + "<p><b>옆 새 아파트</b> 직선 1.5km 안에서 준공 5년 이상 새것, 같은 타입 전용 ±3㎡, 12개월 안 거래 1건 이상인 곳만 봐요. 세대수·거래가 적은 곳은 빼고, 여럿이면 가장 가까운 1곳(거리가 같으면 최근 거래)이에요. 맞는 곳이 없으면 줄을 안 보여 드려요.</p>"
       + "<p>고른 기준으로 줄 세운 참고용 추정이에요. 집을 정하는 건 임장과 서류 확인 뒤예요.</p></details>";
