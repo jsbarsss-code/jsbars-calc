@@ -7520,7 +7520,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         if (proj) keys.forEach(function (k) { try {   // '먼저 볼' 말풍선 자리(점 위 약 52px·폭 180px)는 비워 둔다
           var c = proj.containerPointFromCoords(LL(k.x, k.y)); placed.push([c.x - 92, c.y - 60, c.x + 92, c.y + 4]);
         } catch (e) {} });
-        pts.forEach(function (x) {   // 12-12: 나중에 만든 점(dotFill·동 묶음)도 같은 판정 — x.el 있는 것 전부
+        lab.concat(pts.filter(function (x) { return lab.indexOf(x) < 0; })).forEach(function (x) {   // 12-12: 나중에 만든 점(dotFill·동 묶음)도 같은 판정 — x.el 있는 것 전부. 20261215-04 ②: 숫자로 볼 곳(lab — 예산 안 → 목록 순서)이 먼저 자리를 잡는다(저장값 신대방 0곳: 목록 1위 광명아크포레자이위브 숫자가 바로 옆 3위 철산역 숫자에 밀려 점이 됐다 — 출근 짧은 순으로 돌았다)
           if (!x.el || keyEls.indexOf(x.p) >= 0) return;
           var hide = !x.el.textContent || (wide ? lab.indexOf(x) < 0 : x.j === "out" && !res.near && anyIn && lab.indexOf(x) < 0);   // 12-12 map-fit: 예산 크게 넘는 곳(부족 > 가격 10%)은 숫자 말풍선 대신 작은 점 — 예산 안 숫자가 눈에 띄게(뚝섬 60분: 회색 '−10억~−141억'만 보였다). '여기 얼마'는 가격이 답, 예산 안·조금 넘침이 한 곳도 없으면(0곳) 가장 덜 모자란 곳 숫자가 답이라 그대로
           if (!hide && proj) { try {   // 라벨 상자(글자 수로 폭 어림)끼리 겹치면 뒤 순위는 점으로
