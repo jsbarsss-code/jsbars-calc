@@ -7056,6 +7056,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       });
       if (box._cpaN) box._cpaN(pts.filter(function (x) { return x.p._cpa; }).length);
       if (box._cpaList) box._cpaList(tgOn("cpa"));   // 12-12 업무판 20261212-14 ②: 목록·곳 수도 같은 기준
+      if (box._zs) try { box._zs(); } catch (e) {}   // 20261215-04 ①: 열쇠 말풍선 끝 '· 초품아'가 학교 자료를 받은 뒤 붙어 말풍선이 넓어진다(실제 카카오 PC 광화문: 충무로엘크루메크로시티2차 186 → 220px) → 겹침 판정(열쇠 아이콘만·이름표 자리·동 묶음)을 다시. 그 전 판정에선 안 겹쳐 이름표가 덮인 채 남았다
     });
   }
   function budOpen(fid) {   // 예산 칸 열기(지도 예산 칩·결과 머리 '바꾸기' 공통) — fid 칸으로 커서
@@ -7288,7 +7289,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         });
       };
       grpText();
-      box._pts = pts; cpaApply(box);   // 초품아 표시(학교 데이터는 한 번만 받는다)
+      box._pts = pts; box._zs = null; cpaApply(box);   // 초품아 표시(학교 데이터는 한 번만 받는다)
       var zcs = [];
       if (res.origin && res.stations && window.kakao.maps.Circle) {   // 출근 권역: 정한 시간 안에 닿는 역 둘레(걸어서 약 10분)를 옅게 — 진할수록 역이 몰린 곳
         // 12-08 점검: 넓게 볼 때 원 수백 개가 겹쳐 '멍 자국'처럼 보였다 → 단지가 보이는 확대(5단계 이하)에서만, 더 옅게
@@ -7552,7 +7553,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         var W = cv.clientWidth, H = cv.clientHeight;
         if (!g.all.some(function (x) { var c = pj.containerPointFromCoords(LL(x.x, x.y)); return c.x >= 0 && c.x <= W && c.y >= 0 && c.y <= H; })) box._dongOff();
       });
-      box._fit(); dotFill(); lblSet(); zoneSet(); box._lbl = lblSet; box._keyP = keySet;
+      box._fit(); dotFill(); lblSet(); zoneSet(); box._lbl = lblSet; box._keyP = keySet; box._zs = zoneSet;
       [box.querySelector(".fmkeys"), box._keysL].forEach(function (strip) {   // '먼저 볼 3곳' 카드: 휴대폰 = 지도 아래쪽에 떠 있는 띠, PC = 왼쪽 목록 맨 위
         if (!strip) return;
         strip.innerHTML = keys.map(function (x, i) {
