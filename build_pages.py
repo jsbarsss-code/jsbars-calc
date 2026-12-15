@@ -46,13 +46,15 @@ def reg_cost(price):   # 등기비 어림(만원) — index.html regCost와 같�
     return round(min(300, max(50, price * 0.002))) if price > 0 else 0
 
 
-def broker_fee(price):
+def broker_fee(price):   # index.html brokerFee와 같게: 상한(부가세 전) 적용 뒤 부가세 10% 포함 ×1.1, 반올림 없음
     if price < 5000:
-        return min(price * 0.006, 25)
-    if price < 20000:
-        return min(price * 0.005, 80)
-    r = 0.4 if price < 90000 else 0.5 if price < 120000 else 0.6 if price < 150000 else 0.7
-    return price * r / 100
+        fee = min(price * 0.006, 25)
+    elif price < 20000:
+        fee = min(price * 0.005, 80)
+    else:
+        r = 0.4 if price < 90000 else 0.5 if price < 120000 else 0.6 if price < 150000 else 0.7
+        fee = price * r / 100
+    return fee * 1.1
 
 
 def plan_for(price, region, first, fee=True):
