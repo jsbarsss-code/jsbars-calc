@@ -914,19 +914,19 @@ details.ask[open] > summary::after { content: " ⌃"; }
 .fmchip.lbl { font-weight: 600; color: #4b5466; }
 .fmchip.lbl b { color: #141a26; margin-left: 3px; }
 .fmchip.cond.set { border-color: #14284b; }
-.p9head { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0 0 8px; padding: 10px 12px; border: 0; border-radius: 10px; background: var(--brand); color: var(--on-brand, #f1f4f9); font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; }
+.p9head { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; margin: 0 0 8px; padding: 6px 12px; border: 0; border-radius: 10px; background: var(--brand); color: var(--on-brand, #f1f4f9); font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; }
 .p9head[hidden] { display: none; }
 .p9head span { color: inherit; font-size: inherit; gap: 0; align-items: stretch; }   /* 시트 손잡이(.fmgrab span·i·b·em) 모양이 카드 안으로 새지 않게 */
 .p9head .p9hn { flex: none; display: inline-flex; align-items: center; }
 .p9head .p9hn i { display: block; flex: none; width: 21px; height: 21px; margin: 0 0 0 -3px; border-radius: 50%; border: 2px solid var(--brand); background: var(--key-on-brand); color: #14284b; font-style: normal; font-size: 12px; font-weight: 800; line-height: 17px; text-align: center; }
 .p9head .p9hn i:first-child { margin-left: 0; }
 .p9head .p9ht { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
-.p9head .p9ht b { max-width: 100%; font-size: 16px; font-weight: 800; color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.p9head .p9ht small { display: block; max-width: 100%; font-size: 12.5px; color: var(--on-brand-2, rgba(241, 244, 249, .74)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p9head .p9ht b { max-width: 100%; font-size: 16px; line-height: 1.3; font-weight: 800; color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p9head .p9ht small { display: block; max-width: 100%; font-size: 12.5px; line-height: 1.35; color: var(--on-brand-2, rgba(241, 244, 249, .74)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .p9head .p9ht small em { display: inline; width: auto; height: auto; margin: 0; border: 0; border-radius: 0; background: none; font-style: normal; font-weight: 800; color: var(--key-on-brand); }
 .p9head::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: 4px; border-right: 2px solid currentColor; border-top: 2px solid currentColor; transform: rotate(45deg); }
 .p9head:focus-visible { outline: 3px solid var(--key-on-brand); outline-offset: 2px; }
-.fmgrab .p9head { margin: 0 0 8px; }
+.fmgrab .p9head { margin: 0 0 5px; }
 .fmbox.p9on .p9head, .fmbox.p9gon .p9head, .fmleft.gmode .p9head { display: none !important; }
 @media (max-width: 959px) { .fmleft > .p9head { display: none !important; } }   /* 휴대폰은 시트 손잡이 밑 카드 한 장만(목록이 시트 안으로 들어가도 두 장이 되지 않게) */
 @media (min-width: 960px) { .fmchip.lbl { display: none; } }   /* PC는 지도 숫자 네 칸 줄(.fmmode)이 그대로 있다 */
@@ -7723,7 +7723,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var peekH = function (h) {   // 12-12 map-fit-fix(업무판 20261212-09 ①): 접힘 = 손잡이 + 첫 줄(먼저 볼 집 카드 또는 목록 1위)의 글자 한 줄 — 옛 84px는 아래 탭 줄에 가려 첫 줄이 20px(저장값 0px)만 보였다
       var g = grab.offsetHeight || 57, tb = document.querySelector(".wrap > .tabs"), ov = 0;
       if (tb && box.classList.contains("full") && getComputedStyle(tb).position === "fixed") { var tr = tb.getBoundingClientRect(), br = sh.parentNode.getBoundingClientRect(); if (tr.height && tr.top < br.bottom) ov = Math.round(br.bottom - tr.top); }   // 아래 탭 줄이 지도 칸 끝을 덮는 만큼
-      return Math.min(Math.round(h * 0.3), g + 48 + ov);
+      return Math.min(Math.round(h * (grab.querySelector(".p9head") && grab.querySelector(".p9head").offsetHeight ? 0.34 : 0.3)), g + 48 + ov);   // rel-1215d: 우리집 후보 카드가 있으면 상한 34%(375×667에서도 카드 + 목록 첫 줄 글자 한 줄)
     };
     var vis = function (at) { var h = H(); return at === "full" ? h - 8 : at === "half" ? Math.round(h * (box.classList.contains("p9gon") && innerHeight <= 700 ? 0.585 : 0.55)) : at === "tall" ? Math.round(h * 0.68) : at === "hide" ? 0 : peekH(h); };   // tall: 20261214-g1 3차 가이드 줄 펼침(위에 그 핀이 보일 만큼 지도를 남긴다)   // 접힘 = 손잡이 + 첫 줄 한 줄(12-08 밤: 지도가 메인)
     box._snap = function (at, quiet) {
