@@ -1068,6 +1068,12 @@ details.ask[open] > summary::after { content: " ⌃"; }
   .fmbox.full .p9g.p9list .p9nm { line-height: 1.25; }
   .fmbox.full .p9g.p9list .p9chips { margin-top: 1px; }
   .fmbox.full .p9g.p9list .p9chips .tag { line-height: 1.45; }
+  /* 20261216-02: 검색 뒤 질문 시트(.p9g 목록 아님) — 생애 첫 집 질문이 들어간 뒤 '내 조건 우리집 후보 보기'가 아래 탭에 가려 여백·줄 간격만 좁힘(글자·순서 그대로, 812·844는 안 건드림) */
+  .fmbox.full .p9g:not(.p9list) > .fmx { margin: 0 0 2px; padding: 5px 0; }
+  .fmbox.full .p9g:not(.p9list) > h3 { margin: 0 0 4px; line-height: 1.3; }
+  .fmbox.full .p9g:not(.p9list) .p9have, .fmbox.full .p9g:not(.p9list) :is(.p9q, .p9fq) > p { line-height: 1.4; }
+  .fmbox.full .p9g:not(.p9list) :is(.p9q, .p9fq) { margin-top: 8px; gap: 4px; }
+  .fmbox.full .p9g:not(.p9list) .p9go { margin-top: 8px; }
 }
 .p9g .p9rvin { position: relative; height: 206px; margin-top: 8px; border-radius: 8px; overflow: hidden; background: var(--bg); }
 /* 20261214-g1 3차 지도: 가이드가 열린 동안 같은 지도에 고른 곳 번호 핀(다른 점은 흐리게), [로드뷰 보기]는 위쪽 지도 자리를 로드뷰로 */
