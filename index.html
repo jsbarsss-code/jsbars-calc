@@ -936,6 +936,7 @@ details.ask[open] > summary::after { content: " ⌃"; }
 .fmleft.gmode > :not(.p9g) { display: none !important; }
 .p9g .fmx { display: block; margin: 4px 0 4px; padding: 8px 0; font-size: 15.5px; font-weight: 700; color: var(--accent); text-decoration: none; }
 :is(.p9g, .p9in) h3 { margin: 4px 0 6px; font-size: 18px; font-weight: 800; }
+.p9g h3 .p9hd { font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }   /* rel-1215c: 머리 '내 조건 우리집 후보 N곳'이 길어져 기준일은 작은 글자로 — 오른쪽 '← 목록으로' 옆 한 줄(375 폭 남는 약 9px) 유지, 줄이 늘면 3곳이 아래 탭 밑으로 밀린다 */
 :is(.p9g, .p9in) p { margin: 0; }
 :is(.p9g, .p9in) .p9have { font-size: 14.5px; color: var(--muted); }
 :is(.p9g, .p9in) .p9q { margin-top: 14px; display: grid; gap: 6px; }
@@ -8159,7 +8160,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       picks.forEach(function (p, i) { if (p.reg) regs.push(i + 1); });
       var ans = [P9WORRYL[a.worry], esc(res.o2 ? res.o1 + "·" + res.o2 : res.o1), filt === "cpa" ? "초등학교 5분 안" : ""].filter(Boolean).join(" · ");
       // rel-1215: 출근 분은 고른 답 줄에서 뺐다(긴 역 이름이면 2줄 → 1줄). rel-1215c(대표 확정 12-15): 머리는 '내 조건 우리집 후보 N곳' — 역은 고른 답 줄, 분은 순위 머리('45분 안 · …')에 남아 있다
-      h += "<h3 data-p990='head'>내 조건 우리집 후보 " + picks.filter(p9InC).length + "곳 · " + (d.b ? p9md(d.b) : p9day(Date.now())) + " 기준</h3>"
+      h += "<h3 data-p990='head'>내 조건 우리집 후보 " + picks.filter(p9InC).length + "곳<small class='p9hd'> · " + (d.b ? p9md(d.b) : p9day(Date.now())) + " 기준</small></h3>"
         + "<p class='p9trust' data-p990='trust'><span class='p9tg'><span class='p9tk'>만든 사람</span><a href='https://blog.naver.com/jsbars' target='_blank' rel='noopener'>jsbars 블로그</a> 운영자</span><span class='p9tg'><span class='p9tk'>숫자</span><button type='button' class='txtbtn strong' data-p9calc>국토부 실거래</button></span></p>"
         + "<p class='p9tip' data-p990='why'>" + ans + " → " + (P9RKL[a.worry] ? P9RKL[a.worry] + "으로 골랐어요" : "출근·남는 돈·거래 수를 함께 보고 골랐어요") + "</p>"
         + (sh || ex ? "<p class='p9com' data-p990='share'>" + esc(sh) + (ex ? (sh ? " · " : "") + "예시 예산 <button type='button' class='txtbtn strong' data-p9='bud'>내 예산 넣기</button>" : "") + "</p>" : "")
