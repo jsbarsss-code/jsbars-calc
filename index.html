@@ -971,6 +971,9 @@ details.ask[open] > summary::after { content: " ⌃"; }
 .p9in .p9inh .txtbtn { min-height: 36px; padding: 6px 4px; }
 .p9in .row2 { margin: 0; }
 .p9in .p9q { margin-top: 4px; }
+.p9in .p9fq { margin-top: 4px; display: grid; gap: 6px; }   /* fix-p9-first: 생애 첫 집 질문 — 걱정 질문과 같은 모양(.p9q 개수는 검사가 세서 클래스만 다름) */
+.p9in .p9fq > p { font-size: 15.5px; font-weight: 700; }
+.p9in .p9fq > p small { font-weight: 400; color: var(--muted); font-size: 14.5px; }
 .p9in .p9go { margin-top: 6px; }
 .p9dim[hidden] { display: none; }
 @media (max-width: 959px) {
@@ -8143,7 +8146,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     ["worry", "가장 걱정되는 것 하나만 골라 주세요", [["pay", "매달 갚을 돈"], ["com", "출근 시간"], ["old", "집 상태·연식"]]]];
   function p9Have(res) {   // 이미 넣은 조건 한 줄(다시 묻지 않는다). 예시 예산이면 예시라고 말한다
     var s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null, ex = !s || s.example;
-    return "<p class='p9have'>" + (ex ? "예시 예산으로 계산해요: " : "이미 넣은 조건으로 계산해요: ") + (s ? "연봉 " + won(s.salary) + " · 현금 " + won(s.cash) + " · " : "")
+    return "<p class='p9have'>" + (ex ? "예시 예산으로 계산해요: " : "이미 넣은 조건으로 계산해요: ") + (s ? "연봉 " + won(s.salary) + " · 현금 " + won(s.cash) + " · " + (s.first ? "생애 첫 집 · " : "") : "")
       + esc(res.o2 ? res.o1 + "·" + res.o2 : res.o1) + " 출근 " + copt.min + "분" + (copt.tr < 9 ? " · 환승 " + (copt.tr ? copt.tr + "번까지" : "없이") : "")
       + (ex ? " <button type='button' class='txtbtn strong' data-p9='bud'>내 예산 넣기</button>" : "") + "</p>";
   }
@@ -8345,7 +8348,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       + "<button type='button' data-p9m='work'>출근역 바꾸기</button><button type='button' data-p9m='bud'>예산 바꾸기</button>"
       + (filt === "cpa" ? "<button type='button' data-p9m='all'>학교 조건 빼기</button>" : "<button type='button' data-p9m='cpa'>초등학교 가까운 곳</button>") + "</div>"
       + (p9IsOpen() ? "<p class='p9open' data-p990='open'>30일 열림 · " + p9day(p9St().u) + "까지</p>" : "") + "</div>";
-    h += "<p class='p9asof' data-p990='asof'>기준: 실거래 " + esc(d.bs || "반영일 확인 중") + " 반영 · 대출 규칙 " + esc(d.as) + " · 출근·매달 은행은 가정 · 추천·중개 아님</p>";   // 고칠 것 6(12-14 유저 관점 재검토): 줄 세운 3곳을 추천 순위로 읽지 않게 — 가이드 안의 '추천'은 이 문구 한 곳만(검사 금지어 예외도 이 문구 그대로)
+    var sf = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null;   // fix-p9-first: 생애 첫 집으로 계산했으면 기준 줄에 한 마디(꺼짐이면 지금 글 그대로)
+    h += "<p class='p9asof' data-p990='asof'>기준: 실거래 " + esc(d.bs || "반영일 확인 중") + " 반영 · 대출 규칙 " + esc(d.as) + (sf && sf.first && !sf.ltvMine ? " · 생애 첫 집 기준" : "") + " · 출근·매달 은행은 가정 · 추천·중개 아님</p>";   // 고칠 것 6(12-14 유저 관점 재검토): 줄 세운 3곳을 추천 순위로 읽지 않게 — 가이드 안의 '추천'은 이 문구 한 곳만(검사 금지어 예외도 이 문구 그대로)
     if (picks.length) h += "<details class='p9calc' data-p990='calc'><summary>계산 근거 보기</summary>"
       + "<div data-p990='nums'>" + picks.map(function (p, i) {
           var o = fOf(p).o, g = Math.round(o.gap), mo = window.ujkPayAt ? Math.round(window.ujkPayAt(o.price, p.reg ? "reg" : "capital").m) : 0, tot = p.tot != null ? (p.tot2 != null ? Math.max(p.tot, p.tot2) : p.tot) : null;
@@ -8723,6 +8727,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       + p9QHTML(P9Q.slice(0, 1), a)
       + "<div class='row2'><label class='f'>연봉 (세전)<span class='inrow'><input type='number' min='0' step='100' inputmode='numeric' data-p9in='sal' value='" + sv + "' placeholder='예: " + (Math.round(+s.salary) || 6000) + "'><span class='unit'>만원</span></span></label>"
       + "<label class='f'>꺼낼 수 있는 현금<span class='inrow'><input type='number' min='0' step='500' inputmode='numeric' data-p9in='cash' value='" + cv + "' placeholder='예: " + (Math.round(+s.cash) || 25000) + "'><span class='unit'>만원</span></span></label></div>"
+      + p9FirstQ()
       + p9QHTML(P9Q.slice(1), a)
       + "<button type='button' class='btn p9go' data-p9e='go'>내 조건 우리집 후보 보기</button>"
       + "<p class='p9fine'>" + p9Fine() + "</p>";
@@ -8740,6 +8745,13 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (narrow.matches) { P9DIM.hidden = false; document.documentElement.classList.add("fwsheet"); layerOpen("p9in", function () { p9InClose(true); }); }
     else try { P9IN.scrollIntoView({ block: "nearest" }); } catch (e) {}
   }
+  function p9FirstQ() {   // fix-p9-first(업무 20261215-12): 생애 첫 집을 한 장에서 묻는다 — 고르면 첫 화면 '생애 첫 집이에요'(#sFirst)에 넣고, 안 고르면 그 값 그대로. 갈아타기를 켠 사람은 묻지 않는다(첫 집이 아님)
+    if ($("sHas").checked) return "";
+    var cur = $("sFirst").checked, f = p9.inFirst || "";
+    if (f && (f === "y") !== cur) f = p9.inFirst = "";   // 그 뒤 첫 화면에서 직접 바꿨으면 지난 답을 다시 넣지 않는다(사람이 고친 값 우선)
+    return "<div class='p9fq' data-q='first'><p>생애 첫 집이에요? <small>집을 산 적이 없으면 예 · 안 고르면 " + (cur ? "예" : "아니요") + "로 계산해요</small></p><div class='p9qb' role='group' aria-label='생애 첫 집이에요?'>"
+      + [["y", "예"], ["n", "아니요"]].map(function (o) { return "<button type='button' data-p9f='" + o[0] + "' aria-pressed='" + (f === o[0]) + "'>" + o[1] + "</button>"; }).join("") + "</div></div>";
+  }
   function p9InClose(fromBack) {
     if (!P9IN || P9IN.hidden) return;
     P9IN.hidden = true; P9IN.innerHTML = ""; P9DIM.hidden = true;
@@ -8751,6 +8763,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var k = t.getAttribute("data-p9e");
     if (k === "close") { p9InClose(); return; }
     if (k === "go") { p9InGo(); return; }
+    if (t.getAttribute("data-p9f")) { var fv = t.getAttribute("data-p9f"); p9.inFirst = p9.inFirst === fv ? "" : fv; Array.prototype.forEach.call(t.parentNode.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-p9f") === p9.inFirst ? "true" : "false"); }); return; }   // 같은 답을 다시 누르면 풀림(안 고름 = 첫 화면 값)
     if (t.getAttribute("data-p9") === "pay") { p9Pay(null, P9IN, t.closest(".p9pay")); return; }
     if (t.getAttribute("data-p9a")) p9Toggle(P9IN, t, p9.inAns = p9.inAns || {});
   }
@@ -8770,6 +8783,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       if (sv != null && (!mine0 || sv !== Math.round(+$("sSalary").value))) { if (payMode === "net") setPay("gross"); $("sSalary").value = sv; fire("sSalary"); }
       if (cv != null && (!mine0 || cv !== Math.round(+$("sCash").value))) { $("sCash").value = cv; fire("sCash"); }
       if (sv != null || cv != null) window.ujkMoneyMine = true;
+      var fq = p9.inFirst; if (fq && !$("sFirst").disabled && $("sFirst").checked !== (fq === "y")) { $("sFirst").checked = fq === "y"; fire("sFirst", "change"); }   // 생애 첫 집 답(고른 사람만) — 첫 화면 칸과 같은 길(pass·기억 규칙 그대로)
+      if (fq) track("plan990-first-" + fq);
       clearTimeout(schedule.t); lastRes = keep;
       p9.pend = { ans: Object.assign({}, a), filt: "", t: Date.now(), entry: 1 };
       p9InClose();
