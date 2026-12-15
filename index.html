@@ -7376,9 +7376,14 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
           if (fewIn) lab.forEach(function (x) { if (must.indexOf(x) < 0) must.push(x); });
           if (!must.length) must = pts.filter(function (x) { return x.j === "in"; }).sort(function (a, c) { return dd(a) - dd(c); }).slice(0, 3);   // 유력 후보가 없으면 가까운 예산 안 3곳
           var pxC = function (dx, dy) {   // 12-12 map-fit-fix 2차: 출근역을 칸 한가운데서 (dx, dy)px 옮긴 자리에 두게 가운데를 바로 정한다. panBy는 진짜 카카오에서 부드럽게(비동기) 움직여, 바로 뒤 계산이 옮기기 전 화면으로 돌았다
-            map.setCenter(LL(res.at[0], res.at[1])); if (!dx && !dy) return true;
+            map.setCenter(LL(res.at[0], res.at[1]));
             var pj = map.getProjection && map.getProjection();
-            if (pj && pj.coordsFromContainerPoint && kakao.maps.Point) { map.setCenter(pj.coordsFromContainerPoint(new kakao.maps.Point(cv.clientWidth / 2 - dx, cv.clientHeight / 2 - dy))); return true; }
+            if (pj && pj.coordsFromContainerPoint && pj.containerPointFromCoords && kakao.maps.Point) {   // rel-1215e: 가운데가 칸 한가운데에 그려진다고 가정하지 않는다 — 방금 가운데로 둔 출근역이 그려진 자리(p0)에서 목표까지 옮긴다. 진짜 카카오는 p0 = 칸 한가운데라 예전과 같고, 여백 치우침이 남는 지도(검사용 가짜 지도)에선 예전 식이 치우침만큼 두 번 옮겨 저장값 판교·광교 출근역 핀이 지도 칸 위(y 18·−40)로 나갔다
+              var p0 = pj.containerPointFromCoords(LL(res.at[0], res.at[1])), tx = cv.clientWidth / 2 + dx, ty = cv.clientHeight / 2 + dy;
+              if (Math.abs(p0.x - tx) <= 1 && Math.abs(p0.y - ty) <= 1) return true;
+              map.setCenter(pj.coordsFromContainerPoint(new kakao.maps.Point(2 * p0.x - tx, 2 * p0.y - ty))); return true;
+            }
+            if (!dx && !dy) return true;
             if (map.panBy) { map.panBy(-dx, -dy); return true; }
             return false;
           };
@@ -7388,7 +7393,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
           var kT = keys.length ? Math.min(75, Math.max.apply(null, keys.map(function (k) { return kSz(k)[1]; })) - 8) : 0;   // 열쇠 말풍선은 점 위로 떠 있다 → 위 여백을 그만큼 더
           var cf = function (list, e) { var nb = new kakao.maps.LatLngBounds(); ats.forEach(function (a) { nb.extend(LL(a[0], a[1])); }); list.forEach(function (x) { nb.extend(LL(x.x, x.y)); }); map.setBounds(nb, mT + kT + e[0], side + e[1], mB + 30 + e[2], side + e[3]); };   // 아래 +30 = 출근역 이름표
           var over = function () {   // 열쇠 말풍선·출근역 이름표가 지도 칸 밖이거나 위 검색·칩 줄·아래 시트에 덮이는 만큼(위·오른쪽·아래·왼쪽 px)
-            var proj = map.getProjection && map.getProjection(), W = cv.clientWidth, H = cv.clientHeight, q = padM(), t = q[0] + 2, bt = H - q[1] - 2, o = [0, 0, 0, 0]; if (!proj) return o;
+            var proj = map.getProjection && map.getProjection(), W = cv.clientWidth, H = cv.clientHeight, q = padM(), t = Math.max(q[0], mT - 8) + 2, bt = H - Math.max(q[1], mB - 8) - 2, o = [0, 0, 0, 0]; if (!proj) return o;   // rel-1215e: 보이는 칸은 atSeen·lbSeen(visA)과 같은 기준 — 칩 줄 1층(B안)이 되며 맞춤 때 padM 위가 55px로 작아져 핀이 위 여백 130 끝(y 130)에 붙은 채 '잘림 없음'으로 넘어가고, 뒤 atSeen(위 122 + 핀 19)만 '안 보임'이라 출근역 중심 대체로 빠져 가장 덜 모자란 곳 숫자가 칸 밖(저장값 판교·광교 보이는 숫자 0)
             keys.forEach(function (k) { try {
               var c = proj.containerPointFromCoords(LL(k.x, k.y)), sz = kSz(k), hw = Math.min(sz[0], W / 2 - 6);
               o[0] = Math.max(o[0], t - (c.y - sz[1])); o[1] = Math.max(o[1], c.x + hw - (W - 2)); o[2] = Math.max(o[2], c.y + 4 - bt); o[3] = Math.max(o[3], 2 - (c.x - hw));
