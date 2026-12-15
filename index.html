@@ -2887,7 +2887,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var a = (cx.a || []).filter(function (v) { return +v[0] === +r.ar; })[0], h = [];
     function pc(x) { var n = Math.round(x * 100); return (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n) + "%"; }
     if (p.region === "reg") h.push("<p><span class='k'>토지거래허가</span>계약 전 구청 허가 · 산 뒤 2년 실거주 <small class='toh'>" + window.ujkToheoNote() + "</small></p>");
-    if (a) h.push("<p class='bvs-sale'><span class='k'>매매</span>최근 신고 실거래 대비 " + pc(p.price / a[1] - 1) + (a[10] > 0 ? " · 21~22년 최고가의 " + Math.round(p.price / a[10] * 100) + "%" : "") + " · 12개월 거래 " + a[4] + "건" + (a[4] <= 2 ? " <small>거래 적음</small>" : "") + "</p>");
+    // 20261215-08: 비교 기준 = 최근 5건 중간값 a[5](최근 1건 a[1]은 저층·직거래 한 건에 흔들림). 12개월 건수 a[4] 3단계: 5건+ 그대로 / 2~4건 '거래 적어요 — 참고만' / 1건 이하 % 안 씀
+    if (a) h.push("<p class='bvs-sale'><span class='k'>매매</span>" + (a[4] >= 2 && a[5] > 0 ? "최근 신고 실거래 대비(" + (a[4] >= 5 ? "5건" : "최근 거래") + " 중간값) " + pc(p.price / a[5] - 1) + (a[10] > 0 ? " · 21~22년 최고가의 " + Math.round(p.price / a[10] * 100) + "%" : "") + " · 12개월 거래 " + a[4] + "건" + (a[4] < 5 ? ", 거래 적어요 — 참고만" : "") : "12개월 거래 " + (a[4] || 0) + "건이라 % 비교는 안 해요") + " · <small>층·향·세입자 반영 안 됨</small></p>");
     var x = idx.filter(function (v) { return v[0] === r.id; })[0], best = null;
     if (x) {
       var tk = String(x[3] || "").split(" ").filter(Boolean);
@@ -3006,7 +3007,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         return chip(esc(pyeong(a[0], 0, "")) + " · 전용 " + a[0] + "㎡ · " + rooms(a[0], cx.y) + " <b>" + won(a[1]) + "</b><small>" + a[2] + " · " + esc(a[3]) + "층 · 최근 12개월 " + a[4] + "건" + (sig ? " · " + sig : "") + "</small>", function () {
           pickedRef = { k: "apt", id: x[0], sgg: code, ar: a[0], d: a[2] };
           fill(cx.n + " " + pyeong(a[0], 0, "").replace("약 ", "") + "(" + a[0] + "㎡)", a[1], regionForSgg(code),
-            "최근 거래가(" + a[2] + ")로 채웠어요. 최근 5건 중간값 " + won(a[5]) + " · 12개월 최고 " + won(a[6]) + (sig ? " · " + sig : "") + ". 규제지역 여부는 직접 확인해 주세요.");
+            "최근 거래가(" + a[2] + ")로 채웠어요. 최근 5건 중간값 " + won(a[5]) + " · 12개월 최고 " + won(a[6]) + (sig ? " · " + sig : "") + ".");   // 20261215-08: '규제지역 여부는 직접 확인' 문장은 빼고(지역은 시군구로 자동) 매매 줄 '층·향·세입자 반영 안 됨'이 그 자리를 대신
         });
       });
       var stTxt = st ? stationGrade(st.d) + esc(st.name) + " 직선 " + meters(st.d) + " · " : "";
