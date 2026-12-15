@@ -230,6 +230,7 @@ h3 { font-size: 15.5px; color: var(--ink); margin: 6px 0 0; }
 .linkbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .budget { font-size: 16px; padding: 12px 0 0; border-top: 1px solid var(--line); color: var(--ink); }
 .budget b { color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.budget .bsub { font-size: 13px; color: var(--muted); }
 .bud { display: inline-block; margin-top: 4px; font-size: 13.5px; font-weight: 700; padding: 1px 6px; border-radius: 4px; font-variant-numeric: tabular-nums; }
 .bud.ok { background: var(--accent-soft); color: var(--accent); }
 .bud.no { background: var(--bad-soft); color: var(--bad); }
@@ -2585,10 +2586,12 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     }
     var share = payShare(p.salary, e.monthly);
     $("fMonthly").innerHTML = won(e.monthly) + "<small>금리 " + pct(p.rate) + ", " + p.years + "년 만기</small>" + (share ? "<small>" + share + "</small>" : "");
-    var mr = maxFor("reg"), mc = maxFor("capital"), cb = read(), yr = cycleMax(cb, "reg"), yc = cycleMax(cb, "capital");
-    var cyc = yc >= mc + 100 ? "5년 주기형이면 약 " + won(yc) + (mr !== mc && yr >= mr + 100 ? "·" + won(yr) : "") + "까지예요(은행 심사 전 어림)." : "";   // 같은 줄에 범위로(20261215-08). 주기형 차이가 100만원 미만이거나 스트레스 금리를 직접 고쳤으면 안 보이고 옛 문장 그대로
+    var mr = maxFor("reg"), mc = maxFor("capital"), cb = read(), yc = cycleMax(cb, "capital");
+    var cyc = yc >= mc + 100;   // 같은 줄에 범위로(20261215-08). 주기형 차이가 100만원 미만이거나 스트레스 금리를 직접 고쳤으면 안 보이고 옛 문장 그대로
     $("budgetLine").innerHTML = !(p.cash > 0 || p.salary > 0) ? "연봉과 현금을 넣으면 어디까지 노려볼 수 있는지 바로 알려 드려요"
-      : cyc ? "변동금리 기준 <b>그 밖 수도권 " + won(mc) + "</b>" + (mr !== mc ? " · <b>규제지역 " + won(mr) + "</b>" : "(규제지역도 같음)") + ", <span class='cycr'>" + cyc + "</span>"
+      : cyc ? (mr !== mc   // 12-15 390에서 2줄(결과 머리가 아래 탭에 가리지 않게): 큰 글자 = 변동금리 한도, 작은 회색 꼬리 = 기준·어림(두 지역 한도가 같으면 '서울·수도권' 한 숫자 = 옛 '규제지역도 같음'. 꼬리에 따로 쓰면 375에서 3줄). 두 지역이 다르면 주기형 숫자는 꼬리에서 빼고(DSR 한도 줄·결과 문장에 있음) '더 커요'만
+          ? "그 밖 수도권 <b>" + won(mc) + "</b> · 규제지역 <b>" + won(mr) + "</b>까지 <span class='bsub cycr'>변동금리 · 주기형은 더 커요 · 어림</span>"
+          : "서울·수도권 <b>" + won(mc) + "</b>까지 · <span class='cycr'>5년 주기형 약 " + won(yc) + "</span> <span class='bsub'>변동금리 · 은행 심사 전 어림</span>")
       : "이 돈이면 <b>그 밖 수도권 " + won(mc) + "</b>까지가 우리집 후보예요." + (mr !== mc ? " 서울·경기 규제지역은 은행이 빌려주는 비율이 낮아 <b>" + won(mr) + "</b>까지예요." : " 서울·경기 규제지역도 같아요.")
       ;
     if (lastRows && !$("results").hidden) renderCandidates();
