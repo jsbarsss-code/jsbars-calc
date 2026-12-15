@@ -7319,13 +7319,14 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         //   12-12 map-fit-fix: 피할 것에 보이는 동 묶음 말풍선도 넣는다. 네 자리 모두 겹치면 덜 겹치는 자리에 두고, 그래도 겹치는 동 묶음은 숨긴다(이름표가 먼저 — 출근역이 어디인지가 지도의 기준)
         var ge = [].filter.call(cv.querySelectorAll(".fmgrp"), function (e) { var r = e.getBoundingClientRect(); return r.width && r.height; });
         var nb = cv.classList.contains("lbl") ? [].map.call(cv.querySelectorAll(".fmdot:not(.nl) > span"), function (e) { return e.getBoundingClientRect(); }) : [];   // 4차: 보이는 숫자 말풍선도 피한다
-        var kb = [].map.call(cv.querySelectorAll(".fmkey:not(.kc)"), function (e) { return e.getBoundingClientRect(); }).concat(ge.map(function (e) { return e.getBoundingClientRect(); })).concat(nb).filter(function (r) { return r.width && r.height; });
+        //   20261215-04 ①: 동 묶음은 숨길 수 있지만 열쇠·숫자 말풍선은 못 숨긴다 → 열쇠·숫자와 겹치는 자리는 묶음과 겹치는 자리보다 늘 나중(PC 광화문 45분: 네 자리 다 겹쳐 '덜 겹치는' 아래 자리를 골랐는데 그 상대가 열쇠 말풍선이라 이름표가 덮인 채 남았다)
+        var kb = [].map.call(cv.querySelectorAll(".fmkey:not(.kc)"), function (e) { return e.getBoundingClientRect(); }).concat(nb).filter(function (r) { return r.width && r.height; }), gb = ge.map(function (e) { return e.getBoundingClientRect(); });
+        var ovA = function (r, list) { var s = 0; list.forEach(function (q) { var w = Math.min(r.right, q.right) - Math.max(r.left, q.left), h = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top); if (w > 0 && h > 0) s += w * h; }); return s; };
         atEls.forEach(function (an) {
           var sp = an.querySelector("span"), pick = "", best = Infinity;
           ["", "up", "rt", "lf"].some(function (c) {
             an.classList.remove("up", "rt", "lf"); if (c) an.classList.add(c);
-            var r = sp.getBoundingClientRect(), hit = 0;
-            kb.forEach(function (q) { var w = Math.min(r.right, q.right) - Math.max(r.left, q.left), h = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top); if (w > 0 && h > 0) hit += w * h; });
+            var r = sp.getBoundingClientRect(), hit = ovA(r, kb) * 1e6 + ovA(r, gb);
             if (hit < best) { best = hit; pick = c; } return !hit;
           });
           an.classList.remove("up", "rt", "lf"); if (pick) an.classList.add(pick);
