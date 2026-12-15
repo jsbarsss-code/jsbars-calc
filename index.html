@@ -1957,7 +1957,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
             <span class="inrow"><input type="number" id="ltv" min="0" max="100" step="5"><span class="unit">%</span></span>
           </label>
         </div>
-        <span class="hint">스트레스 금리와 LTV는 지역·생애최초에 맞춰 자동으로 들어갑니다. 수도권·규제지역 스트레스 금리 하한 3%p(금융위). 생애최초 LTV는 수도권·규제지역 70%, 지방 80%예요(금융위 2025-06).</span>
+        <span class="hint">스트레스 금리와 LTV는 지역·생애최초에 맞춰 자동으로 들어갑니다. 수도권·규제지역 스트레스 금리 하한 3%p(금융위)를 변동금리처럼 다 넣어 계산해요. 5년 혼합형은 80%, 5년 주기형은 40%만 반영돼 한도가 더 나올 수 있어요. 생애최초 LTV는 수도권·규제지역 70%, 지방 80%예요(금융위 2025-06).</span>
       </div>
     </details>
 
@@ -2058,7 +2058,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     <label class="check sl" for="hFirst" hidden><input type="checkbox" id="hFirst"> <span>생애 첫 집이에요 (취득세 최대 200만원 감면 반영)</span></label>
     <label class="check sl" for="hLand" hidden><input type="checkbox" id="hLand"> <span>토지거래허가구역 안의 집이에요 (계약 전에 구청 허가가 필요해요)</span></label>
     <p class="hint sl" hidden>서울 전역과 경기 15곳(분당·과천·광명·동탄 등)이 지정돼 있어요. 기한은 2026년 말(동탄·기흥·구리는 2027년 말)이에요. 지정은 바뀔 수 있으니 계약 전에 구청에 한 번 더 물어보세요.</p>
-    <p class="hint sl" hidden>취득세·중개보수·등기비는 자금 계획과 같은 기준(1주택 기본세율+지방교육세, 법정 상한, 등기비 어림)으로 자동으로 채워져요. 직접 고치면 그 값을 써요.</p>
+    <p class="hint sl" hidden>취득세·중개보수·등기비는 자금 계획과 같은 기준(1주택 기본세율+지방교육세, 법정 상한+부가세, 등기비 어림)으로 자동으로 채워져요. 직접 고치면 그 값을 써요.</p>
     <p class="hint" id="splitLine"></p>
     </div></details>
     <div class="btns"><button type="button" class="btn" id="genPay">납입 일정 만들기</button><button type="button" class="btn ghost" id="loadExample">예시 일정 보기</button></div>
@@ -2197,7 +2197,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     <p class="foot">만든 사람: <a href="https://blog.naver.com/jsbars" target="_blank" rel="noopener">jsbars 블로그</a> 운영자 · 숫자: 국토부 실거래</p>
     <p class="foot"><b>참고용 추정치예요.</b> 실제 대출 한도와 금리는 은행 심사로 정해져요. <span id="sData">국토교통부 실거래가로 매주 갱신해요.</span> 광고받고 올리는 단지는 없어요.</p>
     <details class="footd"><summary>계산 기준과 데이터 출처</summary>
-      <p class="foot"><span id="policyAsOf"></span>계산 기준: 기본 금리 4.98%(한국은행 신규 주담대 평균, 2026-09), 수도권·규제지역 주담대 한도(시가 15억 이하 6억 · 15억~25억 4억 · 25억 초과 2억), DSR 40%, 취득세 1주택 기본세율+지방교육세(감면 뒤 세액의 10%, 생애최초 12억 이하 최대 200만원 감면)·85㎡ 초과 농어촌특별세 0.2%, 중개보수 법정 상한, 등기비 어림(집값 0.2%, 50만~300만원 — 국민주택채권 할인분·법무사 보수·인지세, 법무사 견적마다 달라요).</p>
+      <p class="foot"><span id="policyAsOf"></span>계산 기준: 기본 금리 4.98%(한국은행 신규 주담대 평균, 2026-09), 수도권·규제지역 주담대 한도(시가 15억 이하 6억 · 15억~25억 4억 · 25억 초과 2억), DSR 40%, 취득세 1주택 기본세율+지방교육세(감면 뒤 세액의 10%, 생애최초 12억 이하 최대 200만원 감면)·85㎡ 초과 농어촌특별세 0.2%, 중개보수 법정 상한(부가세 10% 포함), 등기비 어림(집값 0.2%, 50만~300만원 — 국민주택채권 할인분·법무사 보수·인지세, 법무사 견적마다 달라요).</p>
       <p class="foot">데이터 출처: 국토교통부 아파트 매매 실거래가(공공데이터포털), 한국부동산원 청약홈 분양정보. 매주 자동 갱신하며 신고가 늦은 거래는 빠질 수 있어요. 분양가는 주택형별 최고가입니다.</p>
     </details>
     <nav class="footnav" aria-label="더 보기">
@@ -2214,7 +2214,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   var $ = function (id) { return document.getElementById(id); };
   var DEFAULTS = { salary: 6000, cash: 25000, price: 52000, region: "reg", first: true, rate: 4.98, years: 30, debt: 0 };
   var LTV_TABLE = { reg: [40, 70], capital: [70, 70], local: [70, 80] };   // [일반 무주택, 생애최초] — 2025-06-27 금융위 가계부채 대책: 수도권·규제지역 생애최초 80→70%, 지방 80% 유지
-  var STRESS = { reg: 3.0, capital: 3.0, local: 0.75 };
+  var STRESS = { reg: 3.0, capital: 3.0, local: 0.75 };   // 변동금리 기준(100% 반영). 지방 0.75는 3단계 유예값 — 2026-12-31 유예 종료 보도 있음, 확인 필요(바꾸지 않음)
+  var STRESS_CYCLE = 0.4;   // 20261215-08: 3단계 스트레스 DSR — 5년 주기형은 스트레스 금리의 40%, 5년 혼합형 80%(안내문에만), 변동형 100%. 기본 계산은 변동형(보수적), 주기형은 결과 문구의 범위로만
   var POLICY = { asOf: "2026-12-09", label: "10·15 대책과 7월 규제지역 추가(동탄·기흥·구리) 반영" };   // 12-10 대표 승인: 기준일 한 줄. 정책 바뀌면 LTV_TABLE·STRESS·REG_SGG와 이 값만 고친다(주 1회 정책 점검)
   window.ujkPolicy = { asOf: POLICY.asOf, label: POLICY.label };   // 20261212-h19: 990원 가이드의 숫자 옆 '지금 법' 근거가 같은 기준일을 읽는다(사본 — 계산은 여기 값만 쓴다)
   (function () { var el = $("policyAsOf"), d = POLICY.asOf.split("-"); if (el) el.textContent = "대출·세금 규칙 " + (+d[1]) + "월 " + (+d[2]) + "일 확인 · " + POLICY.label + ". "; })();
@@ -2276,7 +2277,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     else if (price < 120000) r = 0.5;
     else if (price < 150000) r = 0.6;
     else r = 0.7;
-    return { rate: r, fee: Math.min(price * r / 100, cap) };
+    return { rate: r, fee: Math.min(price * r / 100, cap) * 1.1, vat: true };   // 20261215-08: 부가세 10% 포함 — 상한(cap)은 부가세 전 금액이라 상한 적용 뒤 ×1.1
   }
   window.ujkCalc = { acqTax: acqTax, brokerFee: brokerFee, regCost: regCost };   // 입주까지 일정 탭(매매)이 같은 공식으로 취득세·중개보수를 채운다
   function evaluate(p) {
@@ -2333,6 +2334,11 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       ltv: ltvTouched ? base.ltv : LTV_TABLE[region][base.first ? 1 : 0],
       stress: stressTouched ? base.stress : STRESS[region]
     });
+  }
+  function cycleMax(base, region) {   // 20261215-08: 5년 주기형이면 살 수 있는 집값(스트레스 금리 × 0.4). 스트레스 금리를 직접 고쳤으면 0(범위 문구 숨김 — 그 값 하나로만 계산)
+    var o = regionOverride(base, region);
+    if (stressTouched || !(o.stress > 0)) return 0;
+    return maxPrice(Object.assign({}, o, { stress: o.stress * STRESS_CYCLE }));
   }
   function budgetGap(price, region) { var b = read(); return b.cash - evaluate(Object.assign(regionOverride(b, region), { price: price })).need; }
   function maxFor(region) { return maxPrice(regionOverride(read(), region)); }
@@ -2562,7 +2568,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       $("aSub").textContent = gap >= 300 ? "세금·중개보수·등기비까지 내고 남는 현금 " + won(gap) + "은 이사·입주 준비 몫으로 두세요." : "모은 현금을 거의 다 쓰는 가격이에요. 이사·입주 준비 비용도 따로 챙겨 두세요.";
     } else {
       a.className = "answer short"; $("aYes").textContent = "열쇠까지 " + won(-gap) + " 남았어요";
-      $("aSub").innerHTML = mpHere > 0 ? "지금 내 돈으로는 " + esc(REGION_NAME[p.region]) + "에서 <b>" + won(mpHere) + "</b>까지가 우리집 후보예요. 이 집을 노린다면 아래 '이 집 열쇠에 필요한 연봉'을 확인해 보세요."
+      var yHere = mpHere > 0 ? cycleMax(p, p.region) : 0;   // 20261215-08: 같은 문장 안 범위(주기형)
+      $("aSub").innerHTML = mpHere > 0 ? "지금 내 돈으로는 " + esc(REGION_NAME[p.region]) + "에서 " + (yHere >= mpHere + 100 ? "변동금리 기준 <b>" + won(mpHere) + "</b>(5년 주기형이면 약 " + won(yHere) + ")" : "<b>" + won(mpHere) + "</b>") + (yHere >= mpHere + 100 ? "까지예요. 이 집에 필요한 연봉은 아래에 있어요." : "까지가 우리집 후보예요. 이 집을 노린다면 아래 '이 집 열쇠에 필요한 연봉'을 확인해 보세요.")
         : "아래 '이 집 열쇠에 필요한 연봉'으로 무엇을 얼마나 늘려야 하는지 확인해 보세요.";
     }
 
@@ -2578,17 +2585,19 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     }
     var share = payShare(p.salary, e.monthly);
     $("fMonthly").innerHTML = won(e.monthly) + "<small>금리 " + pct(p.rate) + ", " + p.years + "년 만기</small>" + (share ? "<small>" + share + "</small>" : "");
-    var mr = maxFor("reg"), mc = maxFor("capital");
-    $("budgetLine").innerHTML = (p.cash > 0 || p.salary > 0)
-      ? "이 돈이면 <b>그 밖 수도권 " + won(mc) + "</b>까지가 우리집 후보예요." + (mr !== mc ? " 서울·경기 규제지역은 은행이 빌려주는 비율이 낮아 <b>" + won(mr) + "</b>까지예요." : " 서울·경기 규제지역도 같아요.")
-      : "연봉과 현금을 넣으면 어디까지 노려볼 수 있는지 바로 알려 드려요";
+    var mr = maxFor("reg"), mc = maxFor("capital"), cb = read(), yr = cycleMax(cb, "reg"), yc = cycleMax(cb, "capital");
+    var cyc = yc >= mc + 100 ? "5년 주기형이면 약 " + won(yc) + (mr !== mc && yr >= mr + 100 ? "·" + won(yr) : "") + "까지예요(은행 심사 전 어림)." : "";   // 같은 줄에 범위로(20261215-08). 주기형 차이가 100만원 미만이거나 스트레스 금리를 직접 고쳤으면 안 보이고 옛 문장 그대로
+    $("budgetLine").innerHTML = !(p.cash > 0 || p.salary > 0) ? "연봉과 현금을 넣으면 어디까지 노려볼 수 있는지 바로 알려 드려요"
+      : cyc ? "변동금리 기준 <b>그 밖 수도권 " + won(mc) + "</b>" + (mr !== mc ? " · <b>규제지역 " + won(mr) + "</b>" : "(규제지역도 같음)") + ", <span class='cycr'>" + cyc + "</span>"
+      : "이 돈이면 <b>그 밖 수도권 " + won(mc) + "</b>까지가 우리집 후보예요." + (mr !== mc ? " 서울·경기 규제지역은 은행이 빌려주는 비율이 낮아 <b>" + won(mr) + "</b>까지예요." : " 서울·경기 규제지역도 같아요.")
+      ;
     if (lastRows && !$("results").hidden) renderCandidates();
     candRender(); houseSumRender(read());   // 칩(aria-pressed)을 그린 뒤 요약(candRender 안에서 찜 집으로 바뀌었을 수 있어 다시 읽는다)
 
     var capTxt = e.cap === Infinity ? "지방은 금액 상한 없음" : (p.price <= 150000 ? "시가 15억 이하" : p.price <= 250000 ? "시가 15억~25억" : "시가 25억 초과");
     var rows = [
       ["ltv", "LTV " + pct(p.ltv), won(p.price) + " × " + pct(p.ltv), e.ltvAmt],
-      ["dsr", "DSR 40%", "연 " + won(e.room) + "까지 상환, 심사 금리 " + pct(p.rate + p.stress), e.dsrAmt],
+      ["dsr", "DSR 40%", "연 " + won(e.room) + "까지 상환, 심사 금리 " + pct(p.rate + p.stress) + " (변동금리 기준" + (!stressTouched && p.stress > 0 ? " · 5년 주기형은 " + pct(p.rate + p.stress * STRESS_CYCLE) + "라 약 " + won(e.room / annuityFactor(p.rate + p.stress * STRESS_CYCLE, p.years)) + "까지" : "") + ")", e.dsrAmt],
       ["cap", "지역 한도", capTxt, e.cap]
     ];
     $("limitRows").innerHTML = rows.map(function (r) {
@@ -2599,7 +2608,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var c = [["집 가격", won(p.price)], ["대출", "− " + won(e.loan)], ["취득세 " + pct(e.tax.rate) + " + 지방교육세", won(e.tax.tax + e.tax.edu)]];
     if (e.tax.relief > 0) c.push(["생애최초 취득세 감면", "− " + won(e.tax.relief)]);
     if (e.tax.farm > 0) c.push(["농어촌특별세 (85㎡ 초과)", won(e.tax.farm)]);
-    c.push(["중개보수 상한 " + pct(e.fee.rate), won(e.fee.fee)]);
+    c.push(["중개보수 상한 " + pct(e.fee.rate) + " (부가세 포함)", won(e.fee.fee)]);
     c.push(["등기비 어림 (채권·법무사·인지세)", won(e.reg)]);
     $("cashRows").innerHTML = c.map(function (r) { return "<tr><td>" + r[0] + '</td><td class="n">' + r[1] + "</td></tr>"; }).join("")
       + '<tr class="total"><td>필요한 현금</td><td class="n">' + won(e.need) + "</td></tr>";
