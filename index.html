@@ -3915,6 +3915,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   document.addEventListener("click", function (ev) {
     var t = ev.target.closest && ev.target.closest("[data-note],[data-ns],[data-nk],[data-nc],[data-nmode],[data-note-share],[data-note-save],[data-note-x],[data-note-login],[data-note-later],[data-nrv-done],[data-nrv-cmp],[data-nrv-me],[data-nrv-field],[data-nrv-pick],[data-nrv-rec]"); if (!t) return;
     if (t.hasAttribute("data-note")) { track("note-open"); noteOpen(+t.getAttribute("data-note")); try { $("noteCard").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} return; }
+    if (t.hasAttribute("data-note-later")) { track("note-gate-later"); $("noteGate").innerHTML = ""; return; }   // 찜 탭 안내 카드·노트 게이트는 초안(draft) 없이도 눌린다 — draft 검사보다 먼저
+    if (t.hasAttribute("data-note-login")) { track("note-gate-login"); if (window.ujkGoAccount) window.ujkGoAccount("note"); return; }
     if (!draft) return;
     var keepM = $("noteM") ? $("noteM").value : draft.m, keepV = $("noteV") ? $("noteV").checked : draft.v;
     draft.m = keepM; draft.v = keepV;
@@ -3939,8 +3941,6 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (t.hasAttribute("data-ns")) { var sv = +t.getAttribute("data-ns"); draft.s = draft.s === sv ? 0 : sv; noteOpen(noteAt, true); return; }
     if (t.hasAttribute("data-nk")) { var k = t.getAttribute("data-nk"), v = +t.getAttribute("data-nv"); if (draft.k[k] === v) delete draft.k[k]; else draft.k[k] = v; noteOpen(noteAt, true); return; }
     if (t.hasAttribute("data-note-x")) { $("noteCard").hidden = true; draft = null; noteAt = -1; noteRv = null; return; }
-    if (t.hasAttribute("data-note-later")) { track("note-gate-later"); $("noteGate").innerHTML = ""; return; }
-    if (t.hasAttribute("data-note-login")) { track("note-gate-login"); if (window.ujkGoAccount) window.ujkGoAccount("note"); return; }
     if (t.hasAttribute("data-note-save")) {
       if (!noteCommit()) return; track("note-save");
       var tt = $("toast"); if (tt) { tt.textContent = "임장 노트를 저장했어요"; tt.hidden = false; clearTimeout(noteOpen.h); noteOpen.h = setTimeout(function () { tt.hidden = true; }, 2200); }
