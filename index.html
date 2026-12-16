@@ -3805,7 +3805,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   window.ujkOpenApt = function (p) { window.ujkOpenInCalc(p, p.f && p.f.o ? p.f.o.area : null); };
   window.ujkOpenStation = function (s) { if (window.ujkFindShow) window.ujkFindShow({ byName: s.name + "역" }); };
   // ---- 담은 후보 비교 가이드: 판단 거리만 나란히(추천 문구 없음) ----
-  var NO30 = "30일 신고 0건 · 신고 늦을 수 있음", NO30T = "신고는 계약 뒤 최대 30일 늦어요";   // 비교표 '확인할 것'(375px 칸 118px에서 2줄 = 옛 문구와 같은 줄 수)
+  var NO30 = "30일 신고 0건(늦을 수 있음)", NO30T = "신고는 계약 뒤 최대 30일 늦어요";   // 비교표 '확인할 것': 옛 문구와 같은 줄 수(375·390 칸 118px 2줄, PC 세 열 약 180px 1줄 — 같은 칸 '토허·규제지역이면 2년 실거주'보다 짧게)
   function cmpFlags(c, cx, a) {
     var f = [];
     if (c.st && c.st.walk > 10) f.push("역까지 도보 약 " + c.st.walk + "분");
