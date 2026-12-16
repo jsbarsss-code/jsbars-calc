@@ -3805,11 +3805,12 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   window.ujkOpenApt = function (p) { window.ujkOpenInCalc(p, p.f && p.f.o ? p.f.o.area : null); };
   window.ujkOpenStation = function (s) { if (window.ujkFindShow) window.ujkFindShow({ byName: s.name + "역" }); };
   // ---- 담은 후보 비교 가이드: 판단 거리만 나란히(추천 문구 없음) ----
+  var NO30 = "30일 신고 0건 · 신고 늦을 수 있음", NO30T = "신고는 계약 뒤 최대 30일 늦어요";   // 비교표 '확인할 것'(375px 칸 118px에서 2줄 = 옛 문구와 같은 줄 수)
   function cmpFlags(c, cx, a) {
     var f = [];
     if (c.st && c.st.walk > 10) f.push("역까지 도보 약 " + c.st.walk + "분");
     if (c.st && c.st.tr >= 2) f.push("환승 " + c.st.tr + "번");
-    if (a && a[7] === 0) f.push("최근 30일 거래 없음");
+    if (a && a[7] === 0) f.push(NO30);   // 20261216-04: 신고는 계약 뒤 최대 30일 늦어 0건이어도 거래가 있었을 수 있다 — '거래 없음'으로 단정하지 않는다
     if (cx && cx.h && cx.h < 300) f.push("300세대 미만 소단지");
     if (cx && cx.y && new Date().getFullYear() - (+cx.y) >= 30) f.push("준공 30년+ (수리·재건축 확인)");
     if (c.region === "reg") f.push("토허·규제지역이면 2년 실거주");
@@ -3844,12 +3845,12 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       + (cols.some(function (k) { return candNews(k.c); }) ? row("찜한 뒤", function (k) { var n = candNews(k.c); return n ? n.txt : "<small>새 소식 없음</small>"; }) : "")
       + row("연식", function (k) { return k.cx && k.cx.y ? esc(ageTxt(k.cx.y)) : k.c.ref && k.c.ref.k === "ps" ? "분양(새 아파트)" : "-"; })
       + row("세대수", function (k) { return k.cx && k.cx.h ? Number(k.cx.h).toLocaleString("ko-KR") + "세대" : "<small>정보 없음 (소규모일 수 있음)</small>"; })
-      + row("최근 거래", function (k) { return k.a ? "30일 " + (k.a[7] || 0) + "건<small>12개월 " + k.a[4] + "건</small>" : "-"; })
+      + row("최근 거래", function (k) { return k.a ? (k.a[7] ? "30일 " + k.a[7] + "건" : "<span title='" + NO30T + "'>30일 신고 0건</span>") + "<small>12개월 " + k.a[4] + "건</small>" : "-"; })
       + row("가격 흐름", function (k) { return k.a ? (flowTxt(k.a) || "-") : "-"; })
       + row("내 임장", function (k) { var n = k.c.note, i = list.indexOf(k.c), cq = n ? chkCount(n, k.c) : null;
           return (n ? "<b>" + (n.s ? n.s + "점" : cq.done ? "체크 " + cq.done + "/" + cq.all : "점수 없음") + "</b><span class='nsum'>" + [n.v ? "가 봤어요" : "", n.s && cq.done ? "체크 " + cq.done + "/" + cq.all : "", cq.bad ? "문제 " + cq.bad : "", noteBad(n) ? "아쉬움 " + noteBad(n) : "", n.m ? "메모 있음" : ""].filter(Boolean).join(" · ") + "</span>" : "")
             + "<button type='button' class='txtbtn strong' data-note='" + i + "'>" + (n ? "노트 보기" : "임장 체크리스트") + "</button>" + (n && !(window.ujkSignedIn && window.ujkSignedIn()) ? "<small class='nlocal'>이 기기에만 저장</small>" : ""); })
-      + row("확인할 것", function (k) { return k.flags.length ? "<span class='warnf'>" + k.flags.map(esc).join("<br>") + "</span>" : "<small>눈에 띄는 것 없음</small>"; })
+      + row("확인할 것", function (k) { return k.flags.length ? "<span class='warnf'>" + k.flags.map(function (t) { return t === NO30 ? "<span title='" + NO30T + "'>" + esc(t) + "</span>" : esc(t); }).join("<br>") + "</span>" : "<small>눈에 띄는 것 없음</small>"; })
       + "<tr class='cpkr'><th scope='row'></th>" + cols.map(function (k, i) { return "<td>" + (picked && i === 0 ? "<button type='button' class='btn' data-cmp-pick='0'>이 집 자금 계획 보기</button>" : "<button type='button' class='btn" + (picked ? " ghost" : "") + "' data-cmp-pick='" + i + "'>이 집으로 정하기</button>") + "</td>"; }).join("") + "</tr>"
       + "</tbody></table></div>"
       + (list.length > 6 ? "<p class='hint'>앞의 6곳만 비교해요. 나머지는 자금 계획 탭 목록에서 보세요.</p>" : "")
