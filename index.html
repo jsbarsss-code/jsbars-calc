@@ -143,7 +143,7 @@ input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px 
 .answer .acts { margin-top: 6px; }
 .bvs { display: grid; gap: 4px; padding: 8px 0 2px; font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; }   /* 20261213-h20 매매 vs 청약 몇 줄 */
 .bvs p { margin: 0; } .bvs .k { color: var(--muted); font-weight: 700; margin-right: 4px; } .bvs small, .toh { color: var(--muted); font-size: 13px; }
-.bvs a { color: var(--accent); } .bvs ol { margin: 0; padding-left: 20px; color: var(--muted); font-size: 14px; }
+.bvs ol { margin: 0; padding-left: 20px; color: var(--muted); font-size: 14px; }
 .fact { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 .fact:last-child { border-bottom: 0; }
 .fact .k { color: var(--muted); font-size: 16px; }
@@ -2898,7 +2898,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var r = (a[8] - a[9]) / a[9] * 100;
     return Math.abs(r) < 1 ? "가격 흐름 보합" : "최근 3개월 " + (r > 0 ? "+" : "−") + Math.abs(r).toFixed(0) + "%";
   }
-  function bvsRender(p) {   // 20261213-h20 매매 vs 청약: 단지 데이터에서 고른 집일 때만 — 매매 한 줄·청약 한 줄·네이버 매물 링크·토허 기간·다음에 확인할 것. 소득·현금은 쓰지 않고 보내지 않는다
+  function bvsRender(p) {   // 20261213-h20 매매 vs 청약: 단지 데이터에서 고른 집일 때만 — 매매 한 줄·청약 한 줄·토허 기간·다음에 확인할 것. 소득·현금은 쓰지 않고 보내지 않는다
     var box = $("aBvs"), r = pickedRef;
     if (!r || r.k !== "apt" || !(p.price > 0)) { box.hidden = true; box.innerHTML = ""; return; }
     var cx = (sggCache[r.sgg] || {})[r.id];
@@ -2922,8 +2922,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       });
     }
     if (best) { var cm = window.ujkTyComp(best.t); h.push("<p class='bvs-sub'><span class='k'>청약</span>" + esc(best.ps.n) + " " + esc(pyeong(best.t[1], best.t[4] || 0, best.t[0])) + " 분양가 <b>" + won(best.t[2]) + "</b>" + (cm ? " · " + esc(cm) : "") + " · 입주 " + fmtYM(best.ps.mvn) + "<br><small>특별공급(생애최초·신혼) 대상일 수 있음 — 공고문 소득 기준 확인</small></p>"); }
-    h.push('<p><a class="bvs-nv" href="https://search.naver.com/search.naver?query=' + encodeURIComponent(cx.n + " 매매") + '" target="_blank" rel="noopener">네이버에서 이 단지 매물 보기 ↗</a></p>');
-    h.push("<p class='k'>다음에 확인할 것 3가지</p><ol class='bvs-next'><li>은행에 실제 대출 한도 미리 물어보기</li><li>등기부등본(집주인·근저당)과 관리비 확인하기</li><li>청약 공고문에서 자격·소득 기준 확인하기</li></ol>");
+    // 20261217-02: 네이버 '매물 보기' 외부 링크는 뺐다(금지어 '매물'·중개 성격). '청약 공고문' 확인은 청약 한 줄(best)이 있을 때만 — 매매만이면 2가지
+    h.push("<p class='k'>다음에 확인할 것 " + (best ? 3 : 2) + "가지</p><ol class='bvs-next'><li>은행에 실제 대출 한도 미리 물어보기</li><li>등기부등본(집주인·근저당)과 관리비 확인하기</li>" + (best ? "<li>청약 공고문에서 자격·소득 기준 확인하기</li>" : "") + "</ol>");
     box.innerHTML = h.join(""); box.hidden = false;
   }
   function areaSig(a) { return [a && a[7] ? "최근 30일 " + a[7] + "건" : "", flowTxt(a)].filter(Boolean).join(" · "); }
