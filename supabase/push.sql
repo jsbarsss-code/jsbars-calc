@@ -1,5 +1,5 @@
 -- 우리집 열쇠: 새 거래 알림(웹 푸시) 신청 (12-08). Supabase 대시보드 → SQL Editor에 붙여 넣고 Run. 여러 번 실행해도 안전하다.
--- 저장하는 것: 기기 알림 주소(브라우저가 준 endpoint·키)와 알림 받을 단지 번호·면적·종류(우리 집 / 찜)뿐. 이름·연봉·현금·이메일은 없다.
+-- 저장하는 것: 기기 알림 주소(브라우저가 준 endpoint·키)와 알림 받을 단지 번호·면적·종류(우리 집 / 찜)·단지 이름(20자 — 알림 문구와 단지 번호 확인용)뿐. 사람 이름·연봉·현금·이메일은 없다.
 -- 20261214-h01 B(대표 승인 12-14·미배포 — 배포 때 실장이 적용): 출근 조건 finds [{"w":"광화문","w2":"","min":45}] 최대 3개를 더 받는다. 역 이름(20자)·분(30·45·60)만 — 연봉·현금·검색 원문은 받지 않는다.
 --   적용 순서: 이 파일을 먼저 Run → 그다음 index.html 배포(새 화면은 finds가 있을 때만 finds 키를 보낸다. 옛 함수(sub, apts)는 아래에서 지운다 — 새 함수가 finds 기본값 []로 같은 요청을 받는다).
 -- 읽기·표시는 열쇠(ujk_admin.stats_key — stats.sql과 같은 값)를 아는 발송 작업만. 브라우저(anon)는 자기 endpoint로 넣고 지우기만 한다.
@@ -8,7 +8,7 @@ create table if not exists public.ujk_push (
   endpoint   text primary key,
   p256dh     text not null,
   auth       text not null,
-  apts       jsonb not null default '[]'::jsonb,   -- [{"a":"11560-12","ar":59,"k":"home"|"cand","n":"단지 이름"}] 최대 30개
+  apts       jsonb not null default '[]'::jsonb,   -- [{"a":"11560-12","ar":59,"k":"home"|"cand","n":"단지 이름"}] 최대 30개. 단지 번호는 12-21 빌드부터 대장으로 고정(옛 번호는 push_send가 n으로 다시 찾음)
   last_sent  jsonb not null default '{}'::jsonb,   -- {"11560-12|59": 261203} 단지·면적별 마지막으로 알린 거래일(YYMMDD)
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
