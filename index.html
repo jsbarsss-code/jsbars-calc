@@ -1446,6 +1446,40 @@ header { padding: 20px 0 8px; }
 .fmway { display: inline-flex; align-items: center; min-height: 36px; font-weight: 700; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .fmroute { display: grid; gap: 2px; padding: 4px 0 6px; border-bottom: 1px solid var(--line); }
 .fmroute p { margin: 0; }
+/* 20261217-03 시안 A: 후보 상세 맨 위 '내 돈으로 본 이 집' — 요약이 있으면 아래 머리 줄·규제 띠는 숨김(같은 내용) */
+.dsum { display: grid; gap: 2px; padding: 0 0 12px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.dsum p, .dsum h3, .dsum dl, .dsum dd { margin: 0; }
+.dsum .dsk { font-size: 13.5px; font-weight: 800; color: var(--key); }
+.dsum .dsn { font-size: 19px; font-weight: 800; line-height: 1.3; }
+.dsum .dsn span { font-size: 16px; font-weight: 700; color: var(--muted); }
+.dsum .dss, .dsum .dsd { font-size: 14px; color: var(--muted); }
+.dsum .dsd small { font-size: 13px; }
+.dsum .dsp { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 2px; }
+.dsum .dsp b { font-size: 24px; font-weight: 800; }
+.dsum .ok { color: var(--accent); font-weight: 800; }
+.dsum .no { color: var(--bad); font-weight: 800; }
+.dsum .dsbar { position: relative; margin: 4px 0 0; }
+.dsum .dsbar .lbar { margin: 0; height: 14px; background: var(--accent-soft); }
+.dsum .dsmx { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -2px; background: var(--ink); }
+.dsum .dsl { display: flex; justify-content: space-between; gap: 6px; font-size: 14px; color: var(--muted); }
+.dsum .dsl b, .dsum .dsm b { color: var(--ink); }
+.dsum .dsl b.no { color: var(--bad); }
+.dsum .dsm { font-size: 15.5px; }
+.dsum .dsm b.ok { color: var(--accent); }
+.dsum .dsm small { font-size: 13.5px; color: var(--muted); }
+.dsum .dsg { display: grid; grid-template-columns: 76px 1fr; gap: 4px 8px; margin-top: 4px; font-size: 15px; align-items: start; }
+.dsum .dsg dt { color: var(--muted); font-size: 14px; padding-top: 1px; }
+.dsum .dsg dd small { font-size: 13.5px; color: var(--muted); }
+.dsum .dsrt { padding: 0; border: 0; }
+.dsum .dscs { display: flex; flex-wrap: wrap; gap: 6px; }
+.dsum .dsch { font: inherit; font-size: 13.5px; font-weight: 700; padding: 4px 9px; min-height: 30px; border-radius: 7px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; }
+.dsum .dsch.w { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.dsum .dsch[aria-expanded="true"] { outline: 2px solid var(--warn); outline-offset: 0; }
+.dsum .dsx { margin-top: 6px; padding: 8px 10px; border-radius: 8px; background: var(--bg); font-size: 14px; }
+.dsum .dsx .txtbtn { padding: 6px 0 0; color: var(--accent); }
+.dsum .dsb { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.dsum .dsb .btn { padding: 11px 8px; font-size: 15.5px; }
+.dsumon > .crow2 > .crowc, .dsumon .cpanel .regtag, .dsumon .cpanel .arow.dsdup { display: none; }
 .fmcb { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 .fmcb .btn { width: 100%; }
 .fmcx { position: absolute; top: 6px; right: 6px; width: 40px; height: 40px; font: inherit; font-size: 18px; color: var(--muted); background: transparent; border: 0; border-radius: 8px; cursor: pointer; }
@@ -3515,6 +3549,14 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       fill(p.ps.n + " " + pyeong(t[1], t[4] || 0, t[0]), t[2], psRegion(p.ps), "분양가(주택형 최고가)로 계산했어요.", p.ps.no);
     }
     track("find-to-calc");
+  };
+  window.ujkBuyAt = function (apt, key) {   // 20261217-03 후보 상세 '내 돈으로 본 이 집': [자금 계획]으로 넘겼을 때(ujkOpenInCalc)와 같은 입력(최근 거래가 a[1]·그 시군구 지역·전용㎡)으로
+    //   같은 함수(evaluate·breakdown·maxFor)를 부른 값 — 화면이 숫자를 따로 계산하지 않게 여는 통로. 저장·전송 없음
+    var cx = apt && (sggCache[apt[4]] || {})[apt[0]], a = cx && cx.a.filter(function (z) { return z[0] === key; })[0]; if (!a) return null;
+    var reg = regionForSgg(apt[4]), b = regionOverride(read(), reg), q = Object.assign({}, b, { price: a[1], area: a[0] }), e = evaluate(q), bk = breakdown(q);
+    return { price: a[1], region: reg, loan: Math.round(bk.loan), own: Math.round(bk.own), miss: Math.round(bk.miss), extra: Math.round(bk.extra), gap: Math.round(b.cash - e.need),
+      m: Math.round(e.monthly), share: payShare(b.salary, e.monthly).replace(/<[^>]*>/g, ""), max: maxFor(reg), date: a[2], fl: a[3] || "", tr12: +a[4] || 0, n30: +a[7] || 0, flow: flowTxt(a), peak: +a[10] || 0,
+      label: unitLabel(a[0], 0, "", cx.y) };
   };
   var trCache = {};
   window.ujkTrades = function (apt) {   // 단지 거래 점 [전용㎡, YYMMDD, 가격] — 펼칠 때만 그 시군구 파일을 받는다
@@ -6767,7 +6809,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       var st = o.gap >= 0 ? "<span class='as ok'>지금 가능" + (o.gap >= 100 ? " · 남는 돈 " + won(o.gap) : "") + "</span>" : "<span class='as no'>" + won(-o.gap) + " 부족" + (o.gapL != null ? (o.gapL >= 0 ? " · " + laterYears() + "년 뒤 가능" : "") : "") + "</span>";
       var pa = window.ujkPayAt ? window.ujkPayAt(o.price, p.reg ? "reg" : "capital") : null;
       var pm = pa && pa.m >= 1 ? "<br><small class='apay'>매달 은행에 약 <b>" + won(pa.m) + "</b>" + (pa.share ? " · " + esc(pa.share) : "") + "</small>" : "";
-      return "<div class='arow'><div class='al'>" + esc(o.label) + " <b>" + won(o.price) + "</b><br><small class='hint'>" + esc(o.sub) + "</small><br>" + st + pm + "</div>"
+      return "<div class='arow" + (o.key === p._dsk ? " dsdup" : "") + "'><div class='al'>" + esc(o.label) + " <b>" + won(o.price) + "</b><br><small class='hint'>" + esc(o.sub) + "</small><br>" + st + pm + "</div>"
         + "<button type='button' class='btn" + (o.has ? "" : " ghost") + "' data-add='" + esc(o.key) + "' aria-pressed='" + (o.has ? "true" : "false") + "'>" + (o.has ? "♥ 찜함" : "♡ 찜") + "</button></div>";
     }).join("") + "<div class='pfoot'><button type='button' class='txtbtn strong' data-calc='1'>이 집으로 모자란 돈 메우기 (자금 계획)</button>" + extLinks(p) + "</div>";
   }
@@ -7719,6 +7761,86 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (!fb || !m || !m.relayout || fb._d === d) return; fb._d = d;
     try { m.relayout(); } catch (e) {}
   }
+  // ---- 20261217-03 시안 A(기획 2026-12-17 후보상세-컨설팅 4절): 후보 상세 맨 위 '내 돈으로 본 이 집' ----
+  //   돈 숫자(대출·현금·내 최고·남는 돈·매달)는 window.ujkBuyAt = [자금 계획]으로 넘겼을 때와 같은 입력·같은 함수 값(여기서 다시 계산하지 않는다). 칩은 이미 있는 판정만
+  //   (토허 p.reg·ujkToheoNote, 세대수 모름 cx.h, 하루 몰림 p.bk, ujkWatch().it, 초등 300m cpaMark). 판정('사라·말라')·추천 말 없음. 저장·전송 없음(이벤트 이름만)
+  function dsumMan(m) { m = Math.round(+m || 0); var e = Math.floor(m / 10000), r = m % 10000; return e ? e + "억" + (r ? " " + r.toLocaleString("ko-KR") + "만" : "") : r.toLocaleString("ko-KR") + "만"; }
+  function dsumDay(d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || "")); if (!m) return ""; return (+m[1] === new Date().getFullYear() ? "" : String(m[1]).slice(2) + "년 ") + (+m[2]) + "월 " + (+m[3]) + "일"; }
+  function dsumMake(box, host, p, res) {
+    if (!p.apt || !window.ujkBuyAt) return null;
+    var pk = cardPick(p), ba = pk ? window.ujkBuyAt(p.apt, pk.key) : null; if (!ba || !(ba.price > 0)) return null;
+    p._dsk = pk.key;   // 아래 면적별 줄 중 이 면적 줄은 요약과 같아 숨김(.dsumon .dsdup)
+    var cx = p.cx || {}, gu = String(p.apt[3]).split(" ").slice(-1)[0] + " " + p.apt[2], S = Math.max(ba.price, ba.max || 0) || ba.price, w = function (x) { return Math.max(0, Math.min(100, Math.round(x / S * 1000) / 10)) + "%"; };
+    var bk = (p.bk || {})[pk.key] || 0, tr = Math.max(0, ba.tr12 - bk), pk100 = ba.peak > 0 ? Math.round(ba.price / ba.peak * 100) : 0;
+    var nm = String(ba.label).replace(/^약 /, ""), py = nm.split(" (")[0], sub = (/\(전용 [\d.]+㎡\)\s*(.*)$/.exec(nm) || [])[1] || "";
+    var r = comOk(p, res) ? routeTxt(p, res) : null, wk = p.walk || (p.d ? Math.max(1, Math.round(p.d * 1.3 / 67)) : 0);
+    var com = r ? "<div class='fmroute dsrt'><p class='fmcr'>" + r.chip + "<span>" + esc((p.st && p.st.name && wk ? p.st.name + "역 걸어서 " + wk + "분 · " : "") + r.txt) + "</span></p>"
+        + "<p class='fmcd'><span>" + esc(res.o1) + "역까지 직선 " + crowKm(p, res) + "</span><a class='fmway' href='" + esc(kakaoWay(p, res)) + "' target='_blank' rel='noopener'>카카오맵 길찾기</a></p></div>"
+      : (howOf(p, res) ? "<span>" + esc(howOf(p, res)) + "</span>" : "");
+    var chips = [];
+    if (p.reg) chips.push(["toh", "토허 · 2년 실거주", "토지거래허가구역이에요. 계약 전에 구청 허가를 받고, 산 뒤 2년은 직접 살아야 해요(" + (window.ujkToheoNote ? window.ujkToheoNote(p.apt[4]) : "") + ")."]);
+    if (!(+cx.h > 0)) chips.push(["hh", "세대수 모름", "공동주택 관리 정보에서 세대수를 찾지 못한 단지예요. 작은 단지일 수 있어요. 관리비·주차 대수를 관리사무소에 물어보세요."]);
+    if (bk) chips.push(["bulk", "몰린 신고 " + bk + "건", "1년 거래 중 " + bk + "건이 같은 날 한꺼번에 신고됐어요. 입주·일괄 신고일 수 있어 거래 수에서 뺐어요."]);
+    var el = document.createElement("section"); el.className = "dsum"; el.setAttribute("data-dsum", "1"); el.setAttribute("aria-label", "내 돈으로 본 이 집");
+    el.innerHTML = "<p class='dsk'>내 돈으로 본 이 집</p>"
+      + "<h3 class='dsn'>" + esc(cx.n || "") + " <span>" + esc(py) + "</span></h3>"
+      + "<p class='dss'>" + esc(gu) + (cx.y ? " · " + esc(cx.y) + "년" : "") + " · 전용 " + esc(pk.key) + "㎡" + (sub ? " " + esc(sub) : "") + (+cx.h > 0 ? " · " + Number(cx.h).toLocaleString("ko-KR") + "세대" : "") + "</p>"
+      + "<p class='dsp'><b data-ds='price' data-v='" + ba.price + "'>" + won(ba.price) + "</b>" + (ba.gap >= 0 ? "<span class='ok'>지금 가능</span>" : "<span class='no'>" + dsumMan(-ba.gap) + " 부족</span>") + "</p>"
+      + "<p class='dsd'>최근 거래 " + esc(dsumDay(ba.date)) + (ba.fl ? " · " + esc(ba.fl) + "층" : "") + " <small>(신고 최대 30일 늦음)</small></p>"
+      + "<div class='dsbar' aria-hidden='true'><span class='lbar'>" + (ba.loan > 0 ? "<span class='bk' style='width:" + w(ba.loan) + "'></span>" : "") + (ba.own > 0 ? "<span class='mine' style='width:" + w(ba.own) + "'></span>" : "") + (ba.miss > 0 ? "<span class='miss' style='width:" + w(ba.miss) + "'></span>" : "") + "</span>"
+      + (ba.max > 0 ? "<i class='dsmx' style='left:" + w(ba.max) + "'></i>" : "") + "</div>"
+      + "<p class='dsl'><span>대출 <b data-ds='loan' data-v='" + ba.loan + "'>" + dsumMan(ba.loan) + "</b> · 현금 <b data-ds='own' data-v='" + ba.own + "'>" + dsumMan(ba.own) + "</b>" + (ba.miss > 0 ? " · 모자람 <b class='no' data-ds='miss' data-v='" + ba.miss + "'>" + dsumMan(ba.miss) + "</b>" : "") + "</span>"
+      + (ba.max > 0 ? "<span>내 최고 <b data-ds='max' data-v='" + ba.max + "'>" + shortMan(ba.max) + "</b></span>" : "") + "</p>"
+      + "<p class='dsm'>" + (ba.gap >= 0 ? "남는 돈 <b class='ok' data-ds='gap' data-v='" + ba.gap + "'>" + dsumMan(ba.gap) + "</b> · " : "") + (ba.m >= 1 ? "매달 은행 <b data-ds='pay' data-v='" + ba.m + "'>" + dsumMan(ba.m) + "</b>" + (ba.share ? " <small>" + esc(ba.share.replace(/ · .*$/, "")) + "</small>" : "") : "대출 없이") + "</p>"
+      + "<dl class='dsg'>" + (com ? "<dt>출근</dt><dd>" + com + "</dd>" : "")
+      + "<dt>값 위치</dt><dd>" + (pk100 ? "<span data-ds='peak' data-v='" + pk100 + "'>21~22년 " + esc(p9PeakSay(pk100)) + "</span><br>" : "") + "<small>1년 " + tr + "건" + (ba.flow ? " · " + esc(ba.flow) : "") + "</small></dd>"
+      + "<dt>먼저 볼 것</dt><dd class='dsc'><span class='dscs'></span><div class='dsx' hidden></div></dd></dl>"
+      + "<div class='dsb'><button type='button' class='btn' data-dsj='1'></button><button type='button' class='btn ghost' data-dsnote='1'>임장 체크</button></div>";
+    var paintJ = function () { var has = window.ujkCandIndexOf && window.ujkCandIndexOf(p, pk.key) >= 0, b = el.querySelector("[data-dsj]"); b.textContent = has ? "♥ 찜함" : "♡ 찜 · 새 거래 알림"; b.className = "btn" + (has ? " ghost" : ""); b.setAttribute("aria-pressed", has ? "true" : "false"); };
+    var paintC = function () {
+      var cs = el.querySelector(".dscs"); if (!cs) return;
+      cs.innerHTML = chips.slice(0, 4).map(function (c, i) { return "<button type='button' class='dsch" + (c[0] === "toh" || c[0] === "hh" || c[0] === "bulk" ? " w" : "") + "' data-dsch='" + i + "' aria-expanded='false'>" + esc(c[1]) + "</button>"; }).join("") || "<small>걸리는 것 없음</small>";
+    };
+    paintJ(); paintC(); track("cand-sum-view");
+    if (window.ujkWatch) window.ujkWatch(p.apt, pk.key).then(function (wt) {   // 990 가이드와 같은 '확인할 것'(가격·거래 적음·연식·옆 새 아파트·역 거리)
+      if (!wt || !el.isConnected) return; (wt.it || []).forEach(function (it) { chips.push([it.k, it.s, it.why + " " + it.al]); }); paintC();
+    }, function () {});
+    if (p._xy && p._cpa === undefined) cpaMark([{ p: p, x: p._xy[0], y: p._xy[1] }]).then(function () { if (p._cpa === "" && el.isConnected) { chips.push(["sch", "초등 300m 밖", "가장 가까운 초등학교가 직선 300m(걸어서 약 5분)보다 멀어요. 등굣길을 직접 걸어 보세요."]); paintC(); } }, function () {});
+    else if (p._cpa === "") chips.push(["sch", "초등 300m 밖", "가장 가까운 초등학교가 직선 300m(걸어서 약 5분)보다 멀어요. 등굣길을 직접 걸어 보세요."]), paintC();
+    var goNote = function (ix) { if (box.classList.contains("full")) closeFull(box); else hostClose(host); setTimeout(function () { window.ujkNoteGo(ix); }, 300); };
+    el.addEventListener("click", function (ev) {
+      var b = ev.target.closest && ev.target.closest("button"); if (!b) return; ev.stopPropagation();
+      if (b.hasAttribute("data-dsch")) {
+        var c = chips[+b.getAttribute("data-dsch")], x = el.querySelector(".dsx"), open = b.getAttribute("aria-expanded") === "true";
+        Array.prototype.forEach.call(el.querySelectorAll("[data-dsch]"), function (z) { z.setAttribute("aria-expanded", "false"); });
+        if (open || !c) { x.hidden = true; return; }
+        b.setAttribute("aria-expanded", "true"); x.innerHTML = "<p><b>" + esc(c[1]) + "</b> — " + esc(c[2]) + "</p><button type='button' class='txtbtn' data-dsnote='1'>임장 체크에 넣기</button>"; x.hidden = false;
+        track("cand-sum-chip"); return;
+      }
+      if (b.hasAttribute("data-dsnote")) {
+        track("cand-sum-note"); var at0 = window.ujkCandIndexOf ? window.ujkCandIndexOf(p, pk.key) : -1;
+        if (at0 >= 0) { goNote(at0); return; }
+        b.disabled = true;
+        window.ujkCandAdd(p, pk.key).then(function (rr) { b.disabled = false; if (rr.full) { toast("찜은 20곳까지예요"); return; } if (rr.ok && !rr.removed) { toast("찜하고 임장 노트를 열었어요"); goNote(0); } });
+        return;
+      }
+      if (b.hasAttribute("data-dsj")) {
+        b.disabled = true;
+        window.ujkCandAdd(p, pk.key).then(function (rr) {
+          b.disabled = false; paintJ(); if (rr.full) { toast("찜은 20곳까지예요"); return; }
+          var pb = host.querySelector(".cpanel [data-add='" + pk.key + "']"); if (pb) { pb.textContent = rr.removed ? "♡ 찜" : "♥ 찜함"; pb.className = "btn" + (rr.removed ? " ghost" : ""); pb.setAttribute("aria-pressed", rr.removed ? "false" : "true"); }
+          if (rr.removed) { toast("찜에서 뺐어요"); return; }
+          track("cand-sum-jjim-alert");
+          var P = window.ujkPush; if (!P) { toast("찜했어요 (" + rr.n + "곳)"); return; }
+          if (P.on()) { toast("찜했어요 · 새 거래 알림도 받아요"); return; }
+          P.enable().then(function (st) {
+            toast(st === "ok" ? "찜하고 새 거래 알림을 켰어요" : st === "ios-home" ? "찜했어요 · 아이폰은 홈 화면에 추가하면 알림을 받을 수 있어요(찜 탭에 방법)" : st === "denied" ? "찜했어요 · 알림은 허용하지 않아 꺼져 있어요" : "찜했어요 · 이 브라우저에선 알림을 켜지 못했어요");
+          });
+        });
+      }
+    });
+    return el;
+  }
   function openFromMap(box, p, res, detail) {
     if (box._sel && box._sel._dot) box._sel._dot.classList.remove("sel");   // 누른 점 표시(카드를 닫아도 남는다)
     box._sel = p; if (p._dot) p._dot.classList.add("sel");
@@ -7738,10 +7860,11 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     }
     host._p = p; host._box = box; host._res = res;
     host.innerHTML = "<button type='button' class='txtbtn fmx' data-fmclose='1'>" + (side ? "← 목록으로" : "닫기") + "</button>";
+    var sum = dsumMake(box, host, p, res); host.classList.toggle("dsumon", !!sum); if (sum) host.appendChild(sum);   // 20261217-03 시안 A: 맨 위 '내 돈으로 본 이 집' — 있으면 아래 머리 줄·가는 길·규제 띠는 숨김(요약에 같은 내용)
     var wrap = document.createElement("div"); wrap.className = "crow2";
     wrap.innerHTML = '<button type="button" class="crowc">' + rowHTML(p) + '</button><div class="cpanel" hidden></div>';
     bindPanel(wrap, p); host.appendChild(wrap); host.hidden = false;
-    var cl = comLines(p, res); if (cl) wrap.querySelector(".crowc").insertAdjacentHTML("afterend", "<div class='fmroute'>" + cl + "</div>");   // 12-12 map-fit: 가는 길 · 출근역까지 직선 거리 · 길찾기
+    var cl = sum ? "" : comLines(p, res); if (cl) wrap.querySelector(".crowc").insertAdjacentHTML("afterend", "<div class='fmroute'>" + cl + "</div>");   // 12-12 map-fit: 가는 길 · 출근역까지 직선 거리 · 길찾기(요약이 있으면 요약 '출근' 칸에)
     if (narrow.matches) layerOpen("detail", function () { hostClose(host, true); if (box._snap && box.classList.contains("full")) box._snap("peek", true); });
     if (side) {
       var l = box._left, sc = inSheet ? box._shBody : l;
