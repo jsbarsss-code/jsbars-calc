@@ -1696,12 +1696,17 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
 .fmkey.cpa small::after { content: " · 초품아"; color: #b8861e; font-weight: 800; }
 .cpab { display: inline-block; font-size: 12px; font-weight: 800; color: #7a5410; background: #fff3d6; border: 1px solid #e0b75a; border-radius: 5px; padding: 0 5px; margin-left: 4px; vertical-align: 2px; line-height: 1.5; }
 
-/* 새 거래 알림 카드(12-08) */
-.alertcard { display: grid; gap: 10px; }
-.alertcard .alh, .alertcard .alst { margin: 0; font-size: 15.5px; }
-.alertcard .alh b, .alertcard .alst b { color: #14284b; }
+/* 새 거래 알림(12-08) — 20261217-02 시안 B: 찜 탭 맨 위 한 줄(글 + 오른쪽 단추). 켠 뒤 우리 집·출근 조건 줄·안내는 아래로 이어짐 */
+.alertcard { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; padding: 12px 16px; }
+.alertcard .alt .kct { font-size: 16px; }
+.alertcard .alt .hint { margin: 1px 0 0; font-size: 14px; }
+.alertcard > .alh, .alertcard > .almsg { grid-column: 1 / -1; }
+.alertcard .alh { margin: 0; font-size: 15px; }
+.alertcard .alh b { color: #14284b; }
 .alertcard .almsg { margin: 0; font-size: 15px; color: #2155d6; font-weight: 700; }
-.alertcard .btn { justify-self: start; }
+.alertcard > .btn { padding: 9px 14px; white-space: nowrap; }
+.alertcard > .txtbtn { padding: 8px 2px; white-space: nowrap; }
+#alertCard.alios:not([hidden]) ~ #keepCard { display: none; }   /* 아이폰: 알림 줄의 '홈 화면에 추가' 단추가 아래 '다음에 바로 이어 보기' 카드와 같은 시트를 연다 → 아래 카드는 뺀다 */
 
 /* 12-08 사이버 임장 2차: 찜 탭 맨 위 임장 기록 띠 · 표 안 '이 기기에만 저장' */
 .nstrip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 12px 14px; margin: 0 0 12px; border-radius: 12px; background: var(--accent-soft); }
@@ -1832,9 +1837,9 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   <div class="view" id="viewCand" role="tabpanel" aria-labelledby="tabCand" hidden>
     <div class="vhead"><h2>찜한 집</h2><p>찜한 집을 나란히 놓고 비교한 뒤, 한 곳을 정하면 그 집 기준으로 자금 계획과 내 집(열쇠까지 단계·입주 일정)을 이어서 보여 드려요.</p></div>
     <section class="card candempty" id="candEmpty"><p class="cet">아직 찜한 집이 없어요</p><p class="hint">집 찾기 지도에서 단지를 누르고 <b>♡ 찜</b>을 눌러 보세요.</p><button type="button" class="btn" id="candToFind">집 찾기로 가기</button></section>
+    <section class="card alertcard" id="alertCard" aria-live="polite" hidden></section>
     <section class="card" id="cmpHome"></section>
     <section class="card notecard" id="noteCard" hidden></section>
-    <section class="card alertcard" id="alertCard" aria-live="polite" hidden></section>
     <section class="card keepcard" id="keepCard"><div><p class="kct">다음에 바로 이어 보기</p><p class="hint">찜한 집·예산을 그대로 다시 열 수 있어요.</p></div><button type="button" class="btn ghost" data-keep="1">바로가기·저장</button></section>
   </div>
   <div class="view" id="viewMap" role="tabpanel" aria-labelledby="tabMap">
@@ -6901,7 +6906,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
           b.disabled = false;
           if (r.full) { b.textContent = "20곳까지예요"; return; }
           var pn2 = wrap.querySelector(".cpanel"); pn2.innerHTML = panelHTML(p); addChart(pn2, p);
-          toast(r.removed ? "찜에서 뺐어요" : "찜했어요 (" + r.n + "곳) · " + (narrow.matches ? "아래" : "위") + " ‘찜’ 탭에서 비교해요" + (window.ujkInappNote ? window.ujkInappNote() : ""));
+          toast(r.removed ? "찜에서 뺐어요" : "찜했어요 (" + r.n + "곳) · " + (window.ujkJjimNote ? window.ujkJjimNote(narrow.matches ? "아래" : "위") : (narrow.matches ? "아래" : "위") + " ‘찜’ 탭에서 비교해요") + (window.ujkInappNote ? window.ujkInappNote() : ""));   // 20261217-02: 알림 안내
           if (!r.removed && window.ujkKeepNudge) window.ujkKeepNudge();
         });
       }
@@ -7652,7 +7657,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
           window.ujkCandAdd(cp, pk.key).then(function (r) {
             b.disabled = false; if (r.full) { toast("찜은 20곳까지예요"); return; }
             cardShow(box, cp, c._res); track(r.removed ? "card-unjjim" : "card-jjim");
-            toast(r.removed ? "찜에서 뺐어요" : "찜했어요 (" + r.n + "곳) · 아래 ‘찜’ 탭에서 비교해요" + (window.ujkInappNote ? window.ujkInappNote() : ""));
+            toast(r.removed ? "찜에서 뺐어요" : "찜했어요 (" + r.n + "곳) · " + (window.ujkJjimNote ? window.ujkJjimNote("아래") : "아래 ‘찜’ 탭에서 비교해요") + (window.ujkInappNote ? window.ujkInappNote() : ""));   // 20261217-02: 알림 안내
             if (!r.removed && window.ujkKeepNudge) window.ujkKeepNudge();
           });
         }
@@ -8315,7 +8320,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         setTimeout(function () {
           if (window.ujkAlertRender) window.ujkAlertRender();
           var ac = $("alertCard"), on = ac && !ac.hidden, to = on ? ac : $("cmpHome");
-          toast((added ? added + "곳을 찜했어요. " : "이미 찜한 곳이에요. ") + (on ? "아래 새 거래 알림을 켜 주세요" : "새 거래는 찜 탭에 표시돼요"));
+          toast((added ? added + "곳을 찜했어요. " : "이미 찜한 곳이에요. ") + (on ? "맨 위 새 거래 알림을 켜 주세요" : "새 거래는 찜 탭에 표시돼요"));
           try { if (to) to.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
         }, 150);
       });
@@ -9372,13 +9377,16 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var hl = h ? "<p class='alh'><b>우리 집</b> " + String(h.n || "").replace(/[<>&]/g, "") + (h.ar ? " · 전용 " + h.ar + "㎡" : "") + " <button type='button' class='txtbtn' data-al='home-del'>등록 해제</button></p>" : "";   // 20261214-h01 B: 단지 패널의 우리 집 등록 입구는 뺐다 — 이미 등록한 기기만 이 줄이 남는다
     var fs = onNow && P.finds ? P.finds() : [];
     hl += fs.map(function (f, i) { return "<p class='alh'>출근 조건 <b>" + String(f.w + (f.w2 ? "·" + f.w2 : "")).replace(/[<>&]/g, "") + " " + f.min + "분</b> <button type='button' class='txtbtn' data-al='fa-off' data-fi='" + i + "'>끄기</button></p>"; }).join("");
-    var act;
-    if (onNow) act = "<p class='alst'><b>알림 켜짐</b>" + (n ? " · 단지 " + n + "곳" : "") + " · 매주 월요일 새 거래가 있으면 알려 드려요 <button type='button' class='txtbtn' data-al='off'>" + (fs.length ? "모두 끄기" : "끄기") + "</button></p>";
-    else if (P.ios() && !P.standalone()) act = "<p class='alst'>아이폰은 <b>홈 화면에 추가</b>한 뒤 그 아이콘으로 열면 알림을 켤 수 있어요.</p><button type='button' class='btn ghost' data-keep='1'>홈 화면에 추가하는 법</button>";
-    else if (!P.supported()) act = "<p class='alst hint'>이 브라우저에서는 알림을 받을 수 없어요. 크롬·엣지·사파리(홈 화면)에서 열어 주세요.</p>";
-    else act = n ? "<button type='button' class='btn' data-al='on'>새 거래 알림 받기</button>" : "<p class='hint'>집을 하나 찜하면 여기서 알림을 켤 수 있어요.</p>";   // 12-08 점검: 못 누르는 흐린 단추는 고장처럼 보인다 → 찜이 생길 때까지 안내만
-    el.innerHTML = "<div><p class='kct'>새 거래 알림</p><p class='hint'>찜한 단지와 출근 조건에 새 실거래가 올라오면 알려 드려요. 연봉·현금은 보내지 않고, 단지 이름·면적과 출근역·분만 저장해요.</p></div>"
-      + hl + act + (msg ? "<p class='almsg'>" + msg + "</p>" : "");
+    // 20261217-02 시안 B: 232px 카드 → 한 줄(제목 + 작은 글 한 줄 + 오른쪽 단추). 아이폰 사파리(홈 화면 앱 아님)는 켤 수 없으니 '홈 화면에 추가' 길로
+    var who = n - (h ? 1 : 0) > 0 || !h ? "찜한 집에" : "우리 집에", ttl = who + " 새 거래 오면 알림", sub, act = "", iosWay = false;
+    if (onNow) { ttl = "새 거래 알림 켜짐"; sub = (n ? "단지 " + n + "곳 · " : "") + "매주 월요일 새 거래가 있으면 알려 드려요"; act = "<button type='button' class='txtbtn' data-al='off'>" + (fs.length ? "모두 끄기" : "끄기") + "</button>"; }
+    else if (P.ios() && !P.standalone()) { iosWay = true; sub = "홈 화면에 추가하면 켤 수 있어요"; act = "<button type='button' class='btn ghost' data-keep='1' data-keep-src='alert-ios'>추가하는 법</button>"; }
+    else if (!P.supported()) sub = "이 브라우저에서는 못 받아요. 크롬·엣지·사파리(홈 화면)에서 열어 주세요";
+    else if (n) { sub = "매주 월요일 · 연봉·현금은 안 보내요"; act = "<button type='button' class='btn' data-al='on'>켜기</button>"; }
+    else sub = "집을 하나 찜하면 여기서 켤 수 있어요";   // 12-08 점검: 못 누르는 흐린 단추는 고장처럼 보인다 → 찜이 생길 때까지 안내만
+    el.classList.toggle("alios", iosWay);
+    el.innerHTML = "<div class='alt'><p class='kct'>" + ttl + "</p><p class='hint'>" + sub + "</p></div>" + act
+      + hl + (msg ? "<p class='almsg'>" + msg + "</p>" : "");
   }
   document.addEventListener("click", function (ev) {
     var b = ev.target.closest && ev.target.closest("[data-al]"); if (!b || !window.ujkPush) return;
@@ -9390,7 +9398,19 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   });
   window.ujkAlertRender = render;
   render();
-  var t = $("tabCand"); if (t) t.addEventListener("click", function () { setTimeout(function () { render(); }, 30); });
+  var seen = false;
+  var t = $("tabCand"); if (t) t.addEventListener("click", function () { setTimeout(function () {
+    render(); var el = $("alertCard");
+    if (!seen && el && !el.hidden && window.ujkPush && !window.ujkPush.on()) { seen = true; track("jjim-alert-top-view"); }   // 20261217-02: 찜 탭 맨 위 알림 줄이 보인 방문(켜기 전)
+  }, 30); });
+  window.ujkJjimNote = function (where) {   // 20261217-02: 찜 직후 토스트 뒷말 = 알림 안내(휴대폰 375·390에서 옛 토스트와 같은 2줄) — 켜 둔 기기·켤 수 있는 기기·아이폰 사파리(홈 화면 길)·못 받는 브라우저
+    var P = window.ujkPush, tabTxt = where + " ‘찜’ 탭에서 비교해요";
+    if (!P) return tabTxt;
+    if (P.on()) return "새 거래가 오면 알려 드려요";
+    if (P.ios() && !P.standalone()) return "홈 화면에 추가하면 알림도 받아요";
+    if (!P.supported()) return tabTxt;
+    return where + " ‘찜’ 탭에서 새 거래 알림 켜요";
+  };
 })();
 </script>
 <script>
