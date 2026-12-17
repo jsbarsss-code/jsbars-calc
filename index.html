@@ -6219,15 +6219,15 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (w.length < 2) { $("sWork").focus(); return; }
     if (!window.ujkSchool) return;
     lastKind = "school"; lastQuery = w;
-    $("sComOut").innerHTML = '<p class="hint">' + esc(w) + " 근처 단지를 찾는 중…</p>";
+    holdH(); $("sComOut").innerHTML = '<p class="hint">' + esc(w) + " 근처 단지를 찾는 중…</p>";
     window.ujkSchool({ q: w, pick: schPick, area: copt.area, hh: copt.hh, yr: copt.yr, later: laterExtra(), walk: 10 }).then(bulkPrep).then(function (res) {
       if (res.choices) {
-        $("sComOut").innerHTML = "<p class='chead'>같은 이름 학교가 " + res.choices.length + "곳이에요. 어느 학교인가요?</p><div class='vscl'>"
+        holdH(true); $("sComOut").innerHTML = "<p class='chead'>같은 이름 학교가 " + res.choices.length + "곳이에요. 어느 학교인가요?</p><div class='vscl'>"
           + res.choices.map(function (c) { return "<button type='button' class='vchip' data-schpick='" + c.i + "'>" + esc(c.name) + " <small>" + esc(c.where) + "</small></button>"; }).join("") + "</div>";
         return;
       }
       lastRes = res;
-      renderList(res, res.error ? "" : "<b>" + esc(res.origin) + "</b>(" + esc(res.where) + ")까지 걸어서 " + res.walk + "분 안");
+      renderList(res, res.error ? "" : "<b>" + esc(res.origin) + "</b>(" + esc(res.where) + ")까지 걸어서 " + res.walk + "분 안"); holdH(true);
       if (!res.error) track("sch-view");
       if (!res.error) showResult(scroll !== false);
     });
@@ -9258,16 +9258,19 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     }
   });
   $("sComOut").addEventListener("keydown", function (ev) { if (ev.target.id === "vsWorkIn" && ev.key === "Enter") { ev.preventDefault(); $("vsWorkGo").click(); } });
+  function holdH(off) {   // 20261217-03: 하루 몰림 표시(bulkPrep)가 새 시군구 거래 파일을 받는 동안 '찾는 중' 한 줄로 결과 칸이 줄어 보던 자리(스크롤)가 맨 위로 튀지 않게 — 그린 뒤 풂
+    var o = $("sComOut"); if (!o) return; o.style.minHeight = off ? "" : (o.offsetHeight > 0 ? o.offsetHeight + "px" : "");
+  }
   function runCommute(scroll) {
     var w = $("sWork").value.trim(), ws = w.split(/\s*·\s*/).filter(Boolean);   // "여의도·판교" = 맞벌이 두 출근역(한 줄 쓰기가 만든다)
     if (w.length < 2) { $("sWork").focus(); return; }
     if (!window.ujkCommute) return;
     lastKind = "commute"; lastQuery = w;
-    $("sComOut").innerHTML = '<p class="hint">' + esc(w) + "까지 갈 수 있는 곳을 찾는 중…</p>";
+    holdH(); $("sComOut").innerHTML = '<p class="hint">' + esc(w) + "까지 갈 수 있는 곳을 찾는 중…</p>";
     if (ws.length > 1) track("com-two");
     window.ujkCommute({ work: ws[0], work2: ws[1] || "", min: copt.min, tr: copt.tr, area: copt.area, hh: copt.hh, yr: copt.yr, later: laterExtra() }).then(bulkPrep).then(function (res) {
       lastRes = res;
-      renderList(res, res.error ? "" : esc(res.origin) + "까지 약 " + copt.min + "분 안");
+      renderList(res, res.error ? "" : esc(res.origin) + "까지 약 " + copt.min + "분 안"); holdH(true);
       if (!res.error) track("com-view-" + res.mode);
       if (!res.error) showResult(scroll !== false);
     });
