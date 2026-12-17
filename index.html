@@ -1471,6 +1471,17 @@ header { padding: 20px 0 8px; }
 .dsum .dsg dt { color: var(--muted); font-size: 14px; padding-top: 1px; }
 .dsum .dsg dd small { font-size: 13.5px; color: var(--muted); }
 .dsum .dsrt { padding: 0; border: 0; }
+.dsum .dsv { white-space: nowrap; }
+.dsum .txrow { display: inline-flex; align-items: center; gap: 6px; font: inherit; padding: 0; margin: -4px 0; min-height: 32px; vertical-align: middle; border: 0; background: none; color: inherit; cursor: pointer; text-align: left; }   /* 20261217-06 막대 줄 = 단추(32px), 위아래 -4px·가운데 맞춤으로 줄 높이는 예전 글자 줄 그대로 */
+.dsum span.txrow { cursor: default; }
+.dsum .txb { display: inline-flex; align-items: flex-end; gap: 2px; width: 82px; height: 16px; flex: none; }
+.dsum .txb i { display: block; width: 5px; flex: none; background: #c9d0db; border-radius: 1px 1px 0 0; }
+.dsum .txb i.r { background: var(--accent); }
+.dsum .txb i.z { height: 2px; background: none; border-bottom: 2px solid #c9d0db; border-radius: 0; }
+.dsum .txb i.r.z { border-bottom-color: var(--accent); }
+.dsum .txb i.now { background: none; border: 1px solid var(--accent); }
+.dsum .txb i.now.z { height: 2px; border-width: 0 0 2px; }
+.dsum .txrow small b { color: var(--ink); }
 .dsum .dscs { display: flex; flex-wrap: wrap; gap: 6px; }
 .dsum .dsch { font: inherit; font-size: 13.5px; font-weight: 700; padding: 4px 9px; min-height: 30px; border-radius: 7px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; }
 .dsum .dsch.w { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
@@ -3586,6 +3597,20 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         return trOf(p.apt[4]).then(function (d) { var l = d[p.apt[0]] || [], bk = {}; (p.cx.a || []).forEach(function (a) { var n = bulkN(l, a[0]); if (n) bk[a[0]] = n; }); p.bk = bk; });
       }));
     }).then(function () { return rows; }, function () { return rows; });
+  };
+  // 20261217-06 C안(기획 2026-12-17 실거래움직임신호 5절): 후보 상세 '값 위치' 12달 막대 — 고른 면적 거래를 달력 달로(이번 달 포함 12칸, 마지막 = 이번 달).
+  //   하루 몰림 신고 날(bulkDays — p.bk와 같은 규칙, 같은 날 10건+)은 뺀다. → Promise<null | {m:[12], n3: 최근 3칸 합, sum}>. 데이터는 이미 읽는 apt-tr만, 보내는 것 없음
+  window.ujkTxMonths = function (apt, area) {
+    if (!apt) return Promise.resolve(null);
+    return trOf(apt[4]).then(function (d) {
+      var l = d[apt[0]] || [], bd = bulkDays(l), now = new Date(), y0 = now.getFullYear(), m0 = now.getMonth(), m = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+      l.forEach(function (q) {
+        if (bd[q[1]] || +q[0] !== +area) return;
+        var t = ymdOf(q[1]), k = 11 - ((y0 - t.getFullYear()) * 12 + (m0 - t.getMonth()));
+        if (k >= 0 && k <= 11) m[k]++;
+      });
+      return { m: m, n3: m[9] + m[10] + m[11], sum: m.reduce(function (s, x) { return s + x; }, 0) };
+    }, function () { return null; });
   };
   window.ujkNewerNear = function (apt, area) {
     return Promise.all([loadData(), loadGeo()]).then(function (a) {
@@ -7772,6 +7797,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     p._dsk = pk.key;   // 아래 면적별 줄 중 이 면적 줄은 요약과 같아 숨김(.dsumon .dsdup)
     var cx = p.cx || {}, gu = String(p.apt[3]).split(" ").slice(-1)[0] + " " + p.apt[2], S = Math.max(ba.price, ba.max || 0) || ba.price, w = function (x) { return Math.max(0, Math.min(100, Math.round(x / S * 1000) / 10)) + "%"; };
     var bk = (p.bk || {})[pk.key] || 0, tr = Math.max(0, ba.tr12 - bk), pk100 = ba.peak > 0 ? Math.round(ba.price / ba.peak * 100) : 0;
+    var flw = String(ba.flow || "").replace(/^최근 /, "");   // 20261217-06: 윗줄에 붙는 가격 흐름('3개월 −11%'·'가격 흐름 보합'·'거래 적음')
     var nm = String(ba.label).replace(/^약 /, ""), py = nm.split(" (")[0], sub = (/\(전용 [\d.]+㎡\)\s*(.*)$/.exec(nm) || [])[1] || "";
     var r = comOk(p, res) ? routeTxt(p, res) : null, wk = p.walk || (p.d ? Math.max(1, Math.round(p.d * 1.3 / 67)) : 0);
     var com = r ? "<div class='fmroute dsrt'><p class='fmcr'>" + r.chip + "<span>" + esc((p.st && p.st.name && wk ? p.st.name + "역 걸어서 " + wk + "분 · " : "") + r.txt) + "</span></p>"
@@ -7793,7 +7819,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       + (ba.max > 0 ? "<span>내 최고 <b data-ds='max' data-v='" + ba.max + "'>" + shortMan(ba.max) + "</b></span>" : "") + "</p>"
       + "<p class='dsm'>" + (ba.gap >= 0 ? "남는 돈 <b class='ok' data-ds='gap' data-v='" + ba.gap + "'>" + dsumMan(ba.gap) + "</b> · " : "") + (ba.m >= 1 ? "매달 은행 <b data-ds='pay' data-v='" + ba.m + "'>" + dsumMan(ba.m) + "</b>" + (ba.share ? " <small>" + esc(ba.share.replace(/ · .*$/, "")) + "</small>" : "") : "대출 없이") + "</p>"
       + "<dl class='dsg'>" + (com ? "<dt>출근</dt><dd>" + com + "</dd>" : "")
-      + "<dt>값 위치</dt><dd>" + (pk100 ? "<span data-ds='peak' data-v='" + pk100 + "'>21~22년 " + esc(p9PeakSay(pk100)) + "</span><br>" : "") + "<small>1년 " + tr + "건" + (ba.flow ? " · " + esc(ba.flow) : "") + "</small></dd>"
+      + "<dt>값 위치</dt><dd class='dsv'>" + (pk100 || flw ? (pk100 ? "<span data-ds='peak' data-v='" + pk100 + "'>21~22년 " + esc(p9PeakSay(pk100)) + "</span>" : "") + (flw ? " <small>" + (pk100 ? "· " : "") + esc(flw) + "</small>" : "") + "<br>" : "") + "<span class='txrow' data-ds='tr' data-v='" + tr + "'><small>1년 " + tr + "건</small></span></dd>"   // 20261217-06 C안: '1년 N건' 줄 → 12달 막대 + '3개월 신고 N건 · 1년 M건'(apt-tr 받은 뒤, 아래 paintTx), 가격 흐름 %는 윗줄로
       + "<dt>먼저 볼 것</dt><dd class='dsc'><span class='dscs'></span><div class='dsx' hidden></div></dd></dl>"
       + "<div class='dsb'><button type='button' class='btn' data-dsj='1'></button><button type='button' class='btn ghost' data-dsnote='1'>임장 체크</button></div>";
     var paintJ = function () { var has = window.ujkCandIndexOf && window.ujkCandIndexOf(p, pk.key) >= 0, b = el.querySelector("[data-dsj]"); b.textContent = has ? "♥ 찜함" : "♡ 찜 · 새 거래 알림"; b.className = "btn" + (has ? " ghost" : ""); b.setAttribute("aria-pressed", has ? "true" : "false"); };
@@ -7801,7 +7827,26 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       var cs = el.querySelector(".dscs"); if (!cs) return;
       cs.innerHTML = chips.slice(0, 4).map(function (c, i) { return "<button type='button' class='dsch" + (c[0] === "toh" || c[0] === "hh" || c[0] === "bulk" ? " w" : "") + "' data-dsch='" + i + "' aria-expanded='false'>" + esc(c[1]) + "</button>"; }).join("") || "<small>걸리는 것 없음</small>";
     };
+    var paintTx = function (t) {   // 20261217-06 C안: 막대 12칸(최근 3칸 파랑, 이번 달 = 빈 틀(신고 중), 0건 = 밑줄만) — 막대 줄 전체가 단추, 누르면 같은 시트 '최근 거래'로
+      var row = el.querySelector(".txrow"); if (!t || !row || !el.isConnected) return;
+      var mx = Math.max.apply(null, t.m) || 1, bars = t.m.map(function (c, i) {
+        return "<i class='" + (i >= 9 ? "r" : "") + (i === 11 ? " now" : "") + (c ? "" : " z") + "'" + (c ? " style='height:" + Math.max(3, Math.round(c / mx * 16)) + "px'" : "") + "></i>";
+      }).join("");
+      var al = "달마다 신고 " + t.m.join(", ") + "건(이번 달 포함 12달, 마지막 달은 신고 중) · 최근 3개월 신고 " + t.n3 + "건 · 1년 " + tr + "건" + (t.sum !== tr ? "(막대는 달력 달로 세어 합 " + t.sum + "건)" : "") + " · 누르면 최근 거래로";
+      row.outerHTML = "<button type='button' class='txrow' data-dstx='1' data-ds='tr' data-v='" + tr + "' data-m='" + t.m.join(",") + "' aria-label='" + esc(al) + "'><span class='txb' aria-hidden='true'>" + bars + "</span><small>3개월 신고 <b data-ds='n3' data-v='" + t.n3 + "'>" + t.n3 + "건</b> · 1년 " + tr + "건</small></button>";
+    };
+    var goTx = function () {   // 같은 시트 '최근 거래' 머리로(그래프는 펼침 뒤 받아 그리므로 잠깐 기다림 — 최대 3초)
+      var n = 0, go = function () {
+        var h = host.querySelector(".cpanel .trech") || (n >= 12 ? host.querySelector(".cpanel") : null);
+        if (!h) { n++; setTimeout(go, 250); return; }
+        var sc = h.parentElement; while (sc && sc !== document.body) { var oy = getComputedStyle(sc).overflowY; if ((oy === "auto" || oy === "scroll") && sc.scrollHeight > sc.clientHeight) break; sc = sc.parentElement; }
+        if (sc && sc !== document.body) { try { sc.scrollTo({ top: Math.max(0, sc.scrollTop + h.getBoundingClientRect().top - sc.getBoundingClientRect().top - 8), behavior: "smooth" }); } catch (e) { sc.scrollTop += h.getBoundingClientRect().top - sc.getBoundingClientRect().top - 8; } }
+        else scrollUnderTabs(h);
+      };
+      go();
+    };
     paintJ(); paintC(); track("cand-sum-view");
+    if (window.ujkTxMonths) window.ujkTxMonths(p.apt, pk.key).then(paintTx, function () {});
     if (window.ujkWatch) window.ujkWatch(p.apt, pk.key).then(function (wt) {   // 990 가이드와 같은 '확인할 것'(가격·거래 적음·연식·옆 새 아파트·역 거리)
       if (!wt || !el.isConnected) return; (wt.it || []).forEach(function (it) { chips.push([it.k, it.s, it.why + " " + it.al]); }); paintC();
     }, function () {});
@@ -7810,6 +7855,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var goNote = function (ix) { if (box.classList.contains("full")) closeFull(box); else hostClose(host); setTimeout(function () { window.ujkNoteGo(ix); }, 300); };
     el.addEventListener("click", function (ev) {
       var b = ev.target.closest && ev.target.closest("button"); if (!b) return; ev.stopPropagation();
+      if (b.hasAttribute("data-dstx")) { track("cand-sum-tx"); goTx(); return; }
       if (b.hasAttribute("data-dsch")) {
         var c = chips[+b.getAttribute("data-dsch")], x = el.querySelector(".dsx"), open = b.getAttribute("aria-expanded") === "true";
         Array.prototype.forEach.call(el.querySelectorAll("[data-dsch]"), function (z) { z.setAttribute("aria-expanded", "false"); });
