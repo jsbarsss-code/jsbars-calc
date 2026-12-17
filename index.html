@@ -3528,6 +3528,23 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   var NEWER_M = 1500, NEWER_Y = 5, NEWER_AR = 3, NEWER_SMALL = /^[\s(]*\d|빌라|주택|연립|맨션|다세대/;
   function trOf(code) { if (!trCache[code]) trCache[code] = getJSON("data/apt-tr/" + code + ".json").then(function (d) { return d || {}; }); return trCache[code]; }
   function ymdOf(n) { var s = String(n); while (s.length < 6) s = "0" + s; return new Date(2000 + +s.slice(0, 2), +s.slice(2, 4) - 1, +s.slice(4, 6)); }
+  // 20261217-03 하루 몰림 신고: 한 단지에서 같은 날 BULK_N건 이상 신고된 날(입주·일괄 신고 — 예: 55건이 하루)의 거래는 '거래가 꾸준함'으로 세지 않고 '옆 새 아파트' 비교에도 안 쓴다.
+  //   bulkDays(단지 거래 점) = {YYMMDD: 1}, bulkN(점, 면적) = 그 면적 최근 12개월 거래 중 몰린 날 거래 수(12개월 거래 a[4]에서 뺀다)
+  var BULK_N = 10;
+  function bulkDays(list) { var c = {}, d = {}; (list || []).forEach(function (q) { c[q[1]] = (c[q[1]] || 0) + 1; }); Object.keys(c).forEach(function (k) { if (c[k] >= BULK_N) d[k] = 1; }); return d; }
+  function bulkN(list, area) {
+    var bd = bulkDays(list), now = new Date(), lo = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 366);
+    return (list || []).filter(function (q) { return bd[q[1]] && +q[0] === +area && ymdOf(q[1]) >= lo; }).length;
+  }
+  window.ujkBulkMark = function (rows) {   // rows[i].bk = {면적: 몰린 날 거래 수} — 그 시군구 거래 파일을 받아(받은 파일은 상세·가이드가 다시 씀) 표시. 실패하면 표시 없이(예전과 같음)
+    var codes = {}; rows.forEach(function (p) { if (p.apt && !p.bk) codes[p.apt[4]] = 1; });
+    return Promise.all(Object.keys(codes).map(trOf)).then(function () {
+      return Promise.all(rows.map(function (p) {
+        if (!p.apt || p.bk || !p.cx) return null;
+        return trOf(p.apt[4]).then(function (d) { var l = d[p.apt[0]] || [], bk = {}; (p.cx.a || []).forEach(function (a) { var n = bulkN(l, a[0]); if (n) bk[a[0]] = n; }); p.bk = bk; });
+      }));
+    }).then(function () { return rows; }, function () { return rows; });
+  };
   window.ujkNewerNear = function (apt, area) {
     return Promise.all([loadData(), loadGeo()]).then(function (a) {
       var geo = a[1], me = geo && geo[apt[4] + "|" + apt[2] + "|" + apt[6]], y0 = parseInt(apt[5], 10); if (!me || !(y0 > 0)) return null;
@@ -3544,8 +3561,9 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         var now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate()), lo = new Date(today.getTime() - 365 * 864e5), best = null;
         near.forEach(function (z) {
           var cx = (sggCache[z.x[4]] || {})[z.x[0]]; if (!cx) return;
-          if (NEWER_SMALL.test(String(cx.n || "")) || (cx.h && +cx.h < 100) || cx.a.reduce(function (t, q) { return t + (+q[4] || 0); }, 0) < 3) return;
-          var pts = (tr[z.x[4]][z.x[0]] || []).filter(function (q) { if (Math.abs(q[0] - area) > NEWER_AR) return false; var t = ymdOf(q[1]); return t >= lo && t <= today; });
+          var all = tr[z.x[4]][z.x[0]] || [], bd = bulkDays(all);   // 20261217-03: 하루 몰림 신고 거래는 비교·거래 수에서 뺀다
+          if (NEWER_SMALL.test(String(cx.n || "")) || (cx.h && +cx.h < 100) || cx.a.reduce(function (t, q) { return t + Math.max(0, (+q[4] || 0) - bulkN(all, q[0])); }, 0) < 3) return;
+          var pts = all.filter(function (q) { if (bd[q[1]] || Math.abs(q[0] - area) > NEWER_AR) return false; var t = ymdOf(q[1]); return t >= lo && t <= today; });
           if (!pts.length) return;
           pts.sort(function (p1, p2) { return p1[1] - p2[1] || Math.abs(p2[0] - area) - Math.abs(p1[0] - area); });
           var l = pts[pts.length - 1], dm = Math.round(z.d * 1000) / 1000;
@@ -3582,7 +3600,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       var a = (cx.a || []).filter(function (z) { return +z[0] === +area; })[0]; if (!a) return null;
       var now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate()), d366 = new Date(today.getTime() - 366 * 864e5), d183 = new Date(today.getTime() - 183 * 864e5);
       var price = +a[1], dk = +String(a[2] || "").replace(/-/g, "").slice(2), y = parseInt(apt[5], 10) || parseInt(cx.y, 10) || 0;
-      var w = { k: [], price: price, tr12: +a[4] || 0, peak: +a[10] || 0, y: y, age: y ? today.getFullYear() - y : null, pf: null, st: null, cmp: r[4] || null };
+      var w = { k: [], price: price, tr12: Math.max(0, (+a[4] || 0) - bulkN((r[3] || {})[apt[0]], area)), peak: +a[10] || 0, y: y, age: y ? today.getFullYear() - y : null, pf: null, st: null, cmp: r[4] || null };   // 20261217-03: 하루 몰림 신고는 1년 거래 수에서 뺀다
       if (w.tr12 <= W_FEW) w.k.push("few");
       else {
         var t12 = ((r[3] || {})[apt[0]] || []).filter(function (q) { if (+q[0] !== +area || +q[4]) return false; var t = ymdOf(q[1]); return t >= d366 && t <= today; });
@@ -6160,7 +6178,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (!window.ujkSchool) return;
     lastKind = "school"; lastQuery = w;
     $("sComOut").innerHTML = '<p class="hint">' + esc(w) + " 근처 단지를 찾는 중…</p>";
-    window.ujkSchool({ q: w, pick: schPick, area: copt.area, hh: copt.hh, yr: copt.yr, later: laterExtra(), walk: 10 }).then(function (res) {
+    window.ujkSchool({ q: w, pick: schPick, area: copt.area, hh: copt.hh, yr: copt.yr, later: laterExtra(), walk: 10 }).then(bulkPrep).then(function (res) {
       if (res.choices) {
         $("sComOut").innerHTML = "<p class='chead'>같은 이름 학교가 " + res.choices.length + "곳이에요. 어느 학교인가요?</p><div class='vscl'>"
           + res.choices.map(function (c) { return "<button type='button' class='vchip' data-schpick='" + c.i + "'>" + esc(c.name) + " <small>" + esc(c.where) + "</small></button>"; }).join("") + "</div>";
@@ -6935,10 +6953,11 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var f = fOf(p); if (!f || !f.o) return "out"; if (f.ok) return "in";
     return f.o.gap != null && f.o.price && -f.o.gap <= f.o.price * 0.1 ? "near" : "out";
   }
-  function trades12(p) { var o = fOf(p).o, a = (p.cx && p.cx.a || []).filter(function (z) { return z[0] === o.area; })[0]; return a ? (+a[4] || 0) : 0; }
+  function trades12(p) { var o = fOf(p).o, a = (p.cx && p.cx.a || []).filter(function (z) { return z[0] === o.area; })[0]; return a ? Math.max(0, (+a[4] || 0) - ((p.bk || {})[a[0]] || 0)) : 0; }   // 20261217-03: 하루 몰림 신고(같은 날 10건+, ujkBulkMark)는 빼고 센다
   function minsOf(p) { return p.tot != null ? Math.max(p.tot, p.tot2 || 0) : p.walk != null ? p.walk : p.d ? Math.max(1, Math.round(p.d * 1.3 / 67)) : 99; }
   function shortMan(m) { m = Math.round(Math.abs(+m || 0)); return m >= 10000 ? (Math.round(m / 1000) / 10) + "억" : m.toLocaleString("ko-KR") + "만"; }
-  // 열쇠 점수(낮을수록 먼저): 출근 분 + 거래 6건 미만이면 8 - 남는 돈(5,000만까지) 1,000만당 1. 예산 안·12개월 거래 3건 이상·남는 돈 0 이상만, 한 법정동에서 하나.
+  // 열쇠 점수(낮을수록 먼저) — 목록 유력 후보·지도 열쇠·990 가이드가 같은 이 한 함수(20261217-03): 출근 분 + 거래 6건 미만이면 8 + 세대수 모르면 4 − 남는 돈 점수.
+  //   남는 돈 점수 = 남는 돈 ÷ (가격 + 남는 돈)(내 한도 중 안 쓰는 몫, 50%까지) × 20 — 한도의 10% 남을 때마다 출근 2분만큼 앞(옛: 5,000만에서 멈춰 출근 순과 같았다). 세대수 모름은 빼지 않고 같은 조건이면 뒤로.
   // 유력 후보(12-08 대표 지적 "예산 안 목록이 너무 많다"): 예산 안 · 남는 돈 0 이상 · 최근 12개월 거래 3건+ · 이름이 지번·빌라·주택이 아닌 단지 · 세대수를 알면 100세대+
   var SMALLNM = /^[\s(]*\d|빌라|주택|연립|맨션|다세대/;
   function isStrong(p) {
@@ -6946,17 +6965,26 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (p.cx.h && +p.cx.h < 100) return false;
     return trades12(p) >= 3 && !SMALLNM.test(String(p.cx.n || ""));
   }
-  function strongScore(p) { return minsOf(p) + (trades12(p) < 6 ? 8 : 0) - Math.min(fOf(p).o.gap, 5000) / 1000; }
-  function strongPick(rows, n) {   // 점수(출근 분 + 거래 적으면 8 − 남는 돈 억 단위, 최대 5) 낮은 순, 같은 동은 2곳까지
+  var SC_FEW = 8, SC_HH = 4, SC_GAP = 20;
+  function gapPts(p) { var o = fOf(p).o, g = Math.max(0, +o.gap || 0), t = (+o.price || 0) + g; return t > 0 ? Math.min(g / t, 0.5) * SC_GAP : 0; }
+  function strongScore(p) { return minsOf(p) + (trades12(p) < 6 ? SC_FEW : 0) + (p.cx && +p.cx.h > 0 ? 0 : SC_HH) - gapPts(p); }
+  function strongPick(rows, n) {   // 점수(strongScore) 낮은 순, 같은 동은 2곳까지
     var per = {}, out = [];
     rows.filter(isStrong).sort(function (a, b) { return strongScore(a) - strongScore(b); }).forEach(function (p) {
       var k = p.apt ? p.apt[4] + p.apt[2] : ""; if (out.length >= n || (per[k] || 0) >= 2) return; per[k] = (per[k] || 0) + 1; out.push(p);
     });
     return out;
   }
+  var BULK_TOP = 40;
+  function bulkTop(rows) { return rows.filter(isStrong).sort(function (a, b) { return strongScore(a) - strongScore(b); }).slice(0, BULK_TOP); }
+  function bulkPrep(res) {   // 20261217-03: 유력 후보 앞 40곳(isStrong·strongScore)만 그 시군구 거래 파일로 하루 몰림 신고를 표시한 뒤 그린다(목록·열쇠·가이드가 같은 표시를 쓴다).
+    //   40곳 밖은 화면 순위(목록 10·열쇠 3·가이드 3)에 닿지 않아 표시하지 않는다 — 60분 검색에서 시군구 거래 파일 38개(약 3MB)를 받던 것을 앞 40곳의 시군구만으로
+    if (!res || res.error || res.mode !== "apt" || !window.ujkBulkMark) return Promise.resolve(res);
+    return window.ujkBulkMark(bulkTop(res.rows || [])).then(function () { return res; }, function () { return res; });
+  }
   function pickKeys(pts) {
     var c = pts.filter(function (x) { return x.j === "in" && isStrong(x.p); }).map(function (x) {
-      x.score = minsOf(x.p) + (x.tr < 6 ? 8 : 0) - Math.min(fOf(x.p).o.gap, 5000) / 1000; return x;
+      x.score = strongScore(x.p); return x;
     }).sort(function (a, b) { return a.score - b.score; });
     var seen = {}, out = [];
     c.forEach(function (x) {   // 같은 동 하나 · 서로 1km 안이면 하나만(말풍선이 겹쳐 두 개로 보이던 문제, 12-08)
@@ -8269,15 +8297,15 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     p9Search(mb, h, v, v, a);
   }
   function p9Pool(rows, filt) { return rows.filter(function (p) { return okOf(p) && p.apt && p.cx && fOf(p) && fOf(p).o && fOf(p).o.gap >= 0 && (filt !== "cpa" || p._cpa); }); }   // 후보를 고르는 범위(예산 안 · 남는 돈 0 이상) — 시트 머리 카드 '예산 안 N곳에서'도 이 수(rel-1215d)
-  function p9Pick(rows, a, filt) {   // 유력 후보 고르기(isStrong·strongScore) 그대로 + 걱정 하나만 순서에 반영, 한 동에서 하나, 3곳
+  function p9Pick(rows, a, filt) {   // 20261217-03: 목록 유력 후보(strongPick — 같은 점수·같은 10곳)에서 고르고, 걱정은 그 안의 순서만 바꾼다(출근·안 고름 = 목록 순서 그대로 → 가이드 1번 = 목록 1번). 한 동에서 하나, 3곳
     var ok = p9Pool(rows, filt);
     var mo = function (p) { return window.ujkPayAt ? window.ujkPayAt(fOf(p).o.price, p.reg ? "reg" : "capital").m : 0; };
-    var few = function (p) { return trades12(p) < 6 ? 8 : 0; };   // 거래 6건 미만이면 뒤로(12-15 시기 질문 삭제 — 가중치 8 고정)
-    var sc = a.worry === "pay" ? function (p) { return mo(p) / 5 + few(p); }
-      : a.worry === "com" ? function (p) { return minsOf(p) * 2 + few(p) - Math.min(fOf(p).o.gap, 5000) / 1000; }
-      : a.worry === "old" ? function (p) { return (P9Y - (parseInt(p.cx.y, 10) || P9Y - 40)) + minsOf(p) / 3 + few(p); }
-      : function (p) { return minsOf(p) + few(p) - Math.min(fOf(p).o.gap, 5000) / 1000; };
-    var by = function (x, y) { return sc(x) - sc(y); }, st = ok.filter(isStrong).sort(by), rest = ok.filter(function (p) { return !isStrong(p); }).sort(by);
+    var pen = function (p) { return (trades12(p) < 6 ? SC_FEW : 0) + (p.cx && +p.cx.h > 0 ? 0 : SC_HH); };   // 거래 적음·세대수 모름은 어느 걱정이든 같은 만큼 뒤로(strongScore와 같은 값)
+    var sc = a.worry === "pay" ? function (p) { return mo(p) / 5 + pen(p); }
+      : a.worry === "old" ? function (p) { return (P9Y - (parseInt(p.cx.y, 10) || P9Y - 40)) + minsOf(p) / 3 + pen(p); }
+      : strongScore;
+    var by = function (x, y) { return sc(x) - sc(y) || strongScore(x) - strongScore(y); }, st = strongPick(ok, 10), rest = ok.filter(function (p) { return st.indexOf(p) < 0; }).sort(by);
+    st = st.slice().sort(by);
     var per = {}, out = [];
     st.concat(rest).forEach(function (p) { var k = p.apt[4] + p.apt[2]; if (out.length >= 3 || per[k]) return; per[k] = 1; out.push(p); });
     return out;
@@ -8285,7 +8313,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   function p9InC(p) { return minsOf(p) <= copt.min; }   // 12-15 고칠 점 A: 조건 안 = 출근 분(두 역이면 둘 중 큰 값, minsOf — 출근 칩·계산 근거와 같은 값) ≤ copt.min. 결과 머리 'N곳'·순위 머리·'조금 넘는 곳' 칩이 이 한 곳을 쓴다
   function p9Guide(mb, a, filt) {
     var d = mb._p9; if (!d) return; a = a || {};
-    if (filt === "cpa" && mb._pts && !d.cpaDone) { cpaMark(mb._pts).then(function () { d.cpaDone = true; p9Guide(mb, a, filt); }); return; }
+    if (filt === "cpa" && mb._pts && !d.cpaDone) { cpaMark(mb._pts).then(function () { return window.ujkBulkMark ? window.ujkBulkMark(bulkTop(p9Pool(d.rows, "cpa"))) : null; }).then(function () { d.cpaDone = true; p9Guide(mb, a, filt); }); return; }   // 20261217-03: 초교 5분 안 곳끼리 고를 때도 앞 40곳 하루 몰림 표시
     var picks = p9Order(p9Pick(d.rows, a, filt), a), s = p9St(), first = s.n === 0;
     var pin = picks.filter(p9InC); picks = pin.length ? pin.concat(picks.filter(function (p) { return !p9InC(p); })) : [];   // 조건 안 곳 먼저, 넘는 곳은 뒤('조금 넘는 곳' 칩). 조건 안 0곳이면 기존 0곳 화면(다음 행동)
     s.n = Math.min(999, s.n + 1); p9Put(s);
@@ -8421,8 +8449,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (w === "old") { var y = parseInt(p.cx.y, 10); return y > 1900 ? y + "년 준공" : ""; }
     var mn = minsOf(p); return mn > 0 && mn < 99 ? "출근 " + mn + "분" : "";
   }
-  function p9Order(picks, a) {   // 3차 E: 순위 값이 같은 이웃끼리는 남는 돈(o.gap)이 많은 쪽을 앞으로(안정 정렬 — 값이 다르면 고른 순서 그대로)
-    var m = p9M(a || {}), g = function (p) { return fOf(p).o.gap; }, out = picks.slice();
+  function p9Order(picks, a) {   // 3차 E: 순위 값이 같은 이웃끼리는 목록 점수(strongScore — 남는 돈·거래 수·세대수를 같이 봄)가 좋은 쪽을 앞으로(20261217-03: 남는 돈만 보던 것 — 목록과 같은 기준). 안정 정렬 — 값이 다르면 고른 순서 그대로
+    var m = p9M(a || {}), g = function (p) { return -strongScore(p); }, out = picks.slice();
     for (var i = 1; i < out.length; i++) for (var j = i; j > 0 && m(out[j]) === m(out[j - 1]) && g(out[j]) > g(out[j - 1]); j--) { var t = out[j]; out[j] = out[j - 1]; out[j - 1] = t; }
     return out;
   }
@@ -9114,7 +9142,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     lastKind = "commute"; lastQuery = w;
     $("sComOut").innerHTML = '<p class="hint">' + esc(w) + "까지 갈 수 있는 곳을 찾는 중…</p>";
     if (ws.length > 1) track("com-two");
-    window.ujkCommute({ work: ws[0], work2: ws[1] || "", min: copt.min, tr: copt.tr, area: copt.area, hh: copt.hh, yr: copt.yr, later: laterExtra() }).then(function (res) {
+    window.ujkCommute({ work: ws[0], work2: ws[1] || "", min: copt.min, tr: copt.tr, area: copt.area, hh: copt.hh, yr: copt.yr, later: laterExtra() }).then(bulkPrep).then(function (res) {
       lastRes = res;
       renderList(res, res.error ? "" : esc(res.origin) + "까지 약 " + copt.min + "분 안");
       if (!res.error) track("com-view-" + res.mode);
