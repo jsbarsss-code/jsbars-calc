@@ -5404,8 +5404,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   function b64u(bytes) { var s = ""; for (var i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
   function unb64u(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; var bin = atob(s), out = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
   function streamBytes(bytes, stream) { return new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer().then(function (b) { return new Uint8Array(b); }); }
-  function pack(obj) {
-    var raw = new TextEncoder().encode(JSON.stringify(obj));
+  function pack(obj) {   // 20261217-08: 링크·QR에는 찜 ref의 동·지번·이름(u·j·n)을 빼 옛 길이로(QR 칸 크기) — 받는 쪽은 찜 이름으로 다시 찾는다. 이 기기·계정 저장엔 그대로
+    var raw = new TextEncoder().encode(JSON.stringify(obj, function (k, v) { if (k === "ref" && v && typeof v === "object" && (v.u || v.j || v.n)) { v = Object.assign({}, v); delete v.u; delete v.j; delete v.n; } return v; }));
     if (window.CompressionStream) return streamBytes(raw, new CompressionStream("deflate-raw")).then(function (z) { return "z" + b64u(z); }).catch(function () { return "p" + b64u(raw); });
     return Promise.resolve("p" + b64u(raw));
   }
