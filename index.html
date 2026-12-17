@@ -2452,6 +2452,53 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     candList().forEach(function (c) { var r = c.ref; if (r && r.k === "apt" && r.id && !(h && h.a === r.id && h.ar === r.ar)) out.push({ a: r.id, ar: r.ar, k: "cand", n: String(c.name || "").replace(/\s*\d+평.*$/, "").slice(0, 20) }); });
     return out.slice(0, 30);
   };
+  // 20261217-08 단지 번호 확인(설계 2026-12-17-단지번호-안정화-설계.md 3-1): 단지 번호(ref.id)는 주간 데이터에서 밀릴 수 있다(12-07 → 12-14 37.9%).
+  //   찜을 읽는 곳(candNews·candSig·cmpRender·noteCx·nextChoices·ujkCandOpen)은 모두 refCx(c)로 단지를 받는다 — 번호의 단지 이름이 저장 이름(ref.n, 없으면 찜 이름에서 '25평(60㎡)' 앞)과 다르면
+  //   같은 시군구에서 이름+면적(겹치면 동·지번, 그다음 찜 때 거래 날짜·가격)으로 다시 찾아 번호를 고치고 찜 가격·날짜를 맞는 단지의 지금 값으로 되돌린다(cid-fix, 건수만).
+  //   못 찾으면 null → 그 단지 숫자는 '-'(옆 단지 숫자를 보여 주지 않는다). 이름 모양이 아닌 찜(직접 고친 이름)은 번호를 그대로 믿는다
+  var refMiss = {}, trSync = {};
+  function refNm(c) { var r = (c && c.ref) || {}; if (r.n) return String(r.n); var m = String((c && c.name) || "").match(/^(.*\S)\s+\d+평형?\(\d+(?:\.\d+)?㎡\)$/); return m ? m[1] : ""; }
+  function nmEq(x, nm) { return !!x && (x.n === nm || (nm.length >= 20 && String(x.n).slice(0, nm.length) === nm)); }   // 알림 목록 이름은 20자로 잘려 저장된다
+  function refFind(sgg, id, nm, ar, o) {   // → {id, cx} 맞는 단지 | null 못 찾음 | "wait" 거래 파일 받는 중. o = {u, j, d, price}
+    var cache = sggCache[sgg] || {};
+    var hit = Object.keys(cache).filter(function (k) { var x = cache[k]; return nmEq(x, nm) && x.a.some(function (z) { return z[0] === ar; }); });
+    if (hit.length > 1 && o.u) { var h2 = hit.filter(function (k) { return cache[k].u === o.u && (!o.j || cache[k].j === o.j); }); if (h2.length) hit = h2; }
+    if (hit.length > 1 && o.d && o.price) {
+      var tr = trSync[sgg]; if (!tr) { trOf(sgg).then(function (d) { trSync[sgg] = d || {}; candRender(); }); return "wait"; }
+      var ymd = +String(o.d).replace(/^\d\d(\d\d)-(\d\d)-(\d\d)$/, "$1$2$3");
+      var h3 = hit.filter(function (k) { return (tr[k] || []).some(function (q) { return q[0] === ar && q[1] === ymd && q[2] === o.price; }); });
+      if (h3.length) hit = h3;
+    }
+    return hit.length === 1 ? { id: hit[0], cx: cache[hit[0]] } : null;
+  }
+  function refCx(c) {
+    var r = c && c.ref; if (!r || r.k !== "apt") return null;
+    var cache = sggCache[r.sgg]; if (!cache) return null;
+    var cx = cache[r.id], nm = refNm(c);
+    if (!nm || nmEq(cx, nm)) return cx || null;
+    var key = r.sgg + "|" + r.id + "|" + nm + "|" + r.ar; if (refMiss[key]) return null;
+    var f = refFind(r.sgg, r.id, nm, r.ar, { u: r.u, j: r.j, d: r.d, price: +c.price });
+    if (f === "wait") return null;
+    if (!f) { refMiss[key] = 1; return null; }
+    var a = f.cx.a.filter(function (z) { return z[0] === r.ar; })[0], old = r.id;
+    var nr = Object.assign({}, r, { id: f.id, d: a[2], seen: a[2], u: f.cx.u, j: f.cx.j, n: f.cx.n });
+    var list = candList(), at = -1;
+    for (var i = 0; i < list.length; i++) { var y = list[i]; if (y.ref && y.ref.k === "apt" && y.ref.id === old && y.ref.sgg === r.sgg && y.ref.ar === r.ar && (y.name || "") === (c.name || "") && +(y.at || 0) === +(c.at || 0)) { at = i; break; } }
+    c.ref = nr; c.price = a[1];
+    if (at >= 0) { list[at] = Object.assign({}, list[at], { price: a[1], ref: nr }); candSave(list); track("cid-fix"); }
+    return f.cx;
+  }
+  function homeFix() {   // 우리 집(ujk-home {a, ar, n}, 이 기기)도 같은 확인 → 고치면 알림 목록을 다시 맞춘다
+    var h = null; try { h = JSON.parse(localStorage.getItem("ujk-home") || "null"); } catch (e) {}
+    if (!h || !/^\d{5}-\d{1,6}$/.test(String(h.a || "")) || !h.n) return;
+    var sgg = h.a.slice(0, 5), nm = String(h.n);
+    getSgg(sgg).then(function (cache) {
+      if (nmEq(cache[h.a], nm)) return;
+      var f = refFind(sgg, h.a, nm, +h.ar, {}); if (!f || f === "wait") return;
+      h.a = f.id; try { localStorage.setItem("ujk-home", JSON.stringify(h)); } catch (e) { return; }
+      track("cid-fix"); if (window.ujkPush) window.ujkPush.sync(); if (window.ujkAlertRender) window.ujkAlertRender();
+    });
+  }
   var NONAME = "직접 넣은 집", pickPending = false;   // pickPending: 단지는 골랐는데 면적을 아직 안 고름 → 담기 숨김
   function candCur() { var p = read(); return p.price > 0 ? { name: p.name && p.name.indexOf("예시") !== 0 ? p.name : NONAME, price: p.price, region: p.region, ps: pickedPs || null, ref: pickedRef || null } : null; }
   var newsWait = {};
@@ -2462,7 +2509,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (r.k === "apt") {
       var cache = sggCache[r.sgg];
       if (!cache) { if (!newsWait[r.sgg]) { newsWait[r.sgg] = 1; getSgg(r.sgg).then(function () { candRender(); if (window.ujkAccountRender && !$("viewAcct").hidden) window.ujkAccountRender(); }); } return null; }
-      var cx = cache[r.id], a = cx && cx.a.filter(function (z) { return z[0] === r.ar; })[0];
+      var cx = refCx(c); r = c.ref; var a = cx && cx.a.filter(function (z) { return z[0] === r.ar; })[0];
       if (!a || a[2] <= r.d) return null;
       var diff = a[1] - (+c.price);
       return { k: "trade", date: a[2], price: a[1], fresh: a[2] > (r.seen || r.d),
@@ -2532,7 +2579,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   }
   function candSig(c) {   // 담은 실거래 단지의 연식·최근 30일 거래·가격 흐름 (데이터는 candNews가 불러온다)
     var r = c.ref; if (!r || r.k !== "apt") return "";
-    var cx = (sggCache[r.sgg] || {})[r.id]; if (!cx) return "";
+    var cx = refCx(c); if (!cx) return ""; r = c.ref;
     var a = cx.a.filter(function (z) { return z[0] === r.ar; })[0];
     return [ageTxt(cx.y), areaSig(a)].filter(Boolean).join(" · ");
   }
@@ -2541,7 +2588,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     track("cand-next");
     var r = c.ref;
     Promise.all([loadData(), getSgg(r.sgg)]).then(function () {
-      var cache = sggCache[r.sgg] || {}, me = cache[r.id] || {}, pick = [];
+      var me = refCx(c) || {}; r = c.ref; var cache = sggCache[r.sgg] || {}, pick = [];
       Object.keys(cache).forEach(function (cid) {
         if (cid === r.id) return;
         var cx = cache[cid], best = null;
@@ -2568,7 +2615,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   window.ujkCandOpen = function (i) {
     var c = candList()[i]; if (!c) return;
     if (window.ujkShowTab) window.ujkShowTab("calc");
-    var nw = candNews(c);
+    refCx(c); var nw = candNews(c);   // 번호가 밀린 옛 찜이면 여기서 맞는 단지·가격으로 먼저 고친다(20261217-08)
     pickedRef = c.ref || null;
     if (nw && nw.k === "trade") {   // 새 실거래가 있으면 그 가격으로 다시 계산하고, 후보도 새 가격으로 갱신
       var list = candList().slice(); list[i] = Object.assign({}, c, { price: nw.price, ref: Object.assign({}, c.ref, { d: nw.date, seen: nw.date }) }); candSave(list);
@@ -2812,7 +2859,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (o) { track("cand-open"); window.ujkCandOpen(+o.getAttribute("data-cand-open")); }
     if (d) { var list = candList().slice(); list.splice(+d.getAttribute("data-cand-del"), 1); candSave(list); candRender(); track("cand-del"); }
   });
-  window.addEventListener("load", function () { candRender(); setTimeout(candBanner, 1500); });
+  window.addEventListener("load", function () { candRender(); setTimeout(candBanner, 1500); homeFix(); });
   function candBanner() {   // 담은 집에 아직 안 본 새 거래가 있으면 맨 위에 한 줄
     try { if (sessionStorage.getItem("ujk-candnews")) return; } catch (e) {}
     var list = candList(); if (!list.length) return;
@@ -3076,7 +3123,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       var chips = cx.a.map(function (a) {   // [전용㎡, 최근가, 최근일, 층, 건수, 최근5건 중간값, 12개월 최고]
         var sig = areaSig(a);
         return chip(esc(pyeong(a[0], 0, "")) + " · 전용 " + a[0] + "㎡ · " + rooms(a[0], cx.y) + " <b>" + won(a[1]) + "</b><small>" + a[2] + " · " + esc(a[3]) + "층 · 최근 12개월 " + a[4] + "건" + (sig ? " · " + sig : "") + "</small>", function () {
-          pickedRef = { k: "apt", id: x[0], sgg: code, ar: a[0], d: a[2] };
+          pickedRef = { k: "apt", id: x[0], sgg: code, ar: a[0], d: a[2], u: cx.u, j: cx.j, n: cx.n };
           fill(cx.n + " " + pyeong(a[0], 0, "").replace("약 ", "") + "(" + a[0] + "㎡)", a[1], regionForSgg(code),
             "최근 거래가(" + a[2] + ")로 채웠어요. 최근 5건 중간값 " + won(a[5]) + " · 12개월 최고 " + won(a[6]) + (sig ? " · " + sig : "") + ".");   // 20261215-08: '규제지역 여부는 직접 확인' 문장은 빼고(지역은 시군구로 자동) 매매 줄 '층·향·세입자 반영 안 됨'이 그 자리를 대신
         });
@@ -3526,7 +3573,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   function candFrom(p, key) {   // 지도·목록의 단지 → 찜 항목 모양
     if (p.apt) {
       var cx = (sggCache[p.apt[4]] || {})[p.apt[0]], a = cx && cx.a.filter(function (z) { return z[0] === key; })[0]; if (!a) return null;
-      return { name: aptName(cx, a), price: a[1], region: regionForSgg(p.apt[4]), ps: null, ref: { k: "apt", id: p.apt[0], sgg: p.apt[4], ar: a[0], d: a[2] } };
+      return { name: aptName(cx, a), price: a[1], region: regionForSgg(p.apt[4]), ps: null, ref: { k: "apt", id: p.apt[0], sgg: p.apt[4], ar: a[0], d: a[2], u: cx.u, j: cx.j, n: cx.n } };
     }
     if (p.ps) {
       var t = (p.ps.t || []).filter(function (z) { return z[0] === key; })[0]; if (!t) return null;
@@ -3550,7 +3597,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   window.ujkOpenInCalc = function (p, key) {   // 자금 계획 탭에서 이 집 기준으로 자세히(모자란 돈 메우기)
     if (p.apt) {
       var cx = (sggCache[p.apt[4]] || {})[p.apt[0]], a = cx && cx.a.filter(function (z) { return z[0] === key; })[0]; if (!a) return;
-      pickedRef = { k: "apt", id: p.apt[0], sgg: p.apt[4], ar: a[0], d: a[2] };
+      pickedRef = { k: "apt", id: p.apt[0], sgg: p.apt[4], ar: a[0], d: a[2], u: cx.u, j: cx.j, n: cx.n };
       if (window.ujkShowTab) window.ujkShowTab("calc", true);
       fill(aptName(cx, a), a[1], regionForSgg(p.apt[4]), "집 찾기에서 고른 집이에요. 최근 거래가(" + a[2] + ")로 계산했어요.");
     } else if (p.ps) {
@@ -3914,8 +3961,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if ($("keepCard")) $("keepCard").hidden = !list.length;
     if (!list.length) { box.innerHTML = ""; return; }
     var cols = list.slice(0, 6).map(function (c) {
-      var r = c.ref || {}, cx = r.k === "apt" ? (sggCache[r.sgg] || {})[r.id] : null, a = cx ? cx.a.filter(function (z) { return z[0] === r.ar; })[0] : null;
-      if (r.k === "apt" && !cx && !newsWait["c" + r.sgg]) { newsWait["c" + r.sgg] = 1; getSgg(r.sgg).then(cmpRender); }
+      var cx = refCx(c), r = c.ref || {}, a = cx ? cx.a.filter(function (z) { return z[0] === r.ar; })[0] : null;
+      if (r.k === "apt" && !sggCache[r.sgg] && !newsWait["c" + r.sgg]) { newsWait["c" + r.sgg] = 1; getSgg(r.sgg).then(cmpRender); }
       return { c: c, cx: cx, a: a, st: candStatus(c), flags: cmpFlags(c, cx, a) };
     });
     function row(th, fn) { return "<tr><th scope='row'>" + th + "</th>" + cols.map(function (k) { return "<td>" + fn(k) + "</td>"; }).join("") + "</tr>"; }
@@ -3952,7 +3999,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   // 12-08 임장 체크리스트: 집 잘 아는 사람이 옆에서 챙겨 주듯 — 가기 전 3개 + 현장 11개. ps = 분양(아직 안 지은 집)에도 맞는 것. old = 오래된 집이면 앞으로
   var CHK_PRE = [["rv", "로드뷰로 주변 먼저 보기", "언덕·큰길·공사장이 있는지 지도에서 미리 봐요", 1], ["night", "낮·밤 한 번씩 가기", "주차·소음·밤길은 저녁에 가야 보여요", 1], ["reg", "등기부등본 떼 보기", "근저당·압류가 있는지 — 인터넷등기소에서 누구나 볼 수 있어요", 0]];
   var CHK_SITE = [["water", "수돗물", "주방·욕실 물을 같이 틀어 수압, 처음 나오는 물 색(녹물)", 0, 1], ["drain", "물 빠짐·냄새", "세면대·싱크대 물 빠지는 속도, 하수구 냄새", 0, 1], ["mold", "곰팡이·결로", "베란다·창틀 모서리, 붙박이장 뒤, 북쪽 방 벽", 0, 1], ["leak", "누수 자국", "천장·욕실 천장 얼룩, 벽지 들뜸", 0, 1], ["window", "창문", "닫았을 때 틈 바람, 잘 열리는지, 이중창인지", 0, 0], ["boiler", "보일러", "옆면 스티커의 제조 연도(10년 넘으면 교체 비용 생각)", 0, 1], ["light", "해 드는 방향", "거실 창 방향, 앞 동에 가리는지", 1, 0], ["noise", "소음", "창문 열고 1분: 도로·놀이터·윗집", 1, 0], ["elev", "엘리베이터·복도", "고장 안내문, 복도·현관 관리 상태", 0, 0], ["park", "주차", "밤 9시 넘어 빈자리(낮엔 비어 보여요)", 1, 0], ["fee", "관리비", "겨울 달 고지서 금액을 집주인·중개사에게 물어보기", 0, 0]];
-  function noteCx(c) { var r = (c && c.ref) || {}; return r.k === "apt" ? (sggCache[r.sgg] || {})[r.id] : null; }
+  function noteCx(c) { return refCx(c); }
   function chkItems(c) {   // 이 집에 맞춘 순서: 분양이면 현장 항목만, 오래된 집이면 물·누수·보일러 먼저
     var ps = !!(c && c.ps), cx = noteCx(c), age = cx && cx.y ? new Date().getFullYear() - (+cx.y) : 0;
     var pre = CHK_PRE.filter(function (x) { return !ps || x[3]; }), site = CHK_SITE.filter(function (x) { return !ps || x[3]; });
@@ -4882,7 +4929,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     c.cands = (Array.isArray(o.cands) ? o.cands : []).slice(0, 20).map(function (x) {
       x = x && typeof x === "object" ? x : {};
       var r = x.ref && typeof x.ref === "object" ? x.ref : null, ref = null;
-      if (r && r.k === "apt" && /^\d{5}-\d{1,6}$/.test(r.id) && /^\d{5}$/.test(r.sgg)) ref = { k: "apt", id: r.id, sgg: r.sgg, ar: cnum(r.ar), d: CDATE.test(r.d) ? r.d : "", seen: CDATE.test(r.seen) ? r.seen : "" };
+      if (r && r.k === "apt" && /^\d{5}-\d{1,6}$/.test(r.id) && /^\d{5}$/.test(r.sgg)) { ref = { k: "apt", id: r.id, sgg: r.sgg, ar: cnum(r.ar), d: CDATE.test(r.d) ? r.d : "", seen: CDATE.test(r.seen) ? r.seen : "" };
+        ["u", "j", "n"].forEach(function (k) { if (typeof r[k] === "string" && r[k]) ref[k] = cstr(r[k], 40); }); }   // 20261217-08 동·지번·단지 이름: 번호가 밀렸을 때 다시 찾는 비교용(화면에 끼워 넣지 않는다)
       else if (r && r.k === "ps" && /^\d{1,20}$/.test(r.no)) ref = { k: "ps", no: r.no };
       var t = x.st && typeof x.st === "object" ? x.st : null;   // 집 찾기에서 담을 때 붙인 역·출근(이름은 글자, 나머지는 숫자만)
       var st = t ? { name: cstr(t.name, 20), walk: cnum(t.walk), min: cnum(t.min), tr: cnum(t.tr), work: cstr(t.work, 20) } : null;
