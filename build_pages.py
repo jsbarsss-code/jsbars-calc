@@ -94,6 +94,10 @@ def e(s):
     return html.escape(str(s), quote=True)
 
 
+def notice_url(u):   # 공고 원문 링크는 청약홈 https 주소만(12-20 보안 점검). 그 밖의 값이면 청약홈 첫 화면
+    return u if re.match(r"https://(www\.)?applyhome\.co\.kr/", str(u or "")) else "https://www.applyhome.co.kr/"
+
+
 def region_for_sgg(code):
     return "reg" if code.startswith("11") or code in REG_SGG else "capital"
 
@@ -146,7 +150,7 @@ def page(path, title, desc, body, root, built):
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="{root}p.css">
 <script>(function () {{ var m = location.search.match(/[?&]src=(threads)(?=&|$)/); if (m) {{ try {{ sessionStorage.setItem("ujk-from", m[1]); }} catch (e) {{}} }} window.goatcounter = {{ path: function () {{ return location.pathname + (m ? "#from-" + m[1] : ""); }} }}; }})();</script>
-<script data-goatcounter="https://jsbars.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script data-goatcounter="https://jsbars.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+" crossorigin="anonymous"></script>
 </head>
 <body>
 <main>
@@ -623,7 +627,7 @@ def write_presale(out, p, built, urls):
 <p class="muted" style="margin:0">잔금대출을 최대로 받을 때예요. 잔금대출은 감정가 기준이라 실제 한도는 달라질 수 있어요.</p>
 <table><thead><tr><th>타입</th><th class='n'>대출 최대</th><th class='n'>필요한 현금</th><th class='n'>필요 연봉</th></tr></thead><tbody>{''.join(cash_rows)}</tbody></table></section>
 <section class="card"><h2>청약이 처음이라면</h2>
-<p style="margin:0">청약 준비부터 계약·잔금·입주까지 순서를 <a href="{root}">열쇠까지 지도</a>에서 한 단계씩 볼 수 있어요. 공고 원문은 <a href="{e(p.get('url') or 'https://www.applyhome.co.kr')}" rel="nofollow noopener">청약홈</a>에서 확인하세요.</p></section>"""
+<p style="margin:0">청약 준비부터 계약·잔금·입주까지 순서를 <a href="{root}">열쇠까지 지도</a>에서 한 단계씩 볼 수 있어요. 공고 원문은 <a href="{e(notice_url(p.get('url')))}" rel="nofollow noopener">청약홈</a>에서 확인하세요.</p></section>"""
     write(out, path, page(path, title, desc, body, root, built))
     urls.append(path)
 
