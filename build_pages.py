@@ -11,6 +11,8 @@ import json
 import os
 import re
 import sys
+from datetime import date, timedelta
+from statistics import median
 from urllib.parse import quote, urlencode
 
 BASE = "https://woorizipkey.com/"
@@ -211,7 +213,7 @@ def build_apt(data, out, built, urls):
         for it in items:
             write_complex(out, sgg, rname, region, it, by_dong, items, built, urls)
             n_pages += 1
-        write_region(out, sgg, rname, region, items, built, urls)
+        write_region(out, sgg, rname, region, items, built, urls, change_block(data, sgg, rname, region, items, "../"))
         regions.append((sgg, rname, len(items)))
     write_hub(out, regions, built, urls)
     return n_pages, len(regions)
@@ -260,7 +262,69 @@ def write_complex(out, sgg, rname, region, it, by_dong, items, built, urls):
     urls.append(path)
 
 
-def write_region(out, sgg, rname, region, items, built, urls):
+CHANGE_SGG = {"41410"}   # 12-20 지역 변화 블록 시험: 군포 먼저(대표 확인 뒤 전체로)
+CASH_STEPS = (10000, 15000, 20000, 30000)
+
+
+def region_change(tr, end):
+    """최근 30일(계약일) 변화 — 같은 단지·같은 전용면적(㎡ 반올림), 직거래·해제 제외.
+    신고가 = 앞선 거래가 2건 이상 있고 최근 12개월 자료 안 앞선 최고가를 넘은 거래 · 하락 = 바로 앞 계약일 거래들의 중간값보다 낮은 거래.
+    흐름 = 최근 90일 중간값 ÷ 그 앞 90일 중간값(양쪽 다 거래가 있는 단지·면적)의 중간값."""
+    d30, d90, d180 = (end - timedelta(days=n) for n in (30, 90, 180))
+    r = {"n": 0, "high": 0, "down": 0, "cmp": 0, "pairs": 0, "flow": None}
+    ratios = []
+    for pts in tr.values():
+        by = {}
+        for p in pts:
+            if not p[4]:
+                by.setdefault(p[0], []).append((date(2000 + p[1] // 10000, p[1] // 100 % 100, p[1] % 100), p[2]))
+        for v in by.values():
+            for d, price in v:
+                if not d30 < d <= end:
+                    continue
+                r["n"] += 1
+                prev = [x for x in v if x[0] < d]
+                if not prev:
+                    continue
+                r["cmp"] += 1
+                last = max(x[0] for x in prev)
+                r["down"] += price < median(x[1] for x in prev if x[0] == last)
+                r["high"] += len(prev) >= 2 and price > max(x[1] for x in prev)
+            a = [x[1] for x in v if d90 < x[0] <= end]
+            b = [x[1] for x in v if d180 < x[0] <= d90]
+            if a and b:
+                ratios.append(median(a) / median(b) - 1)
+    r["pairs"] = len(ratios)
+    if len(ratios) >= 10:
+        r["flow"] = round(median(ratios) * 100, 1)
+    return r
+
+
+def change_block(data, sgg, rname, region, items, root):
+    f = os.path.join(data, "apt-tr", sgg + ".json")
+    m = re.search(r"(\d{4})-(\d{2})-(\d{2})", json.load(open(os.path.join(data, "meta.json"), encoding="utf-8")).get("built", ""))
+    if sgg not in CHANGE_SGG or not m or not os.path.exists(f):
+        return ""
+    end = date(*map(int, m.groups()))
+    c = region_change(json.load(open(f, encoding="utf-8")), end)
+    cash = [plan_for(it["main"][5] or it["main"][1], region, True)["cash"] for it in items]
+    rows = "".join(f"<tr><td>현금 {won_short(b)}</td><td class='n'><b>{sum(x <= b for x in cash)}곳</b></td></tr>" for b in CASH_STEPS)
+    if c["cmp"] >= 10:
+        flow = "" if c["flow"] is None else (f"<p style='margin:0'>같은 단지·면적끼리 최근 3개월 가격은 그 앞 3개월보다 <b>{c['flow']:+.1f}%</b> "
+                                               f"<span class='muted'>({c['pairs']}개 면적의 중간값)</span></p>")
+        chg = (f"<p class='big' style='margin:0'>신고가 {c['high']}건 · 하락 거래 {c['down']}건</p>{flow}"
+               f"<p class='muted' style='margin:0'>{end.month}월 {end.day}일까지 30일 안에 계약한 중개 거래 {c['n']}건 중. 신고가는 최근 12개월 자료에서 앞선 최고가를 넘은 거래, 하락은 바로 앞 거래보다 싼 거래예요. "
+               f"신고 기한이 계약 뒤 30일이라 거래가 더 늘 수 있어요.</p>")
+    else:
+        chg = "<p style='margin:0'>최근 30일 거래가 적어 오르내림을 비교하지 않았어요.</p>"
+    return f"""<section class="card"><h2>내 현금으로 {e(rname)}에서 볼 수 있는 단지</h2>
+<table><tbody>{rows}</tbody></table>
+<p class="muted" style="margin:0">아래 {len(items)}곳 중. 생애최초로 대출을 최대로 받을 때이고, 취득세·중개보수·등기비를 넣었어요. 연봉에 따라 대출이 줄면 현금이 더 필요해요.</p>
+<a class="cta" href="{root}#calc">내 연봉까지 넣어 계산하기</a></section>
+<section class="card"><h2>최근 30일, {e(rname)}에서 달라진 것</h2>{chg}</section>"""
+
+
+def write_region(out, sgg, rname, region, items, built, urls, change=""):
     root, path = "../", f"apt/{sgg}.html"
     rows = []
     for it in items:
@@ -275,7 +339,7 @@ def write_region(out, sgg, rname, region, items, built, urls):
     body = f"""<nav class="crumb"><a href="{root}apt/">지역별 실거래</a></nav>
 <h1>{e(rname)} 아파트, 얼마 있어야 살 수 있을까?</h1>
 <p class="sub">최근 12개월 거래 {MIN_TRADES}건 이상 단지 {len(items)}곳 · 가장 많이 거래된 면적의 중간값 · {REGION_NAME[region]} 생애최초 기준 필요한 현금</p>
-<a class="cta" href="{root}#calc">내 연봉·현금으로 지금 우리집 후보 찾기</a>
+{change or f'<a class="cta" href="{root}#calc">내 연봉·현금으로 지금 우리집 후보 찾기</a>'}
 <section class="card list">{''.join(rows)}</section>"""
     write(out, path, page(path, title, desc, body, root, built))
     urls.append(path)
