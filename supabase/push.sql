@@ -27,7 +27,7 @@ revoke all on public.ujk_push from anon, authenticated, public;   -- 표는 아�
 drop function if exists public.ujk_push_save(json, json);   -- 같은 이름 두 벌이면 PostgREST가 {sub, apts} 요청을 어느 쪽으로 보낼지 못 고른다
 create or replace function public.ujk_push_save(sub json, apts json, finds json default '[]'::json) returns void
 language plpgsql security definer set search_path = '' as $$
-declare ep text := sub->>'endpoint'; f json; fs jsonb := '[]'::jsonb; w text; w2 text; m int;
+declare ep text := sub->>'endpoint'; pk text := coalesce(sub->'keys'->>'p256dh', ''); au text := coalesce(sub->'keys'->>'auth', ''); f json; fs jsonb := '[]'::jsonb; w text; w2 text; m int;
 begin
   if ep is null or ep !~ '^https://' or length(ep) > 800 then raise exception 'bad endpoint'; end if;
   if json_typeof(apts) <> 'array' or json_array_length(apts) > 30 then raise exception 'bad apts'; end if;
@@ -41,8 +41,13 @@ begin
     fs := fs || jsonb_build_array(jsonb_build_object('w', w, 'w2', w2, 'min', m));
   end loop;
   if json_array_length(apts) = 0 and jsonb_array_length(fs) = 0 then delete from public.ujk_push where endpoint = ep; return; end if;
+  -- 12-20 보안 점검: 로그인 없이 부르는 함수라 저장 전에 세 가지를 막는다(지우기는 위에서 이미 끝나 영향 없음)
+  --   ① 브라우저 회사의 알림 서버 주소만(구글·모질라·애플·MS) ② 키 길이·글자 ③ 새 기기는 전체 5,000대까지(무료 용량 보호 — 가까워지면 올린다. 이미 신청한 기기의 갱신은 막지 않음)
+  if ep !~ '^https://(fcm\.googleapis\.com|jmt17\.google\.com|([a-z0-9-]+\.)+push\.services\.mozilla\.com|([a-z0-9-]+\.)*push\.apple\.com|([a-z0-9-]+\.)+notify\.windows\.com)/' then raise exception 'bad endpoint host'; end if;
+  if pk !~ '^[A-Za-z0-9_-]{80,100}={0,2}$' or au !~ '^[A-Za-z0-9_-]{16,40}={0,2}$' then raise exception 'bad keys'; end if;
+  if not exists (select 1 from public.ujk_push where endpoint = ep) and (select count(*) from public.ujk_push) >= 5000 then raise exception 'push full'; end if;
   insert into public.ujk_push (endpoint, p256dh, auth, apts, finds)
-    values (ep, sub->'keys'->>'p256dh', sub->'keys'->>'auth', apts::jsonb, fs)
+    values (ep, pk, au, apts::jsonb, fs)
   on conflict (endpoint) do update set p256dh = excluded.p256dh, auth = excluded.auth, apts = excluded.apts, finds = excluded.finds, updated_at = now();
 end $$;
 revoke all on function public.ujk_push_save(json, json, json) from public;
