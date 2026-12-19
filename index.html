@@ -1685,6 +1685,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   html[data-tab="find"], html[data-tab="find"] body { overflow: hidden; }
   html[data-tab="find"] header { position: fixed; top: 0; left: 0; right: 0; width: auto; margin: 0; box-sizing: border-box; padding-left: 24px; padding-right: 24px; }
   html[data-tab="find"] .fws { position: fixed; left: 0; right: 0; bottom: 0; top: var(--hdrb, 65px); width: auto; margin: 0; grid-template-columns: 420px minmax(0, 1fr); gap: 0; align-items: stretch; z-index: 1; }
+  html[data-tab="find"] #restoreBanner { position: fixed; top: calc(var(--hdrb, 65px) + 16px); left: 436px; width: min(560px, calc(100vw - 460px)); box-sizing: border-box; z-index: 30; box-shadow: 0 6px 24px rgba(20, 40, 75, .22); }   /* 12-20: 이어하기 링크 물음 띠가 지도 밑에 깔려 안 보이던 것 — 지도 위에 띄운다 */
   html[data-tab="find"] .fwl { height: 100%; overflow-y: auto; overscroll-behavior: contain; background: var(--paper); border-right: 1px solid var(--line); position: relative; z-index: 2; box-shadow: 4px 0 16px rgba(20, 40, 75, .07); display: flex; flex-direction: column; scrollbar-width: thin; }
   html[data-tab="find"] .fwl > .start { border-radius: 0; box-shadow: none; border: 0; background: transparent; padding: 24px 24px 8px; }
   html[data-tab="find"] .fwl > .sitefoot { width: auto; margin: auto 0 0; padding: 18px 24px 22px; border-top: 1px solid var(--line); font-size: 12.5px; }
@@ -5842,7 +5843,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       };
       var hasLocal = false;
       try { var lp = JSON.parse(localStorage.getItem("ujk-plan-v1") || "null"), lj = JSON.parse(localStorage.getItem("ujk-journey-v1") || "null");
-        hasLocal = !!((lp && lp.items && lp.items.length) || (lj && (lj.route || Object.keys(lj.checks || {}).length > 1 || (lj.banks || []).length))); } catch (e) {}
+        hasLocal = !!((lp && lp.items && lp.items.length) || (lj && (lj.route || Object.keys(lj.checks || {}).length > 1 || (lj.banks || []).length || (lj.cands || []).length)));   // 12-20 보안 점검: 찜만 있어도 묻는다(지금도 찜이 있으면 render()가 route를 채워 묻지만, 그 순서에 기대지 않게)
+        if (b.calc && localStorage.getItem("ujk-budget-v1")) hasLocal = true; } catch (e) {}   // 기억해 둔 내 예산이 있는데 링크에도 계산기 숫자가 있으면 묻는다
       if (!hasLocal) { done(true); return; }   // 처음 여는 기기: 묻지 않고 바로
       bn.innerHTML = "<span><b>이어하기 링크</b>로 열었어요" + (at ? " (" + (at.getMonth() + 1) + "월 " + at.getDate() + "일 저장)" : "") + ". 이 기기에도 저장된 내용이 있어요. 링크 내용으로 바꿔서 이어서 할까요?</span>"
         + "<div class='btns'><button type='button' class='btn small' id='restoreYes'>링크 내용으로 이어서 하기</button><button type='button' class='btn small ghost' id='restoreNo'>이 기기 내용 그대로</button></div>";
