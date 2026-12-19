@@ -262,8 +262,18 @@ def write_complex(out, sgg, rname, region, it, by_dong, items, built, urls):
     urls.append(path)
 
 
-CHANGE_SGG = {"41410"}   # 12-20 지역 변화 블록 시험: 군포 먼저(대표 확인 뒤 전체로)
-CASH_STEPS = (10000, 15000, 20000, 30000)
+CASH_LADDER = (3000, 5000, 7000, 10000, 15000, 20000, 30000, 50000, 70000, 100000, 150000, 200000, 300000, 500000)   # 만원
+
+
+def cash_steps(cash):
+    """지역 가격대에 맞는 현금 구간 4칸 — 단지의 10·35·65·90%가 들어오는 데 가장 가까운 칸(소형 몇 곳 때문에 구간이 낮게 쏠리지 않게)."""
+    out, lo = [], 0
+    for k, q in enumerate((0.10, 0.35, 0.65, 0.90)):
+        cand = range(lo, len(CASH_LADDER) - 3 + k)
+        i = min(cand, key=lambda j: abs(sum(x <= CASH_LADDER[j] for x in cash) / len(cash) - q))
+        out.append(CASH_LADDER[i])
+        lo = i + 1
+    return out
 
 
 def region_change(tr, end):
@@ -303,12 +313,12 @@ def region_change(tr, end):
 def change_block(data, sgg, rname, region, items, root):
     f = os.path.join(data, "apt-tr", sgg + ".json")
     m = re.search(r"(\d{4})-(\d{2})-(\d{2})", json.load(open(os.path.join(data, "meta.json"), encoding="utf-8")).get("built", ""))
-    if sgg not in CHANGE_SGG or not m or not os.path.exists(f):
+    if not m or not os.path.exists(f):
         return ""
     end = date(*map(int, m.groups()))
     c = region_change(json.load(open(f, encoding="utf-8")), end)
     cash = [plan_for(it["main"][5] or it["main"][1], region, True)["cash"] for it in items]
-    rows = "".join(f"<tr><td>현금 {won_short(b)}</td><td class='n'><b>{sum(x <= b for x in cash)}곳</b></td></tr>" for b in CASH_STEPS)
+    rows = "".join(f"<tr><td>현금 {won_short(b)}</td><td class='n'><b>{sum(x <= b for x in cash)}곳</b></td></tr>" for b in cash_steps(cash))
     if c["cmp"] >= 10:
         flow = "" if c["flow"] is None else (f"<p style='margin:0'>같은 단지·면적끼리 최근 3개월 가격은 그 앞 3개월보다 <b>{c['flow']:+.1f}%</b> "
                                                f"<span class='muted'>({c['pairs']}개 면적의 중간값)</span></p>")
