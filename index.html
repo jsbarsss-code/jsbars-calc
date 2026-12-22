@@ -834,6 +834,8 @@ details.ask[open] > summary::after { content: " ⌃"; }
 /* 시안 B (12-08): 지도 위 조건 칩 · 지도 숫자 전환 · 아래 시트. 지도 위 요소는 타일이 밝아 고정색, 그림자 대신 1px 선 */
 .fmtop { display: none; position: absolute; z-index: 5; left: 0; right: 0; top: 0; padding: 10px 10px 0; pointer-events: none; }
 .fmtop > * { pointer-events: auto; }
+.fmtop > .fmchips { pointer-events: none; }   /* 20261222-04 회귀: 칩 줄 상자는 화면 폭 전체 — 칩 오른쪽 빈 곳에 보이는 열쇠 말풍선을 누르면 상자가 가로채 안 눌렸다. 칩만 받는다 */
+.fmtop > .fmchips > * { pointer-events: auto; }
 .fmchips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
 .fmchips::-webkit-scrollbar { display: none; }
 .fmchip { flex: none; font: inherit; font-size: 14.5px; font-weight: 700; color: #141a26; background: #fff; border: 1px solid #c9d0db; border-radius: 8px; padding: 8px 12px; cursor: pointer; white-space: nowrap; }
@@ -879,6 +881,10 @@ details.ask[open] > summary::after { content: " ⌃"; }
   .fmshb .fmkeysL:not([hidden]) { margin: 2px 0 8px; }
   .fmgrab .fmcap { margin: 0 0 8px; font-size: 16px; font-weight: 800; line-height: 1.4; color: var(--ink); }   /* 20261222-04 ②: 한 줄 입력의 답(내 돈 최고가)을 시트 맨 위에 */
   .fmgrab .fmcap b { font-size: inherit; color: var(--accent); }
+  .fmgrab .fmcap .fcs { display: none; }
+  .fmsh[data-snap='peek'] .fmgrab .fmcap { margin-bottom: 6px; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* 20261222-04 회귀: 접힌 시트에선 한 줄(두 지역 한도면 억 단위 줄임) — 두 줄이면 '먼저 볼 집' 첫 줄이 탭 줄에 가렸다 */
+  .fmsh[data-snap='peek'] .fmgrab .fmcap .fcl { display: none; }
+  .fmsh[data-snap='peek'] .fmgrab .fmcap .fcs { display: inline; }
   .fmbox:is(.p9on, .p9gon) .fmgrab .fmcap { display: none; }   /* 가이드·질문 시트가 열린 동안은 접는다(375×667 질문 시트 단추가 탭 줄 위에 들어오게) */
   @media (prefers-reduced-motion: reduce) { .fmbox.full .fmsh { transition: none; } }
 }
@@ -8028,7 +8034,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var peekH = function (h) {   // 12-12 map-fit-fix(업무판 20261212-09 ①): 접힘 = 손잡이 + 첫 줄(먼저 볼 집 카드 또는 목록 1위)의 글자 한 줄 — 옛 84px는 아래 탭 줄에 가려 첫 줄이 20px(저장값 0px)만 보였다
       var g = grab.offsetHeight || 57, tb = document.querySelector(".wrap > .tabs"), ov = 0;
       if (tb && box.classList.contains("full") && getComputedStyle(tb).position === "fixed") { var tr = tb.getBoundingClientRect(), br = sh.parentNode.getBoundingClientRect(); if (tr.height && tr.top < br.bottom) ov = Math.round(br.bottom - tr.top); }   // 아래 탭 줄이 지도 칸 끝을 덮는 만큼
-      return Math.min(Math.round(h * (grab.querySelector(".p9head") && grab.querySelector(".p9head").offsetHeight ? 0.34 : 0.3)), g + 48 + ov);   // rel-1215d: 우리집 후보 카드가 있으면 상한 34%(375×667에서도 카드 + 목록 첫 줄 글자 한 줄)
+      var cpH = grab.querySelector(".fmcap") ? grab.querySelector(".fmcap").offsetHeight + 6 : 0;   // 20261222-04 회귀: 시트 맨 위 답 한 줄만큼 상한을 올린다(375×667 저장값에서 상한에 걸려 '먼저 볼 집' 첫 줄이 탭 줄 밑)
+      return Math.min(Math.round(h * (grab.querySelector(".p9head") && grab.querySelector(".p9head").offsetHeight ? 0.34 : 0.3)) + cpH, g + 48 + ov);   // rel-1215d: 우리집 후보 카드가 있으면 상한 34%(375×667에서도 카드 + 목록 첫 줄 글자 한 줄)
     };
     var vis = function (at) { var h = H(); return at === "full" ? h - 8 : at === "half" ? Math.round(h * (box.classList.contains("p9gon") && innerHeight <= 700 ? 0.585 : 0.55)) : at === "tall" ? Math.round(h * 0.68) : at === "hide" ? 0 : peekH(h); };   // tall: 20261214-g1 3차 가이드 줄 펼침(위에 그 핀이 보일 만큼 지도를 남긴다)   // 접힘 = 손잡이 + 첫 줄 한 줄(12-08 밤: 지도가 메인)
     box._snap = function (at, quiet) {
@@ -8245,7 +8252,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
           + "<div class='fmtop'><div class='fmchips' role='group' aria-label='조건'>" + chipsHTML(res) + "</div>" + (!res.near && hidOn().length ? "<button type='button' class='fmrelax' data-relax='1' hidden></button>" : "")
           + "<div class='fmmode' role='group' aria-label='지도 숫자'>" + LBL_MODES.map(function (m) { return "<button type='button' data-lbl='" + m[0] + "' aria-pressed='" + (lblMode() === m[0]) + "'>" + m[1] + "</button>"; }).join("") + "</div></div>"
           + "<div class='fmkeys' hidden></div>"
-          + "<div class='fmsh' data-snap='peek'><div class='fmgrab' role='button' tabindex='0' aria-label='목록 펼치기'><i></i>" + (!fact && used && capLine() ? "<div class='fmcap' data-fmcap='1'>" + capLine() + "</div>" : "") + (p9Fit(res, target) && ok.length > 0 ? p9HeadHTML(res, rows) : "") + "<p><b>" + (fact ? "단지 " + rows.length + "곳" : res.near ? "주변 아파트 " + rows.length + "곳" : useStrong ? "유력 후보 " + strong.length + "곳" : "예산 안 " + ok.length.toLocaleString("ko-KR") + "곳") + "</b><span>" + (fact ? "" : "<em class='fd in'></em>예산 안 <em class='fd near'></em>조금 넘침 <em class='fd out'></em>예산 밖") + "</span></p></div><div class='fmshb'></div></div>"
+          + "<div class='fmsh' data-snap='peek'><div class='fmgrab' role='button' tabindex='0' aria-label='목록 펼치기'><i></i>" + (!fact && used && capLine() ? "<div class='fmcap' data-fmcap='1'><span class='fcl'>" + capLine() + "</span><span class='fcs'>" + capLine(1) + "</span></div>" : "") + (p9Fit(res, target) && ok.length > 0 ? p9HeadHTML(res, rows) : "") + "<p><b>" + (fact ? "단지 " + rows.length + "곳" : res.near ? "주변 아파트 " + rows.length + "곳" : useStrong ? "유력 후보 " + strong.length + "곳" : "예산 안 " + ok.length.toLocaleString("ko-KR") + "곳") + "</b><span>" + (fact ? "" : "<em class='fd in'></em>예산 안 <em class='fd near'></em>조금 넘침 <em class='fd out'></em>예산 밖") + "</span></p></div><div class='fmshb'></div></div>"
           + "</div>" + mapLegend() + "<p class='fmsub'></p>";
         if (window.__ujkExample) {   // 예시로 보는 중 — 내 조건으로 바꾸기(한 줄 검색칸으로)
           window.__ujkExample = false;
@@ -9477,8 +9484,9 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     $("fSum").innerHTML = "<span>" + what + " · 연봉 <b>" + won($("sSalary").value) + "</b> · 현금 <b>" + won($("cash").value) + "</b>" + (c > 0 ? " · 최고가 <b>" + esc(capShort(lastRes && lastRes.rows)) + "</b>" : "") + "</span>"
       + "<button type='button' class='txtbtn strong' id='fEdit'>조건 바꾸기</button>";
   }
-  function capLine() {   // 12-11 P1: 판정 한도와 같은 숫자 — 한 줄 입력 답(sGot)과 결과 시트 맨 위(20261222-04 ②)가 같은 문장
+  function capLine(short) {   // 12-11 P1: 판정 한도와 같은 숫자 — 한 줄 입력 답(sGot)과 결과 시트 맨 위(20261222-04 ②)가 같은 문장
     var cp = capPair(); if (!(cp.c > 0)) return "";
+    if (short && cp.r !== cp.c) return "내 돈으로 서울·규제 <b>" + shortMan(cp.r) + "</b>, 그 밖 <b>" + shortMan(cp.c) + "</b>까지";   // 접힌 시트 한 줄용(한도가 하나면 같은 문장)
     return "내 돈으로 " + (cp.r !== cp.c ? "서울·규제지역 <b>" + won(cp.r) + "</b>, 그 밖 수도권 <b>" + won(cp.c) + "</b>" : "<b>" + won(cp.c) + "</b>") + "까지 살 수 있어요";
   }
   function capPair() { var s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null; return s ? { r: Math.floor(s.maxReg / 100) * 100, c: Math.floor(s.maxCap / 100) * 100 } : { r: 0, c: 0 }; }
