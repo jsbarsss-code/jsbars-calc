@@ -877,6 +877,9 @@ details.ask[open] > summary::after { content: " ⌃"; }
   .fmshb { flex: 1; min-height: 0; overflow-y: hidden; overscroll-behavior: contain; padding: 0 16px calc(16px + env(safe-area-inset-bottom)); }
   .fmshb .fmleft { display: block; }
   .fmshb .fmkeysL:not([hidden]) { margin: 2px 0 8px; }
+  .fmgrab .fmcap { margin: 0 0 8px; font-size: 16px; font-weight: 800; line-height: 1.4; color: var(--ink); }   /* 20261222-04 ②: 한 줄 입력의 답(내 돈 최고가)을 시트 맨 위에 */
+  .fmgrab .fmcap b { font-size: inherit; color: var(--accent); }
+  .fmbox:is(.p9on, .p9gon) .fmgrab .fmcap { display: none; }   /* 가이드·질문 시트가 열린 동안은 접는다(375×667 질문 시트 단추가 탭 줄 위에 들어오게) */
   @media (prefers-reduced-motion: reduce) { .fmbox.full .fmsh { transition: none; } }
 }
 /* 지도 보기: 지도(PC는 목록+지도)를 결과 머리 바로 밑으로, 동네 비교·안내 문구는 그 아래 */
@@ -1710,28 +1713,39 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
 .exband em { font-style: normal; }
 .exband .fax { flex: none; font: inherit; font-size: 16px; color: #4b5466; background: none; border: 0; width: 32px; min-height: 36px; cursor: pointer; }   /* 20261214-h01 B 출근 조건 알림 띠(faband) */
 .faband .exwhat { flex: 1; min-width: 0; }
-.fmbox.p9gon > .faband { display: none; }   /* rel-1214 고침 ①: 가이드가 열린 동안 알림 띠 숨김(p9BandHide) */
+.fmbox.p9gon .faband { display: none; }   /* rel-1214 고침 ①: 가이드가 열린 동안 알림 띠 숨김(p9BandHide) */
+.fmleft > .faband { margin: 12px 0 4px; }   /* 20261222-04 ②: 알림 띠는 지도 위가 아니라 목록 아래 */
+.nmfc { margin: 4px 0 12px; }   /* 20261222-04 ①: 예시 예산으로 단지 이름을 찾으면 내 돈 비교 대신 실거래 사실 먼저 */
+.nmfc h3 { margin: 2px 0 2px; font-size: 20px; font-weight: 800; }
+.nmfc .nms, .nmfc .nmd { margin: 0 0 4px; font-size: 14.5px; color: var(--muted); }
+.nmfc .nmas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0 10px; padding: 0; list-style: none; }
+.nmfc .nmas li { background: var(--bg); border-radius: 8px; padding: 8px 10px; font-size: 13.5px; color: var(--muted); line-height: 1.35; }
+.nmfc .nmas li b { display: block; font-size: 16px; color: var(--ink); }
+.nmfc .nmas li i { display: block; font-style: normal; color: var(--ink); font-weight: 700; }
+.nmfc .nmas li small, .nmfc .nmd small { font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.nmfc .btn { width: 100%; }
+.nmfact .rs.no, .nmfact .rsl, .nmfact .fmcp .no { display: none; }
 .faband .fasub { display: block; font-size: 14.5px; font-weight: 400; color: #4b5466; margin-top: 2px; }
 .keepsh .fanote { margin: 0; font-size: 15px; color: var(--muted); }
 .fmchip.faon { color: #2155d6; }
 .fmchip.faon::after { display: none; }
 @media (max-width: 959px) {   /* 12-08 점검: 휴대폰 전체 지도 = 머리가 가려진다 → 예시 띠가 남색 머리 한 줄을 대신(층 하나 줄임) */
-  .fmbox.full .exband { flex-wrap: nowrap; margin: 0; padding: calc(8px + env(safe-area-inset-top)) 12px 0; background: #14284b; border: 0; border-radius: 0; color: rgba(255, 255, 255, .86); font-size: 14.5px; }
-  .fmbox.full .exband .exbrand { display: inline-flex; align-items: center; gap: 5px; flex: none; font-style: normal; font-size: 16.5px; font-weight: 800; color: #fff; }
-  .fmbox.full .exband .exbrand svg { width: 18px; height: 18px; color: #f0c05a; }
-  .fmbox.full .exband .exwhat { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .fmbox.full .exband .exwhat b { color: #f0c05a; margin: 0; }
-  .fmbox.full .exband .exwhat em { display: none; }
-  .fmbox.full .exband .exmine { flex: none; font-size: 14px; padding: 0 12px; min-height: 36px; background: #fff; color: #14284b; }
-  .fmbox.full .exband .exmine:focus-visible { outline-color: #f0c05a; }
-  .fmbox.full .exband + .fmbar { padding-top: 8px; }
-  .fmbox.full .faband .exwhat { white-space: normal; }
-  .fmbox.full .faband .exwhat b { color: #f0c05a; }
-  .fmbox.full .faband .fax { color: rgba(255, 255, 255, .7); }
-  .fmbox.full .faband.on .exwhat b { color: #fff; }
-  .fmbox.full .faband .fasub { color: rgba(255, 255, 255, .7); }
-  .fmbox.full :is(.cnband, .faband) { padding-bottom: 0; }
-  .fmbox.full :is(.cnband, .faband) .exwhat { white-space: normal; line-height: 1.4; }
+  .fmbox.full > .exband { flex-wrap: nowrap; margin: 0; padding: calc(8px + env(safe-area-inset-top)) 12px 0; background: #14284b; border: 0; border-radius: 0; color: rgba(255, 255, 255, .86); font-size: 14.5px; }
+  .fmbox.full > .exband .exbrand { display: inline-flex; align-items: center; gap: 5px; flex: none; font-style: normal; font-size: 16.5px; font-weight: 800; color: #fff; }
+  .fmbox.full > .exband .exbrand svg { width: 18px; height: 18px; color: #f0c05a; }
+  .fmbox.full > .exband .exwhat { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fmbox.full > .exband .exwhat b { color: #f0c05a; margin: 0; }
+  .fmbox.full > .exband .exwhat em { display: none; }
+  .fmbox.full > .exband .exmine { flex: none; font-size: 14px; padding: 0 12px; min-height: 36px; background: #fff; color: #14284b; }
+  .fmbox.full > .exband .exmine:focus-visible { outline-color: #f0c05a; }
+  .fmbox.full > .exband + .fmbar { padding-top: 8px; }
+  .fmbox.full > .faband .exwhat { white-space: normal; }
+  .fmbox.full > .faband .exwhat b { color: #f0c05a; }
+  .fmbox.full > .faband .fax { color: rgba(255, 255, 255, .7); }
+  .fmbox.full > .faband.on .exwhat b { color: #fff; }
+  .fmbox.full > .faband .fasub { color: rgba(255, 255, 255, .7); }
+  .fmbox.full > :is(.cnband, .faband) { padding-bottom: 0; }
+  .fmbox.full > :is(.cnband, .faband) .exwhat { white-space: normal; line-height: 1.4; }
   .fmbox.full :is(.cnband, .faband) .exwhat b { margin-right: 0; }
 }
 
@@ -6469,7 +6483,6 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (o.yr) c.push(["cond", o.yr + "년 이내"]);
     var unk = o.unk.concat(place ? [] : []);
     var s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null, cap = s ? Math.floor(s.maxCap / 100) * 100 : 0, money = o.salary != null || o.net != null || o.cash != null || o.has;
-    var cp = capPair(), capW = cp.r !== cp.c ? "서울·규제지역 <b>" + won(cp.r) + "</b>, 그 밖 수도권 <b>" + won(cp.c) + "</b>" : "<b>" + won(cap) + "</b>";   // 12-11 P1: 판정 한도와 같은 숫자
     var nf = o.price != null && window.ujkNeedFor ? window.ujkNeedFor(o.price, "capital") : null;
     if (!c.length && !unk.length) { el.hidden = true; el.innerHTML = ""; return; }
     el.hidden = false;
@@ -6477,7 +6490,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       + "<div class='sgc'>" + c.map(function (x) { return "<button type='button' class='sgb" + (x[2] ? " gs" : "") + "' data-got='" + x[0] + "'>" + esc(x[1]) + (x[2] ? "?" : "") + "</button>"; }).join("") + "</div>"
       + (unk.length ? "<p class='sgu'>못 알아들은 말: " + unk.map(esc).join(", ") + "</p>" : "")
       + (nf ? "<p class='sga'>집값 " + won(o.price) + "이면 은행 대출 " + won(nf.loan) + "에 내 현금 약 <b>" + won(nf.need) + "</b>이 필요해요" + (used ? "" : " (예시 연봉 기준)") + "</p>" : "")
-      + (money && cap > 0 ? "<p class='sga'>내 돈으로 " + capW + "까지 살 수 있어요" + (place ? "" : " · 출근역·학교·동네를 같이 쓰면 지도에 보여 드려요") + "</p>" : nf && !place ? "<p class='sga'>출근역·학교·동네를 같이 쓰면 지도에 보여 드려요</p>" : "");
+      + (money && cap > 0 ? "<p class='sga'>" + capLine() + (place ? "" : " · 출근역·학교·동네를 같이 쓰면 지도에 보여 드려요") + "</p>" : nf && !place ? "<p class='sga'>출근역·학교·동네를 같이 쓰면 지도에 보여 드려요</p>" : "");
   }
   $("startHero").addEventListener("click", function (ev) {
     var x = ev.target.closest && ev.target.closest("[data-ex], [data-got]"); if (!x) return;
@@ -7147,7 +7160,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     return "+" + shortMan(gap) + " 남음" + (howOf(p, res) ? " · " + howOf(p, res) : "");
   }
   var LBL_MODES = [["price", "가격"], ["gap", "남는 돈"], ["pay", "매달"], ["min", "출근"]];
-  function lblMode() { try { var m = sessionStorage.getItem("ujk-lbl"); return m === "pay" || m === "min" || m === "price" ? m : "gap"; } catch (e) { return "gap"; } }
+  function lblMode() { try { var m = sessionStorage.getItem("ujk-lbl"); return m === "pay" || m === "min" || m === "price" ? m : nmFact ? "price" : "gap"; } catch (e) { return "gap"; } }
+  var nmFact = false;   // 20261222-04 ①: 예시 예산으로 단지 이름을 찾은 결과 — 지도 숫자는 남는 돈(−13.5억) 대신 가격
   function lblText(p, res) {
     var m = lblMode(), o = fOf(p).o;
     if (m === "pay") { if (judgeOf(p) === "out") return ""; var pa = window.ujkPayAt ? window.ujkPayAt(o.price, p.reg ? "reg" : "capital") : null; return pa && pa.m >= 1 ? "월 " + Math.round(pa.m) + "만" : "-"; }
@@ -7463,13 +7477,13 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       if (res.school && res.at && window.kakao.maps.Circle) new kakao.maps.Circle({ map: map, center: LL(res.at[0], res.at[1]), radius: 800, strokeWeight: 2, strokeColor: "#14284b", strokeOpacity: 0.6, strokeStyle: "dash", fillColor: "#f0c05a", fillOpacity: 0.1 });   // 학교 걸어서 10분
       var blockers = function () {   // 12-09 대표: 칩 뒤로 묶음 말풍선이 반쯤 숨어 보였다 → 덮는 칸 자리를 먼저 '찬 자리'로
         var cr = cv.getBoundingClientRect(), o = [];
-        box.querySelectorAll(".fmtop > *, .fmsh, .exband").forEach(function (e) { var r = e.getBoundingClientRect(); if (!r.width || !r.height || getComputedStyle(e).display === "none") return; var q = [r.left - cr.left, r.top - cr.top, r.right - cr.left, r.bottom - cr.top]; if (q[2] > 0 && q[0] < cr.width && q[3] > 0 && q[1] < cr.height) o.push(q); });
+        box.querySelectorAll(".fmtop > *, .fmsh, :scope > .exband").forEach(function (e) { var r = e.getBoundingClientRect(); if (!r.width || !r.height || getComputedStyle(e).display === "none") return; var q = [r.left - cr.left, r.top - cr.top, r.right - cr.left, r.bottom - cr.top]; if (q[2] > 0 && q[0] < cr.width && q[3] > 0 && q[1] < cr.height) o.push(q); });
         return o;
       };
       var padM = function () {   // 12-12 map-fit-fix: 지도 칸 위·아래를 덮는 것의 실제 높이(위 = 검색 막대·칩 줄·조건 단추·예시 띠, 아래 = 시트·고른 곳 카드·열쇠 띠) → [위 px, 아래 px]
         var cr = cv.getBoundingClientRect(), H = cv.clientHeight, t = 0, bt = H;
         if (!H) return [0, 0];
-        box.querySelectorAll(".fmbar, .fmtop > *, .exband, .fmsh, .fmcard:not([hidden]), .fmkeys:not([hidden])").forEach(function (e) {
+        box.querySelectorAll(".fmbar, .fmtop > *, :scope > .exband, .fmsh, .fmcard:not([hidden]), .fmkeys:not([hidden])").forEach(function (e) {
           var r = e.getBoundingClientRect(); if (!r.width || !r.height || getComputedStyle(e).display === "none") return;
           var y0 = r.top - cr.top, y1 = r.bottom - cr.top;
           var ty = e.classList.contains("fmsh") && /translateY\((-?[\d.]+)px\)/.exec(e.style.transform || "");   // 12-12 업무판 20261212-09 ①: 시트는 움직이는 중(0.28초)이면 지금 자리가 아니라 갈 자리로 — 펼침에서 내려오는 도중이면 위·아래 어느 쪽에도 안 세어져 아래 여백이 0이 됐다(출근역 이름표가 시트 밑)
@@ -7977,7 +7991,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     layerOpen("map", function () { closeFull(box, true); });
     var f = $("fmFab"); if (f) f.hidden = true;
     if (box._left && box._shBody && box._left.parentNode !== box._shBody) box._shBody.appendChild(box._left);   // 목록을 아래 시트 안으로(이벤트는 그대로)
-    if (box._snap) box._snap(box._left && box._left.querySelector(".zerohint") ? "half" : "peek", true);   // 0곳이면 안내가 보이게 반쯤 올린다
+    if (box._snap) box._snap(box._left && box._left.querySelector(".nmfc") ? "tall" : box._left && box._left.querySelector(".zerohint") ? "half" : "peek", true);   // 20261222-04 ①: 단지 사실 요약은 [내 돈 넣고 이 집 보기]까지 보이게   // 0곳이면 안내가 보이게 반쯤 올린다
     var m = box._map;
     if (m) { m.setDraggable(true); m.setZoomable(true); m.relayout(); if (box._fit) box._fit(); }
     else if (box._build) box._build();
@@ -8074,7 +8088,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   function pickFit(box, p) {   // 12-12 map-fit: 출근역 결과에서 후보를 고르면 후보 + 출근역 + 가는 길이 위 칩 줄·아래 카드 사이에 다 보이게(4~7단계). 7로도 안 되면 false → 예전처럼 후보 중심 4단계
     var m = box && box._map, res = box && box._res; if (!m || !window.kakao || !comOk(p, res)) return false;
     var cv = box.querySelector(".fmapc"), cr = cv.getBoundingClientRect(), W = cv.clientWidth, H = cv.clientHeight, t = 8, bt = H - 8;
-    box.querySelectorAll(".fmbar, .fmtop > *, .exband").forEach(function (e) { var r = e.getBoundingClientRect(); if (!r.width || !r.height || getComputedStyle(e).display === "none") return; if (r.bottom - cr.top < H / 2) t = Math.max(t, r.bottom - cr.top + 6); });
+    box.querySelectorAll(".fmbar, .fmtop > *, :scope > .exband").forEach(function (e) { var r = e.getBoundingClientRect(); if (!r.width || !r.height || getComputedStyle(e).display === "none") return; if (r.bottom - cr.top < H / 2) t = Math.max(t, r.bottom - cr.top + 6); });
     var cd = box._card && !box._card.hidden ? box._card.getBoundingClientRect() : null; if (cd && cd.top - cr.top > H / 3) bt = Math.min(bt, cd.top - cr.top - 6);
     var sh = box.classList.contains("full") && !cd ? box.querySelector(".fmsh") : null, sr = sh ? sh.getBoundingClientRect() : null; if (sr && sr.top - cr.top > H / 3 && sr.top < cr.bottom) bt = Math.min(bt, sr.top - cr.top - 6);
     if (sh && box.classList.contains("p9on")) {   // 990 고칠 것 3: 가이드 줄을 펼치면 시트가 tall(68%)로 움직이는 중 — 갈 자리(transform) 기준으로 아래 여백. tall 위 끝은 칸의 32%라 위 H/3 조건에 안 걸려 시트 밑까지 맞추던 것
@@ -8106,6 +8120,31 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     }
     return true;
   }
+  function nmFactCard(p, mb) {   // 20261222-04 ①: 단지 사실 요약 — 면적 묶음(4~5칸)별 가장 최근 실거래 · 최근 거래일 · 12개월 거래 수 · 연식 · 세대수(있으면) + [내 돈 넣고 이 집 보기]
+    var cx = p.cx, a = (cx.a || []).filter(function (x) { return +x[1] > 0; }), gu = String(p.apt[3]).split(" ").slice(-1)[0] + " " + p.apt[2];
+    var day = function (d) { return String(d || "").replace(/-/g, "."); };
+    var last = a.reduce(function (m, x) { return String(x[2]) > m ? String(x[2]) : m; }, ""), n12 = a.reduce(function (t, x) { return t + (+x[4] || 0); }, 0);
+    var cuts = [50, 66, 96, 121, 1e9], g = cuts.map(function () { return []; });   // 방2 · 20평형대 · 30평형대 · 40평형대 · 그 위(rooms()와 같은 경계)
+    a.forEach(function (x) { for (var i = 0; i < cuts.length; i++) if (+x[0] < cuts[i]) { g[i].push(x); break; } });
+    var li = g.filter(function (b) { return b.length; }).map(function (b) {
+      var lo = b[0][0], hi = b[b.length - 1][0], r = b.slice().sort(function (x, y) { return String(y[2]).localeCompare(String(x[2])); })[0], pl = window.ujkPy(lo), ph = window.ujkPy(hi), n = b.reduce(function (t, x) { return t + (+x[4] || 0); }, 0);
+      return "<li><i>" + esc(pl === ph ? pl : pl.replace("평형", "") + "~" + ph) + " <small>전용 " + (lo === hi ? lo : lo + "~" + hi) + "㎡</small></i><b>" + won(r[1]) + "</b>" + esc(day(r[2])) + " 거래 · 1년 " + n + "건</li>";
+    }).join("");
+    var el = document.createElement("section"); el.className = "nmfc"; el.setAttribute("data-nmfact", "1"); el.setAttribute("aria-label", "이 단지 실거래");
+    el.innerHTML = "<h3>" + esc(cx.n || "") + "</h3>"
+      + "<p class='nms'>" + esc(gu) + (cx.y ? " · " + esc(cx.y) + "년" : "") + (+cx.h > 0 ? " · " + Number(cx.h).toLocaleString("ko-KR") + "세대" : "") + "</p>"
+      + "<p class='nmd'>최근 거래 " + esc(day(last)) + " · 1년 " + n12.toLocaleString("ko-KR") + "건 <small>국토부 신고</small></p>"
+      + "<ul class='nmas'>" + li + "</ul>"
+      + "<button type='button' class='btn' data-nmmine='1'>내 돈 넣고 이 집 보기</button>";
+    el.querySelector("[data-nmmine]").addEventListener("click", function () {   // 기존 한 줄 입력으로 — 단지 이름을 채워 두고 연봉·현금만 이어 쓰게
+      window.__ujkAuto = false; track("name-search-mymoney-click");
+      if (mb && mb.classList.contains("full")) closeFull(mb);
+      var w = $("sWork"), q = String(lastQuery || cx.n || "").trim(); w.value = q ? q + " " : "";
+      try { scrollUnderTabs($("startHero")); w.focus(); w.setSelectionRange(w.value.length, w.value.length); } catch (e) {}
+      toast("이름 뒤에 연봉·현금을 이어서 써 주세요 (예: 연봉 6천 현금 2억)");
+    });
+    return el;
+  }
   function renderList(res, headHTML, target) {
     var out = target || $("sComOut"); out.innerHTML = ""; out.classList.remove("mapon");
     var wasFull = !target && narrow.matches && !!document.querySelector("#fwMap .fmbox.full");   // 예산·조건을 바꿔 다시 찾을 때 보던 전체 지도를 유지
@@ -8115,15 +8154,17 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var rows = pmaxRows(res.rows || []);
     rows.sort(function (a, b) { return (okOf(b) - okOf(a)) || ((a.tot || a.d || 0) - (b.tot || b.d || 0)); });
     var ok = rows.filter(okOf), okS = ok.filter(isSeoul).length;
-    if (!ok.length && rows.length && !res.near) rows.sort(function (a, b) { return ((b.f && b.f.o && b.f.o.gap) || -1e9) - ((a.f && a.f.o && a.f.o.gap) || -1e9); });   // 0곳: 부족한 돈이 적은 순서
+    var fact = !target && lastKind === "name" && !used && !res.near && rows.some(function (p) { return p.apt && p.cx; });   // 20261222-04 ①: 내 돈을 넣기 전(예시 예산) 단지 이름 찾기 = '부족' 대신 그 단지 실거래 사실 먼저
+    if (!target) nmFact = fact;
+    if (!ok.length && rows.length && !res.near && !fact) rows.sort(function (a, b) { return ((b.f && b.f.o && b.f.o.gap) || -1e9) - ((a.f && a.f.o && a.f.o.gap) || -1e9); });   // 0곳: 부족한 돈이 적은 순서
     var later = laterExtra() && rows.some(function (p) { return p.fL; }) ? rows.filter(function (p) { return p.fL ? p.fL.ok : p.f.ok; }).length : null;
     var strong = !target && res.mode === "apt" ? strongPick(rows, 10) : [], useStrong = strong.length >= 3;
     var head = document.createElement("p"); head.className = "chead";
     if (res.near) useStrong = false;   // 여기 얼마: 가까운 순 가격이 답(추천 순위 아님)
-    head.innerHTML = res.near ? "주변 아파트 <b>" + rows.length.toLocaleString("ko-KR") + "곳</b><span class='split'>" + headHTML + " · 내 예산 안 " + ok.length + "곳</span>" : (copt.when === "later" ? laterYears() + "년 뒤 " : "") + (useStrong ? "유력 후보 <b>" + strong.length + "곳</b>" : "예산 안 <b>" + ok.length.toLocaleString("ko-KR") + "곳</b>")   // 12-08: 답(유력 후보) 먼저, 전체 곳 수는 한 줄
+    head.innerHTML = fact ? "단지 <b>" + rows.length.toLocaleString("ko-KR") + "곳</b><span class='split'>" + headHTML + " · 실거래 먼저 보여 드려요</span>" : res.near ? "주변 아파트 <b>" + rows.length.toLocaleString("ko-KR") + "곳</b><span class='split'>" + headHTML + " · 내 예산 안 " + ok.length + "곳</span>" : (copt.when === "later" ? laterYears() + "년 뒤 " : "") + (useStrong ? "유력 후보 <b>" + strong.length + "곳</b>" : "예산 안 <b>" + ok.length.toLocaleString("ko-KR") + "곳</b>")   // 12-08: 답(유력 후보) 먼저, 전체 곳 수는 한 줄
       + "<span class='split'>" + (useStrong ? "예산 안 " + ok.length.toLocaleString("ko-KR") + "곳 중 · " : "") + headHTML + (ok.length ? " · 서울 " + okS + " · 경기·인천 " + (ok.length - okS) : "")
       + (later != null && copt.when === "now" ? " · " + laterYears() + "년 뒤엔 " + later + "곳" : "") + "</span>";
-    if (!target) {   // 12-12 업무판 20261212-14 ③: 회색 줄 끝에 가정 한 마디(새 줄을 만들지 않는다)
+    if (!target && !fact) {   // 12-12 업무판 20261212-14 ③: 회색 줄 끝에 가정 한 마디(새 줄을 만들지 않는다)
       var sp0 = head.querySelector(".split"); if (sp0) sp0.insertAdjacentHTML("beforeend", " · " + asmHTML());
       head.addEventListener("click", function (ev) { if (ev.target.closest && ev.target.closest("[data-asm]")) { track("asm-change"); budOpen("sFirst"); } });
     }
@@ -8159,10 +8200,13 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       var mb = canMap ? document.createElement("div") : null;   // 지도 상자(행을 누를 때도 같은 카드를 쓰려고 먼저 만든다)
       var left = document.createElement("div"); left.className = "fmleft";
       var list = document.createElement("div"); list.className = "clist";
-      if (!ok.length && !target && (!res.near || res.spot)) left.appendChild(zeroBar(res, rows, canMap && !res.near && hidOn().length > 0));   // 12-11 P4: 0곳 = 문장 없이 목록(부족한 돈 적은 순) + 조건 단추 ≤3(단추마다 미리 센 결과 수)
-      if (canMap) {
+      if (fact) { left.classList.add("nmfact"); left.appendChild(nmFactCard(rows.filter(function (p) { return p.apt && p.cx; })[0], mb)); track("name-search-fact-view"); }
+      else if (!ok.length && !target && (!res.near || res.spot)) left.appendChild(zeroBar(res, rows, canMap && !res.near && hidOn().length > 0));   // 12-11 P4: 0곳 = 문장 없이 목록(부족한 돈 적은 순) + 조건 단추 ≤3(단추마다 미리 센 결과 수)
+      if (canMap && !fact) {
         var am = document.createElement("p"); am.className = "fmasm"; am.innerHTML = asmHTML(); left.insertBefore(am, left.firstChild);   // 12-12 업무판 20261212-14 ③: 휴대폰 전체 지도에선 결과 머리가 가려져 시트 맨 위에 같은 가정(PC·작은 지도는 숨김 — 머리 회색 줄에 있음)
         left.addEventListener("click", function (ev) { if (ev.target.closest && ev.target.closest(".fmasm [data-asm]")) { track("asm-change"); budOpen("sFirst"); } });
+      }
+      if (canMap) {
         var det = document.createElement("div"); det.className = "fmdetail"; det.hidden = true; hostBind(det); left.appendChild(det);
         var lk = document.createElement("div"); lk.className = "fmkeys fmkeysL"; lk.hidden = true; left.appendChild(lk);
         mb._left = left; mb._keysL = lk;
@@ -8194,14 +8238,14 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         left.appendChild(more);
       }
       if (canMap) {
-        mb.className = "fmbox";
-        var where = (res.o2 ? res.o1 + "·" + res.o2 + " 출근" : res.atName || (res.origin ? res.origin + " 출근" : String(lastQuery || ""))) + capTxt(rows);
+        mb.className = "fmbox" + (fact ? " nmfact" : "");
+        var where = fact ? "‘" + String(lastQuery || "") + "’" : (res.o2 ? res.o1 + "·" + res.o2 + " 출근" : res.atName || (res.origin ? res.origin + " 출근" : String(lastQuery || ""))) + capTxt(rows);
         mb.innerHTML = "<div class='fmbar'><button type='button' class='fmq' data-fmq='1' aria-label='다시 찾기: " + esc(where) + "'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.4 15.4 20 20' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round'/></svg><span class='fmwhere'>" + esc(where) + "</span></button><button type='button' class='fmlist' data-fmlist='1'>목록</button></div>"
           + "<div class='fmmw'><button type='button' class='fmopen' data-fmfull='1' aria-label='지도 크게 보기'><span>" + KEYSVG + "지도 크게 보기</span></button><div class='fmapc'></div>"
           + "<div class='fmtop'><div class='fmchips' role='group' aria-label='조건'>" + chipsHTML(res) + "</div>" + (!res.near && hidOn().length ? "<button type='button' class='fmrelax' data-relax='1' hidden></button>" : "")
           + "<div class='fmmode' role='group' aria-label='지도 숫자'>" + LBL_MODES.map(function (m) { return "<button type='button' data-lbl='" + m[0] + "' aria-pressed='" + (lblMode() === m[0]) + "'>" + m[1] + "</button>"; }).join("") + "</div></div>"
           + "<div class='fmkeys' hidden></div>"
-          + "<div class='fmsh' data-snap='peek'><div class='fmgrab' role='button' tabindex='0' aria-label='목록 펼치기'><i></i>" + (p9Fit(res, target) && ok.length > 0 ? p9HeadHTML(res, rows) : "") + "<p><b>" + (res.near ? "주변 아파트 " + rows.length + "곳" : useStrong ? "유력 후보 " + strong.length + "곳" : "예산 안 " + ok.length.toLocaleString("ko-KR") + "곳") + "</b><span>" + "<em class='fd in'></em>예산 안 <em class='fd near'></em>조금 넘침 <em class='fd out'></em>예산 밖" + "</span></p></div><div class='fmshb'></div></div>"
+          + "<div class='fmsh' data-snap='peek'><div class='fmgrab' role='button' tabindex='0' aria-label='목록 펼치기'><i></i>" + (!fact && used && capLine() ? "<div class='fmcap' data-fmcap='1'>" + capLine() + "</div>" : "") + (p9Fit(res, target) && ok.length > 0 ? p9HeadHTML(res, rows) : "") + "<p><b>" + (fact ? "단지 " + rows.length + "곳" : res.near ? "주변 아파트 " + rows.length + "곳" : useStrong ? "유력 후보 " + strong.length + "곳" : "예산 안 " + ok.length.toLocaleString("ko-KR") + "곳") + "</b><span>" + (fact ? "" : "<em class='fd in'></em>예산 안 <em class='fd near'></em>조금 넘침 <em class='fd out'></em>예산 밖") + "</span></p></div><div class='fmshb'></div></div>"
           + "</div>" + mapLegend() + "<p class='fmsub'></p>";
         if (window.__ujkExample) {   // 예시로 보는 중 — 내 조건으로 바꾸기(한 줄 검색칸으로)
           window.__ujkExample = false;
@@ -8789,7 +8833,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   }
   function p9Pad(mb) {   // 지도 칸에서 위(검색 막대·칩 줄)·아래(시트 — 움직이는 중이면 갈 자리) 덮는 높이 → [위 px, 아래 px, 시트 위 끝 y]
     var cv = mb.querySelector(".fmapc"), cr = cv.getBoundingClientRect(), H = cv.clientHeight, t = 0, bt = H;
-    mb.querySelectorAll(".fmbar, .fmtop > *, .exband").forEach(function (e) { var r = e.getBoundingClientRect(); if (!r.width || !r.height || getComputedStyle(e).display === "none") return; if (r.bottom - cr.top < H / 2) t = Math.max(t, r.bottom - cr.top); });
+    mb.querySelectorAll(".fmbar, .fmtop > *, :scope > .exband").forEach(function (e) { var r = e.getBoundingClientRect(); if (!r.width || !r.height || getComputedStyle(e).display === "none") return; if (r.bottom - cr.top < H / 2) t = Math.max(t, r.bottom - cr.top); });
     var sh = mb.classList.contains("full") ? mb.querySelector(".fmsh") : null;
     if (sh && getComputedStyle(sh).display !== "none") {
       var ty = /translateY\((-?[\d.]+)px\)/.exec(sh.style.transform || ""), top = ty ? sh.parentNode.getBoundingClientRect().top + parseFloat(ty[1]) - cr.top : sh.getBoundingClientRect().top - cr.top;
@@ -9124,12 +9168,14 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       if (faDone) return;
       try { if (sessionStorage.getItem("ujk-fa-shown") || sessionStorage.getItem("ujk-nudge-shown")) return; if (Date.now() - (+localStorage.getItem("ujk-fa-x") || 0) < 7 * 864e5) return; } catch (e) { return; }
     }
+    var faTop = FA_FORCE;   // 20261222-04 ②: 알림을 켜려고 넘어온 주소(?fa=1)만 예전처럼 지도 위, 그 밖은 목록 아래
     FA_FORCE = false; faDone = true;
     try { sessionStorage.setItem("ujk-fa-shown", "1"); if (!sessionStorage.getItem("ujk-nudge-shown")) sessionStorage.setItem("ujk-nudge-shown", "fa"); } catch (e) {}   // 같은 방문에 로그인 권하기가 겹치지 않게
     var band = document.createElement("div"); band.className = "exband faband"; band.setAttribute("data-fa", "band");   // rel-1214 고침: cnband(지난 방문 뒤 새 거래 띠)와 클래스를 나눔 — 모양은 :is(.cnband, .faband) CSS가 같게
     var lb = "<b>" + esc(f.label) + "</b>";
     function ask() { band.classList.remove("on"); band.innerHTML = "<span class='exwhat'>" + lb + " 새 거래 오면</span><button type='button' class='exmine' data-fa='go'>알림 받기</button><button type='button' class='fax' data-fa='x' aria-label='닫기'>✕</button>"; }
-    ask(); mb.insertBefore(band, mb.firstChild); trackSeen("find-alert-view");
+    ask(); if (faTop || !mb._left) mb.insertBefore(band, mb.firstChild); else mb._left.appendChild(band);
+    if (window.IntersectionObserver) { var faIO = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { faIO.disconnect(); trackSeen("find-alert-view"); } }); faIO.observe(band); } else trackSeen("find-alert-view");   // 목록 아래로 옮겨 처음엔 안 보일 수 있다 — 화면에 들어올 때 센다   // 20261222-04 ②: 지도 위 첫 화면이 아니라 목록 아래(휴대폰은 시트 안 아래쪽)
     band.addEventListener("click", function (ev) {
       var b = ev.target.closest && ev.target.closest("[data-fa]"); if (!b || b === band) return;
       var k = b.getAttribute("data-fa"), P = window.ujkPush, E = window.ujkEnv || {};
@@ -9430,6 +9476,10 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var what = lastKind === "near" ? "지금 여기 주변" : lastKind === "name" || lastKind === "area" || lastKind === "spot" ? "‘" + esc(lastQuery) + "’" : lastKind === "school" ? esc(lastQuery) + " 걸어서 10분" : esc($("sWork").value.trim()) + " 출근 " + copt.min + "분";
     $("fSum").innerHTML = "<span>" + what + " · 연봉 <b>" + won($("sSalary").value) + "</b> · 현금 <b>" + won($("cash").value) + "</b>" + (c > 0 ? " · 최고가 <b>" + esc(capShort(lastRes && lastRes.rows)) + "</b>" : "") + "</span>"
       + "<button type='button' class='txtbtn strong' id='fEdit'>조건 바꾸기</button>";
+  }
+  function capLine() {   // 12-11 P1: 판정 한도와 같은 숫자 — 한 줄 입력 답(sGot)과 결과 시트 맨 위(20261222-04 ②)가 같은 문장
+    var cp = capPair(); if (!(cp.c > 0)) return "";
+    return "내 돈으로 " + (cp.r !== cp.c ? "서울·규제지역 <b>" + won(cp.r) + "</b>, 그 밖 수도권 <b>" + won(cp.c) + "</b>" : "<b>" + won(cp.c) + "</b>") + "까지 살 수 있어요";
   }
   function capPair() { var s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null; return s ? { r: Math.floor(s.maxReg / 100) * 100, c: Math.floor(s.maxCap / 100) * 100 } : { r: 0, c: 0 }; }
   function capShort(rows, fmt) {   // 12-11 검색 점검 P1: 화면의 '최고 X'를 판정 한도와 같게 — 서울·규제지역과 그 밖 수도권이 다르면 둘(rows가 있으면 그 결과에 있는 지역만)
