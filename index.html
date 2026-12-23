@@ -1523,6 +1523,9 @@ header { padding: 20px 0 8px; }
 .dsum .dskv > b, .cpanel .dskv > b { text-align: right; font-weight: 700; }
 .dsum .dskv small, .cpanel .dskv small { font-weight: 400; color: var(--muted); font-size: 14.5px; }
 .dsum .dskv .txrow { margin: -6px 0; justify-content: flex-end; }
+.dsum .dsrt { padding: 8px 2px 0; border: 0; gap: 6px; }
+.dsum .dsrt .fmcr { font-size: 15.5px; } .dsum .dsrt .dsrl { color: var(--muted); margin-right: 4px; }
+.dsum .dsrt .fmway { display: inline-block; padding: 8px 0; font-size: 15.5px; font-weight: 700; color: var(--accent); }
 .dsum .dsrx .txtbtn, .dsum .dsrx .dsway { display: inline-block; padding: 10px 0 2px; font-size: 15.5px; font-weight: 700; color: var(--accent); }
 .dsum .dsrx .dsway { margin-top: 2px; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
 .dsum .dsnt { margin: 6px 0 0; font-size: 14.5px; color: var(--muted); }
@@ -8049,9 +8052,9 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         ba.max > 0 ? ["내 최고", "<span data-ds='max' data-v='" + ba.max + "'>" + won(ba.max) + "</span>"] : null, ba.gap >= 0 ? ["남는 돈", dsumMan(ba.gap)] : ["모자란 돈", dsumMan(-ba.gap)]])
       + "<p class='dsasm'>" + asmHTML() + "</p>");
     var rCom = co ? row("com", "출근", co.chip + "약 " + co.tot + "분" + (co.tot2 != null && co.o2 ? " <small>· " + esc(co.o2) + " " + co.tot2 + "분</small>" : co.tr ? " <small>환승 " + co.tr + "</small>" : ""),
-        kv([["걸어서", esc(co.st) + "역까지 " + co.wk + "분"], ["지하철", (co.ln ? esc(co.ln) + " " : "") + "약 " + co.sub + "분" + (co.rt && co.rt.walkEnd ? " <small>(" + esc(co.rt.end) + "에서 걷기 포함)</small>" : "")],
-          ["합계", "약 " + co.tot + "분"], [esc(co.o1) + "역까지", "직선 " + co.crow]])
-        + "<a class='fmway dsway' href='" + esc(co.way) + "' target='_blank' rel='noopener'>카카오맵 길찾기</a>")
+        kv([["걸어서", esc(co.st) + "역까지 " + co.wk + "분"], ["지하철", (co.ln ? esc(co.ln) + " " : "") + "약 " + co.sub + "분" + (co.rt && co.rt.walkEnd ? " <small>(" + esc(co.rt.end) + "에서 걷기 포함)</small>" : "")]])
+        + "<div class='fmroute dsrt'><p class='fmcr'><span class='dsrl'>합계</span>" + co.chip + "<span>" + esc((co.ln ? co.ln + " · " : "") + "약 " + co.tot + "분") + "</span></p>"   // 지금 가는 길 줄·길찾기 모양 그대로(같은 클래스 — 지도 맞춤 검사·map-route-click)
+        + "<p class='fmcd'><span>" + esc(co.o1) + "역까지 직선 " + co.crow + "</span><a class='fmway' href='" + esc(co.way) + "' target='_blank' rel='noopener'>카카오맵 길찾기</a></p></div>")
       : how ? row("com", "출근", esc(how), "") : "";
     var rTr = row("tr", "실거래", pk100 ? "<span data-ds='peak' data-v='" + pk100 + "'>" + esc(p9PeakSay(pk100)) + "</span>" : "1년 " + tr + "건",
       kv([ba.peak > 0 ? ["21~22년 최고", "<span data-ds='peakv' data-v='" + ba.peak + "'>" + won(ba.peak) + "</span>"] : null, flw ? ["가격 흐름", esc(flw.replace(/^가격 흐름 /, ""))] : null,
