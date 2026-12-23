@@ -3635,7 +3635,10 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var reg = regionForSgg(apt[4]), b = regionOverride(read(), reg), q = Object.assign({}, b, { price: a[1], area: a[0] }), e = evaluate(q), bk = breakdown(q);
     return { price: a[1], region: reg, loan: Math.round(bk.loan), own: Math.round(bk.own), miss: Math.round(bk.miss), extra: Math.round(bk.extra), gap: Math.round(b.cash - e.need),
       m: Math.round(e.monthly), share: payShare(b.salary, e.monthly).replace(/<[^>]*>/g, ""), max: maxFor(reg), date: a[2], fl: a[3] || "", tr12: +a[4] || 0, n30: +a[7] || 0, flow: flowTxt(a), peak: +a[10] || 0,
-      label: unitLabel(a[0], 0, "", cx.y) };
+      label: unitLabel(a[0], 0, "", cx.y),
+      // 20261223-02 5단계 확인(4 총비용 · 5 매달): 같은 evaluate 한 번의 항목을 그대로 꺼낸다(새 계산 없음)
+      tax: Math.round(e.tax.total + e.tax.relief), taxRate: e.tax.rate, farm: e.tax.farm > 0, relief: Math.round(e.tax.relief), fee: Math.round(e.fee.fee), feeRate: e.fee.rate, reg: Math.round(e.reg),
+      need: Math.round(e.need), cash: Math.round(b.cash), net: b.salary > 0 ? Math.round(netMonthly(b.salary)) : 0, sh: b.salary > 0 && e.monthly > 0 ? Math.round(e.monthly / netMonthly(b.salary) * 100) : 0, rate: b.rate, years: b.years };
   };
   var trCache = {};
   window.ujkTrades = function (apt) {   // 단지 거래 점 [전용㎡, YYMMDD, 가격] — 펼칠 때만 그 시군구 파일을 받는다
@@ -3647,6 +3650,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   //   비교 단지도 유력 후보 거름(이름에 빌라·주택·연립·맨션·다세대·숫자로 시작 빼기, 세대수를 알면 100세대 이상, 12개월 거래 합 3건 이상) · 가장 가까운 1곳(같으면 최근 거래).
   //   데이터는 이미 읽는 파일(apt-index·apt-geo·apt/·apt-tr/)만, 계산은 이 기기 안 — 보내는 것 없음. → Promise<null | {id, n, y, area, price, ymd, dist}>
   var NEWER_M = 1500, NEWER_Y = 5, NEWER_AR = 3, NEWER_SMALL = /^[\s(]*\d|빌라|주택|연립|맨션|다세대/;
+  //   20261223-02(실장 확인 7): 가격대도 맞춘다 — 비교 단지의 최근 거래가 이 집 최근 거래가(같은 면적 a[1])의 NEWER_PX배 안일 때만(5.3억 집에 25억 단지가 걸리던 것). 안 맞으면 다음 가까운 곳, 없으면 null(줄 숨김)
+  var NEWER_PX = [0.5, 2];
   function trOf(code) { if (!trCache[code]) trCache[code] = getJSON("data/apt-tr/" + code + ".json").then(function (d) { return d || {}; }); return trCache[code]; }
   function ymdOf(n) { var s = String(n); while (s.length < 6) s = "0" + s; return new Date(2000 + +s.slice(0, 2), +s.slice(2, 4) - 1, +s.slice(4, 6)); }
   // 20261217-03 하루 몰림 신고: 한 단지에서 같은 날 BULK_N건 이상 신고된 날(입주·일괄 신고 — 예: 55건이 하루)의 거래는 '거래가 꾸준함'으로 세지 않고 '옆 새 아파트' 비교에도 안 쓴다.
@@ -3681,8 +3686,9 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     }, function () { return null; });
   };
   window.ujkNewerNear = function (apt, area) {
-    return Promise.all([loadData(), loadGeo()]).then(function (a) {
+    return Promise.all([loadData(), loadGeo(), getSgg(apt[4])]).then(function (a) {
       var geo = a[1], me = geo && geo[apt[4] + "|" + apt[2] + "|" + apt[6]], y0 = parseInt(apt[5], 10); if (!me || !(y0 > 0)) return null;
+      var mx = (sggCache[apt[4]] || {})[apt[0]], ma = mx && (mx.a || []).filter(function (z) { return +z[0] === +area; })[0], myP = ma ? +ma[1] : 0; if (!(myP > 0)) return null;
       var near = [];
       idx.forEach(function (x) {
         if (x[0] === apt[0]) return; var y = parseInt(x[5], 10); if (!(y >= y0 + NEWER_Y)) return;
@@ -3702,6 +3708,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
           if (!pts.length) return;
           pts.sort(function (p1, p2) { return p1[1] - p2[1] || Math.abs(p2[0] - area) - Math.abs(p1[0] - area); });
           var l = pts[pts.length - 1], dm = Math.round(z.d * 1000) / 1000;
+          if (!(l[2] >= myP * NEWER_PX[0] && l[2] <= myP * NEWER_PX[1])) return;   // 가격대 밖(최근 거래 기준)이면 이 단지는 비교하지 않는다
           if (!best || dm < best.dist || (dm === best.dist && l[1] > best.ymd)) best = { id: z.x[0], n: cx.n || z.x[1], y: z.y, area: l[0], price: l[2], ymd: l[1], dist: dm, xy: z.c };   // xy: 20261214-g1 3차 — '옆 새 아파트도 보기' 로드뷰 좌표
         });
         return best;
