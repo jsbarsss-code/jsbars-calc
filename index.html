@@ -1531,12 +1531,12 @@ header { padding: 20px 0 8px; }
 .dsum .dsc .dscs { justify-content: flex-end; }
 .dsum .dsb .btn { padding: 13px 8px; font-size: 16.5px; }
 .dsumon .cpanel .arow.ars { grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; padding: 0; border-top: 0; border-bottom: 1px solid var(--line); }
-.cpanel .arow.ars .arh { display: grid; grid-template-columns: 4.4em minmax(0, 1fr) auto 14px; align-items: center; gap: 6px; min-height: 48px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.cpanel .arow.ars .arh { display: grid; grid-template-columns: 4em auto minmax(0, 1fr) 14px; align-items: center; gap: 6px; min-height: 48px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .cpanel .arow.ars .apy { font-size: 15.5px; color: var(--muted); white-space: nowrap; }
-.cpanel .arow.ars .apr { font-size: 16.5px; font-weight: 700; white-space: nowrap; }
-.cpanel .arow.ars .ast { font-size: 15px; text-align: right; white-space: nowrap; }
+.cpanel .arow.ars .apr { font-size: 16px; font-weight: 700; white-space: nowrap; }
+.cpanel .arow.ars .ast { font-size: 15px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cpanel .arow.ars .ast.ok { color: var(--accent); font-weight: 700; } .cpanel .arow.ars .ast.no { color: var(--bad); font-weight: 600; }
-.cpanel .arow.ars > .btn { padding: 7px 10px; font-size: 14.5px; }
+.cpanel .arow.ars > .btn { width: 44px; min-height: 38px; padding: 0; font-size: 17px; }
 .cpanel .arow.ars .arx { grid-column: 1 / -1; padding: 0 0 10px; }
 .p9head.p9foot { margin: 16px 0 4px; }
 .fmdetail.dsumon > .fmx { display: inline-block; margin: 0; padding: 6px 0; min-height: 36px; }
@@ -7045,7 +7045,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         + (pa && pa.m >= 1 ? "<span>매달 은행</span><b>약 " + won(pa.m) + (pa.share ? " <small>" + esc(pa.share) + "</small>" : "") + "</b>" : "") + "</div>";
       return "<div class='arow ars" + (o.key === p._dsk ? " dsdup" : "") + "'><button type='button' class='arh' data-arx='" + esc(o.key) + "' aria-expanded='false'><span class='apy'>" + esc(lab.split(" (")[0]) + "</span><span class='apr'>" + dsumMan(o.price) + "</span>"
         + (o.gap >= 0 ? "<span class='ast ok'>지금 가능</span>" : "<span class='ast no'>" + dsumMan(-o.gap) + " 부족</span>") + "<i class='cv' aria-hidden='true'></i></button>"
-        + "<button type='button' class='btn" + (o.has ? "" : " ghost") + "' data-add='" + esc(o.key) + "' aria-pressed='" + (o.has ? "true" : "false") + "'>" + (o.has ? "♥ 찜함" : "♡ 찜") + "</button><div class='arx' hidden>" + x + "</div></div>";
+        + "<button type='button' class='btn" + (o.has ? "" : " ghost") + "' data-add='" + esc(o.key) + "' aria-pressed='" + (o.has ? "true" : "false") + "' aria-label='" + esc(lab.split(" (")[0]) + " 찜'>" + (o.has ? "♥" : "♡") + "</button><div class='arx' hidden>" + x + "</div></div>";   // 한 줄에 들게 하트만(누르면 같은 찜 동작)
     }).join("") + "<div class='pfoot'><button type='button' class='txtbtn strong' data-calc='1'>이 집으로 모자란 돈 메우기 (자금 계획)</button>" + extLinks(p) + "</div>";
     return (p.reg ? "<p class='regtag'>규제지역 · 사면 2년 실거주</p>" : "") + opts.map(function (o) {
       var st = o.gap >= 0 ? "<span class='as ok'>지금 가능" + (o.gap >= 100 ? " · 남는 돈 " + won(o.gap) : "") + "</span>" : "<span class='as no'>" + won(-o.gap) + " 부족" + (o.gapL != null ? (o.gapL >= 0 ? " · " + laterYears() + "년 뒤 가능" : "") : "") + "</span>";
@@ -8140,7 +8140,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         b.disabled = true;
         window.ujkCandAdd(p, pk.key).then(function (rr) {
           b.disabled = false; paintJ(); if (rr.full) { toast("찜은 20곳까지예요"); return; }
-          var pb = host.querySelector(".cpanel [data-add='" + pk.key + "']"); if (pb) { pb.textContent = rr.removed ? "♡ 찜" : "♥ 찜함"; pb.className = "btn" + (rr.removed ? " ghost" : ""); pb.setAttribute("aria-pressed", rr.removed ? "false" : "true"); }
+          var pb = host.querySelector(".cpanel [data-add='" + pk.key + "']"); if (pb) { pb.textContent = pb.closest(".ars") ? (rr.removed ? "♡" : "♥") : rr.removed ? "♡ 찜" : "♥ 찜함"; pb.className = "btn" + (rr.removed ? " ghost" : ""); pb.setAttribute("aria-pressed", rr.removed ? "false" : "true"); }
           if (rr.removed) { toast("찜에서 뺐어요"); return; }
           track("cand-sum-jjim-alert");
           var P = window.ujkPush; if (!P) { toast("찜했어요 (" + rr.n + "곳)"); return; }
