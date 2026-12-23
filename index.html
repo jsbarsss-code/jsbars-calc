@@ -1462,7 +1462,6 @@ header { padding: 20px 0 8px; }
 .dsum .dsn { font-size: 19px; font-weight: 800; line-height: 1.3; }
 .dsum .dsn span { font-size: 16px; font-weight: 700; color: var(--muted); }
 .dsum .dss, .dsum .dsd { font-size: 14px; color: var(--muted); }
-.dsum .dsd small { font-size: 13px; }
 .dsum .dsp { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 2px; }
 .dsum .dsp b { font-size: 24px; font-weight: 800; }
 .dsum .ok { color: var(--accent); font-weight: 800; }
@@ -1471,16 +1470,8 @@ header { padding: 20px 0 8px; }
 .dsum .dsbar .lbar { margin: 0; height: 14px; background: var(--accent-soft); }
 .dsum .dsmx { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -2px; background: var(--ink); }
 .dsum .dsl { display: flex; justify-content: space-between; gap: 6px; font-size: 14px; color: var(--muted); }
-.dsum .dsl b, .dsum .dsm b { color: var(--ink); }
+.dsum .dsl b { color: var(--ink); }
 .dsum .dsl b.no { color: var(--bad); }
-.dsum .dsm { font-size: 15.5px; }
-.dsum .dsm b.ok { color: var(--accent); }
-.dsum .dsm small { font-size: 13.5px; color: var(--muted); }
-.dsum .dsg { display: grid; grid-template-columns: 76px 1fr; gap: 4px 8px; margin-top: 4px; font-size: 15px; align-items: start; }
-.dsum .dsg dt { color: var(--muted); font-size: 14px; padding-top: 1px; }
-.dsum .dsg dd small { font-size: 13.5px; color: var(--muted); }
-.dsum .dsrt { padding: 0; border: 0; }
-.dsum .dsv { white-space: nowrap; }
 .dsum .txrow { display: inline-flex; align-items: center; gap: 6px; font: inherit; padding: 0; margin: -4px 0; min-height: 32px; vertical-align: middle; border: 0; background: none; color: inherit; cursor: pointer; text-align: left; }   /* 20261217-06 막대 줄 = 단추(32px), 위아래 -4px·가운데 맞춤으로 줄 높이는 예전 글자 줄 그대로 */
 .dsum span.txrow { cursor: default; }
 .dsum .txb { display: inline-flex; align-items: flex-end; gap: 2px; width: 82px; height: 16px; flex: none; }
@@ -1500,6 +1491,147 @@ header { padding: 20px 0 8px; }
 .dsum .dsb { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
 .dsum .dsb .btn { padding: 11px 8px; font-size: 15.5px; }
 .dsumon > .crow2 > .crowc, .dsumon .cpanel .regtag, .dsumon .cpanel .arow.dsdup { display: none; }
+/* 20261223-02 후보 상세 가독성(기획 2026-12-23-시안-후보상세가독성 7절): 요약 상자 + 이름–값 줄 5개(누르면 그 자리 펼침) · 평형 한 줄 · 990 띠는 맨 아래 */
+.dsum .dsbox { display: grid; gap: 2px; margin-top: 8px; padding: 12px 16px 10px; border-radius: 10px; background: var(--bg); }
+.dsum .dsl1 { display: flex; justify-content: space-between; gap: 8px; font-size: 14.5px; color: var(--muted); }
+.dsum .dsbox .dsp b { font-size: 29px; line-height: 1.2; letter-spacing: -.02em; }
+.dsum .dsbox .dsd { font-size: 14.5px; color: var(--muted); white-space: nowrap; }
+.dsum .ds2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.dsum .ds2 span { display: block; font-size: 14.5px; color: var(--muted); }
+.dsum .ds2 b { display: block; font-size: 22px; font-weight: 800; line-height: 1.3; color: var(--ink); }
+.dsum .ds2 b.ok { color: var(--accent); } .dsum .ds2 b.no { color: var(--bad); }
+.dsum .dsbox .dsbar { margin-top: 10px; }
+.dsum .dsbox .dsbar .lbar { height: 12px; }
+.dsum .dsbox .dsl { margin-top: 4px; font-size: 14.5px; }
+.dsum .dsl i { display: inline-block; width: 9px; height: 9px; margin: 0 4px 0 0; border-radius: 2px; vertical-align: 0; }
+.dsum .dsl i + i, .dsum .dsl i.mine, .dsum .dsl i.miss { margin-left: 6px; }
+.dsum .dsl i.bk { background: color-mix(in srgb, var(--muted) 38%, var(--paper)); margin-left: 0; } .dsum .dsl i.mine { background: var(--accent); } .dsum .dsl i.miss { background: var(--bad); }
+.dsum .dsrows { margin-top: 4px; }
+.dsum .dsrw { border-bottom: 1px solid var(--line); }
+.dsum .dsrw.dsc { border-bottom: 0; }
+.dsum .dsrh { display: grid; grid-template-columns: 5.2em minmax(0, 1fr) 16px; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.dsum .dsrh.st { cursor: default; grid-template-columns: 5.2em minmax(0, 1fr); padding: 6px 0; }
+.dsum .dsrn { font-size: 16px; color: var(--muted); }
+.dsum .dsrv { font-size: 17px; font-weight: 700; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dsum .dsrv small { font-size: 14.5px; font-weight: 400; color: var(--muted); }
+.dsum .dsrv .ln { vertical-align: 2px; margin-right: 4px; }
+.dsum .dsrh .cv, .cpanel .arh .cv { justify-self: end; width: 8px; height: 8px; margin: 0 4px 3px 0; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(45deg); }
+.dsum .dsrh[aria-expanded="true"] .cv, .cpanel .arh[aria-expanded="true"] .cv { transform: rotate(-135deg); margin: 4px 4px 0 0; }
+.dsum .dsrx { padding: 0 0 12px; }
+.dsum .dskv, .cpanel .dskv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 10px 12px; border-radius: 6px; background: var(--bg); font-size: 15.5px; }
+.dsum .dskv > span, .cpanel .dskv > span { color: var(--muted); }
+.dsum .dskv > b, .cpanel .dskv > b { text-align: right; font-weight: 700; }
+.dsum .dskv small, .cpanel .dskv small { font-weight: 400; color: var(--muted); font-size: 14.5px; }
+.dsum .dskv .txrow { margin: -6px 0; justify-content: flex-end; }
+.dsum .dsrx .txtbtn, .dsum .dsrx .dsway { display: inline-block; padding: 10px 0 2px; font-size: 15.5px; font-weight: 700; color: var(--accent); }
+.dsum .dsrx .dsway { margin-top: 2px; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
+.dsum .dsnt { margin: 6px 0 0; font-size: 14.5px; color: var(--muted); }
+.dsum .dsasm { margin: 6px 0 0; font-size: 14.5px; color: var(--muted); }
+.dsum .dsasm .txtbtn { padding: 6px 2px; font-size: 14.5px; color: var(--accent); }
+.dsum .dsc .dscs { justify-content: flex-end; }
+.dsum .dsb .btn { padding: 13px 8px; font-size: 16.5px; }
+.dsumon .cpanel .arow.ars { grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; padding: 0; border-top: 0; border-bottom: 1px solid var(--line); }
+.cpanel .arow.ars .arh { display: grid; grid-template-columns: 4.4em minmax(0, 1fr) auto 14px; align-items: center; gap: 6px; min-height: 48px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.cpanel .arow.ars .apy { font-size: 15.5px; color: var(--muted); white-space: nowrap; }
+.cpanel .arow.ars .apr { font-size: 16.5px; font-weight: 700; white-space: nowrap; }
+.cpanel .arow.ars .ast { font-size: 15px; text-align: right; white-space: nowrap; }
+.cpanel .arow.ars .ast.ok { color: var(--accent); font-weight: 700; } .cpanel .arow.ars .ast.no { color: var(--bad); font-weight: 600; }
+.cpanel .arow.ars > .btn { padding: 7px 10px; font-size: 14.5px; }
+.cpanel .arow.ars .arx { grid-column: 1 / -1; padding: 0 0 10px; }
+.p9head.p9foot { margin: 16px 0 4px; }
+.fmdetail.dsumon > .fmx { display: inline-block; margin: 0; padding: 6px 0; min-height: 36px; }
+.fmdetail.dsumon > .fmx + .dsum .dsk { margin-top: -27px; text-align: right; pointer-events: none; }   /* '← 유력 후보 N곳'과 한 줄(위 고정 설명 높이 줄이기 — 시안 3절) */
+.cbo .cbmb .lex { display: none; }
+@media (max-width: 959px) { .fmbox.full .cbo .cbfoot { position: sticky; bottom: var(--cbb, 0px); z-index: 1; margin: 0 -16px; padding: 12px 16px 6px; background: linear-gradient(rgba(255, 255, 255, 0), var(--paper) 24%); } }   /* 5단계 '다음' 단추 = 아래 탭 줄 바로 위에 붙어 있게(내용이 길어도 한 번에 누름) */
+@media (max-width: 959px) { .fmbox.full .fmshb .fmdetail.dsumon { padding-bottom: calc(72px + env(safe-area-inset-bottom)); } }   /* 아래 탭 줄이 덮는 만큼 — 맨 아래 990 띠·5단계 '다음' 단추가 탭 줄 밑에 숨지 않게 */   /* 1단계 막대는 '최고가 집' 기준 — 그 집 부대비용 줄은 4단계(이 집) 숫자와 헷갈려 숨김 */
+@media (max-width: 959px) { .fmbox.dmd .fmgrab .fmcap, .fmbox.dmd .fmgrab .p9head, .fmbox.dmd .fmgrab > p { display: none !important; } }   /* 상세 동안 손잡이 밑은 손잡이만 — 이름은 '← 유력 후보 N곳' 단추가 받는다 */
+/* 20261223-02 분석 조합 5단계(기획 2026-12-23-시안-분석조합5단계): 같은 자리(시트·왼쪽 판)에서 상세를 가리고 단계 카드 */
+.cbon > :not(.cbo) { display: none !important; }
+.cbo { display: grid; gap: 12px; padding: 0 0 16px; font-variant-numeric: tabular-nums; }
+.cbo .cbhd { display: grid; gap: 2px; }
+.cbo .cbhr { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.cbo .cbback { padding: 8px 0; min-height: 40px; font-size: 16px; color: var(--accent); text-decoration: none; }
+.cbo .cbfree { font-size: 14.5px; color: var(--muted); white-space: nowrap; }
+.cbo .cbroad { display: flex; align-items: center; gap: 4px; margin-top: 4px; }
+.cbo .cbroad i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+.cbo .cbroad i.done { background: var(--accent); }
+.cbo .cbroad i.now { background: var(--paper); box-shadow: inset 0 0 0 2px var(--key); }
+.cbo .cbroad svg { flex: none; width: 22px; height: 22px; margin-left: 4px; color: var(--line); }
+.cbo .cbroad.full svg { color: var(--key); }
+.cbo .cbn { margin: 8px 0 0; font-size: 14.5px; font-weight: 800; color: var(--key); }
+.cbo .cbq { margin: 2px 0 0; font-size: 22px; font-weight: 800; letter-spacing: -.02em; line-height: 1.3; }
+.cbo .cbcard { padding: 16px; border-radius: 10px; background: var(--bg); }
+.cbo .cbbig { font-size: 32px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+.cbo .cbbig small { font-size: 19px; font-weight: 700; }
+.cbo .cbbig.cbmid { font-size: 22px; line-height: 1.35; }
+.cbo .cbsub { margin: 6px 0 0; font-size: 15px; color: var(--muted); line-height: 1.45; }
+.cbo .cbmb .lbar { margin: 14px 0 6px; }
+.cbo .cbmb .lim { font-size: 15px; color: var(--muted); }
+.cbo .cbfacts { margin: 12px 0 0; padding: 0; list-style: none; }
+.cbo .cbfacts li { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 16px; }
+.cbo .cbfacts li span { color: var(--muted); } .cbo .cbfacts li b { font-weight: 700; white-space: nowrap; }
+.cbo .cbfacts li.tot, .cbo .cbfacts li.tot span { font-weight: 800; color: var(--ink); }
+.cbo .ok { color: var(--accent); } .cbo .no { color: var(--bad); }
+.cbo .cbchk { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 12px 14px; border-radius: 6px; background: var(--warn-soft); font-size: 15px; line-height: 1.45; }
+.cbo .cbtag { flex: none; display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 13px; font-weight: 700; line-height: 1.5; }
+.cbo .cbtag.w { background: var(--warn); color: #fff; } .cbo .cbtag.g { background: var(--accent-soft); color: var(--accent); }
+.cbo .cbsrc { margin: 0 2px; font-size: 14.5px; color: var(--muted); line-height: 1.45; }
+.cbo .cbfoot .btn { display: block; width: 100%; min-height: 52px; font-size: 17px; font-weight: 800; }
+.cbo .cbroute { position: relative; margin: 16px 0 4px; padding-left: 26px; }
+.cbo .cbroute::before { content: ""; position: absolute; left: 8px; top: 10px; bottom: 10px; width: 3px; background: var(--line); }
+.cbo .cbstop { position: relative; padding: 4px 0 14px; font-size: 16px; font-weight: 700; }
+.cbo .cbstop:last-child { padding-bottom: 0; }
+.cbo .cbstop::before { content: ""; position: absolute; left: -24px; top: 6px; width: 14px; height: 14px; border-radius: 50%; background: var(--paper); box-shadow: inset 0 0 0 3px var(--ink); }
+.cbo .cbstop.ln::before { box-shadow: inset 0 0 0 3px var(--accent); }
+.cbo .cbstop.end::before { background: var(--brand); box-shadow: none; }
+.cbo .cbstop small { display: block; font-size: 14.5px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+.cbo .cbleg { margin: -8px 0 8px; font-size: 14.5px; color: var(--muted); }
+.cbo .cbmxl { margin: 12px 0 -4px; font-size: 13.5px; font-weight: 700; color: var(--key); }
+.cbo .cbdots { margin: 10px 0 0; padding: 0; list-style: none; }
+.cbo .cbdots li { display: grid; grid-template-columns: 4.4em minmax(0, 1fr) 6.4em; align-items: center; gap: 8px; height: 32px; font-size: 15px; }
+.cbo .cbdots li span { color: var(--muted); white-space: nowrap; } .cbo .cbdots li b { text-align: right; font-weight: 700; white-space: nowrap; }
+.cbo .cbdots li.me span, .cbo .cbdots li.me b { color: var(--ink); font-weight: 800; }
+.cbo .cbax { position: relative; height: 30px; margin: 0 7px; }
+.cbo .cbax::before { content: ""; position: absolute; left: -7px; right: -7px; top: 14px; height: 2px; background: var(--line); }
+.cbo .cbax i { position: absolute; top: 9px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: color-mix(in srgb, var(--muted) 55%, var(--paper)); border: 1.5px solid var(--paper); }
+.cbo .cbdots li.me .cbax i { top: 8px; width: 14px; height: 14px; margin-left: -7px; background: var(--accent); }
+.cbo .cbax em { position: absolute; top: 0; bottom: 0; border-left: 2px dashed var(--key); }
+.cbo .cbnear { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 15px; }
+.cbo .cbnear[hidden] { display: none; }
+.cbo .cbnear > span { color: var(--muted); } .cbo .cbnear > span b { color: var(--ink); } .cbo .cbnear > b { white-space: nowrap; }
+.cbo .cbnear small { display: block; font-size: 14.5px; }
+.cbo .cbtxb { display: flex; align-items: flex-end; gap: 3px; height: 22px; }
+.cbo .cbtxb i { width: 8px; background: var(--accent); border-radius: 1px; }
+.cbo .cbtxb i.z { height: 2px; background: var(--line); }
+.cbo .cbtxb i.now { background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.cbo .lbar .left { background: var(--key); min-width: 4px; }
+.cbo .cblleg { display: flex; justify-content: space-between; gap: 8px; font-size: 14.5px; color: var(--muted); }
+.cbo .cblleg b { color: var(--ink); } .cbo .cblleg b.no { color: var(--bad); }
+.cbo .cbgauge { position: relative; height: 14px; margin: 30px 0 8px; border-radius: 3px; background: var(--paper); }
+.cbo .cbgauge .f { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px 0 0 3px; background: var(--accent); }
+.cbo .cbgauge .over { position: absolute; top: 0; bottom: 0; background: var(--warn); }
+.cbo .cbgauge u { position: absolute; top: -4px; bottom: -4px; border-left: 2px dashed var(--muted); }
+.cbo .cbgauge em { position: absolute; top: -22px; transform: translateX(-50%); font-style: normal; font-size: 13.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.cbo .cbgs { position: relative; display: flex; justify-content: space-between; font-size: 13.5px; color: var(--muted); }
+.cbo .cbgs b { position: absolute; transform: translateX(-50%); font-size: 14.5px; color: var(--ink); }
+.cbo .cbsum { margin: 0; padding: 0; list-style: none; }
+.cbo .cbsum li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: start; padding: 12px 0; border-top: 1px solid var(--line); font-size: 16px; line-height: 1.4; }
+.cbo .cbsum li:first-child { border-top: 0; padding-top: 2px; }
+.cbo .cbsum .n { font-weight: 800; color: var(--accent); }
+.cbo .cbsum small { display: block; font-size: 14.5px; color: var(--muted); }
+.cbo .cbend { margin: 12px 0 0; font-size: 18px; font-weight: 800; line-height: 1.35; }
+.cbo .cbendl { margin: 8px 0 12px; padding: 0 0 0 20px; font-size: 15.5px; line-height: 1.6; }
+.cbo .cbcard > .btn { display: block; width: 100%; min-height: 50px; font-size: 17px; font-weight: 800; }
+.cbo .cbend + .btn { margin-top: 12px; }
+.cbo .cbcp { margin: 10px 0 0; font-size: 14.5px; color: var(--muted); text-align: center; line-height: 1.45; }
+.cbo .cbh { margin: 0 0 6px; font-size: 17px; font-weight: 800; }
+.cbo .cbself { margin: 0; padding: 0; list-style: none; }
+.cbo .cbself li { padding: 10px 0; border-top: 1px solid var(--line); font-size: 15.5px; line-height: 1.45; }
+.cbo .cbself li:first-child { border-top: 0; padding-top: 0; }
+.cbo .cbself b { display: block; font-size: 16px; } .cbo .cbself span { font-size: 14.5px; color: var(--muted); }
+.cbo .cb990 { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.cbo .cb990 p { margin: 0; font-size: 15.5px; line-height: 1.45; } .cbo .cb990 small { display: block; font-size: 14.5px; color: var(--muted); }
+.cbo .cb990 .btn { flex: none; min-height: 44px; padding: 0 14px; font-size: 16px; }
 .fmcb { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 .fmcb .btn { width: 100%; }
 .fmcx { position: absolute; top: 6px; right: 6px; width: 40px; height: 40px; font: inherit; font-size: 18px; color: var(--muted); background: transparent; border: 0; border-radius: 8px; cursor: pointer; }
@@ -6903,9 +7035,18 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       + '<small class="rl">' + go + '</small><small class="rr">' + esc(unit) + "</small>"
       + '<small class="rl">' + where + '</small><span class="rr">' + stat + "</span>";
   }
-  function panelHTML(p) {
+  function panelHTML(p, ds) {
     var opts = window.ujkAreaOpts ? window.ujkAreaOpts(p, copt.area, laterExtra()) : [];
     if (!opts.length) return "<p class='hint'>이 조건에 맞는 면적이 없어요. 면적 칸을 ‘전체’로 바꿔 보세요.</p>";
+    if (ds) return opts.slice().sort(function (x, y) { return (+x.key || 0) - (+y.key || 0); }).map(function (o) {   // 20261223-02 가독성 시안 7-4(상세 안에서만): 한 줄 = 평형 · 가격 · 지금 가능/○ 부족 · 찜, 나머지는 줄을 누르면 펼침
+      var pa = window.ujkPayAt ? window.ujkPayAt(o.price, p.reg ? "reg" : "capital") : null, lab = String(o.label || "").replace(/^약 /, ""), unit = (/\(([^)]*)\)\s*(.*)$/.exec(lab) || []);
+      var x = "<div class='dskv'>" + (unit[1] ? "<span>면적</span><b>" + esc(unit[1].replace(/^전용 /, "전용 ")) + (unit[2] ? " " + esc(unit[2]) : "") + "</b>" : "") + "<span>최근 거래</span><b>" + esc(String(o.sub || "").replace(/^최근 거래 /, "")) + "</b>"
+        + (o.gap >= 0 ? "<span>남는 돈</span><b>" + won(o.gap) + "</b>" : "<span>모자란 돈</span><b class='no'>" + won(-o.gap) + "</b>" + (o.gapL != null && o.gapL >= 0 ? "<span>나중에</span><b>" + laterYears() + "년 뒤 가능</b>" : ""))
+        + (pa && pa.m >= 1 ? "<span>매달 은행</span><b>약 " + won(pa.m) + (pa.share ? " <small>" + esc(pa.share) + "</small>" : "") + "</b>" : "") + "</div>";
+      return "<div class='arow ars" + (o.key === p._dsk ? " dsdup" : "") + "'><button type='button' class='arh' data-arx='" + esc(o.key) + "' aria-expanded='false'><span class='apy'>" + esc(lab.split(" (")[0]) + "</span><span class='apr'>" + dsumMan(o.price) + "</span>"
+        + (o.gap >= 0 ? "<span class='ast ok'>지금 가능</span>" : "<span class='ast no'>" + dsumMan(-o.gap) + " 부족</span>") + "<i class='cv' aria-hidden='true'></i></button>"
+        + "<button type='button' class='btn" + (o.has ? "" : " ghost") + "' data-add='" + esc(o.key) + "' aria-pressed='" + (o.has ? "true" : "false") + "'>" + (o.has ? "♥ 찜함" : "♡ 찜") + "</button><div class='arx' hidden>" + x + "</div></div>";
+    }).join("") + "<div class='pfoot'><button type='button' class='txtbtn strong' data-calc='1'>이 집으로 모자란 돈 메우기 (자금 계획)</button>" + extLinks(p) + "</div>";
     return (p.reg ? "<p class='regtag'>규제지역 · 사면 2년 실거주</p>" : "") + opts.map(function (o) {
       var st = o.gap >= 0 ? "<span class='as ok'>지금 가능" + (o.gap >= 100 ? " · 남는 돈 " + won(o.gap) : "") + "</span>" : "<span class='as no'>" + won(-o.gap) + " 부족" + (o.gapL != null ? (o.gapL >= 0 ? " · " + laterYears() + "년 뒤 가능" : "") : "") + "</span>";
       var pa = window.ujkPayAt ? window.ujkPayAt(o.price, p.reg ? "reg" : "capital") : null;
@@ -7054,19 +7195,24 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   function toggle(wrap, p) {
     var open = wrap.classList.toggle("open"), pn = wrap.querySelector(".cpanel");
     if (!open) { pn.hidden = true; return; }
-    pn.innerHTML = panelHTML(p); pn.hidden = false; track("find-expand"); addChart(pn, p);
+    pn.innerHTML = panelHTML(p, !!wrap.closest(".dsumon")); pn.hidden = false; track("find-expand"); addChart(pn, p);
   }
   function bindPanel(wrap, p) {
     wrap.querySelector(".crowc").addEventListener("click", function () { toggle(wrap, p); });
     wrap.querySelector(".cpanel").addEventListener("click", function (ev) {
       var b = ev.target.closest("button"); if (!b) return;
+      if (b.hasAttribute("data-arx")) {   // 20261223-02: 상세 평형 줄 펼침(여러 줄 열림 허용)
+        var ar = b.parentNode, ax = ar.querySelector(".arx"), op = b.getAttribute("aria-expanded") !== "true";
+        b.setAttribute("aria-expanded", op ? "true" : "false"); ar.classList.toggle("open", op); if (ax) ax.hidden = !op; if (op) track("cand-area-row");
+        return;
+      }
       if (b.hasAttribute("data-add")) {
         var key = p.ps ? b.getAttribute("data-add") : +b.getAttribute("data-add");
         b.disabled = true;
         window.ujkCandAdd(p, key).then(function (r) {
           b.disabled = false;
           if (r.full) { b.textContent = "20곳까지예요"; return; }
-          var pn2 = wrap.querySelector(".cpanel"); pn2.innerHTML = panelHTML(p); addChart(pn2, p);
+          var pn2 = wrap.querySelector(".cpanel"); pn2.innerHTML = panelHTML(p, !!wrap.closest(".dsumon")); addChart(pn2, p);
           toast(r.removed ? "찜에서 뺐어요" : "찜했어요 (" + r.n + "곳) · " + (window.ujkJjimNote ? window.ujkJjimNote(narrow.matches ? "아래" : "위") : (narrow.matches ? "아래" : "위") + " ‘찜’ 탭에서 비교해요") + (window.ujkInappNote ? window.ujkInappNote() : ""));   // 20261217-02: 알림 안내
           if (!r.removed && window.ujkKeepNudge) window.ujkKeepNudge();
         });
@@ -7775,7 +7921,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   }
   function hostClose(host, fromBack) {
     if (!fromBack && !host.hidden) layerDone("detail");
-    host.hidden = true;
+    host.hidden = true; if (host._box) host._box.classList.remove("dmd");
+    if (host.classList.contains("cbon")) { host.classList.remove("cbon"); var cbs = host.querySelector(".cbo"); if (cbs) cbs.remove(); }
     if (host.classList.contains("fmdetail")) { var l = host.parentNode, bx = host._box, sc = bx && bx.classList.contains("full") && bx._shBody ? bx._shBody : l; l.classList.remove("dmode"); if (host._back) { try { sc.scrollTop = host._back; } catch (e) {} } if (host._backY != null && sc === l) window.scrollTo(0, host._backY); }
   }
   // ---- 휴대폰 뒤로가기(12-08 밤): 카드·전체 지도·시트를 연 순서대로 하나씩 닫는다(사이트를 떠나지 않게). 화면 단추로 닫으면 쌓아 둔 기록도 함께 지운다 ----
@@ -7869,49 +8016,79 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   //   (토허 p.reg·ujkToheoNote, 세대수 모름 cx.h, 하루 몰림 p.bk, ujkWatch().it, 초등 300m cpaMark). 판정('사라·말라')·추천 말 없음. 저장·전송 없음(이벤트 이름만)
   function dsumMan(m) { m = Math.round(+m || 0); var e = Math.floor(m / 10000), r = m % 10000; return e ? e + "억" + (r ? " " + r.toLocaleString("ko-KR") + "만" : "") : r.toLocaleString("ko-KR") + "만"; }
   function dsumDay(d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || "")); if (!m) return ""; return (+m[1] === new Date().getFullYear() ? "" : String(m[1]).slice(2) + "년 ") + (+m[2]) + "월 " + (+m[3]) + "일"; }
+  function dsCom(p, res) {   // 20261223-02(실장 확인 5): 출근 = 역까지 걸음 + 지하철 합계. p.tot은 commuteFrom(bestIn)이 이미 'walkMin(역까지) + 그 역의 출근 분'으로 정한 합이라 다시 더하지 않고, 지하철 몫 = 합 − 걸음으로 내역만 나눈다
+    if (!comOk(p, res)) return null;
+    var wk = p.walk || (p.d ? Math.max(1, Math.round(p.d * 1.3 / 67)) : 0), r = routeTxt(p, res), rt = p._rt, ln = "";
+    if (rt && rt.segs && rt.segs.length) { ln = rt.segs[0].ln; rt.xfer.forEach(function (x, i) { if (rt.segs[i + 1]) ln += " → " + x + " 환승 " + rt.segs[i + 1].ln; }); }
+    return { tot: p.tot, tot2: p.tot2, wk: wk, sub: Math.max(1, p.tot - wk), tr: +(p.st && p.st.tr) || 0, st: p.st.name, chip: r.chip, ln: ln, rt: rt, o1: res.o1, o2: res.o2, crow: crowKm(p, res), way: kakaoWay(p, res) };
+  }
+  function dsPy(label) { return String(label || "").replace(/^약 /, "").split(" (")[0]; }
   function dsumMake(box, host, p, res) {
     if (!p.apt || !window.ujkBuyAt) return null;
     var pk = cardPick(p), ba = pk ? window.ujkBuyAt(p.apt, pk.key) : null; if (!ba || !(ba.price > 0)) return null;
     p._dsk = pk.key;   // 아래 면적별 줄 중 이 면적 줄은 요약과 같아 숨김(.dsumon .dsdup)
     var cx = p.cx || {}, gu = String(p.apt[3]).split(" ").slice(-1)[0] + " " + p.apt[2], S = Math.max(ba.price, ba.max || 0) || ba.price, w = function (x) { return Math.max(0, Math.min(100, Math.round(x / S * 1000) / 10)) + "%"; };
     var bk = (p.bk || {})[pk.key] || 0, tr = Math.max(0, ba.tr12 - bk), pk100 = ba.peak > 0 ? Math.round(ba.price / ba.peak * 100) : 0;
-    var flw = String(ba.flow || "").replace(/^최근 /, "");   // 20261217-06: 윗줄에 붙는 가격 흐름('3개월 −11%'·'가격 흐름 보합'·'거래 적음')
+    var flw = String(ba.flow || "").replace(/^최근 /, "");   // 20261217-06: 가격 흐름('3개월 −11%'·'가격 흐름 보합'·'거래 적음')
     var nm = String(ba.label).replace(/^약 /, ""), py = nm.split(" (")[0], sub = (/\(전용 [\d.]+㎡\)\s*(.*)$/.exec(nm) || [])[1] || "";
-    var r = comOk(p, res) ? routeTxt(p, res) : null, wk = p.walk || (p.d ? Math.max(1, Math.round(p.d * 1.3 / 67)) : 0);
-    var com = r ? "<div class='fmroute dsrt'><p class='fmcr'>" + r.chip + "<span>" + esc((p.st && p.st.name && wk ? p.st.name + "역 걸어서 " + wk + "분 · " : "") + r.txt) + "</span></p>"
-        + "<p class='fmcd'><span>" + esc(res.o1) + "역까지 직선 " + crowKm(p, res) + "</span><a class='fmway' href='" + esc(kakaoWay(p, res)) + "' target='_blank' rel='noopener'>카카오맵 길찾기</a></p></div>"
-      : (howOf(p, res) ? "<span>" + esc(howOf(p, res)) + "</span>" : "");
+    var co = dsCom(p, res), how = co ? "" : howOf(p, res), snap = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : {};
     var chips = [];
     if (p.reg) chips.push(["toh", "토허 · 2년 실거주", "토지거래허가구역이에요. 계약 전에 구청 허가를 받고, 산 뒤 2년은 직접 살아야 해요(" + (window.ujkToheoNote ? window.ujkToheoNote(p.apt[4]) : "") + ")."]);
     if (!(+cx.h > 0)) chips.push(["hh", "세대수 모름", "공동주택 관리 정보에서 세대수를 찾지 못한 단지예요. 작은 단지일 수 있어요. 관리비·주차 대수를 관리사무소에 물어보세요."]);
     if (bk) chips.push(["bulk", "몰린 신고 " + bk + "건", "1년 거래 중 " + bk + "건이 같은 날 한꺼번에 신고됐어요. 입주·일괄 신고일 수 있어 거래 수에서 뺐어요."]);
+    // 20261223-02 가독성 시안(기획 2026-12-23-시안-후보상세가독성 7절): 요약 상자(가격·내 돈으로·매달) + 이름–값 줄 5개(내 돈 · 출근 · 실거래 · 총비용 · 매달 %, 누르면 그 자리 펼침 — 여러 개 열림) + 먼저 볼 것
+    var row = function (k, name, val, x) {
+      return "<div class='dsrw' data-dsr='" + k + "'>" + (x ? "<button type='button' class='dsrh' data-dsrow='" + k + "' aria-expanded='false'>" : "<div class='dsrh st'>")
+        + "<span class='dsrn'>" + name + "</span><span class='dsrv'>" + val + "</span>" + (x ? "<i class='cv' aria-hidden='true'></i></button><div class='dsrx' hidden>" + x + "</div>" : "</div>") + "</div>";
+    };
+    var kv = function (rows) { return "<div class='dskv'>" + rows.filter(Boolean).map(function (r) { return "<span>" + r[0] + "</span><b>" + r[1] + "</b>"; }).join("") + "</div>"; };
+    var shTxt = String(ba.share || ""), shHead = shTxt.replace(/ · .*$/, ""), shFeel = (/ · (.*)$/.exec(shTxt) || [])[1] || "";   // 기존 상세 문구 그대로(대표 결정 2 — '빠듯한 편'은 5단계 카드에서만 뺀다)
+    var rMoney = row("money", "내 돈", ba.gap >= 0 ? "남는 돈 <b class='ok' data-ds='gap' data-v='" + ba.gap + "'>" + dsumMan(ba.gap) + "</b>" : "<b class='no'>" + dsumMan(-ba.gap) + " 부족</b>",
+      kv([["대출", "<span data-ds='loan' data-v='" + ba.loan + "'>" + dsumMan(ba.loan) + "</span>"], ["현금", "<span data-ds='own' data-v='" + ba.own + "'>" + dsumMan(ba.own) + "</span>"],
+        ba.miss > 0 ? ["모자람", "<span class='no' data-ds='miss' data-v='" + ba.miss + "'>" + dsumMan(ba.miss) + "</span>"] : null,
+        ba.max > 0 ? ["내 최고", "<span data-ds='max' data-v='" + ba.max + "'>" + won(ba.max) + "</span>"] : null, ba.gap >= 0 ? ["남는 돈", dsumMan(ba.gap)] : ["모자란 돈", dsumMan(-ba.gap)]])
+      + "<p class='dsasm'>" + asmHTML() + "</p>");
+    var rCom = co ? row("com", "출근", co.chip + "약 " + co.tot + "분" + (co.tot2 != null && co.o2 ? " <small>· " + esc(co.o2) + " " + co.tot2 + "분</small>" : co.tr ? " <small>환승 " + co.tr + "</small>" : ""),
+        kv([["걸어서", esc(co.st) + "역까지 " + co.wk + "분"], ["지하철", (co.ln ? esc(co.ln) + " " : "") + "약 " + co.sub + "분" + (co.rt && co.rt.walkEnd ? " <small>(" + esc(co.rt.end) + "에서 걷기 포함)</small>" : "")],
+          ["합계", "약 " + co.tot + "분"], [esc(co.o1) + "역까지", "직선 " + co.crow]])
+        + "<a class='fmway dsway' href='" + esc(co.way) + "' target='_blank' rel='noopener'>카카오맵 길찾기</a>")
+      : how ? row("com", "출근", esc(how), "") : "";
+    var rTr = row("tr", "실거래", pk100 ? "<span data-ds='peak' data-v='" + pk100 + "'>" + esc(p9PeakSay(pk100)) + "</span>" : "1년 " + tr + "건",
+      kv([ba.peak > 0 ? ["21~22년 최고", "<span data-ds='peakv' data-v='" + ba.peak + "'>" + won(ba.peak) + "</span>"] : null, flw ? ["가격 흐름", esc(flw.replace(/^가격 흐름 /, ""))] : null,
+        ["신고", "<span class='txrow' data-ds='tr' data-v='" + tr + "'><small>1년 " + tr + "건</small></span>"]])
+      + "<p class='dsnt'>신고는 거래 뒤 최대 30일 늦게 들어와요</p><button type='button' class='txtbtn strong' data-dstx='2'>최근 거래 5건 보기</button>");
+    var rCost = row("cost", "총비용", "+" + dsumMan(ba.extra) + " <small>취득세 등</small>",
+      kv([["집값", won(ba.price)], ["취득세·중개보수·등기", "<span data-ds='extra' data-v='" + ba.extra + "'>" + won(ba.extra) + "</span>"], ["합계", won(ba.price + ba.extra)]])
+      + "<button type='button' class='txtbtn strong' data-dscalc='1'>자금 계획에서 나눠 보기</button>");
+    var rPay = ba.m >= 1 && shHead ? row("pay", "매달 %", esc(shHead),
+      kv([["매달 은행", dsumMan(ba.m)], ["실수령 대비", (ba.sh || "") + "%" + (shFeel ? " <small>" + esc(shFeel) + "</small>" : "")], ["기준", "금리 " + ba.rate + "% · " + ba.years + "년"]])) : "";
     var el = document.createElement("section"); el.className = "dsum"; el.setAttribute("data-dsum", "1"); el.setAttribute("aria-label", "내 돈으로 본 이 집");
     el.innerHTML = "<p class='dsk'>내 돈으로 본 이 집</p>"
       + "<h3 class='dsn'>" + esc(cx.n || "") + " <span>" + esc(py) + "</span></h3>"
-      + "<p class='dss'>" + esc(gu) + (cx.y ? " · " + esc(cx.y) + "년" : "") + " · 전용 " + esc(pk.key) + "㎡" + (sub ? " " + esc(sub) : "") + (+cx.h > 0 ? " · " + Number(cx.h).toLocaleString("ko-KR") + "세대" : "") + "</p>"
-      + "<p class='dsp'><b data-ds='price' data-v='" + ba.price + "'>" + won(ba.price) + "</b>" + (ba.gap >= 0 ? "<span class='ok'>지금 가능</span>" : "<span class='no'>" + dsumMan(-ba.gap) + " 부족</span>") + "</p>"
-      + "<p class='dsd'>최근 거래 " + esc(dsumDay(ba.date)) + (ba.fl ? " · " + esc(ba.fl) + "층" : "") + " <small>(신고 최대 30일 늦음)</small></p>"
+      + "<p class='dss'>" + esc(gu) + (cx.y ? " · " + esc(cx.y) + "년" : "") + (+cx.h > 0 ? " · " + Number(cx.h).toLocaleString("ko-KR") + "세대" : "") + "</p>"
+      + "<div class='dsbox'><p class='dsl1'><span>가격</span><span>전용 " + esc(pk.key) + "㎡" + (sub ? " " + esc(sub) : "") + "</span></p>"
+      + "<p class='dsp'><b data-ds='price' data-v='" + ba.price + "'>" + won(ba.price) + "</b><span class='dsd'>" + esc(dsumDay(ba.date)) + (ba.fl ? " · " + esc(ba.fl) + "층" : "") + " 거래</span></p>"
+      + "<div class='ds2'><div><span>내 돈으로</span>" + (ba.gap >= 0 ? "<b class='ok'>지금 가능</b>" : "<b class='no'>" + dsumMan(-ba.gap) + " 부족</b>") + "</div>"
+      + "<div><span>매달 은행</span>" + (ba.m >= 1 ? "<b data-ds='pay' data-v='" + ba.m + "'>" + dsumMan(ba.m) + "</b>" : "<b>대출 없이</b>") + "</div></div>"
       + "<div class='dsbar' aria-hidden='true'><span class='lbar'>" + (ba.loan > 0 ? "<span class='bk' style='width:" + w(ba.loan) + "'></span>" : "") + (ba.own > 0 ? "<span class='mine' style='width:" + w(ba.own) + "'></span>" : "") + (ba.miss > 0 ? "<span class='miss' style='width:" + w(ba.miss) + "'></span>" : "") + "</span>"
       + (ba.max > 0 ? "<i class='dsmx' style='left:" + w(ba.max) + "'></i>" : "") + "</div>"
-      + "<p class='dsl'><span>대출 <b data-ds='loan' data-v='" + ba.loan + "'>" + dsumMan(ba.loan) + "</b> · 현금 <b data-ds='own' data-v='" + ba.own + "'>" + dsumMan(ba.own) + "</b>" + (ba.miss > 0 ? " · 모자람 <b class='no' data-ds='miss' data-v='" + ba.miss + "'>" + dsumMan(ba.miss) + "</b>" : "") + "</span>"
-      + (ba.max > 0 ? "<span>내 최고 <b data-ds='max' data-v='" + ba.max + "'>" + shortMan(ba.max) + "</b></span>" : "") + "</p>"
-      + "<p class='dsm'>" + (ba.gap >= 0 ? "남는 돈 <b class='ok' data-ds='gap' data-v='" + ba.gap + "'>" + dsumMan(ba.gap) + "</b> · " : "") + (ba.m >= 1 ? "매달 은행 <b data-ds='pay' data-v='" + ba.m + "'>" + dsumMan(ba.m) + "</b>" + (ba.share ? " <small>" + esc(ba.share.replace(/ · .*$/, "")) + "</small>" : "") : "대출 없이") + "</p>"
-      + "<dl class='dsg'>" + (com ? "<dt>출근</dt><dd>" + com + "</dd>" : "")
-      + "<dt>값 위치</dt><dd class='dsv'>" + (pk100 || flw ? (pk100 ? "<span data-ds='peak' data-v='" + pk100 + "'>21~22년 " + esc(p9PeakSay(pk100)) + "</span>" : "") + (flw ? " <small>" + (pk100 ? "· " : "") + esc(flw) + "</small>" : "") + "<br>" : "") + "<span class='txrow' data-ds='tr' data-v='" + tr + "'><small>1년 " + tr + "건</small></span></dd>"   // 20261217-06 C안: '1년 N건' 줄 → 12달 막대 + '3개월 신고 N건 · 1년 M건'(apt-tr 받은 뒤, 아래 paintTx), 가격 흐름 %는 윗줄로
-      + "<dt>먼저 볼 것</dt><dd class='dsc'><span class='dscs'></span><div class='dsx' hidden></div></dd></dl>"
-      + "<div class='dsb'><button type='button' class='btn' data-dsj='1'></button><button type='button' class='btn ghost' data-dsnote='1'>임장 체크</button></div>";
+      + "<p class='dsl'><span><i class='bk'></i>대출 <i class='mine'></i>현금" + (ba.miss > 0 ? " <i class='miss'></i>모자람" : "") + "</span>" + (ba.max > 0 ? "<span>내 최고 " + shortMan(ba.max) + "</span>" : "") + "</p></div>"
+      + "<div class='dsrows'>" + rMoney + rCom + rTr + rCost + rPay
+      + "<div class='dsrw dsc'><div class='dsrh st'><span class='dsrn'>먼저 볼 것</span><span class='dscs'></span></div><div class='dsx' hidden></div></div></div>"
+      + "<div class='dsb'><button type='button' class='btn' data-dsj='1'></button><button type='button' class='btn ghost' data-dscombo='1'>5단계로 확인</button></div>";   // 대표 결정 1: '임장 체크' 자리 = [5단계로 확인](임장 노트는 5단계 한 장 요약 끝)
     var paintJ = function () { var has = window.ujkCandIndexOf && window.ujkCandIndexOf(p, pk.key) >= 0, b = el.querySelector("[data-dsj]"); b.textContent = has ? "♥ 찜함" : "♡ 찜 · 새 거래 알림"; b.className = "btn" + (has ? " ghost" : ""); b.setAttribute("aria-pressed", has ? "true" : "false"); };
     var paintC = function () {
       var cs = el.querySelector(".dscs"); if (!cs) return;
       cs.innerHTML = chips.slice(0, 4).map(function (c, i) { return "<button type='button' class='dsch" + (c[0] === "toh" || c[0] === "hh" || c[0] === "bulk" ? " w" : "") + "' data-dsch='" + i + "' aria-expanded='false'>" + esc(c[1]) + "</button>"; }).join("") || "<small>걸리는 것 없음</small>";
     };
-    var paintTx = function (t) {   // 20261217-06 C안: 막대 12칸(최근 3칸 파랑, 이번 달 = 빈 틀(신고 중), 0건 = 밑줄만) — 막대 줄 전체가 단추, 누르면 같은 시트 '최근 거래'로
-      var row = el.querySelector(".txrow"); if (!t || !row || !el.isConnected) return;
+    var txm = null;
+    var paintTx = function (t) {   // 20261217-06 C안: 막대 12칸(최근 3칸 파랑, 이번 달 = 빈 틀(신고 중), 0건 = 밑줄만) — 막대 줄 전체가 단추, 누르면 같은 시트 '최근 거래'로. 20261223-02: 실거래 펼침 안
+      txm = t; var rw = el.querySelector(".txrow"); if (!t || !rw || !el.isConnected) return;
       var mx = Math.max.apply(null, t.m) || 1, bars = t.m.map(function (c, i) {
         return "<i class='" + (i >= 9 ? "r" : "") + (i === 11 ? " now" : "") + (c ? "" : " z") + "'" + (c ? " style='height:" + Math.max(3, Math.round(c / mx * 16)) + "px'" : "") + "></i>";
       }).join("");
       var al = "달마다 신고 " + t.m.join(", ") + "건(이번 달 포함 12달, 마지막 달은 신고 중) · 최근 3개월 신고 " + t.n3 + "건 · 1년 " + tr + "건" + (t.sum !== tr ? "(막대는 달력 달로 세어 합 " + t.sum + "건)" : "") + " · 누르면 최근 거래로";
-      row.outerHTML = "<button type='button' class='txrow' data-dstx='1' data-ds='tr' data-v='" + tr + "' data-m='" + t.m.join(",") + "' aria-label='" + esc(al) + "'><span class='txb' aria-hidden='true'>" + bars + "</span><small>3개월 신고 <b data-ds='n3' data-v='" + t.n3 + "'>" + t.n3 + "건</b> · 1년 " + tr + "건</small></button>";
+      rw.outerHTML = "<button type='button' class='txrow' data-dstx='1' data-ds='tr' data-v='" + tr + "' data-m='" + t.m.join(",") + "' aria-label='" + esc(al) + "'><span class='txb' aria-hidden='true'>" + bars + "</span><small>3개월 신고 <b data-ds='n3' data-v='" + t.n3 + "'>" + t.n3 + "건</b> · 1년 " + tr + "건</small></button>";
     };
     var goTx = function () {   // 같은 시트 '최근 거래' 머리로(그래프는 펼침 뒤 받아 그리므로 잠깐 기다림 — 최대 3초)
       var n = 0, go = function () {
@@ -7926,28 +8103,39 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     paintJ(); paintC(); track("cand-sum-view");
     if (window.ujkTxMonths) window.ujkTxMonths(p.apt, pk.key).then(paintTx, function () {});
     if (window.ujkWatch) window.ujkWatch(p.apt, pk.key).then(function (wt) {   // 990 가이드와 같은 '확인할 것'(가격·거래 적음·연식·옆 새 아파트·역 거리)
-      if (!wt || !el.isConnected) return; (wt.it || []).forEach(function (it) { chips.push([it.k, it.s, it.why + " " + it.al]); }); paintC();
+      if (!wt || !el.isConnected) return; (wt.it || []).forEach(function (it) { chips.push([it.k, it.s, it.why + " " + it.al, it.a]); }); paintC();
     }, function () {});
     if (p._xy && p._cpa === undefined) cpaMark([{ p: p, x: p._xy[0], y: p._xy[1] }]).then(function () { if (p._cpa === "" && el.isConnected) { chips.push(["sch", "초등 300m 밖", "가장 가까운 초등학교가 직선 300m(걸어서 약 5분)보다 멀어요. 등굣길을 직접 걸어 보세요."]); paintC(); } }, function () {});
     else if (p._cpa === "") chips.push(["sch", "초등 300m 밖", "가장 가까운 초등학교가 직선 300m(걸어서 약 5분)보다 멀어요. 등굣길을 직접 걸어 보세요."]), paintC();
     var goNote = function (ix) { if (box.classList.contains("full")) closeFull(box); else hostClose(host); setTimeout(function () { window.ujkNoteGo(ix); }, 300); };
+    var toNote = function (b, ev) {   // 찜(안 했으면) → 찜 탭 임장 노트. 상세 칩 [임장 체크에 넣기] · 5단계 요약 [임장 노트에 넣기] 공통
+      track(ev); var at0 = window.ujkCandIndexOf ? window.ujkCandIndexOf(p, pk.key) : -1;
+      if (at0 >= 0) { goNote(at0); return; }
+      b.disabled = true;
+      window.ujkCandAdd(p, pk.key).then(function (rr) { b.disabled = false; if (rr.full) { toast("찜은 20곳까지예요"); return; } if (rr.ok && !rr.removed) { toast("찜하고 임장 노트를 열었어요"); goNote(0); } });
+    };
+    var ctx = { box: box, host: host, p: p, res: res, pk: pk, ba: ba, co: co, how: how, snap: snap, py: py, nm: cx.n || "", chips: chips, tr: tr, txm: function () { return txm; }, toNote: toNote, sum: el };
     el.addEventListener("click", function (ev) {
+      var a = ev.target.closest && ev.target.closest("a.fmway"); if (a) return;   // 길찾기 = 새 창(이벤트 map-route-click은 문서 전체에서 센다)
       var b = ev.target.closest && ev.target.closest("button"); if (!b) return; ev.stopPropagation();
-      if (b.hasAttribute("data-dstx")) { track("cand-sum-tx"); goTx(); return; }
-      if (b.hasAttribute("data-dsch")) {
-        var c = chips[+b.getAttribute("data-dsch")], x = el.querySelector(".dsx"), open = b.getAttribute("aria-expanded") === "true";
-        Array.prototype.forEach.call(el.querySelectorAll("[data-dsch]"), function (z) { z.setAttribute("aria-expanded", "false"); });
-        if (open || !c) { x.hidden = true; return; }
-        b.setAttribute("aria-expanded", "true"); x.innerHTML = "<p><b>" + esc(c[1]) + "</b> — " + esc(c[2]) + "</p><button type='button' class='txtbtn' data-dsnote='1'>임장 체크에 넣기</button>"; x.hidden = false;
-        track("cand-sum-chip"); return;
-      }
-      if (b.hasAttribute("data-dsnote")) {
-        track("cand-sum-note"); var at0 = window.ujkCandIndexOf ? window.ujkCandIndexOf(p, pk.key) : -1;
-        if (at0 >= 0) { goNote(at0); return; }
-        b.disabled = true;
-        window.ujkCandAdd(p, pk.key).then(function (rr) { b.disabled = false; if (rr.full) { toast("찜은 20곳까지예요"); return; } if (rr.ok && !rr.removed) { toast("찜하고 임장 노트를 열었어요"); goNote(0); } });
+      if (b.hasAttribute("data-dsrow")) {
+        var rw = b.parentNode, x = rw.querySelector(".dsrx"), op = b.getAttribute("aria-expanded") !== "true";
+        b.setAttribute("aria-expanded", op ? "true" : "false"); rw.classList.toggle("open", op); if (x) x.hidden = !op;
+        if (op) track("cand-sum-row-" + b.getAttribute("data-dsrow"));
         return;
       }
+      if (b.hasAttribute("data-dscombo")) { track("combo-start-detail"); comboOpen(ctx); return; }
+      if (b.hasAttribute("data-dscalc")) { var cb = host.querySelector(".cpanel [data-calc]"); if (cb) cb.click(); return; }   // 지금 '이 집으로 모자란 돈 메우기 (자금 계획)'와 같은 동작
+      if (b.hasAttribute("data-asm")) { track("asm-change"); budOpen("sFirst"); return; }
+      if (b.hasAttribute("data-dstx")) { track("cand-sum-tx"); goTx(); return; }
+      if (b.hasAttribute("data-dsch")) {
+        var c = chips[+b.getAttribute("data-dsch")], xx = el.querySelector(".dsx"), open = b.getAttribute("aria-expanded") === "true";
+        Array.prototype.forEach.call(el.querySelectorAll("[data-dsch]"), function (z) { z.setAttribute("aria-expanded", "false"); });
+        if (open || !c) { xx.hidden = true; return; }
+        b.setAttribute("aria-expanded", "true"); xx.innerHTML = "<p><b>" + esc(c[1]) + "</b> — " + esc(c[2]) + "</p><button type='button' class='txtbtn' data-dsnote='1'>임장 체크에 넣기</button>"; xx.hidden = false;
+        track("cand-sum-chip"); return;
+      }
+      if (b.hasAttribute("data-dsnote")) { toNote(b, "cand-sum-note"); return; }
       if (b.hasAttribute("data-dsj")) {
         b.disabled = true;
         window.ujkCandAdd(p, pk.key).then(function (rr) {
@@ -7964,6 +8152,166 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       }
     });
     return el;
+  }
+  // ---- 20261223-02 분석 조합 '집 볼 때 순서 5단계'(기획 2026-12-23-시안-분석조합5단계, 대표 12-23 '반영'): 상세 [5단계로 확인] → 1 내 돈 · 2 출근 · 3 실거래 · 4 총비용 · 5 매달 % → 한 장 요약 ----
+  //   같은 자리(휴대폰 시트·PC 왼쪽 판)에서 상세를 잠깐 가리고 보여 준다. 새 계산 없음 — ujkBuyAt(자금 계획과 같은 입력·같은 evaluate) · ujkCalcSnapshot · ujkMaxBreak · ujkTxMonths · ujkNewerNear · 상세 칩(ujkWatch) 값만.
+  //   판정 단어 없음('빠듯한 편'도 여기서는 뺌 — 대표 결정 2). 저장 없음(새로 열면 1/5) · 전송 없음(이벤트 이름만) · 바깥 링크 없음. [내 숫자 복사]는 누를 때만 클립보드
+  var CB_Q = ["", "내 돈으로 얼마까지", "출근 45분 안인지", "이 단지 최근 실거래가", "취득세·중개보수까지 총비용", "매달 갚는 돈은 월급의 몇 %"];
+  var CB_NEXT = ["", "다음은 출근 시간", "다음은 이 단지 실거래가", "다음은 세금까지 총비용", "다음은 매달 갚는 돈", "한 장으로 보기"];
+  var CB_LINE = 35, CB_CASH = 300, CB_COM = 45;   // 5단계 '확인' 규칙: 매달 > 실수령 35%(참고선) · 남는 현금 < 300만(자금 계획 aSub와 같은 기준) · 출근 45분 넘음/환승 2번+/역 걸어서 10분+
+  function cbChecks(c) {   // 단계별 '확인' 한 줄(없으면 null) — 요약·임장 목록이 같은 값을 쓴다
+    var ba = c.ba, co = c.co, out = {};
+    if (ba.gap < 0) out[1] = { t: "이 집까지 " + won(-ba.gap) + " 모자라요", l: "모자란 " + won(-ba.gap) + " 메울 길 있는지" };
+    if (co && (co.tot > CB_COM || co.tr >= 2 || co.wk >= 10)) out[2] = { t: co.tot > CB_COM ? "출근 약 " + co.tot + "분, 45분을 넘어요" : co.tr >= 2 ? "환승이 " + co.tr + "번이에요" : "역까지 걸어서 " + co.wk + "분이에요", l: "출근 시간에 " + esc(co.st) + "역까지 걸어 보기" };
+    var ch = c.chips.filter(function (z) { return z[0] !== "sch"; });   // 초등 300m는 넣지 않는다(학교는 따로 보는 조합)
+    if (ch.length) out[3] = { t: ch.map(function (z) { return z[2]; }), l: ch.map(function (z) { return z[0] === "toh" ? "토지거래허가 · 2년 실거주 되는지" : (z[3] || z[1]); }) };
+    if (ba.gap >= 0 && ba.gap < CB_CASH) out[4] = { t: "남는 현금이 " + won(ba.gap) + "이에요. 이사·입주 비용은 따로 챙겨 두세요.", l: "이사·입주 비용 " + won(ba.gap) + "으로 되는지" };
+    else if (ba.gap < 0) out[4] = { t: "대출 빼고 필요한 현금이 가진 현금보다 " + won(-ba.gap) + " 많아요.", l: "" };
+    if (ba.sh > CB_LINE) out[5] = { t: "참고선 35%보다 " + (ba.sh - CB_LINE) + "%p 높아요. 판정이 아니라 비교용 선이에요.", l: "매달 " + dsumMan(ba.m) + "원, 생활비와 맞는지" };
+    return out;
+  }
+  function cbHead(c, n) {
+    var road = ""; for (var i = 1; i <= 5; i++) road += "<i class='" + (n > 5 || i < n ? "done" : i === n ? "now" : "") + "'></i>";
+    return "<div class='cbhd'><div class='cbhr'><button type='button' class='txtbtn strong cbback' data-cb='back'>← " + esc(c.nm) + "</button><span class='cbfree'>무료 · 집 1곳</span></div>"
+      + "<div class='cbroad" + (n > 5 ? " full" : "") + "' aria-hidden='true'>" + road + KEYSVG + "</div>"
+      + (n <= 5 ? "<p class='cbn'>" + n + " / 5</p><h3 class='cbq'>" + CB_Q[n] + "</h3>" : "<h3 class='cbq'>" + esc(c.nm) + " " + esc(c.py) + ", 5단계 한 장</h3>") + "</div>";
+  }
+  function cbChk(t) { return t ? (Array.isArray(t) ? t : [t]).map(function (s) { return "<p class='cbchk'><span class='cbtag w'>확인</span><span>" + esc(s) + "</span></p>"; }).join("") : ""; }
+  function cbFacts(rows) { return "<ul class='cbfacts'>" + rows.filter(Boolean).map(function (r) { return "<li" + (r[2] ? " class='" + r[2] + "'" : "") + "><span>" + r[0] + "</span><b>" + r[1] + "</b></li>"; }).join("") + "</ul>"; }
+  function cbStep(c, n) {   // 단계 카드 HTML(새 계산 없음)
+    var ba = c.ba, co = c.co, ck = cbChecks(c), h = "";
+    if (n === 1) {
+      var mb = window.ujkMaxBreak ? window.ujkMaxBreak(ba.region) : { price: ba.max, html: "" }, sn = c.snap || {}, two = ba.region !== "local" && sn.maxReg != null && sn.maxCap != null;
+      h = "<div class='cbcard'><div class='cbbig'>" + won(mb.price || ba.max) + "<small>까지</small></div>"
+        + (sn.example ? "<p class='cbsub'><span class='cbtag w'>예시</span> 연봉·현금을 넣지 않아 예시 숫자로 계산했어요.</p>" : "")
+        + "<div class='cbmb'>" + (mb.html || "") + "</div>"
+        + cbFacts([two ? ["서울·규제지역", won(sn.maxReg)] : null, two ? ["그 밖 수도권", won(sn.maxCap)] : null, ["이 집(" + won(ba.price) + ")까지 모자란 돈", ba.gap >= 0 ? "<span class='ok'>0원</span>" : "<span class='no'>" + won(-ba.gap) + "</span>"]])
+        + "</div><p class='cbsrc'>은행 심사 전 어림이에요.</p>";
+    } else if (n === 2) {
+      if (co) {
+        var rt = co.rt, stops = "<div class='cbstop'>" + esc(c.nm) + "</div><div class='cbleg'>걸어서 " + co.wk + "분</div>";
+        if (rt && rt.segs && rt.segs.length) {
+          stops += "<div class='cbstop ln'>" + esc(co.st) + "역 <small>" + esc(rt.segs[0].ln) + " 타고</small></div>";
+          rt.xfer.forEach(function (x, i) { if (rt.segs[i + 1]) stops += "<div class='cbstop ln'>" + esc(x) + " <small>" + esc(rt.segs[i + 1].ln) + "으로 환승</small></div>"; });
+          stops += "<div class='cbleg'>지하철 약 " + co.sub + "분" + (rt.walkEnd ? " (" + esc(rt.end) + "에서 걷기 포함)" : "") + "</div>";
+        } else stops += "<div class='cbstop ln'>" + esc(co.st) + "역 <small>지하철 약 " + co.sub + "분</small></div>";
+        stops += "<div class='cbstop end'>" + esc(co.o1) + "역 <small>" + (co.tr ? "환승 " + co.tr + "번" : "환승 없음") + "</small></div>";
+        h = "<div class='cbcard'><div class='cbbig'>약 " + co.tot + "분 <small>· 45분 " + (co.tot <= CB_COM ? "안" : "밖") + "</small></div>"
+          + "<p class='cbsub'>" + esc(co.o1) + "역 출근, 걸어서 " + co.wk + "분 + 지하철 약 " + co.sub + "분이에요." + (co.tot2 != null && co.o2 ? " " + esc(co.o2) + "역은 약 " + co.tot2 + "분이에요." : "") + "</p>"
+          + "<div class='cbroute'>" + stops + "</div></div>" + cbChk(ck[2] && ck[2].t) + "<p class='cbsrc'>버스는 빼고 계산했어요. 출근 시간은 언제나 어림이에요.</p>";
+      } else h = "<div class='cbcard'><div class='cbbig cbmid'>" + (c.how ? esc(c.how) : "출근역을 아직 안 넣었어요") + "</div><p class='cbsub'>검색칸에 '서초역 출근'처럼 출근역을 넣고 찾으면 이 단계에 걸리는 시간이 나와요.</p></div>";
+    } else if (n === 3) {
+      var cxa = ((c.p.cx || {}).a || []).filter(function (a) { return +a[0] >= 30 && +a[1] > 0; }), me = +c.pk.key, lb = {};
+      (window.ujkAreaOpts ? window.ujkAreaOpts(c.p, "all", 0) : []).forEach(function (o) { lb[o.key] = dsPy(o.label); });   // 평형 이름 = 면적별 줄과 같은 unitLabel
+      cxa.sort(function (x, y) { return Math.abs(x[0] - me) - Math.abs(y[0] - me); }); cxa = cxa.slice(0, 6).sort(function (x, y) { return x[0] - y[0]; });   // 실장 확인 6: 평형(면적) 순 · 많으면 이 면적에 가까운 6개
+      var lo = Math.min.apply(null, cxa.map(function (a) { return +a[1]; }).concat(ba.max > 0 ? [ba.max] : [])), hi = Math.max.apply(null, cxa.map(function (a) { return +a[1]; }).concat(ba.max > 0 ? [ba.max] : []));
+      var pos = function (v) { return hi > lo ? Math.round((v - lo) / (hi - lo) * 1000) / 10 : 50; };
+      var dots = cxa.map(function (a) {
+        return "<li" + (+a[0] === me ? " class='me'" : "") + " data-ar='" + a[0] + "'><span>" + esc(lb[a[0]] || a[0] + "㎡") + "</span><div class='cbax'>" + (ba.max > 0 ? "<em style='left:" + pos(ba.max) + "%'></em>" : "") + "<i style='left:" + pos(+a[1]) + "%'></i></div><b>" + dsumMan(+a[1]) + "</b></li>";
+      }).join("");
+      var t = c.txm(), bars = t ? t.m.map(function (v, i) { var mx = Math.max.apply(null, t.m) || 1; return "<i class='" + (v ? "" : "z") + (i === 11 ? " now" : "") + "'" + (v ? " style='height:" + Math.max(4, Math.round(v / mx * 22)) + "px'" : "") + "></i>"; }).join("") : "";
+      h = "<div class='cbcard'><div class='cbbig'>" + won(ba.price) + "</div><p class='cbsub'>" + esc(c.py) + " · " + esc(dsumDay(ba.date)) + (ba.fl ? " · " + esc(ba.fl) + "층" : "") + " (신고 최대 30일 늦음)</p>"
+        + (ba.max > 0 && cxa.length > 1 ? "<p class='cbmxl'>점선 = 내 최고 " + shortMan(ba.max) + "</p>" : "") + (cxa.length > 1 ? "<ul class='cbdots'>" + dots + "</ul>" : "")
+        + "<div class='cbnear'><span>1년 거래 <b>" + c.tr + "건</b></span>" + (bars ? "<span class='cbtxb' aria-label='달마다 신고 " + t.m.join(", ") + "건(이번 달 포함 12달)'>" + bars + "</span>" : "") + "</div>"
+        + "<div class='cbnear cbnew' hidden></div></div>" + cbChk(ck[3] && ck[3].t) + "<p class='cbsrc'>값이 적당한지는 정하지 않고 숫자만 나란히 놓았어요.</p>";
+    } else if (n === 4) {
+      var cs = ba.cash > 0 ? ba.cash : 1, used = Math.min(ba.need, ba.cash);
+      h = "<div class='cbcard'><div class='cbbig'>" + won(ba.price + ba.extra) + "</div><p class='cbsub'>집값에 " + won(ba.extra) + "이 더 붙어요.</p>"
+        + cbFacts([["집 가격", won(ba.price)], ["취득세 " + ba.taxRate.toFixed(ba.taxRate % 1 ? 2 : 0).replace(/\.?0+$/, "") + "% + 지방교육세" + (ba.farm ? " + 농특세" : ""), won(ba.tax)],
+          ba.relief > 0 ? ["생애최초 취득세 감면", "<span class='ok'>− " + won(ba.relief) + "</span>"] : null, ["중개보수 상한 " + ba.feeRate + "%", won(ba.fee)], ["등기비 어림", won(ba.reg)], ["대출 빼고 필요한 현금", won(ba.need), "tot"]])
+        + (ba.cash > 0 ? "<div class='lbar'><span class='mine' style='width:" + Math.round(used / cs * 1000) / 10 + "%'></span>" + (ba.gap > 0 ? "<span class='left' style='width:" + Math.max(1, Math.round(ba.gap / cs * 1000) / 10) + "%'></span>" : "") + "</div>"
+          + "<div class='cblleg'><span>가진 현금 <b>" + dsumMan(ba.cash) + "</b></span><span>" + (ba.gap >= 0 ? "남는 돈 <b>" + dsumMan(ba.gap) + "</b>" : "모자란 돈 <b class='no'>" + dsumMan(-ba.gap) + "</b>") + "</span></div>" : "")
+        + "</div>" + cbChk(ck[4] && ck[4].t);
+    } else if (n === 5) {
+      if (ba.m >= 1 && ba.sh > 0) {
+        var G = 60, f = Math.min(ba.sh, CB_LINE), gp = function (v) { return Math.min(100, Math.round(v / G * 1000) / 10); };
+        h = "<div class='cbcard'><div class='cbbig'>" + won(ba.m) + " <small>매달</small></div><p class='cbsub'>월 실수령 어림 " + won(ba.net) + "의 " + ba.sh + "%예요.</p>"
+          + "<div class='cbgauge' aria-hidden='true'><span class='f' style='width:" + gp(f) + "%'></span>" + (ba.sh > CB_LINE ? "<span class='over' style='left:" + gp(CB_LINE) + "%;width:" + (gp(ba.sh) - gp(CB_LINE)) + "%'></span>" : "") + "<u style='left:" + gp(CB_LINE) + "%'></u><em style='left:" + gp(CB_LINE) + "%'>참고선 35%</em></div>"
+          + "<div class='cbgs'><span>0%</span><b style='left:" + gp(ba.sh) + "%'>" + ba.sh + "%</b><span>" + G + "%</span></div>"
+          + cbFacts([["금리 · 만기", ba.rate + "% · " + ba.years + "년"], ["은행 대출", won(ba.loan)]]) + "</div>" + cbChk(ck[5] && ck[5].t);
+      } else h = "<div class='cbcard'><div class='cbbig cbmid'>" + (ba.m >= 1 ? won(ba.m) + " 매달" : "대출 없이") + "</div><p class='cbsub'>" + (ba.m >= 1 ? "연봉을 넣으면 월 실수령의 몇 %인지 보여 드려요." : "이 집은 은행 대출 없이 살 수 있어 매달 갚는 돈이 없어요.") + "</p></div>";
+    }
+    return h + "<div class='cbfoot'><button type='button' class='btn' data-cb='next'>" + CB_NEXT[n] + "</button></div>";
+  }
+  function cbSum(c) {
+    var ba = c.ba, co = c.co, ck = cbChecks(c), nb = window.ujkJourney ? ((window.ujkJourney() || {}).cands || []).length : 0, nw = c.newer;
+    var tg = function (k) { return ck[k] ? "<span class='cbtag w'>확인</span>" : "<span class='cbtag g'>✓</span>"; };
+    var L = [
+      ["내 돈으로 <b>" + won(ba.max) + "</b>까지", ba.gap >= 0 ? "이 집까지 모자란 돈 0원" : "이 집까지 " + won(-ba.gap) + " 모자람"],
+      co ? [esc(co.o1) + " 출근 <b>약 " + co.tot + "분</b>", esc(co.st) + "역 걸어서 " + co.wk + "분 + 지하철 " + co.sub + "분"] : ["출근 <b>" + (c.how ? esc(c.how) : "출근역 없음") + "</b>", ""],
+      ["최근 거래 <b>" + won(ba.price) + "</b>", "1년 " + c.tr + "건" + (nw ? " · 옆 새 아파트 " + shortMan(nw.price) : "")],
+      ["총비용 <b>" + won(ba.price + ba.extra) + "</b>", ba.gap >= 0 ? "남는 현금 " + won(ba.gap) : "현금 " + won(-ba.gap) + " 모자람"],
+      ["매달 <b>" + (ba.m >= 1 ? won(ba.m) : "대출 없이") + "</b>", ba.sh > 0 ? "월 실수령의 " + ba.sh + "%" : ""]
+    ];
+    var nk = Object.keys(ck).length, todo = [];
+    [1, 2, 3, 4, 5].forEach(function (k) { if (ck[k] && ck[k].l) (Array.isArray(ck[k].l) ? ck[k].l : [ck[k].l]).forEach(function (s) { if (s && todo.length < 5) todo.push(s); }); });
+    return "<div class='cbcard'><ul class='cbsum'>" + L.map(function (r, i) { return "<li data-cbs='" + (i + 1) + "'><span class='n'>" + (i + 1) + "</span><span>" + r[0] + (r[1] ? "<small>" + r[1] + "</small>" : "") + "</span>" + tg(i + 1) + "</li>"; }).join("") + "</ul>"
+      + (nk >= 2 ? "<p class='cbend'>확인할 것 " + nk + "개. 임장 때 이것부터 보세요.</p>" : "<p class='cbend'>이제 임장 가 볼 차례예요.</p>")
+      + (todo.length ? "<ol class='cbendl'>" + todo.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ol>" : "")
+      + "<button type='button' class='btn' data-cb='note'>임장 노트에 넣기</button></div>"
+      + "<div class='cbcard'><button type='button' class='btn ghost' data-cb='copy'>내 숫자 복사</button><p class='cbcp'>가족에게 물어보거나 메모할 때 붙여 넣으세요.<br>누를 때만 복사되고, 서버로 보내지 않아요.</p></div>"
+      + "<div class='cbcard'><p class='cbh'>직접 확인할 것</p><ul class='cbself'><li><b>관리비</b><span>겨울 달 고지서 금액을 집주인·중개사에게</span></li><li><b>등기부등본</b><span>근저당·압류, 잔금일 아침에 한 번 더</span></li>"
+      + "<li><b>계약금·잔금 날짜</b><span>입주 일정에 넣으면 할 일이 생겨요</span></li><li><b>개발 계획</b><span>구청 도시계획 공고에서 직접</span></li></ul></div>"
+      + "<div class='cbcard cb990'>" + (nb >= 2 ? "<p>찜한 집끼리 나란히<small>찜 " + nb + "곳 · 90일 990원</small></p><button type='button' class='btn ghost' data-cb='pair'>나란히 보기</button>"
+        : "<p>찜 2곳이 되면 찜한 집끼리 나란히 볼 수 있어요<small>지금 찜 " + nb + "곳</small></p>") + "</div>";
+  }
+  function cbCopyText(c) {   // [내 숫자 복사] 글 — 화면에 보인 숫자 그대로(누를 때만 만든다)
+    var ba = c.ba, co = c.co, sn = c.snap || {}, nw = c.newer;
+    return ["[우리집 열쇠 5단계 · " + c.nm + " " + c.py + "]",
+      "1 내 돈으로 " + won(ba.max) + "까지" + (sn.salary ? " (연봉 " + won(sn.salary).replace(/원$/, "") + "·현금 " + won(sn.cash).replace(/원$/, "") + (sn.example ? " · 예시 숫자" : "") + ")" : ""),
+      "2 " + (co ? co.o1 + " 출근 약 " + co.tot + "분 (" + co.st + "역 걸어서 " + co.wk + "분 + 지하철 " + co.sub + "분)" : "출근 " + (c.how || "출근역 없음")),
+      "3 최근 거래 " + won(ba.price) + "(" + String(ba.date || "").slice(5).replace("-", "/") + ") · 1년 " + c.tr + "건" + (nw ? " · 옆 새 아파트(" + nw.y + "년) " + shortMan(nw.price) : ""),
+      "4 총비용 " + won(ba.price + ba.extra) + " · 필요한 현금 " + won(ba.need),
+      "5 매달 " + (ba.m >= 1 ? won(ba.m) + (ba.sh > 0 ? " · 월 실수령 어림의 " + ba.sh + "%" : "") : "대출 없이"),
+      "이 숫자 기준으로 답해 줘."].join("\n");
+  }
+  function comboOpen(c) {
+    var host = c.host, box = c.box, sec = document.createElement("section"); sec.className = "cbo"; sec.setAttribute("aria-label", "집 볼 때 순서 5단계");
+    var n = 1, scTop = function () {   // 같은 자리 맨 위로(휴대폰 시트 스크롤 칸 · 아래 카드 · PC는 탭 줄 밑)
+      var sc = sec.parentElement; while (sc && sc !== document.body) { var oy = getComputedStyle(sc).overflowY; if (oy === "auto" || oy === "scroll") break; sc = sc.parentElement; }
+      if (sc && sc !== document.body) sc.scrollTop = Math.max(0, sc.scrollTop + sec.getBoundingClientRect().top - sc.getBoundingClientRect().top); else scrollUnderTabs(sec);
+    };
+    var paint = function () {
+      sec.innerHTML = cbHead(c, n) + (n <= 5 ? cbStep(c, n) : cbSum(c));
+      if (n <= 5) track("combo-step-" + n); else track("combo-done");
+      if (n === 3 && c.newer !== undefined) cbNew();
+      setTimeout(scTop, 0);
+      var sc = box._shBody, tb = document.querySelector(".wrap > .tabs");   // 시트 스크롤 칸 아래가 지도 칸·아래 탭 줄에 가리는 만큼 '다음' 단추를 올린다(--cbb)
+      if (sc && sec.closest(".fmshb") === sc) { var sb = sc.getBoundingClientRect().bottom, vb = Math.min(box.getBoundingClientRect().bottom, tb && getComputedStyle(tb).position === "fixed" ? tb.getBoundingClientRect().top : innerHeight); sec.style.setProperty("--cbb", Math.max(0, Math.round(sb - vb)) + "px"); }
+    };
+    var cbNew = function () {   // 3단계 옆 새 아파트(가격대 규칙 포함 — ujkNewerNear). 없으면 줄을 숨긴다
+      var x = sec.querySelector(".cbnew"), r = c.newer; if (!x) return;
+      if (!r) { x.hidden = true; return; }
+      x.innerHTML = "<span>옆 새 아파트 (" + (r.dist >= 1000 ? (Math.round(r.dist / 100) / 10) + "km" : Math.round(r.dist) + "m") + ")<small>" + esc(r.n) + " " + r.y + "년 · 전용 " + r.area + "㎡</small></span><b>" + dsumMan(r.price) + "</b>"; x.hidden = false;
+    };
+    if (c.newer === undefined && window.ujkNewerNear) window.ujkNewerNear(c.p.apt, c.pk.key).then(function (r) { c.newer = r || null; if (n === 3) cbNew(); }, function () { c.newer = null; });
+    var close = function (fromBack) {
+      if (!sec.isConnected) return;
+      sec.remove(); host.classList.remove("cbon");
+      if (!fromBack) layerDone("combo");
+      try { c.sum.scrollIntoView({ block: "nearest" }); } catch (e) {}
+    };
+    sec.addEventListener("click", function (ev) {
+      var b = ev.target.closest && ev.target.closest("button[data-cb]"); if (!b) return; ev.stopPropagation();
+      var k = b.getAttribute("data-cb");
+      if (k === "back") { close(); return; }
+      if (k === "next") { n++; paint(); return; }
+      if (k === "note") { close(); c.toNote(b, "combo-note"); return; }
+      if (k === "copy") {
+        track("combo-copy"); var txt = cbCopyText(c), done = function () { toast("복사했어요. 연봉·현금이 들어 있으니 보낼 곳을 확인하세요."); };
+        try { navigator.clipboard.writeText(txt).then(done, function () { window.prompt("이 글을 복사해 주세요", txt); }); } catch (e) { window.prompt("이 글을 복사해 주세요", txt); }
+        return;
+      }
+      if (k === "pair") {   // 990 나란히 — 실결제 없음(990 가이드 p9Pay와 같은 방식: 지금은 무료로 찜 탭 나란히 비교로). 저장하는 것 없음
+        track("plan990-jjim-pay-click"); toast("출시 기념으로 지금은 무료로 보여 드려요");
+        close(); if (box.classList.contains("full")) closeFull(box); else hostClose(host);
+        setTimeout(function () { var tb = $("tabCand"); if (tb && tb.offsetParent) tb.click(); else if (window.ujkShowTab) window.ujkShowTab("cand", true); }, 300);
+      }
+    });
+    host.classList.add("cbon"); host.appendChild(sec);
+    if (narrow.matches) layerOpen("combo", function () { close(true); });
+    if (box._snap && box.classList.contains("full") && host.classList.contains("fmdetail") && box._snapAt !== "full") box._snap("full", true);
+    paint();
   }
   function openFromMap(box, p, res, detail) {
     if (box._sel && box._sel._dot) box._sel._dot.classList.remove("sel");   // 누른 점 표시(카드를 닫아도 남는다)
@@ -7983,12 +8331,17 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       }
     }
     host._p = p; host._box = box; host._res = res;
-    host.innerHTML = "<button type='button' class='txtbtn fmx' data-fmclose='1'>" + (side ? "← 목록으로" : "닫기") + "</button>";
+    if (host.classList.contains("cbon")) { host.classList.remove("cbon"); layerDone("combo"); }   // 20261223-02: 5단계를 연 채 다른 단지를 열면 5단계 층을 닫는다
+    var gp = inSheet ? box.querySelector(".fmgrab > p > b") : null;   // 20261223-02 가독성 시안 7-5: 휴대폰 시트에선 손잡이 밑 답 줄·우리집 후보 카드·'유력 후보 N곳' 줄을 숨기고 그 이름을 돌아가기 단추에
+    host.innerHTML = "<button type='button' class='txtbtn fmx' data-fmclose='1'>" + (side ? "← " + (gp && gp.textContent ? esc(gp.textContent) : "목록으로") : "닫기") + "</button>";
     var sum = dsumMake(box, host, p, res); host.classList.toggle("dsumon", !!sum); if (sum) host.appendChild(sum);   // 20261217-03 시안 A: 맨 위 '내 돈으로 본 이 집' — 있으면 아래 머리 줄·가는 길·규제 띠는 숨김(요약에 같은 내용)
     var wrap = document.createElement("div"); wrap.className = "crow2";
     wrap.innerHTML = '<button type="button" class="crowc">' + rowHTML(p) + '</button><div class="cpanel" hidden></div>';
     bindPanel(wrap, p); host.appendChild(wrap); host.hidden = false;
     var cl = sum ? "" : comLines(p, res); if (cl) wrap.querySelector(".crowc").insertAdjacentHTML("afterend", "<div class='fmroute'>" + cl + "</div>");   // 12-12 map-fit: 가는 길 · 출근역까지 직선 거리 · 길찾기(요약이 있으면 요약 '출근' 칸에)
+    var ph = sum && (box.querySelector(".fmgrab .p9head") || (box._left && box._left.querySelector(".p9head")));   // 20261223-02 대표 결정 3: 990 '내 조건 우리집 후보 N곳' 띠 = 상세 맨 아래(같은 단추·같은 이벤트)
+    if (ph) { var tmp = document.createElement("div"); tmp.innerHTML = ph.outerHTML; var pf = tmp.firstChild; pf.classList.add("p9foot"); host.appendChild(pf); pf.addEventListener("click", function () { if (!host.hidden) hostClose(host); }); p9HeadBind(box, pf); setTimeout(p9HeadPaint, 0); }   // 누르면 상세를 닫고(목록 자리로) 같은 질문·가이드
+    box.classList.toggle("dmd", !!(inSheet && sum));
     if (narrow.matches) layerOpen("detail", function () { hostClose(host, true); if (box._snap && box.classList.contains("full")) box._snap("peek", true); });
     if (side) {
       var l = box._left, sc = inSheet ? box._shBody : l;
