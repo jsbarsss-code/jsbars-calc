@@ -2995,7 +2995,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     var d = new Date(), t = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
     var u = (sgg && TOHEO.bySgg[sgg]) || TOHEO.until;
     if (t > u) return "지정 연장 여부 확인 필요";
-    return (+u.slice(0, 4)) + "년 " + (+u.slice(5, 7)) + "월 " + (+u.slice(8, 10)) + "일까지 지정";   // 12-23: '2027-06-' / '30'처럼 하이픈에서 줄이 갈려 한글 날짜로
+    return (+u.slice(0, 4)) + "년\u00a0" + (+u.slice(5, 7)) + "월\u00a0" + (+u.slice(8, 10)) + "일까지 지정";   // 날짜 안에서는 줄이 안 갈리게(nbsp)   // 12-23: '2027-06-' / '30'처럼 하이픈에서 줄이 갈려 한글 날짜로
   };
   function regionForSgg(code) { return /^11/.test(code) || REG_SGG[code] ? "reg" : "capital"; }
   function norm(s) { return String(s || "").replace(/[\s()·\-]/g, "").toLowerCase(); }
