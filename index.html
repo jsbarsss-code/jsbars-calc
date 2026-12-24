@@ -1960,6 +1960,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (src === "threads") { try { sessionStorage.setItem("ujk-from", "threads"); } catch (e) {} }   // 쓰레드 → 단지 페이지 → 계산기로 와도 출처를 잃지 않게(같은 탭 동안)
     return location.pathname + (src ? "#from-" + src + "-page" : linked ? "#from-blog-link" : "");
   } };
+  // 20261224 공유 판정: 링크로 열자마자 세는 이벤트(vs-link-open·plan-shared-open·com-link-open)는 통계 스크립트(async)가 뜨기 전에 불려 버려졌다 → 뜰 때까지 0.5초 간격 최대 20번(10초) 다시 보낸다
+  window.ujkCountLate = function (p) { var n = 0; (function send() { if (window.goatcounter && window.goatcounter.count) { try { window.goatcounter.count({ path: p, title: p, event: true }); } catch (e) {} return; } if (++n < 20) setTimeout(send, 500); })(); };
 </script>
 <script data-goatcounter="https://jsbars.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+" crossorigin="anonymous"></script>
 </head>
@@ -5032,7 +5034,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
 
   var shared = /^#v=/.test(location.hash) ? location.hash.slice(3) : "";
   function showShared(raw) {
-    state = normalize(raw); readOnly = true; $("sharedBanner").hidden = false; track("plan-shared-open");
+    state = normalize(raw); readOnly = true; $("sharedBanner").hidden = false; window.ujkCountLate("plan-shared-open");
     if (raw.at) { var at = new Date(+raw.at); $("sharedAt").textContent = " " + (at.getMonth() + 1) + "월 " + at.getDate() + "일 " + pad(at.getHours()) + ":" + pad(at.getMinutes()) + " 기준이에요."; }
   }
   if (shared && /^[zp]/.test(shared)) {   // 압축된 새 링크
@@ -5045,7 +5047,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     shared = "";
   }
   if (shared) {
-    try { var raw = JSON.parse(b64d(shared)); state = normalize(raw); readOnly = true; $("sharedBanner").hidden = false; track("plan-shared-open");
+    try { var raw = JSON.parse(b64d(shared)); state = normalize(raw); readOnly = true; $("sharedBanner").hidden = false; window.ujkCountLate("plan-shared-open");
       if (raw.at) { var at = new Date(+raw.at); $("sharedAt").textContent = " " + (at.getMonth() + 1) + "월 " + at.getDate() + "일 " + pad(at.getHours()) + ":" + pad(at.getMinutes()) + " 기준이에요."; } }
     catch (e) { toast("공유 링크가 잘렸거나 잘못됐어요"); shared = ""; }
   }
@@ -10003,11 +10005,11 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   if (qsVs) {
     var vsl = []; try { vsl = vsNamesOf(decodeURIComponent(qsVs).replace(/,/g, ", ")).parts; } catch (e) {}
     try { vsWork = qsWork ? decodeURIComponent(qsWork).slice(0, 20) : ""; } catch (e) {}
-    if (vsl.length >= 2) { setMode("name"); $("sWork").value = vsl.join(", "); track("vs-link-open"); setTimeout(function () { runVersus(vsl, "link"); }, 300); qsWork = ""; }
+    if (vsl.length >= 2) { setMode("name"); $("sWork").value = vsl.join(", "); window.ujkCountLate("vs-link-open"); setTimeout(function () { runVersus(vsl, "link"); }, 300); qsWork = ""; }
   }
   (function () { var m = +((location.search.match(/[?&]min=(\d+)/) || [])[1] || 0); if (!/[?&]work=/.test(location.search) || [30, 45, 60].indexOf(m) < 0) return;   // 20261214-h01 B: 출근 조건 알림 주소(?work=&min=)는 그 분으로 연다
     copt.min = m; Array.prototype.forEach.call(document.querySelectorAll("#sCom .sopt button[data-k='min']"), function (x) { x.setAttribute("aria-pressed", +x.getAttribute("data-v") === m ? "true" : "false"); }); })();
-  if (qsWork) { try { $("sWork").value = decodeURIComponent(qsWork).slice(0, 20); } catch (e) {} track("com-link-open"); setTimeout(function () { if (/[?&](src=push|fa=1)(&|$)/.test(location.search)) toMap = true; runAny(false); }, 300); }   // 20261214-h01 B: 알림·알림 켜기로 넘어온 주소는 찾기를 누른 것처럼 휴대폰 전체 지도로(마지막 검색 착지 A와 같은 화면)
+  if (qsWork) { try { $("sWork").value = decodeURIComponent(qsWork).slice(0, 20); } catch (e) {} window.ujkCountLate("com-link-open"); setTimeout(function () { if (/[?&](src=push|fa=1)(&|$)/.test(location.search)) toMap = true; runAny(false); }, 300); }   // 20261214-h01 B: 알림·알림 켜기로 넘어온 주소는 찾기를 누른 것처럼 휴대폰 전체 지도로(마지막 검색 착지 A와 같은 화면)
   condSum();
   fetch("data/meta.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
     if (m && m.built) { window.ujkBuiltTxt = "국토부 실거래 · " + (+String(m.built).slice(5, 7)) + "월 " + (+String(m.built).slice(8, 10)) + "일 갱신"; var xb = document.querySelector("[data-exb]"); if (xb) xb.textContent = window.ujkBuiltTxt; }
