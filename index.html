@@ -7496,7 +7496,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   }
   function asmHTML() {   // 12-12 업무판 20261212-14 ③: 결과의 대출 한도가 어떤 가정인지(같은 계산이 쓰는 값 그대로) + 바꾸는 곳
     var s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null; if (!s) return "";
-    return "<span class='casm'>" + (s.ltvMine ? "대출 비율은 자금 계획에서 직접 넣은 값 기준" : "대출 한도는 생애 첫 집 " + (s.first ? "기준" : "아님 기준")) + " · 매달은 대출을 최대로 받을 때" + " <button type='button' class='txtbtn strong' data-asm='1'>바꾸기</button></span>";
+    return "<span class='casm'>" + (s.ltvMine ? "대출 비율은 자금 계획에서 직접 넣은 값 기준" : "대출 한도는 생애 첫 집 " + (s.first ? "기준" : "아님 기준")) + " <button type='button' class='txtbtn strong' data-asm='1'>바꾸기</button></span>";
   }
   function tgFlip(mw, k) {   // 지도 켜고 끄는 거르기(내 돈으로 되는 곳만·초품아만·초등학교) — 조건 시트가 부른다(옛 칩과 같은 동작·같은 이벤트)
     var on = !tgOn(k); tgSet(k, on); track("map-tg-" + k + (on ? "-on" : "-off"));
