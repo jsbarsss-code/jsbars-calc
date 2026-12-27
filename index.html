@@ -1887,6 +1887,10 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   .fmbox.full.exh .fmmw { min-height: 150px; }
   .fmbox.full.exh .fmkey { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 2px solid #fff; border-radius: 50%; background: var(--accent); transform: translate(-50%, -50%); margin: 0; }
   .fmbox.full.exh .fmkey > * { display: none; } .fmbox.full.exh .fmkey::after { content: attr(data-exn); position: static; margin: 0; border: 0; color: #fff; font-size: 15px; font-weight: 800; line-height: 1; }
+  .exhome .exbase { margin: 0 0 8px; font-size: 13.5px; letter-spacing: -.02em; color: var(--muted); }
+  .exst { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 7px 0 0; }
+  .exst button { min-height: 38px; padding: 0 2px; border: 1px solid var(--line); border-radius: 19px; background: #fff; color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; }
+  .exst button[aria-pressed="true"] { border: 2px solid var(--accent); background: var(--accent); color: #fff; }
   .exrow > b:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .exrow > b em { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 6px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 13.5px; font-style: normal; vertical-align: 1px; }
   .fmbox.full.exh .fmgrp { display: none; }   /* 작은 지도엔 위 3곳과 출근역만 */
@@ -2988,7 +2992,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   window.ujkCalcRender = function () { render(); };   // first-1227: 예시 예산을 바꾼 뒤 자금 계획도 같은 숫자로
   window.ujkPayAt = function (price, region) {   // 이 가격·지역이면 매달 갚는 돈(만원)과 실수령 대비 비율
     var b = regionOverride(read(), region || "capital"), e = evaluate(Object.assign(b, { price: +price || 0 }));
-    return { m: Math.round(e.monthly), loan: Math.round(e.loan), share: payShare(b.salary, e.monthly).replace(/<[^>]*>/g, "") };
+    return { m: Math.round(e.monthly), loan: Math.round(e.loan), per: annuityFactor(b.rate, b.years) / 12, rate: b.rate, years: b.years, share: payShare(b.salary, e.monthly).replace(/<[^>]*>/g, "") };
   };
   window.ujkComfortMax = function (region, pct) {   // 매달 갚는 돈이 월 실수령(어림)의 pct% 안인 가장 비싼 집 (최고가를 넘지 않는다). 이분 탐색 50회 고정
     var b = regionOverride(read(), region || "capital"), mx = maxPrice(b), net = netMonthly(b.salary);
@@ -7309,27 +7313,38 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     return window.ujkBulkMark(bulkTop(res.rows || [])).then(function () { return res; }, function () { return res; });
   }
   // first-1227(대표 12-27 '진행해'): 처음 온 사람의 휴대폰 첫 화면 = 지도보다 집 3곳(가격·출근·대출과 매달)을 먼저. 예시 예산 그대로일 때만(내 숫자·기억한 예산이면 예전 화면)
-  var EXP = [["혼자 벌어요", 6000, 25000], ["둘이 벌어요", 10000, 30000]], EX_HH = 300, EX_PY = 20;
+  var EXP = [["혼자 벌어요", 6000, 25000], ["둘이 벌어요", 10000, 30000]], EX_HH = 300, EX_PY = 20, EXS = [["여의도", "여의도", 45], ["강남", "강남역", 60], ["판교", "판교", 45], ["광화문", "광화문", 60]], exSt = 0;   // EXS = [이름, 찾기에 넣는 말, 출근 몇 분까지(강남·광화문은 45분 안에 300세대·20평형이 0~2곳이라 60분 — 집 기준은 낮추지 않고 화면에 적는다)] — 대표 12-27 "반영": 여의도로 안 가는 사람도 첫 화면에서 자기 역으로
   function exPreset() { if (window.ujkMoneyMine) return -1; var s = +$("sSalary").value, c = +$("sCash").value; for (var i = 0; i < EXP.length; i++) if (EXP[i][1] === s && EXP[i][2] === c) return i; return -1; }
   function exPy(p) { var o = fOf(p).o; return +((/(\d+)평형/.exec(String(o && o.label || "")) || [])[1] || 0); }
   function exPick(rows) {   // 유력 후보 거름(isStrong) + 300세대·20평형부터, 출근 가까운 순. 모자라도 기준을 낮추지 않는다(있는 만큼만)
-    return rows.filter(function (p) { return isStrong(p) && +p.cx.h >= EX_HH && exPy(p) >= EX_PY; }).sort(function (a, b) { return minsOf(a) - minsOf(b) || strongScore(a) - strongScore(b); }).slice(0, 3);
+    var all = rows.filter(function (p) { return isStrong(p) && +p.cx.h >= EX_HH && exPy(p) >= EX_PY; }).sort(function (a, b) { return minsOf(a) - minsOf(b) || strongScore(a) - strongScore(b); });
+    var seen = {}, one = all.filter(function (p) { var k = p.apt[4] + p.apt[2]; return seen[k] ? false : (seen[k] = 1); });   // 같은 동은 한 곳만(3곳이 안 되면 같은 동으로 채운다)
+    return one.concat(all.filter(function (p) { return one.indexOf(p) < 0; })).slice(0, 3).sort(function (a, b) { return minsOf(a) - minsOf(b); });
   }
+  function exNeed(p) {   // 대표 12-27 "반영": 첫 화면 대출 = 집값 + 세금·중개비 − 내 현금(모자란 돈). 최대 한도로 적으면 현금이 있는데도 더 빌리라는 말로 읽혔다
+    var o = fOf(p).o, pa = window.ujkPayAt(o.price, p.reg ? "reg" : "capital"), l = Math.max(0, pa.loan - Math.max(0, +o.gap || 0));   // 남는 돈(gap) = 최대로 빌렸을 때 남는 현금 → 그만큼 덜 빌리면 모자란 돈
+    return { loan: l, m: Math.round(l * pa.per), rate: pa.rate, years: pa.years };
+  }
+  function exTo(n) { var c = n.charCodeAt(n.length - 1) - 0xAC00, j = c >= 0 && c < 11172 ? c % 28 : 0; return n + (j && j !== 8 ? "으로" : "로"); }
   function exHomeHTML(ps, on, res) {
     var man = function (x) { return x.toLocaleString("ko-KR"); };
     return "<div class='exseg' role='group' aria-label='예시 예산'>" + EXP.map(function (x, i) { return "<button type='button' data-exp='" + i + "' aria-pressed='" + (i === on) + "'><b>" + x[0] + "</b>연봉 " + (x[1] >= 10000 ? x[1] / 10000 + "억" : x[1] / 1000 + "천") + " · 현금 " + (x[2] / 10000) + "억</button>"; }).join("") + "</div>"
-      + "<p class='exh1' role='heading' aria-level='2'>" + esc(res.o1) + "로 출근하면, 이 집부터</p><p class='exsub'><b>예시</b> " + EX_HH + "세대·" + EX_PY + "평형부터 · 출근 가까운 순</p>"
-      + ps.map(function (p, i) { var o = fOf(p).o, pa = window.ujkPayAt(o.price, p.reg ? "reg" : "capital"), gu = String(p.apt[3]).replace(/^서울\S* /, "").replace(/^(\S+?)시 (?=\S+구$)/, "$1 ");   // 경기는 시 이름까지(소사구 → 부천 소사구)
-        return "<button type='button' class='exrow' data-exi='" + i + "'><b><em>" + (i + 1) + "</em>" + esc(p.cx.n) + " <i aria-hidden='true'>›</i></b><b class='r'>" + won(o.price) + "</b><span>" + esc(gu + " " + p.apt[2]) + " · " + esc(shortUnit(o.label)) + "</span><span class='r m'>출근 " + minsOf(p) + "분</span>"
-          + (pa.m >= 1 ? "<span class='w'>대출 약 " + won(Math.round(pa.loan / 100) * 100) + " 받으면 매달 약 " + man(pa.m) + "만원</span>" : "") + "</button>"; }).join("")
-      + "<button type='button' class='exgo'>내 연봉·현금·출근역으로 보기</button><p class='exsrc'><span data-exb>" + esc(window.ujkBuiltTxt || "국토부 실거래") + "</span><button type='button' class='txtbtn strong exmap'>지도에서 더 보기</button></p>";
+      + "<div class='exst' role='group' aria-label='출근역'>" + EXS.map(function (x, i) { return "<button type='button' data-exs='" + i + "' aria-pressed='" + (i === exSt) + "'>" + x[0] + "</button>"; }).join("") + "</div>"
+      + "<p class='exh1' role='heading' aria-level='2'>" + esc(exTo(EXS[exSt][0])) + " 출근하면, 이 집부터</p><p class='exsub'><b>예시</b> " + EX_HH + "세대·" + EX_PY + "평형부터 · 출근 " + EXS[exSt][2] + "분 안 가까운 순" + (EXS[exSt][2] > 45 ? "<br>45분 안에는 맞는 집이 적어 60분까지 찾았어요" : "") + "</p>"
+      + ps.map(function (p, i) { var o = fOf(p).o, pa = exNeed(p), gu = String(p.apt[3]).replace(/^서울\S* /, "").replace(/^광주시/, "경기 광주시").replace(/^(\S+?)시 (?=\S+구$)/, "$1 ");   // 경기는 시 이름까지(소사구 → 부천 소사구)
+        return "<button type='button' class='exrow' data-exi='" + i + "'><b><em>" + (i + 1) + "</em>" + esc(p.cx.n) + " <i aria-hidden='true'>›</i></b><b class='r'>" + won(o.price) + "</b><span>" + esc(gu + " " + String(p.apt[2]).replace(/^(\S+[읍면]) \S+$/, "$1")) + " · " + esc(shortUnit(o.label)) + "</span><span class='r m'>출근 " + minsOf(p) + "분</span>"
+          + "<span class='w'>" + (pa.m >= 1 ? "모자란 " + won(Math.max(100, Math.round(pa.loan / 100) * 100)) + " 빌리면 매달 약 " + man(pa.m) + "만원" : "현금만으로 살 수 있어요") + "</span>" + "</button>"; }).join("")
+      + "<p class='exbase'>현금 " + EXP[on][2] / 10000 + "억을 다 쓸 때 · 세금·중개비 포함 · 금리 " + exNeed(ps[0]).rate + "%·" + exNeed(ps[0]).years + "년</p><button type='button' class='exgo'>내 연봉·현금·출근역으로 보기</button><p class='exsrc'><span data-exb>" + esc(window.ujkBuiltTxt || "국토부 실거래") + "</span><button type='button' class='txtbtn strong exmap'>지도에서 더 보기</button></p>";
   }
-  function exRun(i) {   // 예시 예산 바꾸기: 입력 이벤트를 내지 않는다(내 숫자 표시·'계산해 봄' 통계·예산 기억이 켜지지 않게)
-    track("ex-preset-" + (i + 1));
+  function exRun(i, st) {   // 예시 예산 바꾸기: 입력 이벤트를 내지 않는다(내 숫자 표시·'계산해 봄' 통계·예산 기억이 켜지지 않게)
+    if (st === exSt) track("ex-preset-" + (i + 1)); else { track("ex-st-" + (st + 1)); exSt = st; }
     ["salary", "sSalary"].forEach(function (k) { $(k).value = EXP[i][1]; }); ["cash", "sCash"].forEach(function (k) { $(k).value = EXP[i][2]; });
     if ($("sSalQ")) $("sSalQ").value = EXP[i][1].toLocaleString("ko-KR");
     answer(); if (window.ujkCalcRender) window.ujkCalcRender();
-    window.__ujkAuto = true; window.__ujkExample = true; exStop(); $("sWork").value = "여의도"; toMap = true; runAny(false);
+    window.__ujkAuto = true; window.__ujkExample = true; exStop(); $("sWork").value = EXS[exSt][1]; exMin(EXS[exSt][2]); toMap = true; runAny(false);
+  }
+  function exMin(m) {   // 출근 몇 분까지: 찾기 조건 단추도 같이 바꾼다(저장·통계는 안 함)
+    copt.min = m; Array.prototype.forEach.call(document.querySelectorAll("#sCom .sopt button[data-k='min']"), function (x) { x.setAttribute("aria-pressed", String(+x.getAttribute("data-v") === m)); }); goLabel(); condSum();
   }
   function exStop() {   // 사람이 다시 손대는 순간부터 행동을 센다(autoStart와 같은 규칙)
     var stop = function () { window.__ujkAuto = false; document.removeEventListener("pointerdown", stop, true); document.removeEventListener("keydown", stop, true); };
@@ -7344,10 +7359,11 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     mb._exOff = off;
     h.addEventListener("click", function (ev) {
       var t = ev.target.closest("button"); if (!t) return; window.__ujkAuto = false;
-      if (t.hasAttribute("data-exp")) { var i = +t.getAttribute("data-exp"); if (i !== on) exRun(i); }
+      if (t.hasAttribute("data-exp")) { var i = +t.getAttribute("data-exp"); if (i !== on) exRun(i, exSt); }
+      else if (t.hasAttribute("data-exs")) { var k = +t.getAttribute("data-exs"); if (k !== exSt) exRun(on, k); }
       else if (t.hasAttribute("data-exi")) { track("ex-home-row"); off(); openFromMap(mb, ps[+t.getAttribute("data-exi")], res); }
       else if (t.classList.contains("exmap")) { track("ex-home-map"); off(); ps.forEach(function (p) { if (p._w) p._w.classList.remove("iskey"); }); mb._ex3 = null; mb._built = false; mb._map = null; if (mb._build) mb._build(); }   // 큰 지도는 예전 고르기(먼저 볼 3곳)로 다시 — 예시 3곳은 멀어서 첫 화면에 추천 집이 하나도 안 보였다
-      else if (t.classList.contains("exgo")) { track("ex-mine"); off(); var xb = mb.querySelector(".exband"); if (xb) xb.remove(); closeFull(mb); var w = $("sWork"); w.value = ""; try { window.scrollTo(0, 0); w.focus({ preventScroll: true }); } catch (e) {} }
+      else if (t.classList.contains("exgo")) { track("ex-mine"); off(); var xb = mb.querySelector(".exband"); if (xb) xb.remove(); closeFull(mb); exMin(45); var w = $("sWork"); w.value = ""; try { window.scrollTo(0, 0); w.focus({ preventScroll: true }); } catch (e) {} }
     });
   }
   function pickKeys(pts) {
@@ -8079,7 +8095,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       + "<p class='fmcs'>" + (p.ps ? window.ujkPsTag(p.ps) : "") + esc(gu) + (p.cx && p.cx.y ? " · " + esc(p.cx.y) + "년" : "") + " · " + esc(shortUnit(pk.label)) + "</p>"
       + (p.ps && window.ujkPsComp(p.ps) ? "<p class='fmcs'>" + esc(window.ujkPsComp(p.ps)) + "</p>" : "")
       + "<p class='fmcp'><b>" + won(pk.price) + "</b>" + (pk.gap >= 0 ? "<span class='ok'>남는 돈 " + won(pk.gap) + "</span>" : "<span class='no'>" + won(-pk.gap) + " 부족</span>") + "</p>"
-      + "<p class='fmcm'>" + [pa && pa.m >= 1 ? "대출을 최대로 받으면 매달 은행에 약 " + won(pa.m) : "", comOk(p, res) ? "" : how].filter(Boolean).map(esc).join(" · ") + "</p>"   // 12-12 map-fit: 출근역 결과면 '출근 N분'은 아래 가는 길 줄로 옮김
+      + "<p class='fmcm'>" + [box && box._ex3 && box._ex3.indexOf(p) >= 0 && exNeed(p).m >= 1 ? "모자란 돈만 빌리면 매달 약 " + won(exNeed(p).m) : "", pa && pa.m >= 1 ? "대출을 최대로 받으면 매달 은행에 약 " + won(pa.m) : "", comOk(p, res) ? "" : how].filter(Boolean).map(esc).join(" · ") + "</p>"   // 12-12 map-fit: 출근역 결과면 '출근 N분'은 아래 가는 길 줄로 옮김
       + comLines(p, res)
       + "<div class='fmcb'><button type='button' class='btn" + (pk.has ? "" : " ghost") + "' data-cadd='1' aria-pressed='" + !!pk.has + "'>" + (pk.has ? "♥ 찜함" : "♡ 찜") + "</button><button type='button' class='btn ghost' data-cnote='1'>임장 노트</button><button type='button' class='btn ghost' data-cmore='1'>자세히</button></div>";
     c.hidden = false; box.classList.add("carded"); faRelayout(box);
@@ -8703,7 +8719,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         if (window.__ujkExample) {   // 예시로 보는 중 — 내 조건으로 바꾸기(한 줄 검색칸으로)
           window.__ujkExample = false;
           var exb = document.createElement("div"); exb.className = "exband";
-          exb.innerHTML = "<i class='exbrand' aria-hidden='true'>" + KEYSVG + "우리집 열쇠</i><span class='exwhat'><b>예시로 보는 중</b><em> 연봉 6천 · 현금 2.5억 · 여의도 출근</em></span><button type='button' class='exmine'>내 조건으로 바꾸기</button>";   // 12-08 점검: 휴대폰 전체 지도에선 머리가 가려 서비스 이름이 안 보이던 것 → 남색 한 줄(이름 · 예시 · 단추)
+          exb.innerHTML = "<i class='exbrand' aria-hidden='true'>" + KEYSVG + "우리집 열쇠</i><span class='exwhat'><b>예시로 보는 중</b><em> 연봉 " + (EXP[Math.max(0, exPreset())][1] >= 10000 ? "1억" : "6천") + " · 현금 " + EXP[Math.max(0, exPreset())][2] / 10000 + "억 · " + EXS[exSt][0] + " 출근</em></span><button type='button' class='exmine'>내 조건으로 바꾸기</button>";   // 12-08 점검: 휴대폰 전체 지도에선 머리가 가려 서비스 이름이 안 보이던 것 → 남색 한 줄(이름 · 예시 · 단추)
           exb.querySelector(".exmine").addEventListener("click", function () { window.__ujkAuto = false; track("ex-mine"); var w = $("sWork"); w.value = ""; try { scrollUnderTabs($("startHero")); w.focus(); } catch (e) {} exb.remove(); });
           mb.insertBefore(exb, mb.firstChild); exHome(mb, rows, res);
         } else if (p9Fit(res, target)) { cnBand(mb, rows, res); faBand(mb, res); }   // 20261212-h19 ②: 다시 온 사람 — 지난 방문 뒤 내 조건 안 새 거래(데이터에 거래일이 있을 때만) · 20261214-h01 B: 안 떴으면 출근 조건 알림 띠(셋 중 하나)
@@ -10009,7 +10025,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   (function autoStart() {
     var push = /[?&]src=push(&|$)/.test(location.search);
     if (location.search && /[?&](work|vs|salary|cash|price|name|to)=/.test(location.search)) return;
-    if (!push && /[?&]src=/.test(location.search)) return;
+    if (!push && /[?&]src=/.test(location.search) && !/[?&]src=threads(&|$)/.test(location.search)) return;   // 12-27: 쓰레드 링크로 온 사람도 새 첫 화면(집 3곳)을 본다
     if (location.hash && location.hash !== "#find") return;
     if (window.__ujkNoAuto) return;   // QA 흐름 테스트 전용(자동 예시 화면은 tdesign.py가 따로 본다)
     if (document.documentElement.getAttribute("data-tab") !== "find" || mode !== "work" || $("sWork").value.trim()) return;
