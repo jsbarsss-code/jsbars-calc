@@ -1881,6 +1881,32 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   .fmbox.full > .exband .exmine { flex: none; font-size: 14px; padding: 0 12px; min-height: 36px; background: #fff; color: #14284b; }
   .fmbox.full > .exband .exmine:focus-visible { outline-color: #f0c05a; }
   .fmbox.full > .exband + .fmbar { padding-top: 8px; }
+  .fmbox.full.exh { overflow-y: auto; }
+  .fmbox.full.exh > .exband { padding-bottom: 8px; }
+  .fmbox.full.exh > .exband :is(.exwhat, .exmine), .fmbox.full.exh :is(.fmbar, .fmsh, .fmtop) { display: none; }
+  .fmbox.full.exh .fmmw { min-height: 150px; }
+  .fmbox.full.exh .fmgrp { display: none; }   /* 작은 지도엔 위 3곳과 출근역만 */
+  .exhome { flex: none; padding: 12px 16px 6px; background: var(--paper); font-variant-numeric: tabular-nums; }
+  .exhome button { font: inherit; color: inherit; cursor: pointer; }
+  .exhome button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .exseg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .exseg button { min-height: 52px; padding: 6px 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); font-size: 14.5px; line-height: 1.35; color: var(--muted); }
+  .exseg button b { display: block; font-size: 16px; color: var(--ink); }
+  .exseg button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
+  .exhome .exh1 { margin: 12px 0 0; font-size: 23px; line-height: 1.25; font-weight: 800; letter-spacing: -.02em; }
+  .exhome .exsub { margin: 3px 0 6px; font-size: 14.5px; color: var(--muted); }
+  .exhome .exsub b { color: var(--warn); }
+  .exrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 10px; width: 100%; padding: 9px 0; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; line-height: 1.4; }
+  .exrow > b { font-size: 17.5px; font-weight: 800; }
+  .exrow > b i { font-style: normal; color: var(--muted); }
+  .exrow > span { font-size: 15px; color: var(--muted); }
+  .exrow > .r { text-align: right; white-space: nowrap; }
+  .exrow > .m, .exrow > .w { color: var(--ink); }
+  .exrow > .m { font-weight: 700; }
+  .exrow > .w { grid-column: 1 / 3; }
+  .exhome .exgo { width: 100%; min-height: 48px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font-size: 17px; font-weight: 700; }
+  .exhome .exsrc { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 0 0; font-size: 14.5px; color: var(--muted); }
+  .exhome .exmap { min-height: 40px; color: var(--accent); }
   .fmbox.full > .faband .exwhat { white-space: normal; }
   .fmbox.full > .faband .exwhat b { color: #f0c05a; }
   .fmbox.full > .faband .fax { color: rgba(255, 255, 255, .7); }
@@ -2954,9 +2980,10 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       pay: function (pr) { var e = evaluate(Object.assign({}, p, { price: pr })); return { monthly: Math.round(e.monthly), share: payShare(p.salary, e.monthly).replace(/<[^>]*>/g, "") }; } };   // 열쇠 수령증: 찜한 집의 매달 은행에 낼 돈
   };
   // 질로우 BuyAbility 벤치마킹(2026-12-07): 집마다 '매달 은행에 낼 돈' + 가격 두 개(대출이 나오는 최고가 / 편하게 갚는 선)
+  window.ujkCalcRender = function () { render(); };   // first-1227: 예시 예산을 바꾼 뒤 자금 계획도 같은 숫자로
   window.ujkPayAt = function (price, region) {   // 이 가격·지역이면 매달 갚는 돈(만원)과 실수령 대비 비율
     var b = regionOverride(read(), region || "capital"), e = evaluate(Object.assign(b, { price: +price || 0 }));
-    return { m: Math.round(e.monthly), share: payShare(b.salary, e.monthly).replace(/<[^>]*>/g, "") };
+    return { m: Math.round(e.monthly), loan: Math.round(e.loan), share: payShare(b.salary, e.monthly).replace(/<[^>]*>/g, "") };
   };
   window.ujkComfortMax = function (region, pct) {   // 매달 갚는 돈이 월 실수령(어림)의 pct% 안인 가장 비싼 집 (최고가를 넘지 않는다). 이분 탐색 50회 고정
     var b = regionOverride(read(), region || "capital"), mx = maxPrice(b), net = netMonthly(b.salary);
@@ -7276,6 +7303,48 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     if (!res || res.error || res.mode !== "apt" || !window.ujkBulkMark) return Promise.resolve(res);
     return window.ujkBulkMark(bulkTop(res.rows || [])).then(function () { return res; }, function () { return res; });
   }
+  // first-1227(대표 12-27 '진행해'): 처음 온 사람의 휴대폰 첫 화면 = 지도보다 집 3곳(가격·출근·대출과 매달)을 먼저. 예시 예산 그대로일 때만(내 숫자·기억한 예산이면 예전 화면)
+  var EXP = [["혼자 벌어요", 6000, 25000], ["둘이 벌어요", 10000, 30000]], EX_HH = 300, EX_PY = 20;
+  function exPreset() { if (window.ujkMoneyMine) return -1; var s = +$("sSalary").value, c = +$("sCash").value; for (var i = 0; i < EXP.length; i++) if (EXP[i][1] === s && EXP[i][2] === c) return i; return -1; }
+  function exPy(p) { var o = fOf(p).o; return +((/(\d+)평형/.exec(String(o && o.label || "")) || [])[1] || 0); }
+  function exPick(rows) {   // 유력 후보 거름(isStrong) + 300세대·20평형부터, 출근 가까운 순. 모자라도 기준을 낮추지 않는다(있는 만큼만)
+    return rows.filter(function (p) { return isStrong(p) && +p.cx.h >= EX_HH && exPy(p) >= EX_PY; }).sort(function (a, b) { return minsOf(a) - minsOf(b) || strongScore(a) - strongScore(b); }).slice(0, 3);
+  }
+  function exHomeHTML(ps, on, res) {
+    var man = function (x) { return x.toLocaleString("ko-KR"); };
+    return "<div class='exseg' role='group' aria-label='예시 예산'>" + EXP.map(function (x, i) { return "<button type='button' data-exp='" + i + "' aria-pressed='" + (i === on) + "'><b>" + x[0] + "</b>연봉 " + (x[1] >= 10000 ? x[1] / 10000 + "억" : x[1] / 1000 + "천") + " · 현금 " + (x[2] / 10000) + "억</button>"; }).join("") + "</div>"
+      + "<p class='exh1' role='heading' aria-level='2'>" + esc(res.o1) + "로 출근하면, 이 집부터</p><p class='exsub'><b>예시</b> " + EX_HH + "세대·" + EX_PY + "평형부터 · 출근 가까운 순</p>"
+      + ps.map(function (p, i) { var o = fOf(p).o, pa = window.ujkPayAt(o.price, p.reg ? "reg" : "capital"), gu = String(p.apt[3]).replace(/^서울\S* /, "").replace(/^(\S+?)시 (?=\S+구$)/, "$1 ");   // 경기는 시 이름까지(소사구 → 부천 소사구)
+        return "<button type='button' class='exrow' data-exi='" + i + "'><b>" + esc(p.cx.n) + " <i aria-hidden='true'>›</i></b><b class='r'>" + won(o.price) + "</b><span>" + esc(gu + " " + p.apt[2]) + " · " + esc(shortUnit(o.label)) + "</span><span class='r m'>출근 " + minsOf(p) + "분</span>"
+          + (pa.m >= 1 ? "<span class='w'>대출 약 " + won(Math.round(pa.loan / 100) * 100) + " 받으면 매달 약 " + man(pa.m) + "만원</span>" : "") + "</button>"; }).join("")
+      + "<button type='button' class='exgo'>내 연봉·현금·출근역으로 보기</button><p class='exsrc'><span data-exb>" + esc(window.ujkBuiltTxt || "국토부 실거래") + "</span><button type='button' class='txtbtn strong exmap'>지도에서 더 보기</button></p>";
+  }
+  function exRun(i) {   // 예시 예산 바꾸기: 입력 이벤트를 내지 않는다(내 숫자 표시·'계산해 봄' 통계·예산 기억이 켜지지 않게)
+    track("ex-preset-" + (i + 1));
+    ["salary", "sSalary"].forEach(function (k) { $(k).value = EXP[i][1]; }); ["cash", "sCash"].forEach(function (k) { $(k).value = EXP[i][2]; });
+    if ($("sSalQ")) $("sSalQ").value = EXP[i][1].toLocaleString("ko-KR");
+    answer(); if (window.ujkCalcRender) window.ujkCalcRender();
+    window.__ujkAuto = true; window.__ujkExample = true; exStop(); $("sWork").value = "여의도"; toMap = true; runAny(false);
+  }
+  function exStop() {   // 사람이 다시 손대는 순간부터 행동을 센다(autoStart와 같은 규칙)
+    var stop = function () { window.__ujkAuto = false; document.removeEventListener("pointerdown", stop, true); document.removeEventListener("keydown", stop, true); };
+    document.addEventListener("pointerdown", stop, true); document.addEventListener("keydown", stop, true);
+  }
+  function exHome(mb, rows, res) {
+    var on = narrow.matches && res.o1 && !res.o2 && !res.near && !res.school ? exPreset() : -1; if (on < 0) return;
+    var ps = exPick(rows); if (!ps.length) return;
+    var h = document.createElement("div"); h.className = "exhome"; h.innerHTML = exHomeHTML(ps, on, res); mb._ex3 = ps; mb.classList.add("exh");
+    mb.insertBefore(h, mb.querySelector(".fmbar"));
+    var off = function () { if (!h.isConnected) return; h.remove(); mb.classList.remove("exh"); if (mb._snap) mb._snap("peek", true); if (mb._map) { mb._map.relayout(); if (mb._fit) mb._fit(); } };
+    mb._exOff = off;
+    h.addEventListener("click", function (ev) {
+      var t = ev.target.closest("button"); if (!t) return; window.__ujkAuto = false;
+      if (t.hasAttribute("data-exp")) { var i = +t.getAttribute("data-exp"); if (i !== on) exRun(i); }
+      else if (t.hasAttribute("data-exi")) { track("ex-home-row"); off(); openFromMap(mb, ps[+t.getAttribute("data-exi")], res); }
+      else if (t.classList.contains("exmap")) { track("ex-home-map"); off(); }
+      else if (t.classList.contains("exgo")) { track("ex-mine"); off(); var xb = mb.querySelector(".exband"); if (xb) xb.remove(); closeFull(mb); var w = $("sWork"); w.value = ""; try { window.scrollTo(0, 0); w.focus({ preventScroll: true }); } catch (e) {} }
+    });
+  }
   function pickKeys(pts) {
     var c = pts.filter(function (x) { return x.j === "in" && isStrong(x.p); }).map(function (x) {
       x.score = strongScore(x.p); return x;
@@ -7406,7 +7475,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   }
   function asmHTML() {   // 12-12 업무판 20261212-14 ③: 결과의 대출 한도가 어떤 가정인지(같은 계산이 쓰는 값 그대로) + 바꾸는 곳
     var s = window.ujkCalcSnapshot ? window.ujkCalcSnapshot() : null; if (!s) return "";
-    return "<span class='casm'>" + (s.ltvMine ? "대출 비율은 자금 계획에서 직접 넣은 값 기준" : "대출 한도는 생애 첫 집 " + (s.first ? "기준" : "아님 기준")) + " <button type='button' class='txtbtn strong' data-asm='1'>바꾸기</button></span>";
+    return "<span class='casm'>" + (s.ltvMine ? "대출 비율은 자금 계획에서 직접 넣은 값 기준" : "대출 한도는 생애 첫 집 " + (s.first ? "기준" : "아님 기준")) + " · 매달은 대출을 최대로 받을 때" + " <button type='button' class='txtbtn strong' data-asm='1'>바꾸기</button></span>";
   }
   function tgFlip(mw, k) {   // 지도 켜고 끄는 거르기(내 돈으로 되는 곳만·초품아만·초등학교) — 조건 시트가 부른다(옛 칩과 같은 동작·같은 이벤트)
     var on = !tgOn(k); tgSet(k, on); track("map-tg-" + k + (on ? "-on" : "-off"));
@@ -7524,8 +7593,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       if (!pts.length) { cv.innerHTML = "<p class='hint fmfail'>위치를 아는 단지가 없어 지도로 보여 드릴 수 없어요.</p>"; return; }
       var rank = { "in": 0, near: 1, out: 2 };
       pts.sort(function (a, b) { return rank[a.j] - rank[b.j] || minsOf(a.p) - minsOf(b.p); });
-      var keys = pickKeys(pts), keySet = keys.map(function (k) { return k.p; }); box._res = res;
-      var strongP = res.o1 && !res.near && !res.school ? strongPick(rows, 10) : [];   // 12-12 map-fit: 출근역 지도 맞춤 = 출근역 + 유력 후보 10곳(목록 머리와 같은 고르기) + 열쇠
+      var keys = box._ex3 ? box._ex3.map(function (p) { return pts.filter(function (x) { return x.p === p; })[0]; }).filter(Boolean) : pickKeys(pts), keySet = keys.map(function (k) { return k.p; }); box._res = res;
+      var strongP = box._ex3 ? [] : res.o1 && !res.near && !res.school ? strongPick(rows, 10) : [];   // 12-12 map-fit: 출근역 지도 맞춤 = 출근역 + 유력 후보 10곳(목록 머리와 같은 고르기) + 열쇠
       var anc = keys[0] || pts.filter(function (x) { return x.j === "in"; })[0] || pts[0];
       if (pts.length > MAP_DOTS && anc) {   // 12-11 P9: 예산 안이 적으면 점 500개가 출근 짧은 순으로 먼 곳에 깔려 첫 화면(열쇠 둘레)에 가격 점이 0 → 예산 안은 그대로, 나머지는 첫 열쇠에서 가까운 순
         var dd = function (x) { var dx = (x.x - anc.x) * 0.8, dy = x.y - anc.y; return dx * dx + dy * dy; };
@@ -7714,6 +7783,10 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
           if (map.getLevel() < 4) { map.setLevel(4); map.setCenter(LL(res.at[0], res.at[1])); }   // 바로 옆이면 예전처럼 기준점 중심 4단계
           if (fullM) box._settle();
           return;
+        }
+        if (box._ex3 && box.classList.contains("exh")) {   // first-1227: 위에 적은 3곳과 출근역이 작은 지도에 다 보이게(단계 제한 없음)
+          var xbn = new kakao.maps.LatLngBounds(); xbn.extend(LL(res.at[0], res.at[1])); keys.forEach(function (k) { xbn.extend(LL(k.x, k.y)); });
+          var xh = Math.max(0, cv.getBoundingClientRect().bottom - (box.getBoundingClientRect().bottom)); map.setBounds(xbn, 44, 40, 16 + Math.round(xh), 40); return;
         }
         if (res.o1 && res.at) {   // 12-12 map-fit: 출근역 + 유력 후보 10곳 + 열쇠 말풍선(먼저 볼 3곳)이 모두 들어오게, 4~7단계. 7보다 넓어야 하면 출근역 + 열쇠만, 그래도 넓으면 7단계.
           //   옛 c25 맞춤(출근역 + 가까운 예산 안 3곳, 4~5단계)은 여의도 열쇠 3/3·마곡 2/3이 첫 화면 밖, 뚝섬 60분은 예산 밖 회색 숫자만 보였다
@@ -7998,7 +8071,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       + "<p class='fmcs'>" + (p.ps ? window.ujkPsTag(p.ps) : "") + esc(gu) + (p.cx && p.cx.y ? " · " + esc(p.cx.y) + "년" : "") + " · " + esc(shortUnit(pk.label)) + "</p>"
       + (p.ps && window.ujkPsComp(p.ps) ? "<p class='fmcs'>" + esc(window.ujkPsComp(p.ps)) + "</p>" : "")
       + "<p class='fmcp'><b>" + won(pk.price) + "</b>" + (pk.gap >= 0 ? "<span class='ok'>남는 돈 " + won(pk.gap) + "</span>" : "<span class='no'>" + won(-pk.gap) + " 부족</span>") + "</p>"
-      + "<p class='fmcm'>" + [pa && pa.m >= 1 ? "매달 은행에 약 " + won(pa.m) : "", comOk(p, res) ? "" : how].filter(Boolean).map(esc).join(" · ") + "</p>"   // 12-12 map-fit: 출근역 결과면 '출근 N분'은 아래 가는 길 줄로 옮김
+      + "<p class='fmcm'>" + [pa && pa.m >= 1 ? "대출을 최대로 받으면 매달 은행에 약 " + won(pa.m) : "", comOk(p, res) ? "" : how].filter(Boolean).map(esc).join(" · ") + "</p>"   // 12-12 map-fit: 출근역 결과면 '출근 N분'은 아래 가는 길 줄로 옮김
       + comLines(p, res)
       + "<div class='fmcb'><button type='button' class='btn" + (pk.has ? "" : " ghost") + "' data-cadd='1' aria-pressed='" + !!pk.has + "'>" + (pk.has ? "♥ 찜함" : "♡ 찜") + "</button><button type='button' class='btn ghost' data-cnote='1'>임장 노트</button><button type='button' class='btn ghost' data-cmore='1'>자세히</button></div>";
     c.hidden = false; box.classList.add("carded"); faRelayout(box);
@@ -8624,7 +8697,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
           var exb = document.createElement("div"); exb.className = "exband";
           exb.innerHTML = "<i class='exbrand' aria-hidden='true'>" + KEYSVG + "우리집 열쇠</i><span class='exwhat'><b>예시로 보는 중</b><em> 연봉 6천 · 현금 2.5억 · 여의도 출근</em></span><button type='button' class='exmine'>내 조건으로 바꾸기</button>";   // 12-08 점검: 휴대폰 전체 지도에선 머리가 가려 서비스 이름이 안 보이던 것 → 남색 한 줄(이름 · 예시 · 단추)
           exb.querySelector(".exmine").addEventListener("click", function () { window.__ujkAuto = false; track("ex-mine"); var w = $("sWork"); w.value = ""; try { scrollUnderTabs($("startHero")); w.focus(); } catch (e) {} exb.remove(); });
-          mb.insertBefore(exb, mb.firstChild);
+          mb.insertBefore(exb, mb.firstChild); exHome(mb, rows, res);
         } else if (p9Fit(res, target)) { cnBand(mb, rows, res); faBand(mb, res); }   // 20261212-h19 ②: 다시 온 사람 — 지난 방문 뒤 내 조건 안 새 거래(데이터에 거래일이 있을 때만) · 20261214-h01 B: 안 떴으면 출근 조건 알림 띠(셋 중 하나)
         if (p9Fit(res, target)) cnMark();
         mb._strong = useStrong; out._fmbox = mb; mb._left = left; mb._lay = lay; mb._shBody = mb.querySelector(".fmshb");
@@ -9913,6 +9986,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   if (qsWork) { try { $("sWork").value = decodeURIComponent(qsWork).slice(0, 20); } catch (e) {} track("com-link-open"); setTimeout(function () { if (/[?&](src=push|fa=1)(&|$)/.test(location.search)) toMap = true; runAny(false); }, 300); }   // 20261214-h01 B: 알림·알림 켜기로 넘어온 주소는 찾기를 누른 것처럼 휴대폰 전체 지도로(마지막 검색 착지 A와 같은 화면)
   condSum();
   fetch("data/meta.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
+    if (m && m.built) { window.ujkBuiltTxt = "국토부 실거래 · " + (+String(m.built).slice(5, 7)) + "월 " + (+String(m.built).slice(8, 10)) + "일 갱신"; var xb = document.querySelector("[data-exb]"); if (xb) xb.textContent = window.ujkBuiltTxt; }
     if (m && m.complexes) { $("sTrust").textContent = "국토교통부 실거래가 · " + (+String(m.built || "").slice(5, 7)) + "월 " + (+String(m.built || "").slice(8, 10)) + "일 갱신 · 수도권 아파트 " + (+m.complexes).toLocaleString("ko-KR") + "단지 · 광고·중개 없음"; $("sTrust").hidden = false; setTimeout(fwTop, 0); }
     var wd = m && String(m.built || "").match(/^(\d{4}-\d{2}-\d{2})/); if (wd && $("sWeek")) { $("sWeek").textContent = "매주 월요일 새 실거래 반영 · 데이터 기준 " + wd[1]; $("sWeek").hidden = false; }   // 20261212-h19 ③: 반영일은 박아 넣지 않고 meta.json에서
     if (m && m.complexes) $("sData").textContent = "국토교통부 실거래가 기준(" + (+String(m.built || "").slice(5, 7)) + "월 " + (+String(m.built || "").slice(8, 10)) + "일 갱신, 단지 " + (+m.complexes).toLocaleString("ko-KR") + "곳).";
