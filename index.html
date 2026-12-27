@@ -1900,6 +1900,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   .exrow > b { font-size: 17.5px; font-weight: 800; }
   .exrow > b i { font-style: normal; color: var(--muted); }
   .exrow > span { font-size: 15px; color: var(--muted); }
+  @media (max-width: 374px) { .exrow > span { font-size: 14px; letter-spacing: -0.02em; } }
   .exrow > .r { text-align: right; white-space: nowrap; }
   .exrow > .m, .exrow > .w { color: var(--ink); }
   .exrow > .m { font-weight: 700; }
@@ -7786,7 +7787,8 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         }
         if (box._ex3 && box.classList.contains("exh")) {   // first-1227: 위에 적은 3곳과 출근역이 작은 지도에 다 보이게(단계 제한 없음)
           var xbn = new kakao.maps.LatLngBounds(); xbn.extend(LL(res.at[0], res.at[1])); keys.forEach(function (k) { xbn.extend(LL(k.x, k.y)); });
-          var xh = Math.max(0, cv.getBoundingClientRect().bottom - (box.getBoundingClientRect().bottom)); map.setBounds(xbn, 44, 40, 16 + Math.round(xh), 40); return;
+          var xh = Math.max(0, cv.getBoundingClientRect().bottom - (box.getBoundingClientRect().bottom)); xh = Math.min(xh, Math.max(0, cv.clientHeight - 130));   // 낮은 화면: 가려진 만큼 다 빼면 전국이 보일 만큼 축소된다
+          map.setBounds(xbn, 44, 40, 16 + Math.round(xh), 40); return;
         }
         if (res.o1 && res.at) {   // 12-12 map-fit: 출근역 + 유력 후보 10곳 + 열쇠 말풍선(먼저 볼 3곳)이 모두 들어오게, 4~7단계. 7보다 넓어야 하면 출근역 + 열쇠만, 그래도 넓으면 7단계.
           //   옛 c25 맞춤(출근역 + 가까운 예산 안 3곳, 4~5단계)은 여의도 열쇠 3/3·마곡 2/3이 첫 화면 밖, 뚝섬 60분은 예산 밖 회색 숫자만 보였다
@@ -8815,10 +8817,10 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   // rel-1215d B안(대표 승인 12-15): 시트 맨 위 '우리집 후보' 카드 — 출근 결과 · 예산 안 1곳 이상일 때만(옛 칩 조건 그대로). N = p9Pool 수, 곳 수 = p9Pick 수(3 미만이면 그 수).
   //      작은 줄은 첫 화면 입구(p9EntryPaint)와 같은 갈래: 첫 번 = '첫 번 무료' / 첫 번을 썼고 안 열림 = '두 번째부터 990원' / 30일 열림 = 'M월 D일까지 열림'. 누르면 질문(p9Ask)
   function p9HeadSubs(el) {   // 긴 문장부터 — 칸보다 넓으면 다음(짧은) 문장(390·375 한 줄, '첫 번 무료'가 말줄임으로 잘리지 않게)
-    var n = (+el.getAttribute("data-n") || 0).toLocaleString("ko-KR"), q = +el.getAttribute("data-q") || 2;
-    if (p9IsOpen()) { var d = p9day(p9St().u) + "까지 열림"; return ["예산 안 " + n + "곳에서 · " + d, "예산 안 " + n + "곳 · " + d, d]; }
+    var n = (+el.getAttribute("data-n") || 0).toLocaleString("ko-KR"), q = +el.getAttribute("data-q") || 2, big = (+el.getAttribute("data-n") || 0) >= 100;   // 대표 12-27: 너무 큰 곳 수(488곳)는 믿음을 깎는다 → 100곳부터는 수 대신 말로
+    if (p9IsOpen()) { var d = p9day(p9St().u) + "까지 열림"; return big ? ["예산 안에서 골라요 · " + d, d] : ["예산 안 " + n + "곳에서 · " + d, "예산 안 " + n + "곳 · " + d, d]; }
     var t = p9Locked() ? "두 번째부터 990원" : "<em>첫 번 무료</em>";
-    return ["예산 안 " + n + "곳에서 · 질문 " + q + "개 · " + t, "예산 안 " + n + "곳 · 질문 " + q + "개 · " + t, "예산 안 " + n + "곳 · " + t];
+    return big ? ["예산 안에서 골라요 · 질문 " + q + "개 · " + t, "질문 " + q + "개 · " + t] : ["예산 안 " + n + "곳에서 · 질문 " + q + "개 · " + t, "예산 안 " + n + "곳 · 질문 " + q + "개 · " + t, "예산 안 " + n + "곳 · " + t];
   }
   function p9HeadSub(el) { return p9HeadSubs(el)[0]; }
   function p9HeadHTML(res, rows) {
