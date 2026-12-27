@@ -1913,6 +1913,15 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   .exrow > .m, .exrow > .w { color: var(--ink); }
   .exrow > .m { font-weight: 700; }
   .exrow > .w { grid-column: 1 / 3; }
+  /* 20261227 월급비율(대표 '반영' B안): 매달 갚는 돈 = 막대(월급 대비, 35% 눈금) + '월급의 N%' — 색 파랑 ≤30 · 검정 ≤35 · 주황 ≤40 · 빨강 >40 */
+  .exrow > .psb { grid-column: 1 / 3; display: grid; grid-template-columns: minmax(7.2em, auto) minmax(0, 1fr) minmax(5.6em, auto); align-items: center; gap: 8px; color: var(--ink); white-space: nowrap; }   /* 양옆 칸 최소 폭: 행마다 막대·35% 눈금 위치를 맞춘다 */
+  .exrow > .psb > b { text-align: right; }
+  .exrow > .psb b { font-weight: 800; }
+  .psb .bar { position: relative; height: 8px; border-radius: 4px; background: var(--line); }
+  .psb .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
+  .psb .bar u { position: absolute; top: -3px; bottom: -3px; left: 70%; width: 2px; background: var(--muted); }
+  .psb .f1 i { background: var(--accent); } .psb .f2 i { background: var(--muted); } .psb .f3 i { background: var(--warn); } .psb .f4 i { background: var(--bad); }
+  .psb b.f1 { color: var(--accent); } .psb b.f2 { color: var(--ink); } .psb b.f3 { color: var(--warn); } .psb b.f4 { color: var(--bad); }
   .exhome .exgo { width: 100%; min-height: 48px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font-size: 17px; font-weight: 700; }
   .exhome .exsrc { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 0 0; font-size: 14.5px; color: var(--muted); }
   .exhome .exmap { min-height: 40px; color: var(--accent); }
@@ -2506,6 +2515,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     else for (var i = 1; i < NET_R.length; i++) if (g <= NET_R[i][0]) { var a = NET_R[i - 1], b = NET_R[i]; r = a[1] + (b[1] - a[1]) * (g - a[0]) / (b[0] - a[0]); break; }
     return g * r / 12;
   }
+  window.ujkNetMonthly = netMonthly;   // 20261227 월급비율: 첫 화면(exHomeHTML, 다른 스크립트 묶음)이 같은 실수령 어림을 쓰게
   function payShare(salary, monthly) {
     if (!(salary > 0) || !(monthly > 0)) return "";
     var net = netMonthly(salary), sh = Math.round(monthly / net * 100);
@@ -7328,15 +7338,19 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     return { loan: l, m: Math.round(l * pa.per), rate: pa.rate, years: pa.years };
   }
   function exTo(n) { var c = n.charCodeAt(n.length - 1) - 0xAC00, j = c >= 0 && c < 11172 ? c % 28 : 0; return n + (j && j !== 8 ? "으로" : "로"); }
+  function exPayBar(m, net) {   // 20261227 월급비율 B안: 기준·구간은 payShare(실수령 30·35·40%)와 같다 — 새 공식 없음
+    var sh = Math.round(m / net * 100), f = sh <= 30 ? 1 : sh <= 35 ? 2 : sh <= 40 ? 3 : 4, feel = ["여유 있는 편", "보통", "빠듯한 편", "부담 큰 편"][f - 1];
+    return "<span class='psb'><span>매달 <b>" + m.toLocaleString("ko-KR") + "만원</b></span><span class='bar f" + f + "' aria-hidden='true'><i style='width:" + Math.min(100, sh * 2) + "%'></i><u></u></span><b class='f" + f + "' data-ps='" + sh + "'>월급의 " + sh + "%<span class='vh'>, " + feel + "</span></b></span>";
+  }
   function exHomeHTML(ps, on, res) {
-    var man = function (x) { return x.toLocaleString("ko-KR"); };
+    var man = function (x) { return x.toLocaleString("ko-KR"); }, net = window.ujkNetMonthly(EXP[on][1]);
     return "<div class='exseg' role='group' aria-label='예시 예산'>" + EXP.map(function (x, i) { return "<button type='button' data-exp='" + i + "' aria-pressed='" + (i === on) + "'><b>" + x[0] + "</b>연봉 " + (x[1] >= 10000 ? x[1] / 10000 + "억" : x[1] / 1000 + "천") + " · 현금 " + (x[2] / 10000) + "억</button>"; }).join("") + "</div>"
       + "<div class='exst' role='group' aria-label='출근역'>" + EXS.map(function (x, i) { return "<button type='button' data-exs='" + i + "' aria-pressed='" + (i === exSt) + "'>" + x[0] + "</button>"; }).join("") + "</div>"
       + "<p class='exh1' role='heading' aria-level='2'>" + esc(exTo(EXS[exSt][0])) + " 출근하면, 이 집부터</p><p class='exsub'><b>예시</b> " + EX_HH + "세대·" + EX_PY + "평형부터 · 출근 " + EXS[exSt][2] + "분 안 가까운 순" + (EXS[exSt][2] > 45 ? "<br>45분 안에는 맞는 집이 적어 60분까지 찾았어요" : "") + "</p>"
       + ps.map(function (p, i) { var o = fOf(p).o, pa = exNeed(p), gu = String(p.apt[3]).replace(/^서울\S* /, "").replace(/^광주시/, "경기 광주시").replace(/^(\S+?)시 (?=\S+구$)/, "$1 ");   // 경기는 시 이름까지(소사구 → 부천 소사구)
         return "<button type='button' class='exrow' data-exi='" + i + "'><b><em>" + (i + 1) + "</em>" + esc(p.cx.n) + " <i aria-hidden='true'>›</i></b><b class='r'>" + won(o.price) + "</b><span>" + esc(gu + " " + String(p.apt[2]).replace(/^(\S+[읍면]) \S+$/, "$1")) + " · " + esc(shortUnit(o.label)) + "</span><span class='r m'>출근 " + minsOf(p) + "분</span>"
-          + "<span class='w'>" + (pa.m >= 1 ? "모자란 " + won(Math.max(100, Math.round(pa.loan / 100) * 100)) + " 빌리면 매달 약 " + man(pa.m) + "만원" : "현금만으로 살 수 있어요") + "</span>" + "</button>"; }).join("")
-      + "<p class='exbase'>현금 " + EXP[on][2] / 10000 + "억을 다 쓸 때 · 세금·중개비 포함 · 금리 " + exNeed(ps[0]).rate + "%·" + exNeed(ps[0]).years + "년</p><button type='button' class='exgo'>내 연봉·현금·출근역으로 보기</button><p class='exsrc'><span data-exb>" + esc(window.ujkBuiltTxt || "국토부 실거래") + "</span><button type='button' class='txtbtn strong exmap'>지도에서 더 보기</button></p>";
+          + "<span class='w'>" + (pa.m >= 1 ? "모자란 " + won(Math.max(100, Math.round(pa.loan / 100) * 100)) + " 빌리면" : "현금만으로 살 수 있어요") + "</span>" + (pa.m >= 1 ? exPayBar(pa.m, net) : "") + "</button>"; }).join("")
+      + "<p class='exbase'>현금 " + EXP[on][2] / 10000 + "억을 다 쓸 때 · 세금·중개비 포함 · 금리 " + exNeed(ps[0]).rate + "%·" + exNeed(ps[0]).years + "년<br>월급 = " + EXP[on][0].replace(/ 벌어요$/, "") + " 연봉 " + (EXP[on][1] >= 10000 ? EXP[on][1] / 10000 + "억" : EXP[on][1] / 1000 + "천") + " 실수령 약 " + man(Math.round(net)) + "만원(어림) · 눈금 35%</p><button type='button' class='exgo'>내 연봉·현금·출근역으로 보기</button><p class='exsrc'><span data-exb>" + esc(window.ujkBuiltTxt || "국토부 실거래") + "</span><button type='button' class='txtbtn strong exmap'>지도에서 더 보기</button></p>";
   }
   function exRun(i, st) {   // 예시 예산 바꾸기: 입력 이벤트를 내지 않는다(내 숫자 표시·'계산해 봄' 통계·예산 기억이 켜지지 않게)
     if (st === exSt) track("ex-preset-" + (i + 1)); else { track("ex-st-" + (st + 1)); exSt = st; }
