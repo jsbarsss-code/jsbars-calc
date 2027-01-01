@@ -941,6 +941,43 @@ details.ask[open] > summary::after { content: " ⌃"; }
 @media (max-width: 959px) { .fmleft > .p9head { display: none !important; } }   /* 휴대폰은 시트 손잡이 밑 카드 한 장만(목록이 시트 안으로 들어가도 두 장이 되지 않게) */
 @media (min-width: 960px) { .fmchip.lbl { display: none; } }   /* PC는 지도 숫자 네 칸 줄(.fmmode)이 그대로 있다 */
 /* 조건 시트(#fmCond): 휴대폰 = 아래에서 올라오는 시트(예산 시트와 같은 층) · PC = 조건 칩 아래 떠 있는 판 */
+.lnbox { position: fixed; z-index: 60; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 560px; max-width: calc(100vw - 32px); max-height: calc(100vh - 48px); overflow: auto; overscroll-behavior: contain; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px 20px; font-variant-numeric: tabular-nums; }
+.fwdim.lndim { z-index: 59; }
+html.lnon { overflow: hidden; }
+.lnh { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.lnh h2 { margin: 0; font-size: 21px; line-height: 1.3; letter-spacing: -.02em; }
+.lnx { flex: none; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 15px; cursor: pointer; }
+.lnf { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; align-items: end; margin: 8px 0 0; }
+.lnf label { font-size: 14px; color: var(--muted); display: block; min-width: 0; }
+.lnf .w { grid-column: 1 / -1; }
+.lnf label > span { position: relative; display: block; }
+.lnf label i { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 14px; color: var(--muted); pointer-events: none; }
+.lnf input:not([type=checkbox]) { display: block; width: 100%; min-height: 46px; margin: 2px 0 0; padding: 0 12px; border: 1px solid #8a94a6; border-radius: 6px; background: var(--paper); color: var(--ink); font: inherit; font-size: 17px; }
+.lnf label > span input { padding-right: 46px !important; }
+.lnf .ck { display: flex; align-items: center; gap: 8px; min-height: 46px; color: var(--ink); font-size: 15px; }
+.lnf .ck input { width: 20px; height: 20px; margin: 0; }
+.lnf .btn { min-height: 46px; width: 100%; margin: 0; }
+.lnsum { margin: 16px 0 0; font-size: 16px; line-height: 1.5; }
+.lnmsg { margin: 20px 0; }
+.lnl { margin: 14px 0 0; padding: 14px 0 0; border-top: 1px solid var(--line); }
+.lnl h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 19px; line-height: 1.35; font-weight: 500; }
+.lnl h3 b { font-weight: 800; }
+.lntr { display: flex; align-items: center; margin: 10px 2px 0; height: 16px; background: linear-gradient(var(--lc), var(--lc)) center / 100% 4px no-repeat; justify-content: space-between; }
+.lntr i { width: 8px; height: 8px; border-radius: 50%; background: var(--paper); border: 2px solid var(--lc); }
+.lntr em { width: 16px; height: 16px; border-radius: 50%; background: var(--lc); }
+.lnps, .lnno { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+.lnno { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.lnhome { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.lnhome > b { font-size: 17px; color: var(--ink); min-width: 0; }
+.lnhome .r { text-align: right; white-space: nowrap; }
+.lnhome .m, .lnhome .m b { color: var(--ink); }
+.lnl .txtbtn { min-height: 44px; margin-left: -6px; }
+.lnbox:focus { outline: none; }
+.lnmap { width: 100%; margin: 16px 0 0; }
+.lnnote { margin: 12px 0 0; font-size: 13px; line-height: 1.6; color: var(--muted); }
+.lnent { margin: 4px 0 0; }
+.lnent .txtbtn, .exhome .exline { min-height: 44px; }
+@media (max-width: 699px) { .lnbox { left: 0; top: 0; transform: none; width: 100%; max-width: none; height: 100%; max-height: none; border: 0; border-radius: 0; padding: calc(8px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); } }
 .fmcond { position: fixed; z-index: 45; background: var(--paper); color: var(--ink); overflow: auto; overscroll-behavior: contain; }
 .fmcond[hidden] { display: none; }
 .fmcond .fch { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
@@ -1887,7 +1924,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   .fmbox.full.exh .fmmw { min-height: 150px; }
   .fmbox.full.exh .fmkey { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 2px solid #fff; border-radius: 50%; background: var(--accent); transform: translate(-50%, -50%); margin: 0; }
   .fmbox.full.exh .fmkey > * { display: none; } .fmbox.full.exh .fmkey::after { content: attr(data-exn); position: static; margin: 0; border: 0; color: #fff; font-size: 15px; font-weight: 800; line-height: 1; }
-  .exhome .exbase { margin: 0 0 8px; font-size: 13.5px; letter-spacing: -.02em; color: var(--muted); }
+  .exhome .exbase { margin: 0 0 5px; line-height: 1.45; font-size: 13.5px; letter-spacing: -.02em; color: var(--muted); }
   .exst { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 7px 0 0; }
   .exst button { min-height: 38px; padding: 0 2px; border: 1px solid var(--line); border-radius: 19px; background: #fff; color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; }
   .exst button[aria-pressed="true"] { border: 2px solid var(--accent); background: var(--accent); color: #fff; }
@@ -2076,6 +2113,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
         <button type="button" class="btn fwdone" data-fwdone="cond">완료</button>
       </div>
       </details>
+      <p class="lnent"><button type="button" class="txtbtn" id="lnBtn">환승 없이 처음 살 수 있는 역 찾기</button></p>
       <div id="sComOut" aria-live="polite"></div>
       <div class="btns" hidden><button type="button" class="btn ghost" id="sToCalc">모자란 돈 메우는 법 (자금 계획)</button><button type="button" class="btn ghost" id="sToMap">열쇠까지 남은 단계</button></div>
     </section>
@@ -3593,7 +3631,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       var c = pop(), key = c[2] + ":" + c[3];
       if (seen[key] <= c[1]) continue;   // 더 빠르면서 환승도 같거나 적은 길이 이미 있다(느려도 환승이 적으면 계속 본다)
       seen[key] = c[1];
-      var id = nodes.length; nodes.push([c[2], c[3], c[4]]);
+      var id = nodes.length; nodes.push([c[2], c[3], c[4], c[0]]);
       var b = best[c[2]];
       if (!b || c[0] < b[0]) best[c[2]] = [c[0], c[1], g.l[c[3]], id];
       if (c[0] > 90) continue;
@@ -3713,6 +3751,64 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   function psRegion(ps) { return (ps.spec || ps.adj || ps.area === "서울") ? "reg" : (ps.area ? "capital" : "local"); }
   function aptName(cx, a) { return cx.n + " " + pyeong(a[0], 0, "").replace("약 ", "") + "(" + a[0] + "㎡)"; }
   window.ujkCommuteBadge = function (f) { return fitBadge(f); };
+  // line-0102(대표 01-02 '서비스에 반영'): 환승 없이, 노선마다 처음 살 수 있는 역. 집값·대출·세금은 evaluate 그대로 — 새 공식 없음
+  //   2호선 지선(까치산·신설동 쪽)은 본선과 갈아타야 해서 뺀다(출근역이 그 지선 위면 그대로)
+  var LF_MIN = 75, LF_HH = 300, LF_TR = 3, LF_B2 = { "도림천": 1, "양천구청": 1, "신정네거리": 1, "까치산": 1, "용답": 1, "신답": 1, "용두": 1, "신설동": 1 };
+  window.ujkStations = function () { return loadStations().then(function (g) { var o = {}; (g && g.s || []).forEach(function (x) { o[x[0]] = 1; }); return Object.keys(o).sort(); }); };
+  window.ujkLineFirst = function (opt) {   // opt: {work, salary, cash, first} → {error} | {origin, max, lines: [{ln, st, min, pass: [지나는 역…], homes: […]}], none: [노선…]}
+    return Promise.all([loadData(), loadStations(), loadGeo()]).then(function (a) {
+      var g = a[1], geo = a[2]; if (!g || !geo) return { error: "역 정보를 불러오지 못했어요. 잠시 뒤 다시 해 주세요." };
+      var r = commuteFrom(g, opt.work, 0); if (!r) return { error: "‘" + opt.work + "’ 역을 찾지 못했어요. 역 이름만 넣어 주세요 (예: 광화문, 여의도, 강남)." };
+      var base = Object.assign(read(), { salary: opt.salary, cash: opt.cash, first: !!opt.first, debt: 0, baby: false, area: 0 });
+      var gapAt = function (price, reg) { var b = regionOverride(base, reg), e = evaluate(Object.assign({}, b, { price: price })), gap = b.cash - e.need, loan = Math.max(0, e.loan - Math.max(0, gap)); return { gap: gap, loan: loan, m: Math.round(loan * annuityFactor(b.rate, b.years) / 12) }; };
+      var by = {};   // 노선 → 그 노선만 타고 가는 역들 [역 번호, 분, 마디]
+      r.nodes.forEach(function (n, id) {
+        var ln = g.l[n[1]], nm = g.s[n[0]][0]; if (n[3] > LF_MIN || (ln === "2호선" && LF_B2[nm] && !LF_B2[r.origin])) return;
+        var t = by[ln] = by[ln] || {}; if (!t[n[0]] || n[3] < t[n[0]].min) t[n[0]] = { i: n[0], name: nm, x: g.s[n[0]][1], y: g.s[n[0]][2], min: n[3], id: id };
+      });
+      var gr = {}; Object.keys(by).forEach(function (ln) { Object.keys(by[ln]).forEach(function (i) { var t = by[ln][i], k = Math.floor(t.x * 100) + "," + Math.floor(t.y * 100); t.ln = ln; t.homes = []; (gr[k] = gr[k] || []).push(t); }); });
+      var hits = [], codes = {};
+      idx.forEach(function (x) {
+        var c = geo[x[4] + "|" + x[2] + "|" + x[6]]; if (!c) return;
+        var gx = Math.floor(c[0] * 100), gy = Math.floor(c[1] * 100), near = [];
+        for (var dx = -1; dx <= 1; dx++) for (var dy = -1; dy <= 1; dy++) (gr[(gx + dx) + "," + (gy + dy)] || []).forEach(function (t) { var d = haversine({ x: c[0], y: c[1] }, t); if (d <= WALK_MAX_M) near.push([t, d]); });
+        if (near.length) { hits.push([x, near]); codes[x[4]] = 1; }
+      });
+      return Promise.all(Object.keys(codes).map(getSgg)).then(function () {
+        hits.forEach(function (h) {
+          var x = h[0], cx = (sggCache[x[4]] || {})[x[0]]; if (!cx || !(+cx.h >= LF_HH)) return;
+          var reg = regionForSgg(x[4]), best = null;
+          cx.a.forEach(function (ar) { if (ar[0] < 59 || ar[0] > 85 || !(ar[4] >= LF_TR)) return; var f = gapAt(ar[1], reg); if (f.gap >= 0 && (!best || ar[0] > best.area)) best = { area: ar[0], price: ar[1], date: ar[2], floor: ar[3], n: ar[4], loan: f.loan, m: f.m }; });
+          if (best) h[1].forEach(function (nd) { nd[0].homes.push(Object.assign({ name: cx.n, gu: x[3], dong: x[2], hh: +cx.h, y: cx.y, d: nd[1], tot: Math.round(nd[0].min) + walkMin(nd[1]) }, best)); });
+        });
+        // 회사 쪽에서 그 역까지 모든 역을 차례로(역 표에 급행 구간도 있어 분이 가장 짧은 길은 역을 건너뛴다): 짧은 구간을 이어 가는 길 = 구간 거리 제곱 합이 가장 작은 길
+        function localPath(ln, t) {
+          var li = g.l.indexOf(ln), n = r.nodes[t.id], guard = 0; while (n[2] >= 0 && guard++ < 400) n = r.nodes[n[2]];
+          var from = n[0], dist = {}, prev = {}, done = {}; dist[from] = 0;
+          for (guard = 0; guard < 700; guard++) {
+            var c = null; Object.keys(dist).forEach(function (i) { if (!done[i] && (c == null || dist[i] < dist[c])) c = i; });
+            if (c == null || +c === t.i) break; done[c] = 1;
+            (g.adj[c + ":" + li] || []).forEach(function (e) { var j = e[0].split(":")[0], d = haversine({ x: g.s[c][1], y: g.s[c][2] }, { x: g.s[j][1], y: g.s[j][2] }) / 1000, v = dist[c] + d * d; if (dist[j] == null || v < dist[j]) { dist[j] = v; prev[j] = c; } });
+          }
+          var out = [t.i], q = t.i; guard = 0; while (prev[q] != null && guard++ < 200) { q = +prev[q]; out.unshift(q); }
+          return out;
+        }
+        var lines = [], none = [];
+        Object.keys(by).forEach(function (ln) {
+          var ss = Object.keys(by[ln]).map(function (i) { return by[ln][i]; }).sort(function (p, q) { return p.min - q.min; }), t = ss.filter(function (q) { return q.homes.length; })[0];
+          if (ss.length < 3) return;
+          if (!t) { none.push(ln); return; }
+          var path = localPath(ln, t), k = -1; path.some(function (i, j) { var q = by[ln][i]; if (q && q.homes.length) { k = j; return true; } return false; });   // 급행이 건너뛴 역에 집이 있으면 그 역이 먼저다
+          if (k >= 0) { t = by[ln][path[k]]; path = path.slice(0, k + 1); }
+          var pass = path.slice(0, -1).map(function (i) { return g.s[i][0]; });
+          t.homes.sort(function (p, q) { return p.d - q.d; });
+          lines.push({ ln: ln, st: t.name, min: Math.round(t.min), pass: pass, homes: t.homes });
+        });
+        lines.sort(function (p, q) { return p.homes[0].tot - q.homes[0].tot; });
+        return { origin: r.origin === "서울" ? "서울역" : r.origin, rate: base.rate, years: base.years, maxReg: maxPrice(regionOverride(base, "reg")), maxCap: maxPrice(regionOverride(base, "capital")), lines: lines, none: none };
+      });
+    });
+  };
   // ---- 학교로 찾기: 초등학교 이름 → 걸어서 N분 안 단지 (학교 위치 © OpenStreetMap, 배정 학구는 아님) ----
   var schP = null;
   function loadSchools() { if (!schP) schP = getJSON("schools.json").then(function (d) { return d && d.s || null; }); return schP; }
@@ -7350,7 +7446,7 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       + ps.map(function (p, i) { var o = fOf(p).o, pa = exNeed(p), gu = String(p.apt[3]).replace(/^서울\S* /, "").replace(/^광주시/, "경기 광주시").replace(/^(\S+?)시 (?=\S+구$)/, "$1 ");   // 경기는 시 이름까지(소사구 → 부천 소사구)
         return "<button type='button' class='exrow' data-exi='" + i + "'><b><em>" + (i + 1) + "</em>" + esc(p.cx.n) + " <i aria-hidden='true'>›</i></b><b class='r'>" + won(o.price) + "</b><span>" + esc(gu + " " + String(p.apt[2]).replace(/^(\S+[읍면]) \S+$/, "$1")) + " · " + esc(shortUnit(o.label)) + "</span><span class='r m'>출근 " + minsOf(p) + "분</span>"
           + "<span class='w'>" + (pa.m >= 1 ? "모자란 " + won(Math.max(100, Math.round(pa.loan / 100) * 100)) + " 빌리면" : "현금만으로 살 수 있어요") + "</span>" + (pa.m >= 1 ? exPayBar(pa.m, net) : "") + "</button>"; }).join("")
-      + "<p class='exbase'>현금 " + EXP[on][2] / 10000 + "억을 다 쓸 때 · 세금·중개비 포함 · 금리 " + exNeed(ps[0]).rate + "%·" + exNeed(ps[0]).years + "년<br>월급 = " + EXP[on][0].replace(/ 벌어요$/, "") + " 연봉 " + (EXP[on][1] >= 10000 ? EXP[on][1] / 10000 + "억" : EXP[on][1] / 1000 + "천") + " 실수령 약 " + man(Math.round(net)) + "만원(어림) · 눈금 35%</p><button type='button' class='exgo'>내 연봉·현금·출근역으로 보기</button><p class='exsrc'><span data-exb>" + esc(window.ujkBuiltTxt || "국토부 실거래") + "</span><button type='button' class='txtbtn strong exmap'>지도에서 더 보기</button></p>";
+      + "<p class='exbase'>현금 " + EXP[on][2] / 10000 + "억을 다 쓸 때 · 세금·중개비 포함 · 금리 " + exNeed(ps[0]).rate + "%·" + exNeed(ps[0]).years + "년<br>월급 = " + EXP[on][0].replace(/ 벌어요$/, "") + " 연봉 " + (EXP[on][1] >= 10000 ? EXP[on][1] / 10000 + "억" : EXP[on][1] / 1000 + "천") + " 실수령 약 " + man(Math.round(net)) + "만원(어림) · 눈금 35%<br><span data-exb>" + esc(window.ujkBuiltTxt || "국토부 실거래") + "</span></p><button type='button' class='exgo'>내 연봉·현금·출근역으로 보기</button><p class='exsrc'><button type='button' class='txtbtn strong exline'>환승 없이 살 수 있는 첫 역</button><button type='button' class='txtbtn strong exmap'>지도에서 더 보기</button></p>";
   }
   function exRun(i, st) {   // 예시 예산 바꾸기: 입력 이벤트를 내지 않는다(내 숫자 표시·'계산해 봄' 통계·예산 기억이 켜지지 않게)
     if (st === exSt) track("ex-preset-" + (i + 1)); else { track("ex-st-" + (st + 1)); exSt = st; }
@@ -7378,9 +7474,79 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
       if (t.hasAttribute("data-exp")) { var i = +t.getAttribute("data-exp"); if (i !== on) exRun(i, exSt); }
       else if (t.hasAttribute("data-exs")) { var k = +t.getAttribute("data-exs"); if (k !== exSt) exRun(on, k); }
       else if (t.hasAttribute("data-exi")) { track("ex-home-row"); off(); openFromMap(mb, ps[+t.getAttribute("data-exi")], res); }
+      else if (t.classList.contains("exline")) { track("line-open-home"); lnOpen(EXS[exSt][0]); }
       else if (t.classList.contains("exmap")) { track("ex-home-map"); off(); ps.forEach(function (p) { if (p._w) p._w.classList.remove("iskey"); }); mb._ex3 = null; mb._built = false; mb._map = null; if (mb._build) mb._build(); }   // 큰 지도는 예전 고르기(먼저 볼 3곳)로 다시 — 예시 3곳은 멀어서 첫 화면에 추천 집이 하나도 안 보였다
       else if (t.classList.contains("exgo")) { track("ex-mine"); off(); var xb = mb.querySelector(".exband"); if (xb) xb.remove(); closeFull(mb); exMin(45); var w = $("sWork"); w.value = ""; try { window.scrollTo(0, 0); w.focus({ preventScroll: true }); } catch (e) {} }
     });
+  }
+  // line-0102: '환승 없이, 처음 살 수 있는 역' 창 — 주소 ?line=역이름 · 첫 화면 단추 · 찾기 조건 아래 단추로 연다
+  var LNB = null, LNDIM = null, lnLink = false, lnSeq = 0;
+  function lnNum(id) { return Math.max(0, +String($(id).value).replace(/[^\d]/g, "") || 0); }
+  function lnOpen(work, link) {
+    if (!LNB) {
+      LNDIM = document.createElement("div"); LNDIM.className = "fwdim lndim"; document.body.appendChild(LNDIM); LNDIM.addEventListener("click", function () { lnClose(); });
+      LNB = document.createElement("div"); LNB.id = "lnBox"; LNB.className = "lnbox"; LNB.setAttribute("role", "dialog"); LNB.setAttribute("aria-modal", "true"); LNB.tabIndex = -1; LNB.setAttribute("aria-labelledby", "lnT");
+      LNB.innerHTML = "<div class='lnh'><h2 id='lnT'>환승 없이, 처음 살 수 있는 역</h2><button type='button' class='lnx' aria-label='닫기'>닫기</button></div>"
+        + "<form class='lnf'><label class='w'>회사 역<input id='lnWork' list='lnSts' autocomplete='off' enterkeyhint='search' maxlength='20'></label><datalist id='lnSts'></datalist>"
+        + "<label>연봉 합계<span><input id='lnSal' inputmode='numeric' autocomplete='off'><i>만원</i></span></label><label>현금<span><input id='lnCash' inputmode='numeric' autocomplete='off'><i>만원</i></span></label>"
+        + "<label class='ck'><input type='checkbox' id='lnFirst'>생애 첫 집이에요</label><button type='submit' class='btn'>찾기</button></form><div id='lnOut' aria-live='polite'></div>";
+      document.body.appendChild(LNB);
+      LNB.querySelector(".lnx").addEventListener("click", function () { lnClose(); });
+      LNB.addEventListener("keydown", function (ev) { if (ev.key === "Escape") lnClose(); });
+      ["lnSal", "lnCash"].forEach(function (k) { $(k).addEventListener("input", function () { var v = lnNum(k); this.value = v ? v.toLocaleString("ko-KR") : ""; }); });
+      LNB.querySelector("form").addEventListener("submit", function (ev) { ev.preventDefault(); window.__ujkAuto = false; track("line-run"); try { document.activeElement.blur(); } catch (e) {} lnRun(); });
+      $("lnOut").addEventListener("click", function (ev) {
+        var t = ev.target.closest("button"); if (!t) return; window.__ujkAuto = false;
+        if (t.hasAttribute("data-lnmore")) { track("line-more"); t.previousElementSibling.hidden = false; t.remove(); }
+        else if (t.hasAttribute("data-lnmap")) lnToMap();
+      });
+      if (window.ujkStations) window.ujkStations().then(function (ss) { $("lnSts").innerHTML = ss.map(function (x) { return "<option value='" + esc(x) + "'>"; }).join(""); });
+    }
+    var s = window.ujkCalcSnapshot && window.ujkMoneyMine ? window.ujkCalcSnapshot() : null;   // 내 숫자를 이미 넣은 사람은 그 숫자로, 아니면 예시
+    $("lnWork").value = work || "광화문"; $("lnSal").value = (s ? s.salary : 7000).toLocaleString("ko-KR"); $("lnCash").value = (s ? s.cash : 12000).toLocaleString("ko-KR"); $("lnFirst").checked = s ? !!s.first : true;
+    lnLink = !!link; LNB.hidden = LNDIM.hidden = false; document.documentElement.classList.add("lnon"); LNB.scrollTop = 0;
+    layerOpen("line", function () { lnClose(true); }); lnRun();
+    try { LNB.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function lnClose(fromBack, keep) {
+    if (!LNB || LNB.hidden) return; LNB.hidden = LNDIM.hidden = true; lnSeq++; document.documentElement.classList.remove("lnon");
+    if (fromBack !== true) layerDone("line");
+    if (lnLink && !keep) { lnLink = false; setTimeout(function () { autoStart(true); }, 150); }   // 링크로 바로 연 사람은 닫으면 원래 첫 화면
+  }
+  function lnHome(h, work) {
+    return "<div class='lnhome'><b>" + esc(h.name) + "</b><b class='r'>" + won(h.price) + "</b><span>" + esc(String(h.gu).replace(/^서울\S* /, "") + " " + h.dong) + " · 전용 " + h.area + "㎡ · " + h.hh.toLocaleString("ko-KR") + "세대</span><span class='r'>" + (+h.date.slice(5, 7)) + "월 " + esc(h.floor) + "층 거래</span>"
+      + "<span class='m'>" + (h.m >= 1 ? "<b>매달 약 " + h.m.toLocaleString("ko-KR") + "만원</b> · 대출 " + shortMan(h.loan) : "현금만으로 살 수 있어요") + "</span><span class='r m'>" + esc(work) + "까지 약 " + h.tot + "분</span></div>";
+  }
+  function lnRun() {
+    var w = $("lnWork").value.trim().replace(/역$/, ""), out = $("lnOut"), my = ++lnSeq; if (w === "서울") w = "서울역";
+    if (!w) { out.innerHTML = "<p class='lnmsg'>회사 역 이름을 넣어 주세요.</p>"; return; }
+    out.innerHTML = "<p class='lnmsg'>노선을 따라가며 찾고 있어요</p>";
+    window.ujkLineFirst({ work: w, salary: lnNum("lnSal"), cash: lnNum("lnCash"), first: $("lnFirst").checked }).then(function (r) {
+      if (my !== lnSeq) return;
+      if (r.error) { out.innerHTML = "<p class='lnmsg'>" + esc(r.error) + "</p>"; return; }
+      var fl = function (v) { return won(Math.floor(v / 100) * 100); }, h = "<p class='lnsum'>" + (r.maxReg === r.maxCap ? "<b>" + fl(r.maxCap) + "</b>까지 살 수 있어요" : "서울·경기 규제지역 <b>" + fl(r.maxReg) + "</b>, 그 밖 수도권 <b>" + fl(r.maxCap) + "</b>까지 살 수 있어요") + "</p>";
+      h += r.lines.map(function (l) {
+        var n = l.pass.length, dots = ""; for (var i = 0; i < Math.min(n, 14); i++) dots += "<i></i>";
+        return "<section class='lnl' style='--lc:" + (LINE_C[l.ln] || "#4b5466") + "'><h3>" + lineChip(l.ln) + "<span>" + esc(l.ln) + "은 <b>" + esc(l.st.replace(/역$/, "")) + "역</b>부터</span></h3>"
+          + (n ? "<div class='lntr' aria-hidden='true'>" + dots + "<em></em></div><p class='lnps'>" + esc(l.pass[0] === l.pass[n - 1] ? l.pass[0] : l.pass[0] + "~" + l.pass[n - 1]) + " " + n + "개 역에는 없어요</p>" : "")
+          + lnHome(l.homes[0], r.origin) + (l.homes.length > 1 ? "<div hidden>" + l.homes.slice(1, 6).map(function (x) { return lnHome(x, r.origin); }).join("") + "</div><button type='button' class='txtbtn' data-lnmore='1'>이 역의 다른 단지 " + Math.min(5, l.homes.length - 1) + "곳 보기</button>" : "") + "</section>";
+      }).join("");
+      if (!r.lines.length) h += "<p class='lnmsg'>환승 없이 75분 안에는 없어요. 현금이나 연봉을 바꾸거나, 환승 1번까지 넓혀 찾아보세요.</p>";
+      else if (r.none.length) h += "<p class='lnno'>" + esc(r.none.join("·")) + "에는 75분 안에 없어요</p>";
+      h += "<button type='button' class='btn ghost lnmap' data-lnmap='1'>이 숫자로 지도에서 찾기</button>"
+        + "<p class='lnnote'>300세대 이상, 전용 59~85㎡, 역에서 직선 1km 안, 1년에 3번 이상 거래된 단지를 최근 거래가로 봤어요. 다른 빚 없이 금리 " + r.rate + "%로 " + r.years + "년 갚을 때이고 세금·중개비가 들어 있어요. 실제 한도는 은행 심사에서 달라져요. 시간은 걷는 시간을 넣은 어림값이에요.<br>" + esc(window.ujkBuiltTxt || "국토부 실거래") + "</p>";
+      out.innerHTML = h;
+    }).catch(function () { if (my === lnSeq) out.innerHTML = "<p class='lnmsg'>지금은 불러오지 못했어요. 잠시 뒤 다시 해 주세요.</p>"; });
+  }
+  function lnToMap() {   // 창의 숫자를 본 화면에 넣고 환승 없이 60분으로 찾는다
+    track("line-map"); var w = $("lnWork").value.trim(), sal = lnNum("lnSal"), cash = lnNum("lnCash"), f = $("lnFirst").checked;
+    lnClose(false, true); lnLink = false;
+    ["salary", "sSalary"].forEach(function (k) { $(k).value = sal; }); ["cash", "sCash"].forEach(function (k) { $(k).value = cash; }); if ($("sSalQ")) $("sSalQ").value = sal.toLocaleString("ko-KR");
+    ["sFirst", "hFirst"].forEach(function (k) { if ($(k)) $(k).checked = f; }); $("first").checked = f; $("first").dispatchEvent(new Event("change", { bubbles: true }));
+    window.ujkMoneyMine = true; window.__ujkExample = false; used = true; answer(); if (window.ujkCalcRender) window.ujkCalcRender();
+    copt.tr = 0; Array.prototype.forEach.call(document.querySelectorAll("#sCom .sopt button[data-k='tr']"), function (x) { x.setAttribute("aria-pressed", String(x.getAttribute("data-v") === "0")); });
+    exMin(60); if (mode !== "work") setMode("work", true);
+    setTimeout(function () { $("sWork").value = w; toMap = true; runAny(true); }, 200);
   }
   function pickKeys(pts) {
     var c = pts.filter(function (x) { return x.j === "in" && isStrong(x.p); }).map(function (x) {
@@ -10038,7 +10204,9 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
   // 주소에 값·화면 지정이 있거나 집 찾기 탭이 아니면 하지 않는다. 자동 실행 동안 이벤트는 세지 않고(__ujkAuto), 사람이 손대는 순간 다시 센다.
   //   20261214-h01 A: 새 거래 알림(?src=push#find)으로 온 사람은 src= 때문에 빈 화면이었다 → 마지막 검색으로 결과를 띄운다('내 조건 이번 주' 띠도 이 결과에 뜬다).
   //   마지막 검색이 없으면 예시(여의도) 대신 빈 첫 화면 그대로 — 알림을 누른 사람에게 상관없는 예시를 내 결과처럼 보이지 않게.
-  (function autoStart() {
+  $("lnBtn").addEventListener("click", function () { window.__ujkAuto = false; track("line-open-find"); lnOpen(mode === "work" && $("sWork").value.trim().split(/[·,]/)[0].trim() || ""); });
+  function autoStart(after) {
+    if (!after && /[?&]line=/.test(location.search)) return;   // line-0102: 창을 닫을 때 시작한다
     var push = /[?&]src=push(&|$)/.test(location.search);
     if (location.search && /[?&](work|vs|salary|cash|price|name|to)=/.test(location.search)) return;
     if (!push && /[?&]src=/.test(location.search) && !/[?&]src=threads(&|$)/.test(location.search)) return;   // 12-27: 쓰레드 링크로 온 사람도 새 첫 화면(집 3곳)을 본다
@@ -10054,7 +10222,10 @@ header h1 .key path:last-child { stroke: #f3c867; stroke-width: 1.6; transform: 
     document.addEventListener("pointerdown", stop, true); document.addEventListener("keydown", stop, true);
     track("auto-" + (ex ? "example" : "last"));
     setTimeout(function () { if ($("sWork").value.trim()) { stop(); return; } $("sWork").value = q; toMap = true; runAny(false); }, 250);
-  })();
+  }
+  autoStart();
+  var qsLine = (location.search.match(/[?&]line=([^&]*)/) || [])[1];
+  if (qsLine != null) { var lw = ""; try { lw = decodeURIComponent(qsLine).slice(0, 20); } catch (e) {} window.ujkCountLate("line-link-open"); setTimeout(function () { lnOpen(lw, true); }, 50); }
   // 재방문 측정(12-07): 쿠키 없이, 이 기기에 '마지막 방문일'만 남겨 하루 한 번 새 방문/다시 온 방문을 센다. 개인정보·기기 식별자는 보내지 않는다.
   //   visit-new = 처음 온 기기 · visit-return-1d = 지난 방문 1~6일 뒤 · visit-return-7d = 7일 이상 뒤. 재방문율 ≈ return ÷ (new + return)
   //   20261214-h01 A: ① 자동 첫 결과(__ujkAuto) 필터를 거치지 않고 통계에 직접 보낸다(12-08~ 바로 들어온 방문이 거의 안 잡히던 것)
